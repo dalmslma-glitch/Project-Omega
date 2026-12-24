@@ -25,6 +25,7 @@ jobs:
           # Catch accidental literal backslash-n sequences that corrupt C++ tokens.
           for source_path in (
               root / "Source/ProjectOmega/OmegaEnemyAIController.cpp",
+              root / "Source/ProjectOmega/OmegaEnemyAIController.h",
               root / "Source/ProjectOmega/OmegaSquadAIController.cpp",
           ):
               source_text = source_path.read_text(encoding="utf-8")

@@ -46,6 +46,9 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Garage")
     TArray<FName> UnlockedVehicleIds;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Garage")
+    FName SelectedVehicleId = NAME_None;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Progress")
     TArray<FName> CompletedMissionIds;
 
@@ -68,5 +71,5 @@ public:
     bool bPhotoModeUnlocked = false;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Profile")
-    int32 SaveSchemaVersion = 5;
+    int32 SaveSchemaVersion = 6;
 };

@@ -9,7 +9,7 @@
 
 ### Performance direction
 
-- **Commander:** grounded, low-mid register, calm authority; never shouts without dramatic reason.
+- **Commander (OMEGA Elite Anime Commander):** smooth, warm low-mid male register; clear resonant tone with controlled cinematic projection, confident and noble, never excessively raspy or gravelly. Use measured pauses, precise consonants, restrained intensity, and a decisive lift on commands. Build emotion through breath and phrasing rather than shouting. Keep the same recognizable character identity across Arabic, Turkish, and English native performances.
 - **Saqr:** precise, composed intelligence officer.
 - **Jabal:** warm, sturdy, slightly rough-edged voice; reassuring under pressure.
 - **Lilith:** alert, confident, concise; clear radio diction.

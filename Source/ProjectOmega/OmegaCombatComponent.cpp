@@ -13,6 +13,16 @@ UOmegaCombatComponent::UOmegaCombatComponent()
     PrimaryComponentTick.bCanEverTick = false;
 }
 
+void UOmegaCombatComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    if (GetWorld())
+    {
+        GetWorld()->GetTimerManager().ClearTimer(FireTimer);
+        GetWorld()->GetTimerManager().ClearTimer(ReloadTimer);
+    }
+    Super::EndPlay(EndPlayReason);
+}
+
 void UOmegaCombatComponent::BeginPlay()
 {
     Super::BeginPlay();
@@ -29,6 +39,20 @@ int32 UOmegaCombatComponent::AddReserveAmmo(int32 Amount)
     ReserveAmmo += AddedAmmo;
     OnAmmoChanged.Broadcast(AmmoInMagazine, ReserveAmmo, bIsReloading);
     return AddedAmmo;
+}
+
+void UOmegaCombatComponent::StartFiring()
+{
+    if (!GetWorld()) return;
+    StopFiring();
+    Fire();
+    GetWorld()->GetTimerManager().SetTimer(
+        FireTimer, this, &UOmegaCombatComponent::Fire, FMath::Max(0.01f, FireInterval), true);
+}
+
+void UOmegaCombatComponent::StopFiring()
+{
+    if (GetWorld()) GetWorld()->GetTimerManager().ClearTimer(FireTimer);
 }
 
 void UOmegaCombatComponent::Fire()

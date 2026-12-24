@@ -26,11 +26,11 @@ Clean source lines:
 
 ## Unreal Editor integration procedure
 
-1. Open the project in Unreal Editor. Let the Content Browser discover/import the committed WAVs from `Content/Audio/Voice/`.
-2. Confirm that Unreal creates native SoundWave assets under the matching content folder. Verify sample rate, bit depth, channel count, and that each asset plays in the editor.
-3. Open or create an editor-authored `UOmegaDialogueBank` Data Asset.
-4. Add a line with DialogueId `OPZ_002`. Set the Arabic localization subtitle to the Arabic source line and assign only the Arabic SoundWave. Set the Turkish localization subtitle and assign only the Turkish SoundWave. Leave English voice unassigned until an actual English recording exists.
-5. Assign the DialogueBank to `UOmegaDialogueSubsystem` during GameInstance startup using `SetDialogueBank`. Set the saved voice language before mission dialogue is played.
+1. Open the project in Unreal Editor. Enable **Python Editor Script Plugin** and **Editor Scripting Utilities** if they are not already enabled, then restart the editor.
+2. Run `Tools/Unreal/ImportCommanderVoice.py` using **Tools → Execute Python Script**. The script imports the committed WAV sources if needed, creates/updates `/Game/Dialogue/DA_OperationZero_DialogueBank`, assigns Arabic and Turkish SoundWave references to `OPZ_002`, and saves the Data Asset.
+3. Confirm that Unreal created native SoundWave assets under `/Game/Audio/Voice`. Verify sample rate, bit depth, channel count, and that each asset plays in the editor.
+4. Confirm that `/Game/Dialogue/DA_OperationZero_DialogueBank` contains `OPZ_002`, with Arabic audio/subtitle paired only with Arabic and Turkish paired only with Turkish. English remains unassigned.
+5. `UOmegaDialogueSubsystem::Initialize` now attempts to load this fixed Data Asset path automatically. Restart PIE after the asset exists and verify the subsystem has the bank. Set the saved voice language before mission dialogue is played.
 6. Verify in PIE: Arabic selection plays Arabic audio and subtitle; Turkish selection plays Turkish audio and subtitle; English selection does not play an Arabic/Turkish substitute; missing audio fails safely; repeat playback works.
 7. Package ARM64 and repeat the language/playback checks on a physical Android device.
 8. Only after successful import and runtime checks, change tracker ImportStatus to `IMPORTED` and InEngineQA to `QA_PASSED`.

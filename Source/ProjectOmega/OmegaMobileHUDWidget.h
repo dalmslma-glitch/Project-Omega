@@ -46,6 +46,7 @@ private:
     UFUNCTION() void PressRegroup();
     UFUNCTION() void PressFormation();
     UFUNCTION() void PressCover();
+    UFUNCTION() void PressOverwatch();
     UFUNCTION() void PressMove();
     UFUNCTION() void PressRole();
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;

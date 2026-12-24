@@ -31,6 +31,15 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Animation")
     TObjectPtr<UOmegaSquadAnimationProfile> DefaultSquadAnimationProfile = nullptr;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Animation|Movement", meta=(ClampMin="100.0"))
+    float SquadWalkSpeed = 390.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Animation|Movement", meta=(ClampMin="100.0"))
+    float SquadRunSpeed = 620.0f;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Movement")
+    bool bSquadRunMode = false;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Appearance")
     TObjectPtr<UOmegaCharacterAppearanceComponent> AppearanceComponent = nullptr;
 
@@ -45,6 +54,15 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Omega|Animation")
     bool ApplyDefaultSquadAnimationProfile();
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Animation|Movement")
+    void SetSquadRunMode(bool bShouldRun);
+
+    UFUNCTION(BlueprintPure, Category="Omega|Animation|Movement")
+    bool IsSquadRunMode() const { return bSquadRunMode; }
+
+    UFUNCTION(BlueprintPure, Category="Omega|Animation|Movement")
+    float GetSquadPlanarSpeed() const;
 
     UFUNCTION(BlueprintPure, Category="Omega|Squad")
     int32 GetFormationSlotIndex() const { return FMath::Max(0, FormationSlotIndex); }

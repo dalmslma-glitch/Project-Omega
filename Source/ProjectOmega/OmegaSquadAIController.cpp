@@ -62,10 +62,12 @@ void AOmegaSquadAIController::SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Le
     RepathCooldown = 0.0f;
     if (CurrentOrder == EOmegaSquadOrder::HoldPosition)
     {
+        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(false);
         StopMovement();
     }
     else if (CurrentOrder == EOmegaSquadOrder::Regroup && SquadLeader)
     {
+        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(true);
         MoveToActor(SquadLeader, RegroupDistance, true);
     }
 }
@@ -85,7 +87,11 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
             RepathCooldown = 0.0f;
         }
     }
-    if (!SquadLeader || !GetPawn() || CurrentOrder == EOmegaSquadOrder::HoldPosition) return;
+    if (!SquadLeader || !GetPawn() || CurrentOrder == EOmegaSquadOrder::HoldPosition)
+    {
+        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(false);
+        return;
+    }
 
     RepathCooldown -= DeltaSeconds;
     if (RepathCooldown > 0.0f) return;
@@ -96,11 +102,13 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
     {
         if (LeaderDistance <= RegroupDistance)
         {
+            if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(false);
             CurrentOrder = EOmegaSquadOrder::Follow;
             RepathCooldown = 0.0f;
         }
         else
         {
+            if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(LeaderDistance > RegroupDistance * 2.0f);
             MoveToActor(SquadLeader, RegroupDistance, true);
         }
         return;
@@ -110,10 +118,12 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
     const float SlotDistance = FVector::Dist(GetPawn()->GetActorLocation(), FormationTarget);
     if (SlotDistance > FollowDistance)
     {
+        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(SlotDistance > FollowDistance * 2.6f);
         MoveToLocation(FormationTarget, 90.0f);
     }
-    else if (SlotDistance < FollowDistance * 0.6f)
+    else
     {
+        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(false);
         StopMovement();
     }
 }

@@ -12,7 +12,7 @@ AOmegaSquadCharacter::AOmegaSquadCharacter()
     AIControllerClass = AOmegaSquadAIController::StaticClass();
     AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
     UCharacterMovementComponent* Movement = GetCharacterMovement();
-    Movement->MaxWalkSpeed = 390.0f;
+    Movement->MaxWalkSpeed = SquadWalkSpeed;
     Movement->MaxAcceleration = 1200.0f;
     Movement->BrakingDecelerationWalking = 1400.0f;
     Movement->GroundFriction = 7.0f;
@@ -48,4 +48,19 @@ bool AOmegaSquadCharacter::ApplySquadAnimationProfile(UOmegaSquadAnimationProfil
 bool AOmegaSquadCharacter::ApplyDefaultSquadAnimationProfile()
 {
     return ApplySquadAnimationProfile(DefaultSquadAnimationProfile);
+}
+
+void AOmegaSquadCharacter::SetSquadRunMode(bool bShouldRun)
+{
+    bSquadRunMode = bShouldRun;
+    if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+    {
+        Movement->MaxWalkSpeed = bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed;
+    }
+}
+
+float AOmegaSquadCharacter::GetSquadPlanarSpeed() const
+{
+    const FVector Velocity = GetVelocity();
+    return FVector(Velocity.X, Velocity.Y, 0.0f).Size();
 }

@@ -16,7 +16,7 @@ No scenario may be called voice-complete before `QA passed`.
 
 | Scenario / content group | Required speaking roles / coverage | Arabic | Turkish | English | Overall |
 |---|---|---:|---:|---:|---|
-| Bootcamp / Operation Zero | Commander, Saqr, Jabal, Lilith, Omicron, training voices | Pending | Pending | Pending | Planned |
+| Bootcamp / Operation Zero | Commander, Saqr, Jabal, Lilith, Omicron, training voices | Pending | Pending | Pending | Script draft (Draft 01) |
 | Sovereignty Recovery — Operation Silence | Commander, squad, allies, civilians, antagonists | Pending | Pending | Pending | Planned |
 | Sovereignty Recovery — Steel Roar | Commander, squad, allies, civilians, antagonists | Pending | Pending | Pending | Planned |
 | Sovereignty Recovery — Sky of Fire | Commander, squad, allies, civilians, antagonists | Pending | Pending | Pending | Planned |

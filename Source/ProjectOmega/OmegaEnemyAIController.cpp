@@ -103,6 +103,16 @@ void AOmegaEnemyAIController::Tick(float DeltaSeconds)
 
     RepathTimer -= DeltaSeconds;
     AttackCooldown = FMath::Max(0.0f, AttackCooldown - DeltaSeconds);
+    if (CurrentState == EOmegaEnemyAIState::Engage && !IsValid(CurrentTarget))
+    {
+        // A player pawn may be destroyed during death/respawn. Do not leave the
+        // controller stuck in Engage with no valid target.
+        CurrentTarget = nullptr;
+        InvestigationTimer = InvestigationDuration;
+        RepathTimer = 0.0f;
+        SetState(EOmegaEnemyAIState::Investigate);
+    }
+
     if (CurrentState == EOmegaEnemyAIState::Engage && IsValid(CurrentTarget))
     {
         LastKnownLocation = CurrentTarget->GetActorLocation();

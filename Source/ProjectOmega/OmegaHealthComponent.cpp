@@ -13,7 +13,7 @@ void UOmegaHealthComponent::BeginPlay()
     CurrentHealth = MaxHealth;
     if (AActor* Owner = GetOwner())
     {
-        Owner->OnTakeAnyDamage.AddDynamic(this, &UOmegaHealthComponent::HandleOwnerDamage);
+        Owner->OnTakeAnyDamage.AddUniqueDynamic(this, &UOmegaHealthComponent::HandleOwnerDamage);
     }
     OnHealthChanged.Broadcast(CurrentHealth, MaxHealth);
 }

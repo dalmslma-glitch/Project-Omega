@@ -1,0 +1,63 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "TimerManager.h"
+#include "OmegaSquadAIController.h"
+#include "OmegaSquadManager.generated.h"
+
+class AOmegaSquadCharacter;
+
+UCLASS()
+class PROJECTOMEGA_API AOmegaSquadManager : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    AOmegaSquadManager();
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager")
+    void RefreshSquad();
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager")
+    bool RegisterSoldier(AOmegaSquadCharacter* Soldier);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager")
+    void UnregisterSoldier(AOmegaSquadCharacter* Soldier);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager")
+    void SetFormationForSquad(EOmegaSquadFormation NewFormation);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager")
+    void SetOrderForSquad(EOmegaSquadOrder NewOrder);
+
+    UFUNCTION(BlueprintPure, Category="Omega|Squad Manager")
+    int32 GetRegisteredSoldierCount() const;
+
+    UFUNCTION(BlueprintPure, Category="Omega|Squad Manager")
+    APawn* GetSquadLeader() const { return SquadLeader; }
+
+protected:
+    virtual void BeginPlay() override;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Squad Manager")
+    TObjectPtr<APawn> SquadLeader = nullptr;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Squad Manager")
+    bool bDiscoverPlacedSoldiersOnBeginPlay = true;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Squad Manager")
+    EOmegaSquadFormation InitialFormation = EOmegaSquadFormation::Wedge;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Squad Manager")
+    EOmegaSquadOrder InitialOrder = EOmegaSquadOrder::Follow;
+
+private:
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Squad Manager", meta=(AllowPrivateAccess="true"))
+    TArray<TObjectPtr<AOmegaSquadAIController>> RegisteredControllers;
+
+    FTimerHandle StartupRefreshTimer;
+
+    void ResolveLeader();
+    void ApplyCurrentCommand(AOmegaSquadAIController* Controller);
+};

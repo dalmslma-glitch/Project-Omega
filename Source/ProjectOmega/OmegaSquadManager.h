@@ -38,6 +38,12 @@ public:
     int32 GetRegisteredSoldierCount() const;
 
     UFUNCTION(BlueprintPure, Category="Omega|Squad Manager")
+    EOmegaSquadFormation GetCurrentFormation() const { return InitialFormation; }
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Cover")
+    int32 MoveSquadToNearestCover(float SearchRadius = 1800.0f);
+
+    UFUNCTION(BlueprintPure, Category="Omega|Squad Manager")
     APawn* GetSquadLeader() const { return SquadLeader; }
 
 protected:

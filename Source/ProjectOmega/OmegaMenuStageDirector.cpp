@@ -81,7 +81,7 @@ void AOmegaMenuStageDirector::SkipIntro()
 void AOmegaMenuStageDirector::StartCampaign()
 {
     const FString MapPath = CampaignMap.ToString();
-    if (MapPath.IsEmpty() || !FPackageName::DoesPackageExist(MapPath))
+    if (CampaignMap.IsNone() || !FPackageName::DoesPackageExist(MapPath))
     {
         UE_LOG(LogTemp, Warning, TEXT("PROJECT OMEGA: Campaign map is not configured or does not exist: '%s'"), *MapPath);
         NotifyCampaignMapUnavailable();

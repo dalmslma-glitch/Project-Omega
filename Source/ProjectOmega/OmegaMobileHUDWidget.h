@@ -15,6 +15,7 @@ class PROJECTOMEGA_API UOmegaMobileHUDWidget : public UUserWidget
 protected:
     virtual void NativeConstruct() override;
     virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
+    virtual void NativeDestruct() override;
 private:
     UButton* AddActionButton(const FName& WidgetName, const FText& Label, const FVector2D& TopRightOffset);
     UTextBlock* AddStatusText(const FName& WidgetName, const FText& InitialText, const FVector2D& Position);

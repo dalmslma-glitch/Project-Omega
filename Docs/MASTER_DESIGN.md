@@ -129,10 +129,13 @@ For the first vertical slice, use placeholder assets and a minimal loadout. Do n
 
 Languages: Arabic, Turkish, English.
 
-Recommended sequence:
+Mandatory production rule: **every authored story scenario and every player-facing narrative exchange must have complete recorded voice acting in Arabic, Turkish, and English before that scenario is marked content-complete.** This includes opening/ending cinematics, mission briefings, in-mission conversations, squad banter, radio/comms, civilian and antagonist dialogue, rescue/exploration scenes, survival-mode narrative events, side missions, and branching/choice-dependent lines. No silent placeholder dialogue may be presented as finished content.
+
+Production sequence:
 1. Localized UI, menus, subtitles, and text.
-2. Recorded dialogue for principal characters.
-3. Full campaign voice acting and selected lip-sync scenes.
+2. Lock each scenario script and its stable dialogue IDs.
+3. Record separate native-speaker performances for every speaking character in Arabic, Turkish, and English; include alternate takes, radio variants, and branching lines where needed.
+4. Import, mix, subtitle-time, and QA every language version in-engine. A scenario is voice-complete only when all required language recordings are assigned and checked.
 
 Use original or properly licensed music and sound effects. The adaptive orchestral direction may blend regional instruments with modern electronic textures. Never clone a real person's voice without explicit consent and rights.
 

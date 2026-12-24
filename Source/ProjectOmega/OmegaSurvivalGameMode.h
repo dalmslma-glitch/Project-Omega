@@ -64,6 +64,9 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Survival|Difficulty", meta=(ClampMin="0"))
     int32 EnemiesAddedPerWave = 2;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Survival|Difficulty", meta=(ClampMin="1", ClampMax="100"))
+    int32 MaxEnemiesPerWave = 40;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Survival|Timing", meta=(ClampMin="0.1"))
     float IntermissionDuration = 8.0f;
 

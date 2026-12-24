@@ -91,6 +91,6 @@ private:
     bool bTouchCrouched = false;
     bool bTouchAiming = false;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera", meta = (ClampMin = "40.0", ClampMax = "85.0"))
+    UPROPERTY(EditAnywhere, Category = "Camera", meta = (ClampMin = "40.0", ClampMax = "85.0"))
     float AimFieldOfView = 65.0f;
 };

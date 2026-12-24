@@ -18,6 +18,7 @@ void UOmegaCombatComponent::BeginPlay()
     Super::BeginPlay();
     AmmoInMagazine = MagazineCapacity;
     ReserveAmmo = InitialReserveAmmo;
+    OnAmmoChanged.Broadcast(AmmoInMagazine, ReserveAmmo, bIsReloading);
 }
 
 void UOmegaCombatComponent::Fire()
@@ -34,6 +35,7 @@ void UOmegaCombatComponent::Fire()
     if (Now - LastFireTime < FireInterval) return;
     LastFireTime = Now;
     --AmmoInMagazine;
+    OnAmmoChanged.Broadcast(AmmoInMagazine, ReserveAmmo, bIsReloading);
 
     FVector ViewLocation;
     FRotator ViewRotation;
@@ -54,6 +56,7 @@ void UOmegaCombatComponent::Reload()
 {
     if (bIsReloading || AmmoInMagazine >= MagazineCapacity || ReserveAmmo <= 0 || !GetWorld()) return;
     bIsReloading = true;
+    OnAmmoChanged.Broadcast(AmmoInMagazine, ReserveAmmo, bIsReloading);
     GetWorld()->GetTimerManager().SetTimer(ReloadTimer, this, &UOmegaCombatComponent::FinishReload, ReloadDuration, false);
 }
 
@@ -64,4 +67,5 @@ void UOmegaCombatComponent::FinishReload()
     AmmoInMagazine += Transfer;
     ReserveAmmo -= Transfer;
     bIsReloading = false;
+    OnAmmoChanged.Broadcast(AmmoInMagazine, ReserveAmmo, bIsReloading);
 }

@@ -4,8 +4,9 @@
 #include "OmegaMissionCatalog.h"
 #include "OmegaContentCatalogs.h"
 
-class APawn;
 #include "OmegaProgressionLibrary.generated.h"
+
+class APawn;
 
 UCLASS()
 class PROJECTOMEGA_API UOmegaProgressionLibrary : public UBlueprintFunctionLibrary

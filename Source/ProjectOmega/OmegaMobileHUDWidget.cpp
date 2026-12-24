@@ -21,6 +21,8 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     WaveText = AddStatusText(TEXT("WaveText"), FText::FromString(TEXT("WAVE 1")), FVector2D(24.0f, 20.0f));
     EnemyText = AddStatusText(TEXT("EnemyText"), FText::FromString(TEXT("ENEMIES 0")), FVector2D(24.0f, 54.0f));
     HealthText = AddStatusText(TEXT("HealthText"), FText::FromString(TEXT("HEALTH 100 / 100")), FVector2D(24.0f, 88.0f));
+    CriticalHealthText = AddStatusText(TEXT("CriticalHealthText"), FText::FromString(TEXT("CRITICAL HEALTH")), FVector2D(24.0f, 188.0f));
+    if (CriticalHealthText) CriticalHealthText->SetVisibility(ESlateVisibility::Collapsed);
     AmmoText = AddStatusText(TEXT("AmmoText"), FText::FromString(TEXT("AMMO 30 / 120")), FVector2D(24.0f, 156.0f));
     HealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("HealthBar"));
     UCanvasPanelSlot* HealthSlot = Root->AddChildToCanvas(HealthBar);
@@ -149,7 +151,15 @@ void UOmegaMobileHUDWidget::HandleSurvivalStateChanged(int32 CurrentWave, int32 
 void UOmegaMobileHUDWidget::HandleHealthChanged(float CurrentHealth, float MaxHealth)
 {
     if (HealthText) HealthText->SetText(FText::FromString(FString::Printf(TEXT("HEALTH %.0f / %.0f"), CurrentHealth, MaxHealth)));
-    if (HealthBar) HealthBar->SetPercent(MaxHealth > 0.0f ? CurrentHealth / MaxHealth : 0.0f);
+    const float HealthRatio = MaxHealth > 0.0f ? FMath::Clamp(CurrentHealth / MaxHealth, 0.0f, 1.0f) : 0.0f;
+    if (HealthBar)
+    {
+        HealthBar->SetPercent(HealthRatio);
+        HealthBar->SetFillColorAndOpacity(HealthRatio <= 0.25f ? FLinearColor(0.85f, 0.05f, 0.03f, 1.0f)
+            : (HealthRatio <= 0.5f ? FLinearColor(0.95f, 0.55f, 0.05f, 1.0f) : FLinearColor(0.05f, 0.75f, 0.25f, 1.0f)));
+    }
+    if (CriticalHealthText) CriticalHealthText->SetVisibility(HealthRatio > 0.0f && HealthRatio <= 0.25f
+        ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 }
 
 void UOmegaMobileHUDWidget::PressFire() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchFire(); }

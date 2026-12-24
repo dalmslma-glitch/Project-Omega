@@ -1,5 +1,5 @@
 #include "OmegaEnemyCharacter.h"
-#include "AIController.h"
+#include "OmegaEnemyAIController.h"
 
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -7,7 +7,7 @@ AOmegaEnemyCharacter::AOmegaEnemyCharacter()
 {
     PrimaryActorTick.bCanEverTick = false;
     AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
-    AIControllerClass = AAIController::StaticClass();
+    AIControllerClass = AOmegaEnemyAIController::StaticClass();
     GetCharacterMovement()->MaxWalkSpeed = 300.0f;
 }
 

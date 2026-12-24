@@ -42,11 +42,17 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* FollowButton = AddActionButton(TEXT("FollowButton"), FText::FromString(TEXT("FOLLOW")), FVector2D(-24.0f, 180.0f));
     UButton* HoldButton = AddActionButton(TEXT("HoldButton"), FText::FromString(TEXT("HOLD")), FVector2D(-124.0f, 180.0f));
     UButton* RegroupButton = AddActionButton(TEXT("RegroupButton"), FText::FromString(TEXT("REGROUP")), FVector2D(-224.0f, 102.0f));
+    UButton* AimButton = AddActionButton(TEXT("AimButton"), FText::FromString(TEXT("AIM")), FVector2D(-224.0f, 180.0f));
 
     if (Fire)
     {
         Fire->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressFire);
         Fire->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseFire);
+    }
+    if (AimButton)
+    {
+        AimButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAim);
+        AimButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAim);
     }
     if (Reload) Reload->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressReload);
     if (JumpButton) JumpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressJump);
@@ -83,6 +89,7 @@ void UOmegaMobileHUDWidget::NativeDestruct()
     if (AProjectOmegaCharacter* Player = GetOmegaCharacter())
     {
         Player->TouchStopFire();
+        Player->TouchAim(false);
     }
     if (UOmegaHealthComponent* Health = BoundHealthComponent.Get())
     {
@@ -268,6 +275,8 @@ void UOmegaMobileHUDWidget::HandleHealthChanged(float CurrentHealth, float MaxHe
 
 void UOmegaMobileHUDWidget::PressFire() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchFire(); }
 void UOmegaMobileHUDWidget::ReleaseFire() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchStopFire(); }
+void UOmegaMobileHUDWidget::PressAim() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchAim(true); }
+void UOmegaMobileHUDWidget::ReleaseAim() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchAim(false); }
 void UOmegaMobileHUDWidget::PressReload() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchReload(); }
 void UOmegaMobileHUDWidget::PressJump() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchJump(); }
 void UOmegaMobileHUDWidget::PressCrouch() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchCrouch(); }

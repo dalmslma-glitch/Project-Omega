@@ -16,6 +16,11 @@ class PROJECTOMEGA_API AOmegaSquadCharacter : public ACharacter
 public:
     AOmegaSquadCharacter();
 
+protected:
+    virtual void PostInitializeComponents() override;
+
+public:
+
     UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Squad")
     FText SquadCallsign = FText::FromString(TEXT("Omega Soldier"));
 

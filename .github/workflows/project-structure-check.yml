@@ -174,6 +174,10 @@ jobs:
           hud_source = (root / "Source/ProjectOmega/OmegaMobileHUDWidget.cpp").read_text(encoding="utf-8")
           for hud_feature in ("HandleSurvivalStateChanged", "HandleHealthChanged", "HandleAmmoChanged", "TryBindPlayerCombat", "PressFire", "PressReload"):
               assert hud_feature in hud_source, f"Missing HUD behavior: {hud_feature}"
+          hud_header = (root / "Source/ProjectOmega/OmegaMobileHUDWidget.h").read_text(encoding="utf-8")
+          assert "CriticalHealthText" in hud_header, "Critical health warning widget is missing"
+          for critical_marker in ("CRITICAL HEALTH", "HealthRatio <= 0.25f", "SetFillColorAndOpacity"):
+              assert critical_marker in hud_source, f"Missing critical health HUD behavior: {critical_marker}"
 
           combat_header = (root / "Source/ProjectOmega/OmegaCombatComponent.h").read_text(encoding="utf-8")
           combat_source = (root / "Source/ProjectOmega/OmegaCombatComponent.cpp").read_text(encoding="utf-8")

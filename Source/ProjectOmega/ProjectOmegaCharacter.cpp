@@ -1,6 +1,7 @@
 #include "ProjectOmegaCharacter.h"
 
 #include "OmegaCombatComponent.h"
+#include "OmegaCitadelStation.h"
 #include "OmegaHealthComponent.h"
 #include "OmegaSquadAIController.h"
 #include "OmegaSurvivalGameMode.h"
@@ -74,6 +75,7 @@ void AProjectOmegaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
     PlayerInputComponent->BindAction("SquadFollow", IE_Pressed, this, &AProjectOmegaCharacter::TouchSquadOrder, uint8(0));
     PlayerInputComponent->BindAction("SquadHold", IE_Pressed, this, &AProjectOmegaCharacter::TouchSquadOrder, uint8(1));
     PlayerInputComponent->BindAction("SquadRegroup", IE_Pressed, this, &AProjectOmegaCharacter::TouchSquadOrder, uint8(2));
+    PlayerInputComponent->BindAction("Interact", IE_Pressed, this, &AProjectOmegaCharacter::TouchInteract);
 
     if (CombatComponent)
     {
@@ -185,6 +187,33 @@ void AProjectOmegaCharacter::TouchCrouch()
     bTouchCrouched = !bTouchCrouched;
     if (bTouchCrouched) Crouch();
     else UnCrouch();
+}
+
+bool AProjectOmegaCharacter::TouchInteract()
+{
+    AController* PlayerController = GetController();
+    UWorld* World = GetWorld();
+    if (!PlayerController || !World)
+    {
+        return false;
+    }
+
+    FVector ViewLocation;
+    FRotator ViewRotation;
+    PlayerController->GetPlayerViewPoint(ViewLocation, ViewRotation);
+
+    const FVector TraceEnd = ViewLocation + ViewRotation.Vector() * InteractionTraceDistance;
+    FHitResult Hit;
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(OmegaCitadelInteract), false, this);
+    QueryParams.AddIgnoredActor(this);
+
+    if (!World->LineTraceSingleByChannel(Hit, ViewLocation, TraceEnd, ECC_Visibility, QueryParams))
+    {
+        return false;
+    }
+
+    AOmegaCitadelStation* Station = Cast<AOmegaCitadelStation>(Hit.GetActor());
+    return Station && Station->Interact(this);
 }
 
 void AProjectOmegaCharacter::TouchSquadOrder(uint8 OrderValue)

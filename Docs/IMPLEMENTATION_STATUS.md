@@ -133,3 +133,12 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - The `Interact` entry point validates the interacting actor, persists the stable station ID through the progression save API, and broadcasts an activation event only after the save succeeds.
 - The actor is an integration foundation. The Citadel map, station meshes, localized widgets, mobile interaction trace/button wiring, and station-specific screens are not yet present or verified.
 - Unreal 5.6 compilation, station placement, save/relaunch, localization, and Android touch QA remain pending.
+
+
+## Mobile Citadel interaction trace — source added, validation pending
+
+- Added a query-only sphere collision volume to `AOmegaCitadelStation`, blocking only the Visibility trace channel.
+- Added `AProjectOmegaCharacter::TouchInteract()`, which traces from the active player view, ignores the player, and activates only a hit Citadel station.
+- Bound the optional input action name `Interact` and exposed the function for a mobile UMG button.
+- Station interaction radius is configurable and applied during actor construction.
+- The mobile HUD button, actual Citadel level/station placement, Blueprint widget bindings, Unreal compile, and physical Android testing remain pending.

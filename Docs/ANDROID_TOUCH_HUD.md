@@ -4,7 +4,7 @@ The repository contains a native `UOmegaMobileHUDWidget` created by `AOmegaMobil
 
 ## Runtime controls
 
-- Fire, Reload, Jump, Crouch, Camera perspective.
+- Fire, Reload, Jump, Crouch, Camera perspective, and hold-to-aim camera zoom (65° default FOV, reset to 90° on release).
 - Squad Follow, Hold, and Regroup.
 - Survival labels: current wave and remaining enemies.
 - Player health text and health bar.
@@ -22,5 +22,5 @@ The repository contains a native `UOmegaMobileHUDWidget` created by `AOmegaMobil
 
 - Final WISAL-style visual polish, custom button icons, and responsive safe-area layout.
 - A dedicated right-side look gesture pad if the stock virtual joystick is replaced.
-- Aim/ADS and interaction controls.
+- Weapon-specific ADS animations, reticle/zeroing, and interaction controls remain unimplemented; the current Aim button is camera-FOV zoom only.
 - Full device testing and performance tuning.

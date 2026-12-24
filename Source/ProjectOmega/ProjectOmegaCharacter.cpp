@@ -131,6 +131,14 @@ void AProjectOmegaCharacter::TouchStopFire()
     if (CombatComponent) CombatComponent->StopFiring();
 }
 
+void AProjectOmegaCharacter::TouchAim(bool bAiming)
+{
+    bTouchAiming = bAiming;
+    const float TargetFOV = bTouchAiming ? FMath::Clamp(AimFieldOfView, 40.0f, 85.0f) : 90.0f;
+    if (ThirdPersonCamera) ThirdPersonCamera->SetFieldOfView(TargetFOV);
+    if (FirstPersonCamera) FirstPersonCamera->SetFieldOfView(TargetFOV);
+}
+
 void AProjectOmegaCharacter::TouchReload()
 {
     if (CombatComponent) CombatComponent->Reload();
@@ -177,6 +185,15 @@ void AProjectOmegaCharacter::HandleHealthDepleted()
 
 void AProjectOmegaCharacter::ApplyCameraMode()
 {
-    if (ThirdPersonCamera) ThirdPersonCamera->SetActive(!bFirstPerson);
-    if (FirstPersonCamera) FirstPersonCamera->SetActive(bFirstPerson);
+    const float TargetFOV = bTouchAiming ? FMath::Clamp(AimFieldOfView, 40.0f, 85.0f) : 90.0f;
+    if (ThirdPersonCamera)
+    {
+        ThirdPersonCamera->SetFieldOfView(TargetFOV);
+        ThirdPersonCamera->SetActive(!bFirstPerson);
+    }
+    if (FirstPersonCamera)
+    {
+        FirstPersonCamera->SetFieldOfView(TargetFOV);
+        FirstPersonCamera->SetActive(bFirstPerson);
+    }
 }

@@ -36,6 +36,9 @@ public:
     void TouchStopFire();
 
     UFUNCTION(BlueprintCallable, Category = "Mobile Input")
+    void TouchAim(bool bAiming);
+
+    UFUNCTION(BlueprintCallable, Category = "Mobile Input")
     void TouchReload();
 
     UFUNCTION(BlueprintCallable, Category = "Mobile Input")
@@ -86,4 +89,8 @@ protected:
 
 private:
     bool bTouchCrouched = false;
+    bool bTouchAiming = false;
+
+    UPROPERTY(EditAnywhere, Category = "Camera", meta = (ClampMin = "40.0", ClampMax = "85.0"))
+    float AimFieldOfView = 65.0f;
 };

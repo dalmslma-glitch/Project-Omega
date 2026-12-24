@@ -18,6 +18,7 @@
 - Survival HUD data event exposing current wave and living enemy count for a Blueprint/UMG widget to subscribe to.
 - Local survival progress persistence for last wave, best wave, and eliminations.
 - Timed player respawn request flow in Survival GameMode.
+- Blueprint-callable mobile actions for touch movement/look, fire, reload, jump, crouch, camera toggle, and squad orders.
 - Local campaign SaveGame data structure and save/load Blueprint library.
 - Android package identity, ARM64 target, landscape orientation, and initial virtual joystick configuration.
 
@@ -33,11 +34,11 @@
 
 - Unreal Editor project generation and C++ compilation.
 - Android SDK/NDK/JDK toolchain validation and APK/AAB packaging.
-- Complete Android touch HUD: camera-look region, fire, reload, aim, crouch, jump, camera toggle, squad commands, and interaction buttons. The current virtual joystick setting is not a complete touch interface.
+- Finished visual Android touch HUD and PlayerController widget instantiation. The player touch-callable methods and HUD integration instructions now exist, but no final Widget Blueprint asset is committed. Aim/ADS and interaction controls remain absent.
 - Character skeletal meshes, facial assets, animation blueprint, locomotion and weapon animations.
 - Weapon meshes, muzzle/impact effects, audio, recoil, ADS, weapon switching, enemy cover, and complete combat presentation.
 - Authored playable map, configured PlayerStarts, NavMesh, enemy spawn points, and Blueprint setup for enemy/companion classes.
-- Actual UMG Survival HUD asset and visual styling; only the data/event source is present.
+- Actual UMG Survival HUD asset and visual styling; only the data/event source and binding guide are present.
 - Survival pickups, perks, boss waves, score balancing, pause/menu flow, and robust save-resume of the exact in-progress wave.
 - Photo Mode, vehicles, aircraft, campaign locations, mission scripting, cinematics, and recorded Arabic/Turkish/English voice acting.
 - Performance, thermal, memory, battery, compatibility, and real-device tests.

@@ -58,7 +58,8 @@ bool UOmegaSaveGameLibrary::CompleteCampaignMission(UOmegaSaveGame* SaveData, co
     const int64 RewardedPoints = static_cast<int64>(SaveData->CommandPoints) + FMath::Max(0, CommandPointReward);
 
     SaveData->CompletedMissionIds.Add(MissionId);
-    SaveData->CompletedMissions = FMath::Max(0, SaveData->CompletedMissions + 1);
+    const int64 CompletedCount = static_cast<int64>(FMath::Max(0, SaveData->CompletedMissions)) + 1;
+    SaveData->CompletedMissions = static_cast<int32>(FMath::Min<int64>(CompletedCount, MAX_int32));
     SaveData->CommandPoints = static_cast<int32>(FMath::Min<int64>(RewardedPoints, MAX_int32));
 
     if (SaveCampaignProgress(SaveData, UserIndex))

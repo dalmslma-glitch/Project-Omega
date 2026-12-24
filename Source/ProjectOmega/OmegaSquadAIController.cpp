@@ -4,6 +4,9 @@
 #include "GameFramework/Pawn.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "OmegaSquadCharacter.h"
+#include "OmegaEnemyCharacter.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/Controller.h"
 
 AOmegaSquadAIController::AOmegaSquadAIController()
 {
@@ -218,6 +221,7 @@ void AOmegaSquadAIController::SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Le
 void AOmegaSquadAIController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    UpdateSniperSupport(DeltaSeconds);
     // Auto-bind to the player only until gameplay code assigns a squad leader.
     // Explicit squad commands must never be silently overwritten by player auto-detection.
     if (!bLeaderAssignedExplicitly && GetWorld() && GetWorld()->GetFirstPlayerController())
@@ -324,5 +328,91 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
     {
         if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(false);
         StopMovement();
+    }
+}
+
+
+void AOmegaSquadAIController::UpdateSniperSupport(float DeltaSeconds)
+{
+    const AOmegaSquadCharacter* Sniper = Cast<AOmegaSquadCharacter>(GetPawn());
+    if (!IsValid(Sniper) || Sniper->GetSquadRole() != EOmegaSquadRole::Sniper || !GetWorld())
+    {
+        return;
+    }
+
+    SniperScanCooldown = FMath::Max(0.0f, SniperScanCooldown - DeltaSeconds);
+    SniperShotCooldown = FMath::Max(0.0f, SniperShotCooldown - DeltaSeconds);
+    if (SniperScanCooldown > 0.0f || SniperShotCooldown > 0.0f || !IsValid(SquadLeader))
+    {
+        return;
+    }
+    SniperScanCooldown = 0.35f;
+
+    AController* PlayerInstigator = SquadLeader->GetController();
+    if (!IsValid(PlayerInstigator) || !PlayerInstigator->IsPlayerController())
+    {
+        PlayerInstigator = GetWorld()->GetFirstPlayerController();
+    }
+    if (!IsValid(PlayerInstigator) || !PlayerInstigator->IsPlayerController())
+    {
+        return;
+    }
+
+    FVector EyeLocation;
+    FRotator EyeRotation;
+    GetPawn()->GetActorEyesViewPoint(EyeLocation, EyeRotation);
+    const FVector Forward = EyeRotation.Vector().GetSafeNormal();
+    const float MinForwardDot = FMath::Cos(FMath::DegreesToRadians(SniperHalfAngleDegrees));
+
+    AOmegaEnemyCharacter* BestTarget = nullptr;
+    float BestDistanceSquared = FMath::Square(SniperEngagementRange);
+    for (TActorIterator<AOmegaEnemyCharacter> It(GetWorld()); It; ++It)
+    {
+        AOmegaEnemyCharacter* Candidate = *It;
+        if (!IsValid(Candidate) || Candidate->IsEliminated())
+        {
+            continue;
+        }
+
+        const FVector AimPoint = Candidate->GetActorLocation() + FVector(0.0f, 0.0f, 65.0f);
+        const FVector ToTarget = AimPoint - EyeLocation;
+        const float DistanceSquared = ToTarget.SizeSquared();
+        if (DistanceSquared <= KINDA_SMALL_NUMBER || DistanceSquared >= BestDistanceSquared)
+        {
+            continue;
+        }
+        if (FVector::DotProduct(Forward, ToTarget.GetSafeNormal()) < MinForwardDot)
+        {
+            continue;
+        }
+
+        FHitResult Hit;
+        FCollisionQueryParams Params(SCENE_QUERY_STAT(OmegaSniperSupport), true, GetPawn());
+        Params.AddIgnoredActor(SquadLeader);
+        const bool bVisible = GetWorld()->LineTraceSingleByChannel(
+            Hit, EyeLocation, AimPoint, ECC_Visibility, Params) && Hit.GetActor() == Candidate;
+        if (bVisible)
+        {
+            BestTarget = Candidate;
+            BestDistanceSquared = DistanceSquared;
+        }
+    }
+
+    if (!IsValid(BestTarget))
+    {
+        return;
+    }
+
+    const FVector ShotDirection = (BestTarget->GetActorLocation() - EyeLocation).GetSafeNormal();
+    FHitResult Hit;
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(OmegaSniperShot), true, GetPawn());
+    Params.AddIgnoredActor(SquadLeader);
+    const FVector AimPoint = BestTarget->GetActorLocation() + FVector(0.0f, 0.0f, 65.0f);
+    if (GetWorld()->LineTraceSingleByChannel(Hit, EyeLocation, AimPoint, ECC_Visibility, Params)
+        && Hit.GetActor() == BestTarget)
+    {
+        UGameplayStatics::ApplyPointDamage(
+            BestTarget, SniperDamage, ShotDirection, Hit, PlayerInstigator, GetPawn(), nullptr);
+        SniperShotCooldown = SniperShotInterval;
     }
 }

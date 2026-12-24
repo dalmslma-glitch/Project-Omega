@@ -27,6 +27,8 @@ class PROJECTOMEGA_API AOmegaCitadelStation : public AActor
 public:
     AOmegaCitadelStation();
 
+    virtual void OnConstruction(const FTransform& Transform) override;
+
     /** Call from a mobile interaction button or a Blueprint interaction trace. */
     UFUNCTION(BlueprintCallable, Category = "Omega|Citadel")
     bool Interact(AActor* InteractingActor, int32 UserIndex = 0);

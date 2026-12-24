@@ -52,6 +52,7 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
     void MoveForward(float Value);
@@ -93,4 +94,10 @@ private:
 
     UPROPERTY(EditAnywhere, Category = "Camera", meta = (ClampMin = "40.0", ClampMax = "85.0"))
     float AimFieldOfView = 65.0f;
+
+    UPROPERTY(EditAnywhere, Category = "Camera", meta = (ClampMin = "60.0", ClampMax = "110.0"))
+    float BaseFieldOfView = 90.0f;
+
+    UPROPERTY(EditAnywhere, Category = "Camera", meta = (ClampMin = "1.0", ClampMax = "30.0"))
+    float AimTransitionSpeed = 12.0f;
 };

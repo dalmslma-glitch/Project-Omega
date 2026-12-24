@@ -5,7 +5,7 @@
 #include "Perception/AISenseConfig_Sight.h"
 #include "Perception/AISense.h"
 #include "GameFramework/Pawn.h"
-#include "GameFramework/Character.h"
+#include "GameFramework/Character.h"\n#include "Kismet/GameplayStatics.h"
 
 AOmegaEnemyAIController::AOmegaEnemyAIController()
 {
@@ -100,7 +100,7 @@ void AOmegaEnemyAIController::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if (!GetPawn()) return;
 
-    RepathTimer -= DeltaSeconds;
+    RepathTimer -= DeltaSeconds;\n    AttackCooldown = FMath::Max(0.0f, AttackCooldown - DeltaSeconds);
     if (CurrentState == EOmegaEnemyAIState::Engage && IsValid(CurrentTarget))
     {
         LastKnownLocation = CurrentTarget->GetActorLocation();

@@ -4,6 +4,17 @@
 #include "OmegaSaveGame.h"
 #include "Kismet/GameplayStatics.h"
 
+void UOmegaDialogueSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+    Super::Initialize(Collection);
+
+    // The editor import script creates this bank after importing the committed WAV sources.
+    // Keep the subsystem safe when the asset has not been created yet.
+    static const TCHAR* DefaultDialogueBankPath =
+        TEXT("/Game/Dialogue/DA_OperationZero_DialogueBank.DA_OperationZero_DialogueBank");
+    DialogueBank = LoadObject<UOmegaDialogueBank>(nullptr, DefaultDialogueBankPath);
+}
+
 void UOmegaDialogueSubsystem::SetDialogueBank(UOmegaDialogueBank* NewDialogueBank)
 {
     DialogueBank = NewDialogueBank;

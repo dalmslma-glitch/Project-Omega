@@ -42,7 +42,7 @@ jobs:
           print("Unreal Android launcher resources verified.")
           PY
       - name: Sync Unreal resources into the project
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         run: |
           mkdir -p Build/Android/res
           cp -R Build/Android/UnrealBuildAndroid/res/. Build/Android/res/

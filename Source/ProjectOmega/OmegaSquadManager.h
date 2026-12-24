@@ -31,6 +31,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager")
     void SetOrderForSquad(EOmegaSquadOrder NewOrder);
 
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Formation")
+    void SetFormationSpacingForSquad(float LateralSpacing, float DepthSpacing, float LineSpacing);
+
     UFUNCTION(BlueprintPure, Category="Omega|Squad Manager")
     int32 GetRegisteredSoldierCount() const;
 
@@ -51,6 +54,15 @@ protected:
 
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Squad Manager")
     EOmegaSquadOrder InitialOrder = EOmegaSquadOrder::Follow;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Squad Manager|Formation", meta=(ClampMin="50.0"))
+    float SquadLateralSpacing = 190.0f;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Squad Manager|Formation", meta=(ClampMin="100.0"))
+    float SquadDepthSpacing = 230.0f;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Squad Manager|Formation", meta=(ClampMin="50.0"))
+    float SquadLineSpacing = 210.0f;
 
 private:
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Squad Manager", meta=(AllowPrivateAccess="true"))

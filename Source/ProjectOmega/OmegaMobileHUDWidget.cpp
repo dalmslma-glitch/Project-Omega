@@ -10,6 +10,8 @@
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
 #include "Engine/World.h"
+#include "Input/Events.h"
+#include "Input/Reply.h"
 
 void UOmegaMobileHUDWidget::NativeConstruct()
 {
@@ -98,6 +100,54 @@ void UOmegaMobileHUDWidget::NativeDestruct()
     BoundHealthComponent.Reset();
     BoundCombatComponent.Reset();
     Super::NativeDestruct();
+}
+
+
+FReply UOmegaMobileHUDWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+{
+    const FVector2D LocalPosition = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+    const FVector2D LocalSize = InGeometry.GetLocalSize();
+
+    // Reserve the left side for movement and let child action buttons handle
+    // their own touches. A drag on the open right-side area controls the camera.
+    if (LookTouchPointerIndex == INDEX_NONE && LocalPosition.X >= LocalSize.X * 0.42f)
+    {
+        LookTouchPointerIndex = InGestureEvent.GetPointerIndex();
+        LastLookTouchPosition = InGestureEvent.GetScreenSpacePosition();
+        return FReply::Handled();
+    }
+
+    return Super::NativeOnTouchStarted(InGeometry, InGestureEvent);
+}
+
+FReply UOmegaMobileHUDWidget::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+{
+    if (LookTouchPointerIndex != INDEX_NONE && InGestureEvent.GetPointerIndex() == LookTouchPointerIndex)
+    {
+        const FVector2D CurrentPosition = InGestureEvent.GetScreenSpacePosition();
+        const FVector2D Delta = CurrentPosition - LastLookTouchPosition;
+        LastLookTouchPosition = CurrentPosition;
+
+        if (AProjectOmegaCharacter* Player = GetOmegaCharacter())
+        {
+            Player->TouchLook(Delta.X * TouchLookSensitivity, -Delta.Y * TouchLookSensitivity);
+        }
+        return FReply::Handled();
+    }
+
+    return Super::NativeOnTouchMoved(InGeometry, InGestureEvent);
+}
+
+FReply UOmegaMobileHUDWidget::NativeOnTouchEnded(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+{
+    if (LookTouchPointerIndex != INDEX_NONE && InGestureEvent.GetPointerIndex() == LookTouchPointerIndex)
+    {
+        LookTouchPointerIndex = INDEX_NONE;
+        LastLookTouchPosition = FVector2D::ZeroVector;
+        return FReply::Handled();
+    }
+
+    return Super::NativeOnTouchEnded(InGeometry, InGestureEvent);
 }
 
 void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)

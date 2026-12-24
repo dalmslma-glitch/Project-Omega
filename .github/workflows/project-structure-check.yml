@@ -199,6 +199,13 @@ jobs:
 
           for feature in ("SaveSurvivalProgress", "RespawnPlayer", "OnSurvivalStateChanged"):
               assert feature in survival_source, f"Missing survival feature: {feature}"
+          survival_header = (root / "Source/ProjectOmega/OmegaSurvivalGameMode.h").read_text(encoding="utf-8")
+          for feature in ("GetSurvivalEliminations", "OnSurvivalEliminationsChanged"):
+              assert feature in survival_header, f"Missing survival stats API: {feature}"
+          for feature in ("OnSurvivalEliminationsChanged.Broadcast", "SurvivalEliminations"):
+              assert feature in survival_source, f"Missing persistent elimination update: {feature}"
+          for feature in ("EliminationsText", "HandleSurvivalEliminationsChanged", "ELIMINATIONS %d", "GetSurvivalEliminations"):
+              assert feature in hud_source, f"Missing survival eliminations HUD: {feature}"
 
           build_rules = (root / "Source/ProjectOmega/ProjectOmega.Build.cs").read_text(encoding="utf-8")
           assert '"NavigationSystem"' in build_rules, "NavigationSystem module dependency missing for fallback spawns"

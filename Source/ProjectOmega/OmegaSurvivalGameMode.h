@@ -9,6 +9,7 @@ class AController;
 class AProjectOmegaCharacter;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOmegaSurvivalStateChanged, int32, CurrentWave, int32, AliveEnemies);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOmegaSurvivalEliminationsChanged, int32, TotalEliminations);
 
 UCLASS()
 class PROJECTOMEGA_API AOmegaSurvivalGameMode : public AGameModeBase
@@ -26,6 +27,12 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Survival")
     int32 GetBestWave() const { return BestWave; }
+
+    UFUNCTION(BlueprintPure, Category="Survival")
+    int32 GetSurvivalEliminations() const { return SurvivalEliminations; }
+
+    UPROPERTY(BlueprintAssignable, Category="Survival|HUD")
+    FOmegaSurvivalEliminationsChanged OnSurvivalEliminationsChanged;
 
     UPROPERTY(BlueprintAssignable, Category="Survival|HUD")
     FOmegaSurvivalStateChanged OnSurvivalStateChanged;

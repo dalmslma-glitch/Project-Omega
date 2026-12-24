@@ -24,11 +24,14 @@ The profile validation helpers report locomotion, crouch, prone, and sniper clip
 
 In the AnimBP Event Graph, read the owning `AOmegaSquadCharacter` and update variables from these accessors/properties:
 
-- `GetSquadPlanarSpeed()` drives the locomotion blend space.
-- `IsSquadRunMode()` selects walk/run intent; use planar speed for blend interpolation.
-- `IsSquadCrouchMode()` selects the crouch locomotion branch.
-- `IsSquadProneMode()` selects the prone idle/crawl branch; blend by planar speed.
-- `bSquadSniperAiming`, `bSquadSniperFiring`, and `bSquadSniperReloading` select sniper action states.
+The native `UOmegaCharacterAnimInstance` now publishes per-frame AnimBP data for squad characters:
+- `GroundSpeed`, `Direction`, `bIsMoving`, `bIsInAir`, and `bIsAccelerating` provide locomotion inputs.
+- `bIsSquadCharacter` identifies an `AOmegaSquadCharacter`; `SquadRole` is the underlying `EOmegaSquadRole` byte (Rifleman=0, Medic=1, Sniper=2, Support=3).
+- `bWantsRun`, `bSquadCrouchMode`, and `bSquadProneMode` expose movement intent and tactical stance.
+- `bSquadSniperAiming`, `bSquadSniperFiring`, and `bSquadSniperReloading` expose sniper action flags.
+- For non-squad characters, squad-only values reset to safe defaults each update. Generic `bIsCrouched` remains available for ordinary Unreal character crouch.
+
+Use these AnimInstance variables directly in the AnimBP Event Graph; avoid duplicating owner-cast logic in every state machine. `GroundSpeed` drives locomotion BlendSpaces, `Direction` drives strafing where supported, and `bIsMoving` selects idle versus movement.
 - Use transition priority **Reload > Fire > Aim > Locomotion**; return to Aim only while the aiming flag remains true.
 - Use a short upper-body slot or layered blend for sniper actions so lower-body locomotion can continue when appropriate. Keep reload montage completion and gameplay ammo timing synchronized; the authoritative ammo refill remains in the AI controller.
 

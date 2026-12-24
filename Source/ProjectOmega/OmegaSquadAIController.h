@@ -11,6 +11,8 @@ enum class EOmegaSquadOrder : uint8
     Regroup UMETA(DisplayName="Regroup")
 };
 
+class AOmegaCoverAnchor;
+
 UCLASS()
 class PROJECTOMEGA_API AOmegaSquadAIController : public AAIController
 {
@@ -33,6 +35,12 @@ public:
     UFUNCTION(BlueprintCallable, Category="Squad|Stance")
     bool SetSquadCrouched(bool bShouldCrouch);
 
+    UFUNCTION(BlueprintCallable, Category="Squad|Cover")
+    bool MoveToNearestCover(float SearchRadius = 1800.0f);
+
+    UFUNCTION(BlueprintCallable, Category="Squad|Cover")
+    void LeaveCover();
+
     UFUNCTION(BlueprintPure, Category="Squad")
     EOmegaSquadOrder GetSquadOrder() const { return CurrentOrder; }
 
@@ -41,6 +49,7 @@ public:
 
 protected:
     virtual void OnPossess(APawn* InPawn) override;
+    virtual void OnUnPossess() override;
     virtual void Tick(float DeltaSeconds) override;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad", meta=(ClampMin="100.0"))
@@ -58,6 +67,11 @@ protected:
 private:
     UPROPERTY()
     TObjectPtr<APawn> SquadLeader;
+
+    UPROPERTY()
+    TObjectPtr<AOmegaCoverAnchor> CurrentCoverAnchor;
+
+    bool bEnteredCover = false;
 
     EOmegaSquadOrder CurrentOrder = EOmegaSquadOrder::Follow;
     bool bLeaderAssignedExplicitly = false;

@@ -130,7 +130,7 @@ bool AOmegaArcadeVehiclePawn::ExitVehicle()
     bool bPlaced = false;
     for (const FVector& Candidate : ExitCandidates)
     {
-        if (Character->TeleportTo(Candidate, GetActorRotation(), false, true))
+        if (Character->TeleportTo(Candidate, GetActorRotation(), false, false))
         {
             bPlaced = true;
             break;

@@ -142,3 +142,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Bound the optional input action name `Interact` and exposed the function for a mobile UMG button.
 - Station interaction radius is configurable and applied during actor construction.
 - The mobile HUD button, actual Citadel level/station placement, Blueprint widget bindings, Unreal compile, and physical Android testing remain pending.
+
+
+## War Room mission board progression — source added, validation pending
+
+- Added `UOmegaMissionCatalog` and mission definitions with stable IDs, localized briefing fields, soft map references, prerequisites, and unlock rewards.
+- Added Blueprint APIs to return board entries with saved unlock/completion states and to complete an available mission while applying its authored unlock rewards in one save operation.
+- Advanced the SaveGame schema to version 5 and added persistent completed mission IDs.
+- The Data Asset still needs to be authored in Unreal Editor; the War Room widget, mission launch/map travel, content maps, Unreal compile, old-save migration tests, and Android testing remain pending.

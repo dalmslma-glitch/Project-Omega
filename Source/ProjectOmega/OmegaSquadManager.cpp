@@ -189,6 +189,25 @@ void AOmegaSquadManager::SetOrderForSquad(EOmegaSquadOrder NewOrder)
     }
 }
 
+int32 AOmegaSquadManager::MoveSquadToNearestCover(float SearchRadius)
+{
+    int32 CommandedSoldiers = 0;
+    for (int32 Index = RegisteredControllers.Num() - 1; Index >= 0; --Index)
+    {
+        AOmegaSquadAIController* Controller = RegisteredControllers[Index];
+        if (!IsValid(Controller))
+        {
+            RegisteredControllers.RemoveAt(Index);
+            continue;
+        }
+        if (Controller->MoveToNearestCover(SearchRadius))
+        {
+            ++CommandedSoldiers;
+        }
+    }
+    return CommandedSoldiers;
+}
+
 int32 AOmegaSquadManager::GetRegisteredSoldierCount() const
 {
     int32 Count = 0;

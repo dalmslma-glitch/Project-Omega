@@ -47,6 +47,7 @@ jobs:
               "Source/ProjectOmega/OmegaSquadAIController.h",
               "Source/ProjectOmega/OmegaGraphicsSettings.cpp",
               "Source/ProjectOmega/OmegaSaveGameLibrary.cpp",
+              "Docs/ANDROID_TOUCH_HUD.md",
               "Config/DefaultEngine.ini",
               "Config/DefaultInput.ini",
               "Docs/IMPLEMENTATION_STATUS.md",
@@ -61,6 +62,14 @@ jobs:
           for action in ('ActionName="Fire"', 'ActionName="Reload"', 'ActionName="ToggleCamera"', 'ActionName="SquadFollow"', 'ActionName="SquadHold"', 'ActionName="SquadRegroup"'):
               assert action in input_config, f"Missing input mapping: {action}"
 
-          print("Project descriptor, core source files, Android identity, and input mappings are present.")
+          player_source = (root / "Source/ProjectOmega/ProjectOmegaCharacter.cpp").read_text(encoding="utf-8")
+          for method in ("TouchMove", "TouchLook", "TouchFire", "TouchReload", "TouchJump", "TouchCrouch", "TouchSquadOrder"):
+              assert method in player_source, f"Missing mobile touch action: {method}"
+
+          survival_source = (root / "Source/ProjectOmega/OmegaSurvivalGameMode.cpp").read_text(encoding="utf-8")
+          for feature in ("SaveSurvivalProgress", "RespawnPlayer", "OnSurvivalStateChanged"):
+              assert feature in survival_source, f"Missing survival feature: {feature}"
+
+          print("Project descriptor, gameplay source, mobile touch hooks, survival persistence, Android identity, and input mappings are present.")
           print("Note: this structural check does not compile Unreal C++ or package an Android APK.")
           PY

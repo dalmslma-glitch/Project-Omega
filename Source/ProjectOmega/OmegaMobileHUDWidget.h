@@ -21,7 +21,8 @@ private:
     AProjectOmegaCharacter* GetOmegaCharacter() const;
     void TryBindPlayerHealth();
     void TryBindPlayerCombat();
-    UFUNCTION() void HandleSurvivalStateChanged(int32 CurrentWave, int32 AliveEnemies);\n    UFUNCTION() void HandleSurvivalEliminationsChanged(int32 TotalEliminations);
+    UFUNCTION() void HandleSurvivalStateChanged(int32 CurrentWave, int32 AliveEnemies);
+    UFUNCTION() void HandleSurvivalEliminationsChanged(int32 TotalEliminations);
     UFUNCTION() void HandleHealthChanged(float CurrentHealth, float MaxHealth);
     UFUNCTION() void HandleAmmoChanged(int32 MagazineAmmo, int32 ReserveAmmo, bool bReloading);
     UFUNCTION() void PressFire();
@@ -33,7 +34,8 @@ private:
     UFUNCTION() void PressHold();
     UFUNCTION() void PressRegroup();
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;
-    UPROPERTY() TObjectPtr<UTextBlock> EnemyText;\n    UPROPERTY() TObjectPtr<UTextBlock> EliminationsText;
+    UPROPERTY() TObjectPtr<UTextBlock> EnemyText;
+    UPROPERTY() TObjectPtr<UTextBlock> EliminationsText;
     UPROPERTY() TObjectPtr<UTextBlock> HealthText;
     UPROPERTY() TObjectPtr<UTextBlock> CriticalHealthText;
     UPROPERTY() TObjectPtr<UTextBlock> AmmoText;

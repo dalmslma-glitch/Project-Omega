@@ -16,6 +16,8 @@ class PROJECTOMEGA_API UOmegaDialogueSubsystem : public UGameInstanceSubsystem
     GENERATED_BODY()
 
 public:
+    virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+
     UFUNCTION(BlueprintCallable, Category="Omega|Dubbing")
     void SetDialogueBank(UOmegaDialogueBank* NewDialogueBank);
 

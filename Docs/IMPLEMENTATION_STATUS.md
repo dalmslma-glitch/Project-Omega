@@ -69,3 +69,12 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 6. Add final character/weapon assets, animation, audio, Photo Mode, and authored campaign content.
 
 **Release truth gate:** no feature is declared complete until it compiles, packages, runs on a named Android device, and has test evidence. This repository contains source implementation work, not a finished or verified playable game.
+
+
+## Latest dubbing direction pass — 2026-12-24
+
+- Locked the Commander character direction as **OMEGA Elite Anime Commander**: a distinct fictional male voice, smooth and warm low-mid register, clear resonance, confident cinematic delivery, and no excessive rasp or gravel.
+- Added scene-by-scene performance intensity guidance and a restrained audio post-production target (cleanup EQ, transparent compression, subtle reverb/radio treatment, and loudness matching).
+- Updated the Operation Zero script's Commander performance direction and the trilingual dubbing guide.
+- The existing Operation Zero manifest still tracks 35 dialogue IDs × 3 languages = 105 planned voice assets. All are still marked NOT_RECORDED / NOT_IMPORTED / PENDING.
+- **No generated or recorded voice files were created in this pass.** The repository currently has no finished actor recordings or imported Sound Wave assets; the audio direction is now documented, not yet audible in-game.

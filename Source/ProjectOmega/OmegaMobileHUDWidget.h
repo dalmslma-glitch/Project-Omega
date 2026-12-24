@@ -35,6 +35,7 @@ private:
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;
     UPROPERTY() TObjectPtr<UTextBlock> EnemyText;
     UPROPERTY() TObjectPtr<UTextBlock> HealthText;
+    UPROPERTY() TObjectPtr<UTextBlock> CriticalHealthText;
     UPROPERTY() TObjectPtr<UTextBlock> AmmoText;
     UPROPERTY() TObjectPtr<UProgressBar> HealthBar;
     TWeakObjectPtr<UOmegaHealthComponent> BoundHealthComponent;

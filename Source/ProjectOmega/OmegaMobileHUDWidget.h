@@ -36,6 +36,7 @@ private:
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;
     UPROPERTY() TObjectPtr<UTextBlock> EnemyText;
     UPROPERTY() TObjectPtr<UTextBlock> EliminationsText;
+    UPROPERTY() TObjectPtr<UTextBlock> BestWaveText;
     UPROPERTY() TObjectPtr<UTextBlock> HealthText;
     UPROPERTY() TObjectPtr<UTextBlock> CriticalHealthText;
     UPROPERTY() TObjectPtr<UTextBlock> AmmoText;

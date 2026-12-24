@@ -1,4 +1,4 @@
-#include "OmegaCombatComponent.h"
+#include "OmegaCombatComponent.h"\n#include "OmegaHealthComponent.h"
 
 #include "Camera/CameraComponent.h"
 #include "GameFramework/Actor.h"
@@ -22,7 +22,7 @@ void UOmegaCombatComponent::BeginPlay()
 void UOmegaCombatComponent::Fire()
 {
     APawn* OwnerPawn = Cast<APawn>(GetOwner());
-    if (!OwnerPawn || !OwnerPawn->IsPlayerControlled() || bIsReloading || AmmoInMagazine <= 0)
+    const UOmegaHealthComponent* Health = GetOwner() ? GetOwner()->FindComponentByClass<UOmegaHealthComponent>() : nullptr;\n    if (!OwnerPawn || !OwnerPawn->IsPlayerControlled() || (Health && Health->IsDead()) || bIsReloading || AmmoInMagazine <= 0)
     {
         if (AmmoInMagazine <= 0 && !bIsReloading) Reload();
         return;

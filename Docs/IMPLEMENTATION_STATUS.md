@@ -150,3 +150,12 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added Blueprint APIs to return board entries with saved unlock/completion states and to complete an available mission while applying its authored unlock rewards in one save operation.
 - Advanced the SaveGame schema to version 5 and added persistent completed mission IDs.
 - The Data Asset still needs to be authored in Unreal Editor; the War Room widget, mission launch/map travel, content maps, Unreal compile, old-save migration tests, and Android testing remain pending.
+
+
+## Garage selection and unlock progression — source added, validation pending
+
+- Vehicle catalog entries now support `bUnlockedByDefault` for starter vehicles.
+- Added a garage view model API returning each authored vehicle with unlock, selected, visual-asset, and playable-Pawn-class readiness flags.
+- Added `SelectVehicle`, which rejects unknown or locked vehicles and persists the selected vehicle ID.
+- SaveGame schema advances to version 6 with persistent `SelectedVehicleId`.
+- This is garage data/progression only: no garage UI, vehicle Pawn implementation, driving physics, seat system, or vehicle assets are created by this change. Unreal compile, save migration, and Android QA remain pending.

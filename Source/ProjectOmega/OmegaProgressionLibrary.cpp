@@ -8,13 +8,17 @@ namespace
     bool CommitProgress(UOmegaSaveGame* SaveData, int32 UserIndex)
     {
         if (!SaveData) return false;
-        SaveData->SaveSchemaVersion = 5;
+        SaveData->SaveSchemaVersion = 6;
         return UOmegaSaveGameLibrary::SaveCampaignProgress(SaveData, UserIndex);
     }
     void SetNameInArray(TArray<FName>& Values, FName Value, bool bEnabled)
     {
         if (Value.IsNone()) return;
         if (bEnabled) Values.AddUnique(Value); else Values.Remove(Value);
+    }
+    bool IsVehicleUnlocked(const FOmegaVehicleDefinition& Vehicle, const UOmegaSaveGame& SaveData)
+    {
+        return Vehicle.bUnlockedByDefault || SaveData.UnlockedVehicleIds.Contains(Vehicle.VehicleId);
     }
     bool IsMissionUnlocked(const FOmegaMissionDefinition& Mission, const UOmegaSaveGame& SaveData)
     {
@@ -34,7 +38,9 @@ bool UOmegaProgressionLibrary::SetVehicleUnlocked(FName Id, bool bUnlocked, int3
 {
     if (Id.IsNone()) return false;
     UOmegaSaveGame* S=LoadProgress(UserIndex); if (!S) return false;
-    SetNameInArray(S->UnlockedVehicleIds,Id,bUnlocked); return CommitProgress(S,UserIndex);
+    SetNameInArray(S->UnlockedVehicleIds,Id,bUnlocked);
+    if (!bUnlocked && S->SelectedVehicleId == Id) S->SelectedVehicleId = NAME_None;
+    return CommitProgress(S,UserIndex);
 }
 bool UOmegaProgressionLibrary::SetMissionChoice(FName Id, int32 Choice, int32 UserIndex)
 {
@@ -67,6 +73,46 @@ bool UOmegaProgressionLibrary::SetPhotoModeUnlocked(bool bUnlocked, int32 UserIn
     UOmegaSaveGame* S=LoadProgress(UserIndex); if (!S) return false;
     S->bPhotoModeUnlocked=bUnlocked; return CommitProgress(S,UserIndex);
 }
+
+TArray<FOmegaGarageEntry> UOmegaProgressionLibrary::GetGarageEntries(UOmegaVehicleCatalog* Catalog, int32 UserIndex)
+{
+    TArray<FOmegaGarageEntry> Entries;
+    if (!Catalog) return Entries;
+
+    UOmegaSaveGame* SaveData = LoadProgress(UserIndex);
+    if (!SaveData) return Entries;
+
+    Entries.Reserve(Catalog->Vehicles.Num());
+    for (const FOmegaVehicleDefinition& Vehicle : Catalog->Vehicles)
+    {
+        if (Vehicle.VehicleId.IsNone()) continue;
+
+        FOmegaGarageEntry Entry;
+        Entry.Vehicle = Vehicle;
+        Entry.bIsUnlocked = IsVehicleUnlocked(Vehicle, *SaveData);
+        Entry.bIsSelected = SaveData->SelectedVehicleId == Vehicle.VehicleId;
+        Entry.bHasVehicleVisual = !Vehicle.VehicleMesh.IsNull() || !Vehicle.VehicleRigMesh.IsNull();
+        Entry.bHasPlayablePawnClass = !Vehicle.VehiclePawnClass.IsNull();
+        Entries.Add(MoveTemp(Entry));
+    }
+    return Entries;
+}
+
+bool UOmegaProgressionLibrary::SelectVehicle(FName VehicleId, UOmegaVehicleCatalog* Catalog, int32 UserIndex)
+{
+    if (VehicleId.IsNone() || !Catalog) return false;
+
+    const FOmegaVehicleDefinition* Vehicle = Catalog->Vehicles.FindByPredicate(
+        [VehicleId](const FOmegaVehicleDefinition& Candidate) { return Candidate.VehicleId == VehicleId; });
+    if (!Vehicle) return false;
+
+    UOmegaSaveGame* SaveData = LoadProgress(UserIndex);
+    if (!SaveData || !IsVehicleUnlocked(*Vehicle, *SaveData)) return false;
+
+    SaveData->SelectedVehicleId = VehicleId;
+    return CommitProgress(SaveData, UserIndex);
+}
+
 TArray<FOmegaMissionBoardEntry> UOmegaProgressionLibrary::GetMissionBoardEntries(UOmegaMissionCatalog* Catalog, int32 UserIndex)
 {
     TArray<FOmegaMissionBoardEntry> Out;

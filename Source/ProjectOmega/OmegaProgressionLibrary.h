@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "OmegaMissionCatalog.h"
+#include "OmegaContentCatalogs.h"
 #include "OmegaProgressionLibrary.generated.h"
 
 UCLASS()
@@ -13,6 +14,10 @@ public:
     static bool SetMissionUnlocked(FName MissionId, bool bUnlocked, int32 UserIndex = 0);
     UFUNCTION(BlueprintCallable, Category = "Omega|Progression")
     static bool SetVehicleUnlocked(FName VehicleId, bool bUnlocked, int32 UserIndex = 0);
+    UFUNCTION(BlueprintCallable, Category = "Omega|Garage")
+    static TArray<FOmegaGarageEntry> GetGarageEntries(UOmegaVehicleCatalog* Catalog, int32 UserIndex = 0);
+    UFUNCTION(BlueprintCallable, Category = "Omega|Garage")
+    static bool SelectVehicle(FName VehicleId, UOmegaVehicleCatalog* Catalog, int32 UserIndex = 0);
     UFUNCTION(BlueprintCallable, Category = "Omega|Progression")
     static bool SetMissionChoice(FName MissionId, int32 ChoiceValue, int32 UserIndex = 0);
     UFUNCTION(BlueprintCallable, Category = "Omega|Customization")

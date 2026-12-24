@@ -16,10 +16,10 @@ enum class EOmegaCitadelStationType : uint8
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOmegaCitadelStationActivated, AActor*, InteractingActor, EOmegaCitadelStationType, StationType);
 
-UCLASS(Blueprintable)
 class USceneComponent;
 class USphereComponent;
 
+UCLASS(Blueprintable)
 class PROJECTOMEGA_API AOmegaCitadelStation : public AActor
 {
     GENERATED_BODY()

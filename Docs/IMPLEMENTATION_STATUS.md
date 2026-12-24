@@ -86,3 +86,10 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added `Docs/VOICE_PRODUCTION_TRACKER.csv` with 105 explicit language-specific assets (35 dialogue IDs × Arabic/Turkish/English), each with its own voice direction and recording/import/QA state.
 - Added `Content/Audio/Voice/README.md` as the destination and naming/format specification for approved recordings.
 - These changes start and organize the production workflow. **They do not create audio recordings**: no actor takes or audio-generation service are available in this workspace, so every asset remains awaiting a real recording and must not be represented as dubbed or imported.
+
+
+## Android display orientation — 2026-12-24
+
+- Verified `Config/DefaultEngine.ini` already sets Android `Orientation=Landscape`.
+- Project direction is landscape-first: gameplay, HUD, menus, survival, and Photo Mode should all be designed for horizontal display; cinematic framing target is 16:9 with safe-area adaptation for wider/taller phone ratios.
+- This is a verified project configuration setting, not yet a device-tested orientation pass. Confirm rotation lock, cutout/safe areas, and touch layout on physical Android devices during QA.

@@ -53,7 +53,7 @@ bool AOmegaSquadCharacter::ApplyDefaultSquadAnimationProfile()
 
 void AOmegaSquadCharacter::SetSquadRunMode(bool bShouldRun)
 {
-    bSquadRunMode = bShouldRun;
+    bSquadRunMode = bShouldRun && !bSquadCrouchMode;
     if (UCharacterMovementComponent* Movement = GetCharacterMovement())
     {
         Movement->MaxWalkSpeed = bSquadCrouchMode ? SquadCrouchSpeed : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed);

@@ -72,13 +72,24 @@ void AOmegaSquadCharacter::SetSquadRole(EOmegaSquadRole NewRole)
     default: SquadRole = TEXT("Rifleman"); break;
     }
 
-    const float RoleSpeedScale = NewRole == EOmegaSquadRole::Sniper ? 0.90f
-        : NewRole == EOmegaSquadRole::Support ? 0.95f : 1.0f;
+    const float RoleSpeedScale = GetRoleMoveSpeedScale();
     if (UCharacterMovementComponent* Movement = GetCharacterMovement())
     {
         const float BaseSpeed = bSquadCrouchMode ? SquadCrouchSpeed
             : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed);
         Movement->MaxWalkSpeed = BaseSpeed * RoleSpeedScale;
+    }
+}
+
+float AOmegaSquadCharacter::GetRoleMoveSpeedScale() const
+{
+    switch (SquadRoleType)
+    {
+    case EOmegaSquadRole::Sniper: return 0.90f;
+    case EOmegaSquadRole::Support: return 0.95f;
+    case EOmegaSquadRole::Medic:
+    case EOmegaSquadRole::Rifleman:
+    default: return 1.0f;
     }
 }
 
@@ -122,7 +133,7 @@ void AOmegaSquadCharacter::SetSquadRunMode(bool bShouldRun)
     bSquadRunMode = bShouldRun && !bSquadCrouchMode;
     if (UCharacterMovementComponent* Movement = GetCharacterMovement())
     {
-        Movement->MaxWalkSpeed = bSquadCrouchMode ? SquadCrouchSpeed : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed);
+        Movement->MaxWalkSpeed = (bSquadCrouchMode ? SquadCrouchSpeed : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed)) * GetRoleMoveSpeedScale();
     }
 }
 
@@ -143,7 +154,7 @@ bool AOmegaSquadCharacter::SetSquadCrouchMode(bool bShouldCrouch)
     if (bShouldCrouch)
     {
         bSquadRunMode = false;
-        Movement->MaxWalkSpeed = SquadCrouchSpeed;
+        Movement->MaxWalkSpeed = SquadCrouchSpeed * GetRoleMoveSpeedScale();
         Crouch(false);
         bSquadCrouchMode = bIsCrouched;
         return bSquadCrouchMode;

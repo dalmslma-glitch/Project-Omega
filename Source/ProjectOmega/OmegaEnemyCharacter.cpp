@@ -16,7 +16,7 @@ void AOmegaEnemyCharacter::BeginPlay()
 {
     Super::BeginPlay();
     CurrentHealth = MaxHealth;
-    OnTakeAnyDamage.AddDynamic(this, &AOmegaEnemyCharacter::HandleAnyDamage);
+    OnTakeAnyDamage.AddUniqueDynamic(this, &AOmegaEnemyCharacter::HandleAnyDamage);
 }
 
 void AOmegaEnemyCharacter::HandleAnyDamage(AActor*, float Damage, const UDamageType*, AController* InstigatedBy, AActor*)

@@ -28,7 +28,7 @@
 
 - Added Blueprint data definitions and Data Asset containers for the vehicle roster and weapon families in Source/ProjectOmega/OmegaContentCatalogs.h.
 - Added the vehicle, tracked-vehicle, helicopter, fixed-wing aircraft, artillery and weapon production plan in Docs/VEHICLES_WEAPONS_CONTENT_PLAN.md.
-- Added a per-line Arabic/Turkish/English recording manifest for all 35 Operation Zero dialogue IDs in Docs/VOICE_RECORDING_MANIFEST.csv. Every recording is explicitly marked NOT_RECORDED, NOT_IMPORTED and PENDING QA.
+- Added a per-line Arabic/Turkish/English recording manifest for all 36 Operation Zero dialogue IDs in Docs/VOICE_RECORDING_MANIFEST.csv. Every recording is explicitly marked NOT_RECORDED, NOT_IMPORTED and PENDING QA.
 - These catalog definitions are metadata foundations. They do not yet provide drivable vehicle physics, flyable aircraft, playable artillery, weapon meshes, finished weapon switching, or any recorded voice audio.
 
 ## Work added in this pass
@@ -52,7 +52,7 @@
 - Authored playable map, configured PlayerStarts, NavMesh, enemy spawn points, and Blueprint setup for enemy/companion classes.
 - Final art direction, polished button icons, a dedicated right-side look pad, safe-area/phone aspect-ratio tuning, and device validation remain. The current HUD is a native runtime widget with basic text/buttons and Unreal default virtual joysticks.
 - Survival pickups, perks, boss waves, score balancing, pause/menu flow, and robust save-resume of the exact in-progress wave.
-- Photo Mode, vehicles, aircraft, campaign locations, mission scripting, and authored cinematics remain. Full Arabic/Turkish/English voice acting is not complete. Two generated commander WAV takes exist externally in HeyGen (Arabic and Turkish) but are not imported; the other 103 planned takes remain outstanding. The source dubbing integration pipeline is present but no dialogue is yet verified audible in-game.
+- Photo Mode, vehicles, aircraft, campaign locations, mission scripting, and authored cinematics remain. Full Arabic/Turkish/English voice acting is not complete. Two clean commander source WAV takes (Arabic and Turkish) are committed in Content/Audio/Voice but are not imported into Unreal; 106 of 108 language slots remain without approved audio. The source dubbing integration pipeline is present but no dialogue is yet verified audible in-game.
 - Performance, thermal, memory, battery, compatibility, and real-device tests.
 
 ## Important graphics limitation
@@ -76,8 +76,8 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Locked the Commander character direction as **OMEGA Elite Anime Commander**: a distinct fictional male voice, smooth and warm low-mid register, clear resonance, confident cinematic delivery, and no excessive rasp or gravel.
 - Added scene-by-scene performance intensity guidance and a restrained audio post-production target (cleanup EQ, transparent compression, subtle reverb/radio treatment, and loudness matching).
 - Updated the Operation Zero script's Commander performance direction and the trilingual dubbing guide.
-- The Operation Zero tracker still covers 36 dialogue IDs × 3 languages = 108 planned voice assets. Two clean HeyGen commander takes now exist for OPZ_002 (Arabic and Turkish); both are generated but NOT_IMPORTED and NOT_TESTED. The remaining 106 language-specific assets are still awaiting generation/recording.
-- **Voice generation update:** two clean HeyGen WAV files were generated for the opening Commander line: `VO_OPZ_002_AR` (4.688 s; HeyGen item `a5df7baa-0451-49fc-8b8d-463540b48061`) and `VO_OPZ_002_TR` (4.177 s; HeyGen item `a66d326b-de0a-4f99-9491-6b6b4f69134d`). They remain in the HeyGen Library and have not yet been copied into `Content/Audio/Voice`, imported as Unreal SoundWave assets, assigned to a dialogue-bank Data Asset, or tested in-engine. English generation was blocked by the exhausted free speech allowance; no automatic retry was made. The other 103 planned language-specific lines remain ungenerated.
+- The Operation Zero tracker still covers 36 dialogue IDs × 3 languages = 108 planned voice assets. Two clean HeyGen commander WAV source files for OPZ_002 (Arabic and Turkish) are committed in Content/Audio/Voice; both remain NOT_IMPORTED and NOT_TESTED. The remaining 106 language-specific assets are still awaiting generation/recording.
+- **Voice generation update:** two clean HeyGen WAV files were generated for the opening Commander line: `VO_OPZ_002_AR` (4.688 s; HeyGen item `a5df7baa-0451-49fc-8b8d-463540b48061`) and `VO_OPZ_002_TR` (4.177 s; HeyGen item `a66d326b-de0a-4f99-9491-6b6b4f69134d`). They are committed in `Content/Audio/Voice`, but have not yet been imported as Unreal SoundWave assets, assigned to the dialogue-bank Data Asset in the editor, or tested in-engine. English generation was blocked by the exhausted free speech allowance; no automatic retry was made. The other 103 planned language-specific lines remain ungenerated.
 
 
 ## Voice production kickoff package — 2026-12-24
@@ -85,7 +85,7 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added `Docs/VOICE_PRODUCTION_START_PACK.md` with locked Commander voice casting direction, recording specifications, actor direction for the full Operation Zero cast, import steps, mix standards, and QA gates.
 - Added `Docs/VOICE_PRODUCTION_TRACKER.csv` with 108 explicit language-specific assets (36 dialogue IDs × Arabic/Turkish/English), each with its own voice direction and recording/import/QA state.
 - Added `Content/Audio/Voice/README.md` as the destination and naming/format specification for approved recordings.
-- These changes organize the production workflow. Two clean HeyGen-generated Commander takes are now tracked separately above; they remain external to the Unreal content folder and are not imported or QA-passed. Do not mark an asset dubbed or imported until its WAV bytes and Unreal SoundWave asset are present and verified.
+- These changes organize the production workflow. Two clean HeyGen-generated Commander WAV sources are tracked separately above and committed in the Unreal source content folder; they are not yet imported as Unreal assets or QA-passed. Do not mark an asset dubbed or imported until its WAV bytes and Unreal SoundWave asset are present and verified.
 
 
 ## Android display orientation — 2026-12-24

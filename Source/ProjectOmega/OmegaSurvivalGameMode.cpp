@@ -3,6 +3,7 @@
 #include "OmegaEnemyCharacter.h"
 #include "OmegaSaveGame.h"
 #include "ProjectOmegaCharacter.h"
+#include "OmegaMobilePlayerController.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Controller.h"

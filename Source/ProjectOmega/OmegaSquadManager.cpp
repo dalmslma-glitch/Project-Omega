@@ -3,6 +3,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "OmegaSquadCharacter.h"
+#include "TimerManager.h"
 
 AOmegaSquadManager::AOmegaSquadManager()
 {
@@ -16,7 +17,9 @@ void AOmegaSquadManager::BeginPlay()
 
     if (bDiscoverPlacedSoldiersOnBeginPlay)
     {
-        RefreshSquad();
+        // Let placed characters finish AutoPossessAI before collecting their controllers.
+        GetWorldTimerManager().SetTimer(StartupRefreshTimer, this,
+            &AOmegaSquadManager::RefreshSquad, 0.25f, false);
     }
 }
 

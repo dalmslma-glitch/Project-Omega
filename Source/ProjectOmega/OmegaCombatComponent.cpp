@@ -17,8 +17,18 @@ void UOmegaCombatComponent::BeginPlay()
 {
     Super::BeginPlay();
     AmmoInMagazine = MagazineCapacity;
-    ReserveAmmo = InitialReserveAmmo;
+    ReserveAmmo = FMath::Clamp(InitialReserveAmmo, 0, MaximumReserveAmmo);
     OnAmmoChanged.Broadcast(AmmoInMagazine, ReserveAmmo, bIsReloading);
+}
+
+int32 UOmegaCombatComponent::AddReserveAmmo(int32 Amount)
+{
+    if (Amount <= 0 || ReserveAmmo >= MaximumReserveAmmo) return 0;
+
+    const int32 AddedAmmo = FMath::Min(Amount, MaximumReserveAmmo - ReserveAmmo);
+    ReserveAmmo += AddedAmmo;
+    OnAmmoChanged.Broadcast(AmmoInMagazine, ReserveAmmo, bIsReloading);
+    return AddedAmmo;
 }
 
 void UOmegaCombatComponent::Fire()

@@ -5,6 +5,7 @@
 #include "OmegaSquadCharacter.generated.h"
 
 class UOmegaCharacterAppearanceComponent;
+class UOmegaCharacterAppearanceProfile;
 
 UCLASS()
 class PROJECTOMEGA_API AOmegaSquadCharacter : public ACharacter
@@ -23,8 +24,17 @@ public:
     UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Squad", meta=(ClampMin="0"))
     int32 FormationSlotIndex = 0;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Appearance")
+    TObjectPtr<UOmegaCharacterAppearanceProfile> DefaultAppearanceProfile = nullptr;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Appearance")
     TObjectPtr<UOmegaCharacterAppearanceComponent> AppearanceComponent = nullptr;
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Appearance")
+    bool ApplyAppearanceProfile(UOmegaCharacterAppearanceProfile* Profile);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Appearance")
+    bool ApplyDefaultAppearanceProfile();
 
     UFUNCTION(BlueprintPure, Category="Omega|Squad")
     int32 GetFormationSlotIndex() const { return FMath::Max(0, FormationSlotIndex); }

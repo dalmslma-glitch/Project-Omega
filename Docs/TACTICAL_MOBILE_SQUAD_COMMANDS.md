@@ -22,7 +22,7 @@ The squad status line reports the manager's registered soldier count and current
 
 ## Limits and verification
 
-- MOVE is a point-order helper, not a full tactical map, minimap, drag-to-place formation editor, or obstacle-aware squad planner. Individual destinations are staggered in a simple row pattern; narrow passages can still cause crowding.
+- MOVE is a point-order helper, not a full tactical map, minimap, drag-to-place formation editor, or obstacle-aware squad planner. Individual destinations are staggered in a simple row pattern; narrow passages can still cause crowding. The AI controller holds the MoveToPoint order until it reaches its assigned destination, then changes to HoldPosition.
 - COVER selects the nearest available authored anchor, not the safest anchor by threat, line-of-sight, or ballistic exposure.
 - The manager only commands soldiers successfully registered with it. Runtime-spawned soldiers must be registered after AI possession.
 - If no manager is placed, the legacy Follow/Hold/Regroup path remains available, while FORM/COVER/MOVE require the manager.

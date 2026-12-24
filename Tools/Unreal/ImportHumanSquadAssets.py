@@ -2,6 +2,7 @@
 #
 # Accepted source layout:
 #   ProjectOmega/AssetsSource/HumanSquad/Soldier.glb   (preferred)
+#   ProjectOmega/AssetsSource/HumanSquad/Military_Male_01 (1).glb (accepted)
 #   ProjectOmega/AssetsSource/HumanSquad/Soldier.fbx   (fallback)
 #   ProjectOmega/AssetsSource/HumanSquad/Animations/*.(glb|gltf|fbx)
 #   ProjectOmega/AssetsSource/HumanSquad/LICENSE.txt (or ATTRIBUTION.txt)
@@ -16,6 +17,7 @@ import unreal
 PROJECT_DIR = unreal.Paths.project_dir()
 SOURCE_ROOT = os.path.join(PROJECT_DIR, "AssetsSource", "HumanSquad")
 GLB_FILE = os.path.join(SOURCE_ROOT, "Soldier.glb")
+UPLOADED_GLB_FILE = os.path.join(SOURCE_ROOT, "Military_Male_01 (1).glb")
 FBX_FILE = os.path.join(SOURCE_ROOT, "Soldier.fbx")
 ANIMATION_DIR = os.path.join(SOURCE_ROOT, "Animations")
 DESTINATION = "/Game/Characters/HumanSquad"
@@ -93,9 +95,14 @@ def make_fbx_animation_options(skeleton):
 
 
 def main():
-    source_file = GLB_FILE if os.path.isfile(GLB_FILE) else FBX_FILE
+    if os.path.isfile(GLB_FILE):
+        source_file = GLB_FILE
+    elif os.path.isfile(UPLOADED_GLB_FILE):
+        source_file = UPLOADED_GLB_FILE
+    else:
+        source_file = FBX_FILE
     if not os.path.isfile(source_file):
-        fail("Missing Soldier.glb or Soldier.fbx in " + SOURCE_ROOT)
+        fail("Missing Soldier.glb, Military_Male_01 (1).glb, or Soldier.fbx in " + SOURCE_ROOT)
         return
 
     source_size = os.path.getsize(source_file)

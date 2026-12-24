@@ -54,7 +54,7 @@ void AProjectOmegaCharacter::BeginPlay()
 
     if (HealthComponent)
     {
-        HealthComponent->OnHealthDepleted.AddDynamic(this, &AProjectOmegaCharacter::HandleHealthDepleted);
+        HealthComponent->OnHealthDepleted.AddUniqueDynamic(this, &AProjectOmegaCharacter::HandleHealthDepleted);
     }
 }
 

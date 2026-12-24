@@ -14,7 +14,7 @@
 - Squad AI controller with Follow, Hold Position, and Regroup orders using Unreal navigation; spawnable squad companion character and keyboard command dispatch (1=Follow, 2=Hold, 3=Regroup) are now present in source, not compiled or play-tested.
 - Keyboard/gamepad action mappings for fire, reload, and camera switching.
 - Initial five named graphics profiles (Smooth, Balanced, HD, HDR, Ultra HD).
-- Local campaign SaveGame data structure and save/load Blueprint library.
+- Initial offline survival wave GameMode source with configurable spawn points, escalating enemy counts, and intermission timing (not compiled or tested).\n- Local campaign SaveGame data structure and save/load Blueprint library.
 - Initial Android package identity, ARM64-only target, and landscape orientation configuration.
 - Initial default Android virtual joystick configuration.
 
@@ -31,7 +31,7 @@ The five requested names exist, but HDR and Ultra HD currently map to the same U
 - Weapon meshes, muzzle/impact effects, audio, recoil, ADS, weapon switching, and damageable enemy health/AI.
 - Automated squad spawning, touch command UI, cover behavior, and navigation validation in a playable map. Keyboard squad commands and a spawnable companion class exist in source but require level setup and testing. Enemy perception/patrol/investigation/pursuit and basic range/cooldown damage source also require Unreal compile and gameplay validation.
 - Operation Zero playable map, mission scripting, cinematics, dialogue, and authored environments.
-- Photo Mode and Survival mode gameplay loops.
+- Photo Mode, survival HUD/score/pickups/perks/boss waves/save-resume, and player respawn flow.
 - Vehicles, aircraft, world map/campaign locations, and campaign content.
 - Recorded Arabic/Turkish/English voice acting and language switching.
 - Performance, thermal, memory, battery, compatibility, and real-device tests.

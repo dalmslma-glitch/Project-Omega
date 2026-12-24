@@ -53,6 +53,12 @@ jobs:
               "Source/ProjectOmega/OmegaMobilePlayerController.h",
               "Source/ProjectOmega/OmegaCharacterAnimInstance.cpp",
               "Source/ProjectOmega/OmegaCharacterAnimInstance.h",
+              "Source/ProjectOmega/OmegaDialogueTypes.h",
+              "Source/ProjectOmega/OmegaDialogueBank.h",
+              "Source/ProjectOmega/OmegaDialogueBank.cpp",
+              "Source/ProjectOmega/OmegaDialogueSubsystem.h",
+              "Source/ProjectOmega/OmegaDialogueSubsystem.cpp",
+              "Docs/DUBBING_AND_LOCALIZATION.md",
               "Docs/CHARACTER_ANIMATION_PIPELINE.md",
               "Docs/ANDROID_TOUCH_HUD.md",
               "Config/DefaultEngine.ini",
@@ -64,6 +70,16 @@ jobs:
 
           build_rules = (root / "Source/ProjectOmega/ProjectOmega.Build.cs").read_text(encoding="utf-8")
           assert '"UMG"' in build_rules, "UMG dependency missing"
+          dialogue_types = (root / "Source/ProjectOmega/OmegaDialogueTypes.h").read_text(encoding="utf-8")
+          dialogue_subsystem = (root / "Source/ProjectOmega/OmegaDialogueSubsystem.cpp").read_text(encoding="utf-8")
+          for language in ("Arabic", "Turkish", "English"):
+              assert language in dialogue_types, f"Missing voice language: {language}"
+          for dialogue_feature in ("SetVoiceLanguage", "PlayDialogue", "GetDialogueSubtitle", "ApplySavedVoiceLanguage", "WriteVoiceLanguageToSave"):
+              assert dialogue_feature in dialogue_subsystem, f"Missing dubbing feature: {dialogue_feature}"
+
+          save_source = (root / "Source/ProjectOmega/OmegaSaveGame.h").read_text(encoding="utf-8")
+          assert "VoiceLanguage" in save_source, "Voice language preference is not saved"
+
           anim_source = (root / "Source/ProjectOmega/OmegaCharacterAnimInstance.cpp").read_text(encoding="utf-8")
           for anim_field in ("GroundSpeed", "Direction", "bIsInAir", "bIsCrouched", "bIsAccelerating"):
               assert anim_field in anim_source, f"Missing animation data field: {anim_field}"

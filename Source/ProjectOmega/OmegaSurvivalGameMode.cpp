@@ -64,18 +64,32 @@ void AOmegaSurvivalGameMode::SpawnWave()
     TArray<FTransform> SpawnTransforms;
     SpawnTransforms.Reserve(EnemyCount);
 
-    // Prefer explicit level markers. If a level has none, use reachable NavMesh
-    // locations around the player so a newly created survival map can still run.
+    // Keep authored markers, but reject overlapping locations. If there are too
+    // few markers for this wave, fill the remaining slots with separated NavMesh
+    // positions instead of repeatedly spawning enemies at the same transforms.
+    const float MinSeparationSquared = FMath::Square(FallbackSpawnSeparationDistance);
     for (AActor* SpawnPoint : EnemySpawnPoints)
     {
-        if (IsValid(SpawnPoint))
+        if (!IsValid(SpawnPoint))
+        {
+            continue;
+        }
+
+        const FVector MarkerLocation = SpawnPoint->GetActorLocation();
+        const bool bTooCloseToAnotherSpawn = SpawnTransforms.ContainsByPredicate(
+            [&MarkerLocation, MinSeparationSquared](const FTransform& ExistingTransform)
+            {
+                return FVector::DistSquared2D(ExistingTransform.GetLocation(), MarkerLocation)
+                    < MinSeparationSquared;
+            });
+        if (!bTooCloseToAnotherSpawn)
         {
             SpawnTransforms.Add(SpawnPoint->GetActorTransform());
         }
     }
 
-    const bool bUsingFallbackSpawns = SpawnTransforms.IsEmpty();
-    if (bUsingFallbackSpawns)
+    const bool bNeedsNavMeshFill = SpawnTransforms.Num() < EnemyCount;
+    if (bNeedsNavMeshFill)
     {
         APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(this, 0);
         UNavigationSystemV1* NavigationSystem = UNavigationSystemV1::GetCurrent(GetWorld());
@@ -85,8 +99,9 @@ void AOmegaSurvivalGameMode::SpawnWave()
             const FVector PlayerLocation = PlayerPawn->GetActorLocation();
             constexpr int32 AttemptsPerEnemy = 12;
 
-            for (int32 EnemyIndex = 0; EnemyIndex < EnemyCount; ++EnemyIndex)
+            for (int32 EnemyIndex = SpawnTransforms.Num(); EnemyIndex < EnemyCount; ++EnemyIndex)
             {
+                bool bFoundSpawn = false;
                 for (int32 Attempt = 0; Attempt < AttemptsPerEnemy; ++Attempt)
                 {
                     FNavLocation Candidate;
@@ -102,7 +117,6 @@ void AOmegaSurvivalGameMode::SpawnWave()
                         continue;
                     }
 
-                    const float MinSeparationSquared = FMath::Square(FallbackSpawnSeparationDistance);
                     const bool bTooCloseToAnotherSpawn = SpawnTransforms.ContainsByPredicate(
                         [&Candidate, MinSeparationSquared](const FTransform& ExistingTransform)
                         {
@@ -116,6 +130,12 @@ void AOmegaSurvivalGameMode::SpawnWave()
 
                     const FRotator FacingPlayer = (PlayerLocation - Candidate.Location).Rotation();
                     SpawnTransforms.Add(FTransform(FacingPlayer, Candidate.Location));
+                    bFoundSpawn = true;
+                    break;
+                }
+
+                if (!bFoundSpawn)
+                {
                     break;
                 }
             }
@@ -134,11 +154,20 @@ void AOmegaSurvivalGameMode::SpawnWave()
     }
 
     AliveEnemies = 0;
-    const int32 SpawnCount = bUsingFallbackSpawns ? SpawnTransforms.Num() : EnemyCount;
+    // Spawn only at distinct validated transforms. If NavMesh cannot provide
+    // enough safe positions, this wave is smaller rather than overlapping actors.
+    const int32 SpawnCount = SpawnTransforms.Num();
+
+    if (SpawnCount < EnemyCount)
+    {
+        UE_LOG(LogTemp, Warning,
+            TEXT("Omega Survival: spawning %d of %d enemies because only distinct safe locations were found."),
+            SpawnCount, EnemyCount);
+    }
 
     for (int32 Index = 0; Index < SpawnCount; ++Index)
     {
-        const FTransform& SpawnTransform = SpawnTransforms[Index % SpawnTransforms.Num()];
+        const FTransform& SpawnTransform = SpawnTransforms[Index];
 
         FActorSpawnParameters Params;
         Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;

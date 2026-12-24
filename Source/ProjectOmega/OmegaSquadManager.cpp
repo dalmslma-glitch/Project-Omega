@@ -3,6 +3,9 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "OmegaSquadCharacter.h"
+#include "ProjectOmegaCharacter.h"
+#include "OmegaHealthComponent.h"
+#include "OmegaCombatComponent.h"
 #include "TimerManager.h"
 
 AOmegaSquadManager::AOmegaSquadManager()
@@ -294,4 +297,58 @@ int32 AOmegaSquadManager::GetRegisteredSoldierCount() const
         }
     }
     return Count;
+}
+
+
+bool AOmegaSquadManager::TryMedicHealPlayer()
+{
+    UWorld* World = GetWorld();
+    AProjectOmegaCharacter* Player = Cast<AProjectOmegaCharacter>(SquadLeader);
+    if (!World || !IsValid(Player)) return false;
+
+    bool bHasMedic = false;
+    for (const AOmegaSquadAIController* Controller : RegisteredControllers)
+    {
+        const AOmegaSquadCharacter* Soldier = IsValid(Controller)
+            ? Cast<AOmegaSquadCharacter>(Controller->GetPawn()) : nullptr;
+        if (IsValid(Soldier) && Soldier->GetSquadRole() == EOmegaSquadRole::Medic)
+        {
+            bHasMedic = true;
+            break;
+        }
+    }
+    if (!bHasMedic || World->GetTimeSeconds() - LastMedicHealTime < 20.0f) return false;
+
+    UOmegaHealthComponent* Health = Player->FindComponentByClass<UOmegaHealthComponent>();
+    if (!IsValid(Health) || Health->IsDead() || Health->GetHealth() >= Health->GetMaxHealth()) return false;
+
+    Health->RestoreHealth(30.0f);
+    LastMedicHealTime = World->GetTimeSeconds();
+    return true;
+}
+
+bool AOmegaSquadManager::TrySupportResupplyPlayer()
+{
+    UWorld* World = GetWorld();
+    AProjectOmegaCharacter* Player = Cast<AProjectOmegaCharacter>(SquadLeader);
+    if (!World || !IsValid(Player)) return false;
+
+    bool bHasSupport = false;
+    for (const AOmegaSquadAIController* Controller : RegisteredControllers)
+    {
+        const AOmegaSquadCharacter* Soldier = IsValid(Controller)
+            ? Cast<AOmegaSquadCharacter>(Controller->GetPawn()) : nullptr;
+        if (IsValid(Soldier) && Soldier->GetSquadRole() == EOmegaSquadRole::Support)
+        {
+            bHasSupport = true;
+            break;
+        }
+    }
+    if (!bHasSupport || World->GetTimeSeconds() - LastSupportResupplyTime < 25.0f) return false;
+
+    UOmegaCombatComponent* Combat = Player->FindComponentByClass<UOmegaCombatComponent>();
+    if (!IsValid(Combat) || Combat->AddReserveAmmo(30) <= 0) return false;
+
+    LastSupportResupplyTime = World->GetTimeSeconds();
+    return true;
 }

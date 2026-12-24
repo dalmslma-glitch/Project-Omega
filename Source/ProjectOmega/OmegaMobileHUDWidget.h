@@ -56,6 +56,7 @@ private:
     UPROPERTY() TObjectPtr<UTextBlock> CriticalHealthText;
     UPROPERTY() TObjectPtr<UTextBlock> AmmoText;
     UPROPERTY() TObjectPtr<UTextBlock> SquadText;
+    UPROPERTY() TObjectPtr<UTextBlock> SpecialistText;
     UPROPERTY() TObjectPtr<UProgressBar> HealthBar;
     TWeakObjectPtr<UOmegaHealthComponent> BoundHealthComponent;
     TWeakObjectPtr<UOmegaCombatComponent> BoundCombatComponent;

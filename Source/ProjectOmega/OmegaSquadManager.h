@@ -57,6 +57,12 @@ public:
     UFUNCTION(BlueprintPure, Category="Omega|Squad Manager")
     APawn* GetSquadLeader() const { return SquadLeader; }
 
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Specialists")
+    bool TryMedicHealPlayer();
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Specialists")
+    bool TrySupportResupplyPlayer();
+
 protected:
     virtual void BeginPlay() override;
 
@@ -87,6 +93,8 @@ private:
 
     FTimerHandle StartupRefreshTimer;
     int32 NextRoleAssignmentIndex = 0;
+    float LastMedicHealTime = -100000.0f;
+    float LastSupportResupplyTime = -100000.0f;
 
     void ResolveLeader();
     void ApplyCurrentCommand(AOmegaSquadAIController* Controller);

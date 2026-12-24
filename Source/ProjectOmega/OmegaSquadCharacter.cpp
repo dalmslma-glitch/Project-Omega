@@ -10,7 +10,14 @@ AOmegaSquadCharacter::AOmegaSquadCharacter()
     PrimaryActorTick.bCanEverTick = false;
     AIControllerClass = AOmegaSquadAIController::StaticClass();
     AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
-    GetCharacterMovement()->MaxWalkSpeed = 390.0f;
+    UCharacterMovementComponent* Movement = GetCharacterMovement();
+    Movement->MaxWalkSpeed = 390.0f;
+    Movement->MaxAcceleration = 1200.0f;
+    Movement->BrakingDecelerationWalking = 1400.0f;
+    Movement->GroundFriction = 7.0f;
+    Movement->bOrientRotationToMovement = true;
+    Movement->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
+    bUseControllerRotationYaw = false;
 
     AppearanceComponent = CreateDefaultSubobject<UOmegaCharacterAppearanceComponent>(TEXT("OmegaAppearance"));
 }

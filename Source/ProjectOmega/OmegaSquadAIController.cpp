@@ -40,10 +40,25 @@ FVector AOmegaSquadAIController::GetFormationTarget() const
     return SquadLeader->GetActorTransform().TransformPosition(LocalOffset);
 }
 
+void AOmegaSquadAIController::SetSquadLeader(APawn* NewLeader, bool bExplicitAssignment)
+{
+    if (!IsValid(NewLeader) || NewLeader == GetPawn())
+    {
+        return;
+    }
+
+    SquadLeader = NewLeader;
+    bLeaderAssignedExplicitly = bExplicitAssignment;
+    RepathCooldown = 0.0f;
+}
+
 void AOmegaSquadAIController::SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Leader)
 {
     CurrentOrder = NewOrder;
-    if (Leader) SquadLeader = Leader;
+    if (IsValid(Leader) && Leader != GetPawn())
+    {
+        SetSquadLeader(Leader, true);
+    }
     RepathCooldown = 0.0f;
     if (CurrentOrder == EOmegaSquadOrder::HoldPosition)
     {
@@ -58,7 +73,9 @@ void AOmegaSquadAIController::SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Le
 void AOmegaSquadAIController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if (GetWorld() && GetWorld()->GetFirstPlayerController())
+    // Auto-bind to the player only until gameplay code assigns a squad leader.
+    // Explicit squad commands must never be silently overwritten by player auto-detection.
+    if (!bLeaderAssignedExplicitly && GetWorld() && GetWorld()->GetFirstPlayerController())
     {
         APawn* CurrentPlayerPawn = GetWorld()->GetFirstPlayerController()->GetPawn();
         if (IsValid(CurrentPlayerPawn) && CurrentPlayerPawn != GetPawn()

@@ -3,6 +3,9 @@
 #include "Blueprint/UserWidget.h"
 #include "OmegaMobileHUDWidget.generated.h"
 class UButton;
+class UTextBlock;
+class UProgressBar;
+class UOmegaHealthComponent;
 class AProjectOmegaCharacter;
 UCLASS()
 class PROJECTOMEGA_API UOmegaMobileHUDWidget : public UUserWidget
@@ -10,9 +13,14 @@ class PROJECTOMEGA_API UOmegaMobileHUDWidget : public UUserWidget
     GENERATED_BODY()
 protected:
     virtual void NativeConstruct() override;
+    virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 private:
-    UButton* AddActionButton(const FName& WidgetName, const FText& Label, const FVector2D& BottomRightOffset);
+    UButton* AddActionButton(const FName& WidgetName, const FText& Label, const FVector2D& TopRightOffset);
+    UTextBlock* AddStatusText(const FName& WidgetName, const FText& InitialText, const FVector2D& Position);
     AProjectOmegaCharacter* GetOmegaCharacter() const;
+    void TryBindPlayerHealth();
+    UFUNCTION() void HandleSurvivalStateChanged(int32 CurrentWave, int32 AliveEnemies);
+    UFUNCTION() void HandleHealthChanged(float CurrentHealth, float MaxHealth);
     UFUNCTION() void PressFire();
     UFUNCTION() void PressReload();
     UFUNCTION() void PressJump();
@@ -21,4 +29,9 @@ private:
     UFUNCTION() void PressFollow();
     UFUNCTION() void PressHold();
     UFUNCTION() void PressRegroup();
+    UPROPERTY() TObjectPtr<UTextBlock> WaveText;
+    UPROPERTY() TObjectPtr<UTextBlock> EnemyText;
+    UPROPERTY() TObjectPtr<UTextBlock> HealthText;
+    UPROPERTY() TObjectPtr<UProgressBar> HealthBar;
+    TWeakObjectPtr<UOmegaHealthComponent> BoundHealthComponent;
 };

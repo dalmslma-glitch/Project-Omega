@@ -30,7 +30,7 @@ protected:
     void MoveRight(float Value);
     void Turn(float Value);
     void LookUp(float Value);
-    void ApplyCameraMode();\n    void IssueSquadOrder(uint8 OrderValue);
+    void ApplyCameraMode();\n\n    UFUNCTION()\n    void HandleHealthDepleted();\n    void IssueSquadOrder(uint8 OrderValue);
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
     TObjectPtr<UOmegaCombatComponent> CombatComponent;\n\n    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Health")\n    TObjectPtr<UOmegaHealthComponent> HealthComponent;

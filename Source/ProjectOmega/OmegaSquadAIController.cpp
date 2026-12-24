@@ -106,6 +106,14 @@ void AOmegaSquadAIController::SetFormationSlotIndex(int32 NewSlotIndex)
     RepathCooldown = 0.0f;
 }
 
+void AOmegaSquadAIController::SetFormationSpacing(float LateralSpacing, float DepthSpacing, float LineSpacing)
+{
+    FormationLateralSpacing = FMath::Max(50.0f, LateralSpacing);
+    FormationDepthSpacing = FMath::Max(100.0f, DepthSpacing);
+    FormationLineSpacing = FMath::Max(50.0f, LineSpacing);
+    RepathCooldown = 0.0f;
+}
+
 void AOmegaSquadAIController::SetSquadFormation(EOmegaSquadFormation NewFormation)
 {
     if (SquadFormation == NewFormation) return;

@@ -110,3 +110,10 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added subsystem startup loading for that Data Asset and cook-directory configuration for dialogue/voice assets.
 - Corrected the tracker semantics: OPZ_002 AR/TR are `GENERATED_HEYGEN`, `NOT_IMPORTED`, `NOT_TESTED`. Uploading source WAV bytes to GitHub does not count as Unreal import or in-engine QA.
 - These source/config/script changes are committed, but no Unreal Editor execution, C++ compile, PIE playback, Android package, or device QA has been completed in this workspace. The subtitle UMG widget and mission/cinematic dialogue event integration are still required.
+
+
+## Scenario production governance — 2026-12-24
+
+- Added `Docs/SCENARIO_PRODUCTION_GATE.md` as the required quality gate for every campaign mission, cinematic, branching choice, side mission, survival event, and optional conversation.
+- The gate defines stable scenario/line metadata, three-language recording and localization, Unreal import, subtitle/RTL integration, branch continuity, save/load, PIE, Android QA, and evidence requirements.
+- Operation Zero remains SCRIPT DRAFT / NOT INTEGRATED / NOT QA PASSED. The 36-line script and 108-slot tracker match; two Commander source WAVs exist, but 106 language slots and all engine/device QA remain outstanding.

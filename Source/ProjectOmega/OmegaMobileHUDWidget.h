@@ -31,6 +31,8 @@ private:
     UFUNCTION() void HandleAmmoChanged(int32 MagazineAmmo, int32 ReserveAmmo, bool bReloading);
     UFUNCTION() void PressFire();
     UFUNCTION() void ReleaseFire();
+    UFUNCTION() void PressAim();
+    UFUNCTION() void ReleaseAim();
     UFUNCTION() void PressReload();
     UFUNCTION() void PressJump();
     UFUNCTION() void PressCrouch();

@@ -2,6 +2,13 @@ name: Generate Project Omega Android Icons
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+      - feature/omega-android-icon-integration
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -20,10 +27,24 @@ jobs:
         run: python -m pip install --upgrade Pillow
       - name: Generate Android launcher resources
         run: python Tools/Android/generate_android_icons.py
+      - name: Verify Unreal Android icon layout
+        run: |
+          test -f Build/Android/UnrealBuildAndroid/res/drawable/icon.png
+          test -f Build/Android/UnrealBuildAndroid/res/drawable-xxxhdpi/icon.png
+          test -f Build/Android/UnrealBuildAndroid/res/mipmap-anydpi-v26/ic_launcher.xml
+          test -f Build/Android/UnrealBuildAndroid/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = Path("Build/Android/UnrealBuildAndroid/res")
+          for path in root.rglob("*.xml"):
+              ET.parse(path)
+          print("Unreal Android launcher resources verified.")
+          PY
       - name: Package icon resources
         run: |
           cd Build/Android
-          zip -r ../../ProjectOmega-Android-Icons.zip Icons
+          zip -r ../../ProjectOmega-Android-Icons.zip Icons UnrealBuildAndroid
       - name: Upload icon pack
         uses: actions/upload-artifact@v4
         with:

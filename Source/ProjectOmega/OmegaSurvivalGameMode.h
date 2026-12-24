@@ -42,6 +42,15 @@ protected:
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Survival|Spawning")
     TArray<TObjectPtr<AActor>> EnemySpawnPoints;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Survival|Spawning", meta=(ClampMin="500.0"))
+    float FallbackSpawnRadius = 3200.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Survival|Spawning", meta=(ClampMin="100.0"))
+    float FallbackMinSpawnDistance = 1400.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Survival|Spawning", meta=(ClampMin="0.5"))
+    float SpawnRetryDelay = 3.0f;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Survival|Difficulty", meta=(ClampMin="1"))
     int32 StartingEnemiesPerWave = 3;
 

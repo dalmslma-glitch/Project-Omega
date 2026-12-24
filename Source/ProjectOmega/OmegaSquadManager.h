@@ -55,6 +55,8 @@ private:
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Squad Manager", meta=(AllowPrivateAccess="true"))
     TArray<TObjectPtr<AOmegaSquadAIController>> RegisteredControllers;
 
+    FTimerHandle StartupRefreshTimer;
+
     void ResolveLeader();
     void ApplyCurrentCommand(AOmegaSquadAIController* Controller);
 };

@@ -21,6 +21,12 @@ public:
     UFUNCTION(BlueprintCallable, Category="Squad")
     void SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Leader);
 
+    UFUNCTION(BlueprintCallable, Category="Squad")
+    void SetSquadLeader(APawn* NewLeader, bool bExplicitAssignment = true);
+
+    UFUNCTION(BlueprintPure, Category="Squad")
+    APawn* GetSquadLeader() const { return SquadLeader; }
+
     UFUNCTION(BlueprintCallable, Category="Squad|Formation")
     void SetFormationSlotIndex(int32 NewSlotIndex);
 
@@ -51,6 +57,7 @@ private:
     TObjectPtr<APawn> SquadLeader;
 
     EOmegaSquadOrder CurrentOrder = EOmegaSquadOrder::Follow;
+    bool bLeaderAssignedExplicitly = false;
     int32 FormationSlotIndex = 0;
     float RepathCooldown = 0.0f;
 

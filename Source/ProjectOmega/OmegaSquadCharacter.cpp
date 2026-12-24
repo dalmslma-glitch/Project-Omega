@@ -2,6 +2,7 @@
 
 #include "OmegaCharacterAppearanceComponent.h"
 #include "OmegaCharacterAppearanceProfile.h"
+#include "Animation/AnimInstance.h"
 #include "OmegaSquadAIController.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -30,4 +31,21 @@ bool AOmegaSquadCharacter::ApplyAppearanceProfile(UOmegaCharacterAppearanceProfi
 bool AOmegaSquadCharacter::ApplyDefaultAppearanceProfile()
 {
     return ApplyAppearanceProfile(DefaultAppearanceProfile);
+}
+
+bool AOmegaSquadCharacter::ApplySquadAnimationProfile(UOmegaSquadAnimationProfile* Profile)
+{
+    if (!IsValid(Profile) || !Profile->HasRequiredLocomotionClips() || !GetMesh())
+    {
+        return false;
+    }
+
+    GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+    GetMesh()->SetAnimInstanceClass(Profile->AnimationBlueprintClass);
+    return GetMesh()->GetAnimClass() == Profile->AnimationBlueprintClass;
+}
+
+bool AOmegaSquadCharacter::ApplyDefaultSquadAnimationProfile()
+{
+    return ApplySquadAnimationProfile(DefaultSquadAnimationProfile);
 }

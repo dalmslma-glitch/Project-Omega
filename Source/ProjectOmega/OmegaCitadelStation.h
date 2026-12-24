@@ -17,6 +17,9 @@ enum class EOmegaCitadelStationType : uint8
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOmegaCitadelStationActivated, AActor*, InteractingActor, EOmegaCitadelStationType, StationType);
 
 UCLASS(Blueprintable)
+class USceneComponent;
+class USphereComponent;
+
 class PROJECTOMEGA_API AOmegaCitadelStation : public AActor
 {
     GENERATED_BODY()
@@ -35,6 +38,15 @@ public:
     FOmegaCitadelStationActivated OnStationActivated;
 
 protected:
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Omega|Citadel")
+    TObjectPtr<USceneComponent> SceneRoot;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Omega|Citadel")
+    TObjectPtr<USphereComponent> InteractionVolume;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Omega|Citadel", meta = (ClampMin = "50.0", ClampMax = "500.0"))
+    float InteractionRadius = 180.0f;
+
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Omega|Citadel")
     FName StationId = TEXT("WarRoom");
 

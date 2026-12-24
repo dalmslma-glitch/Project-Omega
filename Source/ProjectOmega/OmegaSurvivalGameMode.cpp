@@ -9,6 +9,7 @@
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
+#include "NavigationSystem.h"
 #include "TimerManager.h"
 #include "Engine/World.h"
 
@@ -47,24 +48,84 @@ void AOmegaSurvivalGameMode::StartNextWave()
 
 void AOmegaSurvivalGameMode::SpawnWave()
 {
-    if (!GetWorld() || !EnemyClass || EnemySpawnPoints.IsEmpty())
+    if (!GetWorld() || !EnemyClass)
     {
         OnSurvivalStateChanged.Broadcast(CurrentWave, 0);
         return;
     }
 
     const int32 EnemyCount = StartingEnemiesPerWave + (CurrentWave - 1) * EnemiesAddedPerWave;
-    AliveEnemies = 0;
+    TArray<FTransform> SpawnTransforms;
+    SpawnTransforms.Reserve(EnemyCount);
 
-    for (int32 Index = 0; Index < EnemyCount; ++Index)
+    // Prefer explicit level markers. If a level has none, use reachable NavMesh
+    // locations around the player so a newly created survival map can still run.
+    for (AActor* SpawnPoint : EnemySpawnPoints)
     {
-        AActor* SpawnPoint = EnemySpawnPoints[Index % EnemySpawnPoints.Num()];
-        if (!IsValid(SpawnPoint)) continue;
+        if (IsValid(SpawnPoint))
+        {
+            SpawnTransforms.Add(SpawnPoint->GetActorTransform());
+        }
+    }
+
+    const bool bUsingFallbackSpawns = SpawnTransforms.IsEmpty();
+    if (bUsingFallbackSpawns)
+    {
+        APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(this, 0);
+        UNavigationSystemV1* NavigationSystem = UNavigationSystemV1::GetCurrent(GetWorld());
+
+        if (PlayerPawn && NavigationSystem)
+        {
+            const FVector PlayerLocation = PlayerPawn->GetActorLocation();
+            constexpr int32 AttemptsPerEnemy = 12;
+
+            for (int32 EnemyIndex = 0; EnemyIndex < EnemyCount; ++EnemyIndex)
+            {
+                for (int32 Attempt = 0; Attempt < AttemptsPerEnemy; ++Attempt)
+                {
+                    FNavLocation Candidate;
+                    if (!NavigationSystem->GetRandomReachablePointInRadius(
+                            PlayerLocation, FallbackSpawnRadius, Candidate))
+                    {
+                        continue;
+                    }
+
+                    if (FVector::DistSquared2D(Candidate.Location, PlayerLocation)
+                        < FMath::Square(FallbackMinSpawnDistance))
+                    {
+                        continue;
+                    }
+
+                    const FRotator FacingPlayer = (PlayerLocation - Candidate.Location).Rotation();
+                    SpawnTransforms.Add(FTransform(FacingPlayer, Candidate.Location));
+                    break;
+                }
+            }
+        }
+    }
+
+    if (SpawnTransforms.IsEmpty())
+    {
+        AliveEnemies = 0;
+        OnSurvivalStateChanged.Broadcast(CurrentWave, AliveEnemies);
+        UE_LOG(LogTemp, Warning,
+            TEXT("Omega Survival: no valid enemy spawn locations. Add EnemySpawnPoints or a NavMesh around the player; retrying."));
+        GetWorld()->GetTimerManager().SetTimer(
+            WaveTimer, this, &AOmegaSurvivalGameMode::SpawnWave, SpawnRetryDelay, false);
+        return;
+    }
+
+    AliveEnemies = 0;
+    const int32 SpawnCount = bUsingFallbackSpawns ? SpawnTransforms.Num() : EnemyCount;
+
+    for (int32 Index = 0; Index < SpawnCount; ++Index)
+    {
+        const FTransform& SpawnTransform = SpawnTransforms[Index % SpawnTransforms.Num()];
 
         FActorSpawnParameters Params;
         Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
         AOmegaEnemyCharacter* Enemy = GetWorld()->SpawnActor<AOmegaEnemyCharacter>(
-            EnemyClass, SpawnPoint->GetActorTransform(), Params);
+            EnemyClass, SpawnTransform, Params);
         if (Enemy)
         {
             ++AliveEnemies;
@@ -75,7 +136,8 @@ void AOmegaSurvivalGameMode::SpawnWave()
     OnSurvivalStateChanged.Broadcast(CurrentWave, AliveEnemies);
     if (AliveEnemies == 0)
     {
-        GetWorld()->GetTimerManager().SetTimer(WaveTimer, this, &AOmegaSurvivalGameMode::StartNextWave, IntermissionDuration, false);
+        GetWorld()->GetTimerManager().SetTimer(
+            WaveTimer, this, &AOmegaSurvivalGameMode::StartNextWave, IntermissionDuration, false);
     }
 }
 

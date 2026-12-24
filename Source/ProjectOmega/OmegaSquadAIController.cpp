@@ -130,18 +130,18 @@ FVector AOmegaSquadAIController::GetFormationTarget() const
     switch (SquadFormation)
     {
     case EOmegaSquadFormation::Column:
-        Depth = -FormationDepthSpacing * Row;
+        Depth = -FormationDepthSpacing * (FormationSlotIndex + 1);
         break;
     case EOmegaSquadFormation::Line:
         Lateral = SideSign * FormationLineSpacing * (static_cast<float>(FormationSlotIndex / 2) + 1.0f);
         break;
     case EOmegaSquadFormation::EchelonLeft:
-        Lateral = -FormationLateralSpacing * Row;
-        Depth = -FormationDepthSpacing * Row * 0.65f;
+        Lateral = -FormationLateralSpacing * (FormationSlotIndex + 1);
+        Depth = -FormationDepthSpacing * (FormationSlotIndex + 1) * 0.65f;
         break;
     case EOmegaSquadFormation::EchelonRight:
-        Lateral = FormationLateralSpacing * Row;
-        Depth = -FormationDepthSpacing * Row * 0.65f;
+        Lateral = FormationLateralSpacing * (FormationSlotIndex + 1);
+        Depth = -FormationDepthSpacing * (FormationSlotIndex + 1) * 0.65f;
         break;
     case EOmegaSquadFormation::Wedge:
     default:
@@ -268,9 +268,9 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
 
     const FVector FormationTarget = GetFormationTarget();
     const float SlotDistance = FVector::Dist(GetPawn()->GetActorLocation(), FormationTarget);
-    if (SlotDistance > FormationFollowTolerance)
+    if (SlotDistance > FollowDistance)
     {
-        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(SlotDistance > FormationFollowTolerance * 2.6f);
+        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(SlotDistance > FollowDistance * 2.6f);
         MoveToLocation(FormationTarget, FormationFollowTolerance * 0.75f);
     }
     else

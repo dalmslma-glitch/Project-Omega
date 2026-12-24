@@ -184,10 +184,10 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
         }
     }
 
-    if (!SquadLeader || !GetPawn() || CurrentOrder == EOmegaSquadOrder::HoldPosition)
+    if (CurrentCoverAnchor && !IsValid(CurrentCoverAnchor))
     {
-        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(false);
-        return;
+        CurrentCoverAnchor = nullptr;
+        bEnteredCover = false;
     }
 
     if (IsValid(CurrentCoverAnchor))
@@ -198,6 +198,12 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
             RepathCooldown = 0.65f;
             MoveToLocation(CurrentCoverAnchor->GetActorLocation(), 80.0f);
         }
+        return;
+    }
+
+    if (!SquadLeader || !GetPawn() || CurrentOrder == EOmegaSquadOrder::HoldPosition)
+    {
+        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(false);
         return;
     }
 

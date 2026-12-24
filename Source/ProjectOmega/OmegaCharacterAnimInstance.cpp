@@ -1,6 +1,7 @@
 #include "OmegaCharacterAnimInstance.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "KismetAnimationLibrary.h"
 
 void UOmegaCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 {
@@ -20,7 +21,7 @@ void UOmegaCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
     const FVector Velocity = Character->GetVelocity();
     const FVector HorizontalVelocity(Velocity.X, Velocity.Y, 0.0f);
     GroundSpeed = HorizontalVelocity.Size();
-    Direction = CalculateDirection(Velocity, Character->GetActorRotation());
+    Direction = UKismetAnimationLibrary::CalculateDirection(Velocity, Character->GetActorRotation());
 
     if (const UCharacterMovementComponent* Movement = Character->GetCharacterMovement())
     {

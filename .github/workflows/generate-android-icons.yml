@@ -1,0 +1,33 @@
+name: Generate Project Omega Android Icons
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-icons:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image processor
+        run: python -m pip install --upgrade Pillow
+      - name: Generate Android launcher resources
+        run: python Tools/Android/generate_android_icons.py
+      - name: Package icon resources
+        run: |
+          cd Build/Android
+          zip -r ../../ProjectOmega-Android-Icons.zip Icons
+      - name: Upload icon pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProjectOmega-Android-Icons
+          path: ProjectOmega-Android-Icons.zip
+          if-no-files-found: error
+          retention-days: 30

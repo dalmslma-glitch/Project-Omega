@@ -19,7 +19,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     WidgetTree->RootWidget = Root;
 
     WaveText = AddStatusText(TEXT("WaveText"), FText::FromString(TEXT("WAVE 1")), FVector2D(24.0f, 20.0f));
-    EnemyText = AddStatusText(TEXT("EnemyText"), FText::FromString(TEXT("ENEMIES 0")), FVector2D(24.0f, 54.0f));
+    EnemyText = AddStatusText(TEXT("EnemyText"), FText::FromString(TEXT("ENEMIES 0")), FVector2D(24.0f, 54.0f));\n    EliminationsText = AddStatusText(TEXT("EliminationsText"), FText::FromString(TEXT("ELIMINATIONS 0")), FVector2D(24.0f, 222.0f));
     HealthText = AddStatusText(TEXT("HealthText"), FText::FromString(TEXT("HEALTH 100 / 100")), FVector2D(24.0f, 88.0f));
     CriticalHealthText = AddStatusText(TEXT("CriticalHealthText"), FText::FromString(TEXT("CRITICAL HEALTH")), FVector2D(24.0f, 188.0f));
     if (CriticalHealthText) CriticalHealthText->SetVisibility(ESlateVisibility::Collapsed);
@@ -58,7 +58,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     else
     {
         if (WaveText) WaveText->SetVisibility(ESlateVisibility::Collapsed);
-        if (EnemyText) EnemyText->SetVisibility(ESlateVisibility::Collapsed);
+        if (EnemyText) EnemyText->SetVisibility(ESlateVisibility::Collapsed);\n        if (EliminationsText) EliminationsText->SetVisibility(ESlateVisibility::Collapsed);
     }
     TryBindPlayerHealth();
     TryBindPlayerCombat();

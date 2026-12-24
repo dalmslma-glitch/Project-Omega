@@ -102,6 +102,18 @@ void AOmegaSurvivalGameMode::SpawnWave()
                         continue;
                     }
 
+                    const float MinSeparationSquared = FMath::Square(FallbackSpawnSeparationDistance);
+                    const bool bTooCloseToAnotherSpawn = SpawnTransforms.ContainsByPredicate(
+                        [&Candidate, MinSeparationSquared](const FTransform& ExistingTransform)
+                        {
+                            return FVector::DistSquared2D(ExistingTransform.GetLocation(), Candidate.Location)
+                                < MinSeparationSquared;
+                        });
+                    if (bTooCloseToAnotherSpawn)
+                    {
+                        continue;
+                    }
+
                     const FRotator FacingPlayer = (PlayerLocation - Candidate.Location).Rotation();
                     SpawnTransforms.Add(FTransform(FacingPlayer, Candidate.Location));
                     break;

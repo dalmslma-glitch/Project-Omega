@@ -100,3 +100,13 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Changed localized dialogue lookup to require an exact match for the selected voice language. It will no longer silently play English/Arabic/Turkish fallback audio when the selected-language take is missing.
 - This protects language correctness while the 105-asset voice set is incomplete. Missing audio remains an explicit production gap, not a substitute voice.
 - This source change has not yet been compiled or exercised in Unreal Editor.
+
+
+## Voice integration engineering update — 2026-12-24
+
+- Verified the Operation Zero script contains 36 unique DialogueIds and the production tracker contains exactly those same 36 IDs × 3 languages (108 language slots); no script IDs are missing from the tracker and no tracker IDs are extra.
+- Verified the clean Arabic and Turkish OPZ_002 WAV source files are committed in `Content/Audio/Voice/` (428,646 and 383,590 bytes respectively).
+- Added an Unreal Editor Python import script to create native SoundWave imports and populate `/Game/Dialogue/DA_OperationZero_DialogueBank` for the two available OPZ_002 language takes.
+- Added subsystem startup loading for that Data Asset and cook-directory configuration for dialogue/voice assets.
+- Corrected the tracker semantics: OPZ_002 AR/TR are `GENERATED_HEYGEN`, `NOT_IMPORTED`, `NOT_TESTED`. Uploading source WAV bytes to GitHub does not count as Unreal import or in-engine QA.
+- These source/config/script changes are committed, but no Unreal Editor execution, C++ compile, PIE playback, Android package, or device QA has been completed in this workspace. The subtitle UMG widget and mission/cinematic dialogue event integration are still required.

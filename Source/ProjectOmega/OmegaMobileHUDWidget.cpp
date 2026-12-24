@@ -1,6 +1,7 @@
 #include "OmegaMobileHUDWidget.h"
 #include "ProjectOmegaCharacter.h"
 #include "OmegaHealthComponent.h"
+#include "OmegaCombatComponent.h"
 #include "OmegaSurvivalGameMode.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
@@ -20,6 +21,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     WaveText = AddStatusText(TEXT("WaveText"), FText::FromString(TEXT("WAVE 1")), FVector2D(24.0f, 20.0f));
     EnemyText = AddStatusText(TEXT("EnemyText"), FText::FromString(TEXT("ENEMIES 0")), FVector2D(24.0f, 54.0f));
     HealthText = AddStatusText(TEXT("HealthText"), FText::FromString(TEXT("HEALTH 100 / 100")), FVector2D(24.0f, 88.0f));
+    AmmoText = AddStatusText(TEXT("AmmoText"), FText::FromString(TEXT("AMMO 30 / 120")), FVector2D(24.0f, 156.0f));
     HealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("HealthBar"));
     UCanvasPanelSlot* HealthSlot = Root->AddChildToCanvas(HealthBar);
     HealthSlot->SetAnchors(FAnchors(0.0f, 0.0f));
@@ -57,12 +59,14 @@ void UOmegaMobileHUDWidget::NativeConstruct()
         if (EnemyText) EnemyText->SetVisibility(ESlateVisibility::Collapsed);
     }
     TryBindPlayerHealth();
+    TryBindPlayerCombat();
 }
 
 void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
     Super::NativeTick(MyGeometry, InDeltaTime);
     TryBindPlayerHealth();
+    TryBindPlayerCombat();
 }
 
 UTextBlock* UOmegaMobileHUDWidget::AddStatusText(const FName& WidgetName, const FText& InitialText, const FVector2D& Position)
@@ -115,6 +119,25 @@ void UOmegaMobileHUDWidget::TryBindPlayerHealth()
         Health->OnHealthChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleHealthChanged);
         HandleHealthChanged(Health->GetHealth(), Health->GetMaxHealth());
     }
+}
+
+void UOmegaMobileHUDWidget::TryBindPlayerCombat()
+{
+    AProjectOmegaCharacter* Player = GetOmegaCharacter();
+    UOmegaCombatComponent* Combat = Player ? Player->FindComponentByClass<UOmegaCombatComponent>() : nullptr;
+    if (Combat && BoundCombatComponent.Get() != Combat)
+    {
+        BoundCombatComponent = Combat;
+        Combat->OnAmmoChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleAmmoChanged);
+        HandleAmmoChanged(Combat->GetAmmoInMagazine(), Combat->GetReserveAmmo(), Combat->IsReloading());
+    }
+}
+
+void UOmegaMobileHUDWidget::HandleAmmoChanged(int32 MagazineAmmo, int32 ReserveAmmo, bool bReloading)
+{
+    if (!AmmoText) return;
+    const FString ReloadLabel = bReloading ? TEXT("  RELOADING") : TEXT("");
+    AmmoText->SetText(FText::FromString(FString::Printf(TEXT("AMMO %d / %d%s"), MagazineAmmo, ReserveAmmo, *ReloadLabel)));
 }
 
 void UOmegaMobileHUDWidget::HandleSurvivalStateChanged(int32 CurrentWave, int32 AliveEnemies)

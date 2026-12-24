@@ -4,6 +4,8 @@
 #include "Components/ActorComponent.h"
 #include "OmegaCombatComponent.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOmegaAmmoChangedSignature, int32, MagazineAmmo, int32, ReserveAmmo, bool, bReloading);
+
 UCLASS(ClassGroup=(Omega), meta=(BlueprintSpawnableComponent))
 class PROJECTOMEGA_API UOmegaCombatComponent : public UActorComponent
 {
@@ -11,6 +13,9 @@ class PROJECTOMEGA_API UOmegaCombatComponent : public UActorComponent
 
 public:
     UOmegaCombatComponent();
+
+    UPROPERTY(BlueprintAssignable, Category="Combat")
+    FOmegaAmmoChangedSignature OnAmmoChanged;
 
     UFUNCTION(BlueprintCallable, Category="Combat")
     void Fire();

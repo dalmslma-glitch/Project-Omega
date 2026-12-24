@@ -6,6 +6,7 @@ class UButton;
 class UTextBlock;
 class UProgressBar;
 class UOmegaHealthComponent;
+class UOmegaCombatComponent;
 class AProjectOmegaCharacter;
 UCLASS()
 class PROJECTOMEGA_API UOmegaMobileHUDWidget : public UUserWidget
@@ -19,8 +20,10 @@ private:
     UTextBlock* AddStatusText(const FName& WidgetName, const FText& InitialText, const FVector2D& Position);
     AProjectOmegaCharacter* GetOmegaCharacter() const;
     void TryBindPlayerHealth();
+    void TryBindPlayerCombat();
     UFUNCTION() void HandleSurvivalStateChanged(int32 CurrentWave, int32 AliveEnemies);
     UFUNCTION() void HandleHealthChanged(float CurrentHealth, float MaxHealth);
+    UFUNCTION() void HandleAmmoChanged(int32 MagazineAmmo, int32 ReserveAmmo, bool bReloading);
     UFUNCTION() void PressFire();
     UFUNCTION() void PressReload();
     UFUNCTION() void PressJump();
@@ -32,6 +35,8 @@ private:
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;
     UPROPERTY() TObjectPtr<UTextBlock> EnemyText;
     UPROPERTY() TObjectPtr<UTextBlock> HealthText;
+    UPROPERTY() TObjectPtr<UTextBlock> AmmoText;
     UPROPERTY() TObjectPtr<UProgressBar> HealthBar;
     TWeakObjectPtr<UOmegaHealthComponent> BoundHealthComponent;
+    TWeakObjectPtr<UOmegaCombatComponent> BoundCombatComponent;
 };

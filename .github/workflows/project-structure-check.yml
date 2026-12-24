@@ -168,8 +168,15 @@ jobs:
 
           survival_source = (root / "Source/ProjectOmega/OmegaSurvivalGameMode.cpp").read_text(encoding="utf-8")
           hud_source = (root / "Source/ProjectOmega/OmegaMobileHUDWidget.cpp").read_text(encoding="utf-8")
-          for hud_feature in ("HandleSurvivalStateChanged", "HandleHealthChanged", "PressFire", "PressReload"):
+          for hud_feature in ("HandleSurvivalStateChanged", "HandleHealthChanged", "HandleAmmoChanged", "TryBindPlayerCombat", "PressFire", "PressReload"):
               assert hud_feature in hud_source, f"Missing HUD behavior: {hud_feature}"
+
+          combat_header = (root / "Source/ProjectOmega/OmegaCombatComponent.h").read_text(encoding="utf-8")
+          combat_source = (root / "Source/ProjectOmega/OmegaCombatComponent.cpp").read_text(encoding="utf-8")
+          for marker in ("FOmegaAmmoChangedSignature", "OnAmmoChanged"):
+              assert marker in combat_header, f"Missing combat ammo event declaration: {marker}"
+          for marker in ("OnAmmoChanged.Broadcast", "FinishReload"):
+              assert marker in combat_source, f"Missing combat ammo event update: {marker}"
 
           for feature in ("SaveSurvivalProgress", "RespawnPlayer", "OnSurvivalStateChanged"):
               assert feature in survival_source, f"Missing survival feature: {feature}"

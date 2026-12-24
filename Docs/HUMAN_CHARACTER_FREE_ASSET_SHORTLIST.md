@@ -22,10 +22,11 @@ This document separates genuinely free starter assets from quality targets. A li
 ## Import and acceptance gates
 1. Download only from the creator's original listing and retain its license/attribution file.
 2. Convert GLB to FBX through Blender only if the Unreal import path requires it; preserve skeleton, materials, texture maps, and scale.
-3. Import into `/Game/Characters`, run `Tools/Unreal/AuditHumanCharacterAssets.py`, and inspect skeleton, LODs, physics asset, material slots, and morph targets.
+3. Place the main rigged FBX at `AssetsSource/HumanSquad/Soldier.fbx`, animation FBXs in `AssetsSource/HumanSquad/Animations/`, and the creator's `LICENSE`, `ATTRIBUTION`, or `CREDITS` record beside the source FBX. Run `Tools/Unreal/ImportHumanSquadAssets.py` inside Unreal Editor with the Python Editor Script Plugin enabled. The importer places the mesh under `/Game/Characters/HumanSquad` and clips under its `Animations` subfolder; it does not retarget clips or create an AnimBP.
 4. Retarget the required locomotion and interaction animation set; verify face/head compatibility and neck seam.
-5. Create separate appearance Data Assets for commander and each squad identity. Do not reuse one face across the whole squad.
-6. Build Android texture/LOD variants and profile on a real device before calling the asset production-ready.
+5. Run `Tools/Unreal/AuditHumanCharacterAssets.py` and `Tools/Unreal/AuditSquadAnimationProfiles.py`. Resolve structural warnings, then manually verify skeleton compatibility, scale, materials, physics asset, facial rig, animation retargeting, and in-game transitions.
+6. Create separate appearance Data Assets for commander and each squad identity. Do not reuse one face across the whole squad.
+7. Build Android texture/LOD variants and profile on a real device before calling the asset production-ready.
 
 ## Quality bar
 - The commander needs a close-up face with facial rig or blendshapes, realistic skin shading, hair, and unique identity.

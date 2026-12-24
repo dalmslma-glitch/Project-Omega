@@ -1,7 +1,7 @@
 # PROJECT OMEGA — Voice Production Start Pack
 
 **Production status:** PRE-PRODUCTION PACKAGE READY — no audio takes have been recorded or generated yet.
-**Scope in this pack:** Operation Zero, 35 dialogue IDs, 3 languages, 105 individual voice assets.
+**Scope in this pack:** Operation Zero, 36 dialogue IDs, 3 languages, 108 individual voice assets.
 
 ## Locked creative direction
 
@@ -13,7 +13,7 @@ Record separate native or fluent professional performances for Arabic, Turkish, 
 
 ## Recording deliverables
 
-- 105 mono dialogue files for the current Operation Zero script (35 lines × 3 languages).
+- 105 mono dialogue files for the current Operation Zero script (36 lines × 3 languages).
 - Preferred master: WAV, 48 kHz, 24-bit PCM, mono.
 - Capture clean, dry dialogue with no music, ambience, or baked-in reverb.
 - Record two takes per line: natural/intimate and cinematic/stronger. Mark the selected take in notes.
@@ -49,5 +49,5 @@ Record separate native or fluent professional performances for Arabic, Turkish, 
 
 ## Current blockers
 - No audio-generation or voice-recording service is connected in this workspace.
-- No actor takes have been supplied for these 105 slots.
+- No actor takes have been supplied for these 108 slots.
 - Therefore this pack starts and organizes production, but it does not fabricate audio or mark recordings as complete.

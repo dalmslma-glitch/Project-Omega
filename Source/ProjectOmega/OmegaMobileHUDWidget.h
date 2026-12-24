@@ -47,6 +47,7 @@ private:
     UFUNCTION() void PressFormation();
     UFUNCTION() void PressCover();
     UFUNCTION() void PressMove();
+    UFUNCTION() void PressRole();
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;
     UPROPERTY() TObjectPtr<UTextBlock> EnemyText;
     UPROPERTY() TObjectPtr<UTextBlock> EliminationsText;
@@ -60,6 +61,7 @@ private:
     TWeakObjectPtr<UOmegaCombatComponent> BoundCombatComponent;
     bool bAwaitingMoveDestination = false;
     float SquadStatusRefreshTimer = 0.0f;
+    int32 RoleCycleIndex = 0;
     int32 LookTouchPointerIndex = INDEX_NONE;
     FVector2D LastLookTouchPosition = FVector2D::ZeroVector;
     UPROPERTY(EditDefaultsOnly, Category = "Mobile Controls", meta = (ClampMin = "0.01", ClampMax = "1.0"))

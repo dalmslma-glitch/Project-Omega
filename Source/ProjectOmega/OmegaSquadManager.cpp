@@ -65,6 +65,7 @@ void AOmegaSquadManager::RefreshSquad()
     {
         RegisterSoldier(Entry.Value);
     }
+    AssignDefaultSquadRoles();
 }
 
 bool AOmegaSquadManager::RegisterSoldier(AOmegaSquadCharacter* Soldier)
@@ -198,10 +199,6 @@ int32 AOmegaSquadManager::AssignRoleToNextSoldier(EOmegaSquadRole NewRole)
     }
     if (ActiveControllers.IsEmpty()) return INDEX_NONE;
 
-    ActiveControllers.Sort([](const AOmegaSquadAIController& A, const AOmegaSquadAIController& B)
-    {
-        return A.GetFormationSlotIndex() < B.GetFormationSlotIndex();
-    });
     NextRoleAssignmentIndex = NextRoleAssignmentIndex % ActiveControllers.Num();
     const int32 AssignedIndex = NextRoleAssignmentIndex;
     if (AOmegaSquadCharacter* Soldier = Cast<AOmegaSquadCharacter>(ActiveControllers[AssignedIndex]->GetPawn()))

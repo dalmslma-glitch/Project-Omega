@@ -25,9 +25,18 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Progress")
     FString LastCheckpointId;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Survival")
+    int32 SurvivalBestWave = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Survival")
+    int32 SurvivalLastWave = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Survival")
+    int32 SurvivalEliminations = 0;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Profile")
     FString CommanderCallsign = TEXT("Commander");
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Profile")
-    int32 SaveSchemaVersion = 1;
+    int32 SaveSchemaVersion = 2;
 };

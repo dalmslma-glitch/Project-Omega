@@ -47,7 +47,13 @@ protected:
     float RepathInterval = 0.6f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Enemy AI|Investigation", meta=(ClampMin="1.0"))
-    float InvestigationDuration = 6.0f;\n\n    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Enemy AI|Combat", meta=(ClampMin="0.1"))\n    float AttackInterval = 1.25f;\n\n    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Enemy AI|Combat", meta=(ClampMin="0.0"))\n    float AttackDamage = 8.0f;
+    float InvestigationDuration = 6.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Enemy AI|Combat", meta=(ClampMin="0.1"))
+    float AttackInterval = 1.25f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Enemy AI|Combat", meta=(ClampMin="0.0"))
+    float AttackDamage = 8.0f;
 
 private:
     UFUNCTION()
@@ -63,5 +69,6 @@ private:
     EOmegaEnemyAIState CurrentState = EOmegaEnemyAIState::Patrol;
     int32 PatrolIndex = INDEX_NONE;
     float RepathTimer = 0.0f;
-    float InvestigationTimer = 0.0f;\n    float AttackCooldown = 0.0f;
+    float InvestigationTimer = 0.0f;
+    float AttackCooldown = 0.0f;
 };

@@ -51,6 +51,7 @@ jobs:
               "Source/ProjectOmega/OmegaMobileHUDWidget.h",
               "Source/ProjectOmega/OmegaMobilePlayerController.cpp",
               "Source/ProjectOmega/OmegaMobilePlayerController.h",
+              "Source/ProjectOmega/OmegaMobileHUDWidget.cpp",
               "Docs/ANDROID_TOUCH_HUD.md",
               "Config/DefaultEngine.ini",
               "Config/DefaultInput.ini",

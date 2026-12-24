@@ -3,6 +3,7 @@
 #include "OmegaEnemyCharacter.h"
 #include "OmegaSaveGame.h"
 #include "ProjectOmegaCharacter.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
@@ -12,6 +13,7 @@
 
 AOmegaSurvivalGameMode::AOmegaSurvivalGameMode()
 {
+    DefaultPawnClass = AProjectOmegaCharacter::StaticClass();
     EnemyClass = AOmegaEnemyCharacter::StaticClass();
 }
 
@@ -93,7 +95,11 @@ void AOmegaSurvivalGameMode::HandlePlayerEliminated(AProjectOmegaCharacter* Elim
     if (!EliminatedCharacter || !GetWorld() || GetWorld()->GetTimerManager().IsTimerActive(RespawnTimer)) return;
 
     PendingRespawnController = EliminatedCharacter->GetController();
-    EliminatedCharacter->DisableInput(nullptr);
+    if (APlayerController* PlayerController = Cast<APlayerController>(PendingRespawnController.Get()))
+    {
+        PlayerController->SetIgnoreMoveInput(true);
+        PlayerController->SetIgnoreLookInput(true);
+    }
     EliminatedCharacter->SetActorEnableCollision(false);
     EliminatedCharacter->SetLifeSpan(0.25f);
 
@@ -107,6 +113,11 @@ void AOmegaSurvivalGameMode::RespawnPlayer()
     if (!Controller || !GetWorld()) return;
 
     RestartPlayer(Controller);
+    if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
+    {
+        PlayerController->SetIgnoreMoveInput(false);
+        PlayerController->SetIgnoreLookInput(false);
+    }
     PendingRespawnController.Reset();
 }
 

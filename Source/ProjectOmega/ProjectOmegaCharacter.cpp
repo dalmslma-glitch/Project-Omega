@@ -14,7 +14,8 @@
 
 AProjectOmegaCharacter::AProjectOmegaCharacter()
 {
-    PrimaryActorTick.bCanEverTick = false;
+    PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.bStartWithTickEnabled = false;
 
     bUseControllerRotationPitch = false;
     bUseControllerRotationYaw = true;
@@ -51,6 +52,8 @@ void AProjectOmegaCharacter::BeginPlay()
 {
     Super::BeginPlay();
     ApplyCameraMode();
+    if (ThirdPersonCamera) ThirdPersonCamera->SetFieldOfView(BaseFieldOfView);
+    if (FirstPersonCamera) FirstPersonCamera->SetFieldOfView(BaseFieldOfView);
 
     if (HealthComponent)
     {
@@ -134,9 +137,37 @@ void AProjectOmegaCharacter::TouchStopFire()
 void AProjectOmegaCharacter::TouchAim(bool bAiming)
 {
     bTouchAiming = bAiming;
-    const float TargetFOV = bTouchAiming ? FMath::Clamp(AimFieldOfView, 40.0f, 85.0f) : 90.0f;
-    if (ThirdPersonCamera) ThirdPersonCamera->SetFieldOfView(TargetFOV);
-    if (FirstPersonCamera) FirstPersonCamera->SetFieldOfView(TargetFOV);
+    SetActorTickEnabled(true);
+}
+
+void AProjectOmegaCharacter::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+
+    const float TargetFOV = bTouchAiming
+        ? FMath::Clamp(AimFieldOfView, 40.0f, 85.0f)
+        : FMath::Clamp(BaseFieldOfView, 60.0f, 110.0f);
+    bool bTransitioning = false;
+
+    if (ThirdPersonCamera)
+    {
+        const float CurrentFOV = ThirdPersonCamera->FieldOfView;
+        const float NewFOV = FMath::FInterpTo(CurrentFOV, TargetFOV, DeltaSeconds, AimTransitionSpeed);
+        ThirdPersonCamera->SetFieldOfView(NewFOV);
+        bTransitioning |= !FMath::IsNearlyEqual(NewFOV, TargetFOV, 0.1f);
+    }
+    if (FirstPersonCamera)
+    {
+        const float CurrentFOV = FirstPersonCamera->FieldOfView;
+        const float NewFOV = FMath::FInterpTo(CurrentFOV, TargetFOV, DeltaSeconds, AimTransitionSpeed);
+        FirstPersonCamera->SetFieldOfView(NewFOV);
+        bTransitioning |= !FMath::IsNearlyEqual(NewFOV, TargetFOV, 0.1f);
+    }
+
+    if (!bTransitioning)
+    {
+        SetActorTickEnabled(false);
+    }
 }
 
 void AProjectOmegaCharacter::TouchReload()
@@ -185,15 +216,12 @@ void AProjectOmegaCharacter::HandleHealthDepleted()
 
 void AProjectOmegaCharacter::ApplyCameraMode()
 {
-    const float TargetFOV = bTouchAiming ? FMath::Clamp(AimFieldOfView, 40.0f, 85.0f) : 90.0f;
     if (ThirdPersonCamera)
     {
-        ThirdPersonCamera->SetFieldOfView(TargetFOV);
         ThirdPersonCamera->SetActive(!bFirstPerson);
     }
     if (FirstPersonCamera)
     {
-        FirstPersonCamera->SetFieldOfView(TargetFOV);
         FirstPersonCamera->SetActive(bFirstPerson);
     }
 }

@@ -38,9 +38,17 @@ void AOmegaSquadAIController::SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Le
 void AOmegaSquadAIController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if (!SquadLeader && GetWorld() && GetWorld()->GetFirstPlayerController())
+    // The player pawn can be replaced after death/respawn. Keep the squad
+    // attached to the currently possessed pawn instead of following a stale one.
+    if (GetWorld() && GetWorld()->GetFirstPlayerController())
     {
-        SquadLeader = GetWorld()->GetFirstPlayerController()->GetPawn();
+        APawn* CurrentPlayerPawn = GetWorld()->GetFirstPlayerController()->GetPawn();
+        if (IsValid(CurrentPlayerPawn) && CurrentPlayerPawn != GetPawn()
+            && SquadLeader != CurrentPlayerPawn)
+        {
+            SquadLeader = CurrentPlayerPawn;
+            RepathCooldown = 0.0f;
+        }
     }
     if (!SquadLeader || !GetPawn() || CurrentOrder == EOmegaSquadOrder::HoldPosition) return;
 

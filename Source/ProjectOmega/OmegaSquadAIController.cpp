@@ -7,6 +7,7 @@
 #include "OmegaEnemyCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Controller.h"
+#include "TimerManager.h"
 
 AOmegaSquadAIController::AOmegaSquadAIController()
 {
@@ -86,6 +87,41 @@ bool AOmegaSquadAIController::MoveToNearestCover(float SearchRadius)
         LeaveCover();
         return false;
     }
+    return true;
+}
+
+
+
+bool AOmegaSquadAIController::MoveToBestSniperOverwatchPosition(float SearchRadius)
+{
+    const AOmegaSquadCharacter* Sniper = Cast<AOmegaSquadCharacter>(GetPawn());
+    if (!IsValid(Sniper) || Sniper->GetSquadRole() != EOmegaSquadRole::Sniper || !IsValid(SquadLeader) || !GetWorld() || SearchRadius <= 0.0f) return false;
+    AOmegaCoverAnchor* BestAnchor = nullptr;
+    float BestScore = -TNumericLimits<float>::Max();
+    for (TActorIterator<AOmegaCoverAnchor> It(GetWorld()); It; ++It)
+    {
+        AOmegaCoverAnchor* Candidate = *It;
+        if (!IsValid(Candidate) || !Candidate->IsCoverAvailable() || !Candidate->IsSniperOverwatchPosition()) continue;
+        const FVector Delta = Candidate->GetActorLocation() - SquadLeader->GetActorLocation();
+        const float Distance = Delta.Size();
+        if (Distance > SearchRadius || Delta.Z < 150.0f) continue;
+        const float Score = Delta.Z - Distance * 0.08f;
+        if (Score > BestScore) { BestScore = Score; BestAnchor = Candidate; }
+    }
+    if (!IsValid(BestAnchor)) return false;
+    LeaveCover();
+    if (!BestAnchor->TryReserve(this)) return false;
+    CurrentCoverAnchor = BestAnchor;
+    bEnteredCover = false;
+    CurrentOrder = EOmegaSquadOrder::HoldPosition;
+    if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
+    {
+        Character->SetSquadRunMode(false);
+        Character->SetSquadSniperAiming(false);
+        Character->SetSquadSniperFiring(false);
+    }
+    const EPathFollowingRequestResult::Type Result = MoveToLocation(BestAnchor->GetActorLocation(), 80.0f);
+    if (Result == EPathFollowingRequestResult::Failed) { LeaveCover(); return false; }
     return true;
 }
 
@@ -340,6 +376,35 @@ void AOmegaSquadAIController::UpdateSniperSupport(float DeltaSeconds)
         return;
     }
 
+    if (SniperReloadRemaining > 0.0f)
+    {
+        SniperReloadRemaining = FMath::Max(0.0f, SniperReloadRemaining - DeltaSeconds);
+        if (SniperReloadRemaining <= 0.0f && SniperReserveAmmo > 0)
+        {
+            const int32 Reloaded = FMath::Min(5 - SniperMagazineAmmo, SniperReserveAmmo);
+            SniperMagazineAmmo += Reloaded;
+            SniperReserveAmmo -= Reloaded;
+        }
+        if (SniperReloadRemaining <= 0.0f)
+        {
+            if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadSniperReloading(false);
+        }
+        return;
+    }
+    if (SniperMagazineAmmo <= 0)
+    {
+        if (SniperReserveAmmo > 0)
+        {
+            SniperReloadRemaining = SniperReloadDuration;
+            if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
+            {
+                Character->SetSquadSniperAiming(false);
+                Character->SetSquadSniperReloading(true);
+            }
+        }
+        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadSniperAiming(false);
+        return;
+    }
     SniperScanCooldown = FMath::Max(0.0f, SniperScanCooldown - DeltaSeconds);
     SniperShotCooldown = FMath::Max(0.0f, SniperShotCooldown - DeltaSeconds);
     if (SniperScanCooldown > 0.0f || SniperShotCooldown > 0.0f || !IsValid(SquadLeader))
@@ -400,7 +465,14 @@ void AOmegaSquadAIController::UpdateSniperSupport(float DeltaSeconds)
 
     if (!IsValid(BestTarget))
     {
+        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadSniperAiming(false);
         return;
+    }
+    if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
+    {
+        Character->SetSquadSniperAiming(true);
+        const FVector Facing = (BestTarget->GetActorLocation() - Character->GetActorLocation()).GetSafeNormal();
+        Character->SetActorRotation(FRotator(0.0f, Facing.Rotation().Yaw, 0.0f));
     }
 
     const FVector ShotDirection = (BestTarget->GetActorLocation() - EyeLocation).GetSafeNormal();
@@ -413,6 +485,24 @@ void AOmegaSquadAIController::UpdateSniperSupport(float DeltaSeconds)
     {
         UGameplayStatics::ApplyPointDamage(
             BestTarget, SniperDamage, ShotDirection, Hit, PlayerInstigator, GetPawn(), nullptr);
+        --SniperMagazineAmmo;
         SniperShotCooldown = SniperShotInterval;
+        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadSniperFiring(true);
+        GetWorldTimerManager().SetTimer(SniperFireStateTimer, this, &AOmegaSquadAIController::FinishSniperFireAnimationState, 0.18f, false);
+        if (SniperMagazineAmmo <= 0 && SniperReserveAmmo > 0)
+        {
+            SniperReloadRemaining = SniperReloadDuration;
+            if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
+            {
+                Character->SetSquadSniperAiming(false);
+                Character->SetSquadSniperReloading(true);
+            }
+        }
     }
+}
+
+
+void AOmegaSquadAIController::FinishSniperFireAnimationState()
+{
+    if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadSniperFiring(false);
 }

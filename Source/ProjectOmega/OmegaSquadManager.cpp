@@ -352,3 +352,18 @@ bool AOmegaSquadManager::TrySupportResupplyPlayer()
     LastSupportResupplyTime = World->GetTimeSeconds();
     return true;
 }
+
+
+int32 AOmegaSquadManager::SendSnipersToOverwatch(float SearchRadius)
+{
+    int32 MovedCount = 0;
+    for (int32 Index = RegisteredControllers.Num() - 1; Index >= 0; --Index)
+    {
+        AOmegaSquadAIController* Controller = RegisteredControllers[Index];
+        if (!IsValid(Controller)) { RegisteredControllers.RemoveAt(Index); continue; }
+        const AOmegaSquadCharacter* Soldier = Cast<AOmegaSquadCharacter>(Controller->GetPawn());
+        if (IsValid(Soldier) && Soldier->GetSquadRole() == EOmegaSquadRole::Sniper
+            && Controller->MoveToBestSniperOverwatchPosition(SearchRadius)) ++MovedCount;
+    }
+    return MovedCount;
+}

@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "AIController.h"
+#include "TimerManager.h"
 #include "OmegaSquadAIController.generated.h"
 
 UENUM(BlueprintType)
@@ -67,6 +68,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Squad|Cover")
     void LeaveCover();
 
+    UFUNCTION(BlueprintCallable, Category="Squad|Sniper")
+    bool MoveToBestSniperOverwatchPosition(float SearchRadius = 7000.0f);
+
     UFUNCTION(BlueprintPure, Category="Squad")
     EOmegaSquadOrder GetSquadOrder() const { return CurrentOrder; }
 
@@ -114,6 +118,7 @@ private:
 
     FVector GetFormationTarget() const;
     void UpdateSniperSupport(float DeltaSeconds);
+    void FinishSniperFireAnimationState();
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Sniper", meta=(ClampMin="1000.0"))
     float SniperEngagementRange = 16000.0f;
@@ -129,4 +134,9 @@ private:
 
     float SniperScanCooldown = 0.0f;
     float SniperShotCooldown = 0.0f;
+    int32 SniperMagazineAmmo = 5;
+    int32 SniperReserveAmmo = 20;
+    float SniperReloadRemaining = 0.0f;
+    float SniperReloadDuration = 3.0f;
+    FTimerHandle SniperFireStateTimer;
 };

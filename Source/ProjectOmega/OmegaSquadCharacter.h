@@ -72,6 +72,15 @@ public:
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Movement")
     bool bSquadRunMode = false;
 
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Sniper")
+    bool bSquadSniperAiming = false;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Sniper")
+    bool bSquadSniperFiring = false;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Sniper")
+    bool bSquadSniperReloading = false;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Appearance")
     TObjectPtr<UOmegaCharacterAppearanceComponent> AppearanceComponent = nullptr;
 
@@ -119,6 +128,15 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Omega|Animation|Stance")
     bool IsSquadCrouchMode() const { return bSquadCrouchMode; }
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Animation|Sniper")
+    void SetSquadSniperAiming(bool bAiming) { bSquadSniperAiming = bAiming; }
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Animation|Sniper")
+    void SetSquadSniperFiring(bool bFiring) { bSquadSniperFiring = bFiring; }
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Animation|Sniper")
+    void SetSquadSniperReloading(bool bReloading) { bSquadSniperReloading = bReloading; }
 
     UFUNCTION(BlueprintPure, Category="Omega|Squad")
     int32 GetFormationSlotIndex() const { return FMath::Max(0, FormationSlotIndex); }

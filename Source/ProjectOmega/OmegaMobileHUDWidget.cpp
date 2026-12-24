@@ -54,6 +54,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* RoleButton = AddActionButton(TEXT("RoleButton"), FText::FromString(TEXT("ROLE")), FVector2D(-24.0f, 336.0f));
     UButton* MedicButton = AddActionButton(TEXT("MedicButton"), FText::FromString(TEXT("MEDIC")), FVector2D(-124.0f, 414.0f));
     UButton* SupplyButton = AddActionButton(TEXT("SupplyButton"), FText::FromString(TEXT("SUPPLY")), FVector2D(-24.0f, 414.0f));
+    UButton* OverwatchButton = AddActionButton(TEXT("OverwatchButton"), FText::FromString(TEXT("OVERWATCH")), FVector2D(-124.0f, 492.0f));
 
     if (Fire)
     {
@@ -78,6 +79,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (RoleButton) RoleButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressRole);
     if (MedicButton) MedicButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressMedic);
     if (SupplyButton) SupplyButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressSupply);
+    if (OverwatchButton) OverwatchButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressOverwatch);
     UpdateSquadStatus();
 
     if (AOmegaSurvivalGameMode* Mode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr)
@@ -456,4 +458,13 @@ void UOmegaMobileHUDWidget::PressSupply()
     const bool bSupplied = GetSquadManager() && GetSquadManager()->TrySupportResupplyPlayer();
     if (SpecialistText) SpecialistText->SetText(FText::FromString(bSupplied
         ? TEXT("SUPPORT: RESUPPLIED (UP TO 30)") : TEXT("SUPPLY UNAVAILABLE: NEED SUPPORT / AMMO SPACE / COOLDOWN")));
+}
+
+
+void UOmegaMobileHUDWidget::PressOverwatch()
+{
+    const int32 Count = GetSquadManager() ? GetSquadManager()->SendSnipersToOverwatch() : 0;
+    if (SpecialistText) SpecialistText->SetText(FText::FromString(Count > 0
+        ? FString::Printf(TEXT("SNIPERS MOVING TO OVERWATCH: %d"), Count)
+        : TEXT("NO SNIPER / NO MARKED HIGH-GROUND POSITION")));
 }

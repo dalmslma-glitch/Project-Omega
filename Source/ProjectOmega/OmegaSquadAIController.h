@@ -30,6 +30,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Squad|Formation")
     void SetFormationSlotIndex(int32 NewSlotIndex);
 
+    UFUNCTION(BlueprintCallable, Category="Squad|Stance")
+    bool SetSquadCrouched(bool bShouldCrouch);
+
     UFUNCTION(BlueprintPure, Category="Squad")
     EOmegaSquadOrder GetSquadOrder() const { return CurrentOrder; }
 

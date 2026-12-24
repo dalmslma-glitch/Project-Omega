@@ -13,6 +13,7 @@ AOmegaSquadCharacter::AOmegaSquadCharacter()
     AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
     UCharacterMovementComponent* Movement = GetCharacterMovement();
     Movement->MaxWalkSpeed = SquadWalkSpeed;
+    Movement->GetNavAgentPropertiesRef().bCanCrouch = true;
     Movement->MaxAcceleration = 1200.0f;
     Movement->BrakingDecelerationWalking = 1400.0f;
     Movement->GroundFriction = 7.0f;
@@ -55,7 +56,7 @@ void AOmegaSquadCharacter::SetSquadRunMode(bool bShouldRun)
     bSquadRunMode = bShouldRun;
     if (UCharacterMovementComponent* Movement = GetCharacterMovement())
     {
-        Movement->MaxWalkSpeed = bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed;
+        Movement->MaxWalkSpeed = bSquadCrouchMode ? SquadCrouchSpeed : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed);
     }
 }
 
@@ -63,4 +64,27 @@ float AOmegaSquadCharacter::GetSquadPlanarSpeed() const
 {
     const FVector Velocity = GetVelocity();
     return FVector(Velocity.X, Velocity.Y, 0.0f).Size();
+}
+
+bool AOmegaSquadCharacter::SetSquadCrouchMode(bool bShouldCrouch)
+{
+    UCharacterMovementComponent* Movement = GetCharacterMovement();
+    if (!Movement || !Movement->GetNavAgentPropertiesRef().bCanCrouch)
+    {
+        return false;
+    }
+
+    if (bShouldCrouch)
+    {
+        bSquadRunMode = false;
+        Movement->MaxWalkSpeed = SquadCrouchSpeed;
+        Crouch(false);
+        bSquadCrouchMode = bIsCrouched;
+        return bSquadCrouchMode;
+    }
+
+    UnCrouch(false);
+    bSquadCrouchMode = bIsCrouched;
+    Movement->MaxWalkSpeed = bSquadCrouchMode ? SquadCrouchSpeed : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed);
+    return !bSquadCrouchMode;
 }

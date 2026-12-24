@@ -24,6 +24,12 @@ void AOmegaSquadAIController::OnPossess(APawn* InPawn)
     }
 }
 
+bool AOmegaSquadAIController::SetSquadCrouched(bool bShouldCrouch)
+{
+    AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn());
+    return IsValid(Character) && Character->SetSquadCrouchMode(bShouldCrouch);
+}
+
 void AOmegaSquadAIController::SetFormationSlotIndex(int32 NewSlotIndex)
 {
     FormationSlotIndex = FMath::Max(0, NewSlotIndex);

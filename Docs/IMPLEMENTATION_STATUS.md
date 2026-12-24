@@ -10,7 +10,7 @@
 - Player character with third-person spring-arm camera and switchable first-person camera.
 - Basic movement and look input mappings.
 - Player combat component: magazine/reserve ammo, fire-rate gate, reload timer, visibility-channel line trace, and point-damage dispatch.
-- Damageable enemy character with configurable health and elimination handling.
+- Damageable enemy character with configurable health and elimination handling.\n- Enemy AI controller source: sight perception, patrol points, investigate-last-known-location, and player pursuit states (implemented in source; not compiled or play-tested).
 - Squad AI controller with Follow, Hold Position, and Regroup orders using Unreal navigation.
 - Keyboard/gamepad action mappings for fire, reload, and camera switching.
 - Initial five named graphics profiles (Smooth, Balanced, HD, HDR, Ultra HD).
@@ -29,7 +29,7 @@ The five requested names exist, but HDR and Ultra HD currently map to the same U
 - Real Android touch HUD: camera look, fire, reload, camera toggle, aim, crouch, jump, and interaction buttons.
 - Character skeletal mesh, facial assets, animation blueprint, locomotion/weapon animations.
 - Weapon meshes, muzzle/impact effects, audio, recoil, ADS, weapon switching, and damageable enemy health/AI.
-- Squad spawn/possession flow, command UI, tactical combat AI, cover behavior, and navigation validation in a playable map.
+- Squad spawn/possession flow, command UI, cover behavior, and navigation validation in a playable map. Enemy perception/patrol/investigation/pursuit source exists but still needs Unreal compile and gameplay validation.
 - Operation Zero playable map, mission scripting, cinematics, dialogue, and authored environments.
 - Photo Mode and Survival mode gameplay loops.
 - Vehicles, aircraft, world map/campaign locations, and campaign content.

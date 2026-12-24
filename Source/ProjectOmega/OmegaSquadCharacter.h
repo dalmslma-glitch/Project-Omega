@@ -16,6 +16,11 @@ class PROJECTOMEGA_API AOmegaSquadCharacter : public ACharacter
 public:
     AOmegaSquadCharacter();
 
+protected:
+    virtual void PostInitializeComponents() override;
+
+public:
+
     UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Squad")
     FText SquadCallsign = FText::FromString(TEXT("Omega Soldier"));
 
@@ -40,6 +45,15 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Animation|Movement", meta=(ClampMin="80.0"))
     float SquadCrouchSpeed = 180.0f;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Squad|Avoidance")
+    bool bEnableSquadRVOAvoidance = true;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Squad|Avoidance", meta=(ClampMin="100.0"))
+    float SquadAvoidanceRadius = 420.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Squad|Avoidance", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float SquadAvoidanceWeight = 0.8f;
+
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Movement")
     bool bSquadCrouchMode = false;
 
@@ -63,6 +77,9 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Omega|Animation|Movement")
     void SetSquadRunMode(bool bShouldRun);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad|Avoidance")
+    void SetSquadAvoidanceEnabled(bool bEnabled);
 
     UFUNCTION(BlueprintPure, Category="Omega|Animation|Movement")
     bool IsSquadRunMode() const { return bSquadRunMode; }

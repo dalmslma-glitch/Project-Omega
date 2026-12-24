@@ -54,8 +54,8 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     {
         if (WaveText) WaveText->SetVisibility(ESlateVisibility::Visible);
         if (EnemyText) EnemyText->SetVisibility(ESlateVisibility::Visible);
-        Mode->OnSurvivalStateChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleSurvivalStateChanged);
-        Mode->OnSurvivalEliminationsChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleSurvivalEliminationsChanged);
+        Mode->OnSurvivalStateChanged.AddUniqueDynamic(this, &UOmegaMobileHUDWidget::HandleSurvivalStateChanged);
+        Mode->OnSurvivalEliminationsChanged.AddUniqueDynamic(this, &UOmegaMobileHUDWidget::HandleSurvivalEliminationsChanged);
         HandleSurvivalStateChanged(Mode->GetCurrentWave(), Mode->GetAliveEnemyCount());
         if (BestWaveText) BestWaveText->SetText(FText::FromString(FString::Printf(TEXT("BEST WAVE %d"), Mode->GetBestWave())));
         HandleSurvivalEliminationsChanged(Mode->GetSurvivalEliminations());
@@ -69,6 +69,26 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     }
     TryBindPlayerHealth();
     TryBindPlayerCombat();
+}
+
+void UOmegaMobileHUDWidget::NativeDestruct()
+{
+    if (UOmegaHealthComponent* Health = BoundHealthComponent.Get())
+    {
+        Health->OnHealthChanged.RemoveDynamic(this, &UOmegaMobileHUDWidget::HandleHealthChanged);
+    }
+    if (UOmegaCombatComponent* Combat = BoundCombatComponent.Get())
+    {
+        Combat->OnAmmoChanged.RemoveDynamic(this, &UOmegaMobileHUDWidget::HandleAmmoChanged);
+    }
+    if (AOmegaSurvivalGameMode* Mode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr)
+    {
+        Mode->OnSurvivalStateChanged.RemoveDynamic(this, &UOmegaMobileHUDWidget::HandleSurvivalStateChanged);
+        Mode->OnSurvivalEliminationsChanged.RemoveDynamic(this, &UOmegaMobileHUDWidget::HandleSurvivalEliminationsChanged);
+    }
+    BoundHealthComponent.Reset();
+    BoundCombatComponent.Reset();
+    Super::NativeDestruct();
 }
 
 void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -124,8 +144,12 @@ void UOmegaMobileHUDWidget::TryBindPlayerHealth()
     UOmegaHealthComponent* Health = Player ? Player->FindComponentByClass<UOmegaHealthComponent>() : nullptr;
     if (Health && BoundHealthComponent.Get() != Health)
     {
+        if (UOmegaHealthComponent* PreviousHealth = BoundHealthComponent.Get())
+        {
+            PreviousHealth->OnHealthChanged.RemoveDynamic(this, &UOmegaMobileHUDWidget::HandleHealthChanged);
+        }
         BoundHealthComponent = Health;
-        Health->OnHealthChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleHealthChanged);
+        Health->OnHealthChanged.AddUniqueDynamic(this, &UOmegaMobileHUDWidget::HandleHealthChanged);
         HandleHealthChanged(Health->GetHealth(), Health->GetMaxHealth());
     }
 }
@@ -136,8 +160,12 @@ void UOmegaMobileHUDWidget::TryBindPlayerCombat()
     UOmegaCombatComponent* Combat = Player ? Player->FindComponentByClass<UOmegaCombatComponent>() : nullptr;
     if (Combat && BoundCombatComponent.Get() != Combat)
     {
+        if (UOmegaCombatComponent* PreviousCombat = BoundCombatComponent.Get())
+        {
+            PreviousCombat->OnAmmoChanged.RemoveDynamic(this, &UOmegaMobileHUDWidget::HandleAmmoChanged);
+        }
         BoundCombatComponent = Combat;
-        Combat->OnAmmoChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleAmmoChanged);
+        Combat->OnAmmoChanged.AddUniqueDynamic(this, &UOmegaMobileHUDWidget::HandleAmmoChanged);
         HandleAmmoChanged(Combat->GetAmmoInMagazine(), Combat->GetReserveAmmo(), Combat->IsReloading());
     }
 }

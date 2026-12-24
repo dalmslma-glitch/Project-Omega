@@ -158,6 +158,12 @@ FVector AOmegaSquadAIController::GetFormationTarget() const
         break;
     }
 
+    if (const AOmegaSquadCharacter* Soldier = Cast<AOmegaSquadCharacter>(GetPawn()))
+    {
+        Depth *= Soldier->GetRoleFormationDepthScale();
+        Lateral *= Soldier->GetRoleFormationLateralScale();
+    }
+
     const FVector LocalOffset(Depth, Lateral, 0.0f);
     return SquadLeader->GetActorTransform().TransformPosition(LocalOffset);
 }

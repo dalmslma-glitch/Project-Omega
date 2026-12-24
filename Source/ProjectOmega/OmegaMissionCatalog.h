@@ -4,6 +4,8 @@
 #include "Engine/DataAsset.h"
 #include "OmegaMissionCatalog.generated.h"
 
+class UWorld;
+
 USTRUCT(BlueprintType)
 struct PROJECTOMEGA_API FOmegaMissionDefinition
 {

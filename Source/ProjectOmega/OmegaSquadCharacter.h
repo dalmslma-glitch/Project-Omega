@@ -5,6 +5,15 @@
 #include "OmegaSquadAnimationProfile.h"
 #include "OmegaSquadCharacter.generated.h"
 
+UENUM(BlueprintType)
+enum class EOmegaSquadRole : uint8
+{
+    Rifleman UMETA(DisplayName="Rifleman"),
+    Medic UMETA(DisplayName="Medic"),
+    Sniper UMETA(DisplayName="Sniper"),
+    Support UMETA(DisplayName="Support")
+};
+
 class UOmegaCharacterAppearanceComponent;
 class UOmegaCharacterAppearanceProfile;
 
@@ -26,6 +35,9 @@ public:
 
     UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Squad")
     FName SquadRole = TEXT("Rifleman");
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Squad|Role")
+    EOmegaSquadRole SquadRoleType = EOmegaSquadRole::Rifleman;
 
     UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Squad", meta=(ClampMin="0"))
     int32 FormationSlotIndex = 0;
@@ -80,6 +92,21 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Omega|Squad|Avoidance")
     void SetSquadAvoidanceEnabled(bool bEnabled);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad|Role")
+    void SetSquadRole(EOmegaSquadRole NewRole);
+
+    UFUNCTION(BlueprintPure, Category="Omega|Squad|Role")
+    EOmegaSquadRole GetSquadRole() const { return SquadRoleType; }
+
+    UFUNCTION(BlueprintPure, Category="Omega|Squad|Role")
+    float GetRoleFormationDepthScale() const;
+
+    UFUNCTION(BlueprintPure, Category="Omega|Squad|Role")
+    float GetRoleFormationLateralScale() const;
+
+    UFUNCTION(BlueprintPure, Category="Omega|Squad|Role")
+    float GetRoleMoveSpeedScale() const;
 
     UFUNCTION(BlueprintPure, Category="Omega|Animation|Movement")
     bool IsSquadRunMode() const { return bSquadRunMode; }

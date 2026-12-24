@@ -50,6 +50,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* FormationButton = AddActionButton(TEXT("FormationButton"), FText::FromString(TEXT("FORM")), FVector2D(-24.0f, 258.0f));
     UButton* CoverButton = AddActionButton(TEXT("CoverButton"), FText::FromString(TEXT("COVER")), FVector2D(-124.0f, 258.0f));
     UButton* MoveButton = AddActionButton(TEXT("MoveButton"), FText::FromString(TEXT("MOVE")), FVector2D(-224.0f, 258.0f));
+    UButton* RoleButton = AddActionButton(TEXT("RoleButton"), FText::FromString(TEXT("ROLE")), FVector2D(-24.0f, 336.0f));
 
     if (Fire)
     {
@@ -71,6 +72,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (FormationButton) FormationButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressFormation);
     if (CoverButton) CoverButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCover);
     if (MoveButton) MoveButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressMove);
+    if (RoleButton) RoleButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressRole);
     UpdateSquadStatus();
 
     if (AOmegaSurvivalGameMode* Mode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr)
@@ -385,6 +387,28 @@ void UOmegaMobileHUDWidget::PressMove()
 {
     bAwaitingMoveDestination = true;
     if (SquadText) SquadText->SetText(FText::FromString(TEXT("TAP MAP TO MOVE SQUAD")));
+}
+
+void UOmegaMobileHUDWidget::PressRole()
+{
+    AOmegaSquadManager* Manager = GetSquadManager();
+    if (!Manager) return;
+    static const EOmegaSquadRole RoleCycle[] = {
+        EOmegaSquadRole::Medic, EOmegaSquadRole::Sniper,
+        EOmegaSquadRole::Support, EOmegaSquadRole::Rifleman
+    };
+    const EOmegaSquadRole Role = RoleCycle[RoleCycleIndex % UE_ARRAY_COUNT(RoleCycle)];
+    const int32 SoldierIndex = Manager->AssignRoleToNextSoldier(Role);
+    RoleCycleIndex = (RoleCycleIndex + 1) % UE_ARRAY_COUNT(RoleCycle);
+    const TCHAR* RoleLabel = Role == EOmegaSquadRole::Medic ? TEXT("MEDIC")
+        : Role == EOmegaSquadRole::Sniper ? TEXT("SNIPER")
+        : Role == EOmegaSquadRole::Support ? TEXT("SUPPORT") : TEXT("RIFLEMAN");
+    if (SquadText)
+    {
+        SquadText->SetText(SoldierIndex != INDEX_NONE
+            ? FText::FromString(FString::Printf(TEXT("SLOT %d ASSIGNED: %s"), SoldierIndex + 1, RoleLabel))
+            : FText::FromString(TEXT("NO SQUAD SOLDIERS")));
+    }
 }
 
 bool UOmegaMobileHUDWidget::TryIssueMoveToTouchPoint(const FVector2D& ScreenPosition)

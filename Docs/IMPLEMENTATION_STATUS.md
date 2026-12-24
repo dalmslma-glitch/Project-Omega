@@ -36,7 +36,7 @@
 - Unreal Editor project generation and C++ compilation.
 - Android SDK/NDK/JDK toolchain validation and APK/AAB packaging.
 - Final visual polish, right-side look gesture pad, aim/ADS, interaction buttons, safe-area tuning, and real-device validation remain. The native HUD source creates action buttons; Unreal virtual joysticks provide movement/look axes pending integration and testing.
-- Character skeletal meshes, facial assets, animation blueprint, locomotion and weapon animations.
+- Final character skeletal meshes, faces, rigs, and authored locomotion/weapon animation assets are still missing. A C++ Animation Instance now exposes GroundSpeed, Direction, falling, crouch, and acceleration data for a future Animation Blueprint.
 - Weapon meshes, muzzle/impact effects, audio, recoil, ADS, weapon switching, enemy cover, and complete combat presentation.
 - Authored playable map, configured PlayerStarts, NavMesh, enemy spawn points, and Blueprint setup for enemy/companion classes.
 - Final art direction, polished button icons, a dedicated right-side look pad, safe-area/phone aspect-ratio tuning, and device validation remain. The current HUD is a native runtime widget with basic text/buttons and Unreal default virtual joysticks.

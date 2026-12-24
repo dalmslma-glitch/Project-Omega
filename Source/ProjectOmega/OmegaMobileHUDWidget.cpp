@@ -54,12 +54,15 @@ void UOmegaMobileHUDWidget::NativeConstruct()
         if (WaveText) WaveText->SetVisibility(ESlateVisibility::Visible);
         if (EnemyText) EnemyText->SetVisibility(ESlateVisibility::Visible);
         Mode->OnSurvivalStateChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleSurvivalStateChanged);
+        Mode->OnSurvivalEliminationsChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleSurvivalEliminationsChanged);
         HandleSurvivalStateChanged(Mode->GetCurrentWave(), Mode->GetAliveEnemyCount());
+        HandleSurvivalEliminationsChanged(Mode->GetSurvivalEliminations());
     }
     else
     {
         if (WaveText) WaveText->SetVisibility(ESlateVisibility::Collapsed);
         if (EnemyText) EnemyText->SetVisibility(ESlateVisibility::Collapsed);
+        if (EliminationsText) EliminationsText->SetVisibility(ESlateVisibility::Collapsed);
         if (EliminationsText) EliminationsText->SetVisibility(ESlateVisibility::Collapsed);
     }
     TryBindPlayerHealth();
@@ -148,6 +151,11 @@ void UOmegaMobileHUDWidget::HandleSurvivalStateChanged(int32 CurrentWave, int32 
 {
     if (WaveText) WaveText->SetText(FText::FromString(FString::Printf(TEXT("WAVE %d"), CurrentWave)));
     if (EnemyText) EnemyText->SetText(FText::FromString(FString::Printf(TEXT("ENEMIES %d"), AliveEnemies)));
+}
+
+void UOmegaMobileHUDWidget::HandleSurvivalEliminationsChanged(int32 TotalEliminations)
+{
+    if (EliminationsText) EliminationsText->SetText(FText::FromString(FString::Printf(TEXT("ELIMINATIONS %d"), TotalEliminations)));
 }
 
 void UOmegaMobileHUDWidget::HandleHealthChanged(float CurrentHealth, float MaxHealth)

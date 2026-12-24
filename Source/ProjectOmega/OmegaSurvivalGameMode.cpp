@@ -2,6 +2,7 @@
 
 #include "OmegaEnemyCharacter.h"
 #include "OmegaSaveGame.h"
+#include "OmegaSaveGameLibrary.h"
 #include "ProjectOmegaCharacter.h"
 #include "OmegaMobilePlayerController.h"
 #include "GameFramework/PlayerController.h"
@@ -245,15 +246,11 @@ void AOmegaSurvivalGameMode::SaveSurvivalProgress()
 {
     BestWave = FMath::Max(BestWave, CurrentWave);
 
-    UOmegaSaveGame* SaveData = Cast<UOmegaSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("OmegaCampaign"), 0));
-    if (!SaveData)
-    {
-        SaveData = Cast<UOmegaSaveGame>(UGameplayStatics::CreateSaveGameObject(UOmegaSaveGame::StaticClass()));
-    }
+    UOmegaSaveGame* SaveData = UOmegaSaveGameLibrary::LoadCampaignProgress(0);
     if (!SaveData) return;
 
     SaveData->SurvivalLastWave = CurrentWave;
     SaveData->SurvivalBestWave = BestWave;
     SaveData->SurvivalEliminations = SurvivalEliminations;
-    UGameplayStatics::SaveGameToSlot(SaveData, TEXT("OmegaCampaign"), 0);
+    UOmegaSaveGameLibrary::SaveCampaignProgress(SaveData, 0);
 }

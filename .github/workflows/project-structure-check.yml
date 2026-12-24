@@ -3,6 +3,7 @@ name: Project Omega source structure
 on:
   push:
     branches:
+      - main
       - feature/omega-core-gameplay-spec
   pull_request:
     branches:

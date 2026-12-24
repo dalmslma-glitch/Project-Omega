@@ -1,16 +1,27 @@
-# PROJECT OMEGA — Voice Asset Drop Folder
+# PROJECT OMEGA — Voice Asset Folder
 
-Place approved, clean WAV master recordings here, preserving the exact `AssetName` values in `Docs/VOICE_PRODUCTION_TRACKER.csv`.
+Approved clean WAV source files for Operation Zero are committed here. Unreal Editor must import them to create native SoundWave assets; the WAV files alone are not yet linked to a DialogueBank Data Asset.
 
 Required languages: Arabic (AR), Turkish (TR), English (EN).
-Preferred format: WAV, 48 kHz, 24-bit PCM, mono. Keep radio-processed variants separate from clean masters. Do not commit placeholder, silent, or fabricated files as completed dialogue.
+Preferred production master: WAV, 48 kHz, 24-bit PCM, mono. Verify source encoding before any conversion; preserve clean masters and keep radio-processed variants separate.
 
-## Current import state — 2026-12-24
+## OPZ_002 — Commander (source files committed)
 
-Two clean HeyGen Commander takes have been generated for `OPZ_002`:
-- Arabic `VO_OPZ_002_AR`: 4.688 seconds; HeyGen Library item `a5df7baa-0451-49fc-8b8d-463540b48061`.
-- Turkish `VO_OPZ_002_TR`: 4.177 seconds; HeyGen Library item `a66d326b-de0a-4f99-9491-6b6b4f69134d`.
+| Language | Committed source file | Size | Dialogue asset key | State |
+|---|---|---:|---|---|
+| Arabic | `Omega Commander Arabic Clean.wav` | 428,646 bytes | `VO_OPZ_002_AR` | SOURCE_COMMITTED_PENDING_UE_IMPORT |
+| Turkish | `Omega Commander Turkish Clean.wav` | 383,590 bytes | `VO_OPZ_002_TR` | SOURCE_COMMITTED_PENDING_UE_IMPORT |
+| English | Not available | — | `VO_OPZ_002_EN` | Awaiting a real English take |
 
-These are external HeyGen Library assets, not files in this directory yet. They must be downloaded, checked for sample rate/bit depth/channel count, normalized to the project's master spec if needed, copied here under the exact names above, imported into Unreal as SoundWave assets, assigned to the corresponding language entries in a DialogueBank Data Asset, and tested in PIE and on Android before their tracker state can become IMPORTED / QA_PASSED.
+The Arabic and Turkish files match the clean source file sizes previously supplied to the project. Their repository filenames are descriptive; the tracker asset keys remain `VO_OPZ_002_AR` and `VO_OPZ_002_TR`.
 
-No placeholder or generated metadata file is a substitute for the actual WAV bytes.
+## Required next steps in Unreal Editor
+
+1. Open the project in Unreal Editor and allow both WAV files to import from this folder.
+2. Confirm the resulting SoundWave assets appear under `/Game/Audio/Voice` and inspect their imported sample rate, bit depth, and channel count.
+3. Open or create the editor-authored `UOmegaDialogueBank` Data Asset.
+4. Add dialogue ID `OPZ_002`; assign the Arabic SoundWave only to Arabic and the Turkish SoundWave only to Turkish. Do not populate English with a substitute.
+5. Bind the bank to `UOmegaDialogueSubsystem`, then test language selection, subtitles, playback, missing-language behavior, and repeat playback in PIE.
+6. Package and test on Android before marking the rows `IMPORTED` / `QA_PASSED`.
+
+Do not fabricate .uasset files or mark a take QA-passed before it is heard in-engine.

@@ -28,6 +28,12 @@ public:
     UFUNCTION(BlueprintPure, Category="Survival")
     int32 GetBestWave() const { return BestWave; }
 
+    UFUNCTION(BlueprintPure, Category="Survival")
+    int32 GetSurvivalEliminations() const { return SurvivalEliminations; }
+
+    UPROPERTY(BlueprintAssignable, Category="Survival|HUD")
+    FOmegaSurvivalEliminationsChanged OnSurvivalEliminationsChanged;
+
     UPROPERTY(BlueprintAssignable, Category="Survival|HUD")
     FOmegaSurvivalStateChanged OnSurvivalStateChanged;
 

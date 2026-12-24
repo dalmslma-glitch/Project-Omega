@@ -30,11 +30,14 @@ AOmegaSquadCharacter::AOmegaSquadCharacter()
 void AOmegaSquadCharacter::PostInitializeComponents()
 {
     Super::PostInitializeComponents();
-    const FString LegacyRole = SquadRole.ToString();
-    if (LegacyRole.Equals(TEXT("Medic"), ESearchCase::IgnoreCase)) SquadRoleType = EOmegaSquadRole::Medic;
-    else if (LegacyRole.Equals(TEXT("Sniper"), ESearchCase::IgnoreCase)) SquadRoleType = EOmegaSquadRole::Sniper;
-    else if (LegacyRole.Equals(TEXT("Support"), ESearchCase::IgnoreCase)) SquadRoleType = EOmegaSquadRole::Support;
-    else SquadRoleType = EOmegaSquadRole::Rifleman;
+    if (SquadRoleType == EOmegaSquadRole::Rifleman)
+    {
+        const FString LegacyRole = SquadRole.ToString();
+        if (LegacyRole.Equals(TEXT("Medic"), ESearchCase::IgnoreCase)) SquadRoleType = EOmegaSquadRole::Medic;
+        else if (LegacyRole.Equals(TEXT("Sniper"), ESearchCase::IgnoreCase)) SquadRoleType = EOmegaSquadRole::Sniper;
+        else if (LegacyRole.Equals(TEXT("Support"), ESearchCase::IgnoreCase)) SquadRoleType = EOmegaSquadRole::Support;
+    }
+    SetSquadRole(SquadRoleType);
     SetSquadAvoidanceEnabled(bEnableSquadRVOAvoidance);
     SetSquadRunMode(bSquadRunMode);
 }

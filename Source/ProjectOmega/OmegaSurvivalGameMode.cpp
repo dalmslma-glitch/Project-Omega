@@ -15,6 +15,7 @@
 AOmegaSurvivalGameMode::AOmegaSurvivalGameMode()
 {
     DefaultPawnClass = AProjectOmegaCharacter::StaticClass();
+    PlayerControllerClass = AOmegaMobilePlayerController::StaticClass();
     EnemyClass = AOmegaEnemyCharacter::StaticClass();
 }
 

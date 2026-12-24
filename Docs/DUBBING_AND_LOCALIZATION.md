@@ -8,7 +8,7 @@ The C++ module now contains:
 - `UOmegaDialogueSubsystem`: Blueprint-callable language selection, dialogue playback, subtitle retrieval, and save-game preference integration.
 - `OnSubtitleChanged`: event for a UMG subtitle widget or cinematic subtitle track.
 
-Arabic is the default voice language. If a selected language has no entry, the subsystem falls back to another available localized entry. A subtitle can still be shown when a recording is not yet assigned; `PlayDialogue` returns false when the selected line has no playable audio asset.
+Arabic is the default voice language. The subsystem requires an exact selected-language entry and never substitutes another language's audio. `PlayDialogue` broadcasts the selected subtitle when the localized line exists, then returns false if its audio asset is missing or no world is available. This makes missing recordings visible as production gaps rather than silently playing the wrong language.
 
 ## Mandatory coverage rule — every scenario
 
@@ -24,14 +24,14 @@ Each spoken line must use one stable DialogueId across languages. Each language 
 
 ## Unreal Editor content setup
 
-1. Compile the ProjectOmega C++ module in Unreal Engine 5.6.
-2. Create a Data Asset based on `OmegaDialogueBank`, for example `DA_OmegaDialogue_Main`.
-3. Add stable IDs such as `INTRO_COMMANDER_001`, `MISSION_SYRIA_BRIEF_001`, and `SQUAD_CONTACT_001`.
-4. For every ID, add Arabic, Turkish, and English localized entries.
-5. Enter professionally translated subtitles and assign the matching imported Sound Wave or Dialogue Voice asset to each `VoiceAudio` field.
-6. In the main menu/settings Blueprint, get the Game Instance subsystem `OmegaDialogueSubsystem`, call `SetDialogueBank`, and offer Arabic/Turkish/English selection with `SetVoiceLanguage`.
-7. Bind `OnSubtitleChanged` to the subtitle widget. Call `PlayDialogue` from mission events and cinematic sequences.
-8. Load the save game and call `ApplySavedVoiceLanguage`; before saving, call `WriteVoiceLanguageToSave`.
+1. Compile the ProjectOmega C++ module in Unreal Engine 5.6 before running editor automation.
+2. Enable Python Editor Script Plugin and Editor Scripting Utilities, then restart Unreal Editor.
+3. Run `Tools/Unreal/ImportCommanderVoice.py` through **Tools → Execute Python Script**. It imports the two committed OPZ_002 WAV sources and creates/updates `/Game/Dialogue/DA_OperationZero_DialogueBank` with language-matched SoundWave references and subtitles.
+4. Confirm the imported assets and Data Asset in the Content Browser. The script currently covers only OPZ_002 Arabic and Turkish; it intentionally leaves English unassigned.
+5. `UOmegaDialogueSubsystem::Initialize` attempts to load `/Game/Dialogue/DA_OperationZero_DialogueBank` at GameInstance startup. The cook configuration includes the dialogue and voice directories so dynamically loaded assets are included in packaged builds.
+6. Bind `OnSubtitleChanged` to a real UMG subtitle widget (not yet authored in this source scaffold), and call `PlayDialogue` from mission/cinematic events. Offer Arabic/Turkish/English selection with `SetVoiceLanguage`.
+7. Load the save game and call `ApplySavedVoiceLanguage`; before saving, call `WriteVoiceLanguageToSave`.
+8. Test exact-language audio/subtitle pairing, missing-take behavior, repeat playback, PIE, and a packaged ARM64 Android build.
 
 ## OMEGA Elite Anime Commander — locked voice direction
 
@@ -79,3 +79,10 @@ A scenario is voice-complete only after its script is locked, every spoken line 
 ## Honest content status
 
 The language-selection, localized-text, audio-reference, playback, and save-preference code is source implementation only and has not been compiled or tested in Unreal Editor. No final voice recordings or imported Sound Wave assets are included yet. Therefore the project now has a real dubbing integration pipeline, but the game does not yet contain audible finished Arabic, Turkish, or English actor dubbing. Recording and importing those assets is still required.
+
+
+## Current repository voice assets and integration boundary
+
+Two clean source WAVs are committed under `Content/Audio/Voice/`: Arabic `Omega Commander Arabic Clean.wav` (428,646 bytes) and Turkish `Omega Commander Turkish Clean.wav` (383,590 bytes), both for `OPZ_002`. The tracker correctly remains `GENERATED_HEYGEN / NOT_IMPORTED / NOT_TESTED`: a committed WAV source is not the same thing as an Unreal-imported SoundWave or a verified in-game take.
+
+The editor import script and startup bank-load code are committed. They have not yet been executed/compiled in Unreal in this environment. The subtitle UMG widget, complete cinematic/mission event wiring, and Android playback QA remain outstanding.

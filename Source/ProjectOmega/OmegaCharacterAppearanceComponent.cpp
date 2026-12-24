@@ -42,6 +42,38 @@ bool UOmegaCharacterAppearanceComponent::ApplyAppearance(UOmegaCharacterAppearan
         return false;
     }
 
+    // Validate the complete profile before changing the live character. A bad head
+    // skeleton or equipment socket must not leave the soldier half-customized.
+    if (Profile->HeadMesh &&
+        Profile->HeadMesh->GetSkeleton() != Profile->BodyMesh->GetSkeleton())
+    {
+        return false;
+    }
+
+    if (Profile->BodyMaterials.Num() > Profile->BodyMesh->GetMaterials().Num())
+    {
+        return false;
+    }
+
+    if (Profile->HeadMesh &&
+        Profile->HeadMaterials.Num() > Profile->HeadMesh->GetMaterials().Num())
+    {
+        return false;
+    }
+
+    for (const FOmegaCharacterGearPart& Gear : Profile->GearParts)
+    {
+        if (!IsValid(Gear.Mesh))
+        {
+            return false;
+        }
+
+        if (!Gear.AttachSocket.IsNone() && !Profile->BodyMesh->FindSocket(Gear.AttachSocket))
+        {
+            return false;
+        }
+    }
+
     ClearModularAppearance();
 
     Body->SetSkeletalMesh(Profile->BodyMesh);

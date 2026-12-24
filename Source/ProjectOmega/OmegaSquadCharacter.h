@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "OmegaSquadAnimationProfile.h"
+#include "OmegaSquadCharacter.generated.h"
 
 UENUM(BlueprintType)
 enum class EOmegaSquadRole : uint8
@@ -12,7 +13,6 @@ enum class EOmegaSquadRole : uint8
     Sniper UMETA(DisplayName="Sniper"),
     Support UMETA(DisplayName="Support")
 };
-#include "OmegaSquadCharacter.generated.h"
 
 class UOmegaCharacterAppearanceComponent;
 class UOmegaCharacterAppearanceProfile;
@@ -104,6 +104,9 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Omega|Squad|Role")
     float GetRoleFormationLateralScale() const;
+
+    UFUNCTION(BlueprintPure, Category="Omega|Squad|Role")
+    float GetRoleMoveSpeedScale() const;
 
     UFUNCTION(BlueprintPure, Category="Omega|Animation|Movement")
     bool IsSquadRunMode() const { return bSquadRunMode; }

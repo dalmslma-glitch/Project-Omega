@@ -51,6 +51,9 @@ jobs:
               "Source/ProjectOmega/OmegaMobileHUDWidget.h",
               "Source/ProjectOmega/OmegaMobilePlayerController.cpp",
               "Source/ProjectOmega/OmegaMobilePlayerController.h",
+              "Source/ProjectOmega/OmegaCharacterAnimInstance.cpp",
+              "Source/ProjectOmega/OmegaCharacterAnimInstance.h",
+              "Docs/CHARACTER_ANIMATION_PIPELINE.md",
               "Docs/ANDROID_TOUCH_HUD.md",
               "Config/DefaultEngine.ini",
               "Config/DefaultInput.ini",
@@ -61,6 +64,10 @@ jobs:
 
           build_rules = (root / "Source/ProjectOmega/ProjectOmega.Build.cs").read_text(encoding="utf-8")
           assert '"UMG"' in build_rules, "UMG dependency missing"
+          anim_source = (root / "Source/ProjectOmega/OmegaCharacterAnimInstance.cpp").read_text(encoding="utf-8")
+          for anim_field in ("GroundSpeed", "Direction", "bIsInAir", "bIsCrouched", "bIsAccelerating"):
+              assert anim_field in anim_source, f"Missing animation data field: {anim_field}"
+
           mobile_controller = (root / "Source/ProjectOmega/OmegaMobilePlayerController.cpp").read_text(encoding="utf-8")
           assert "CreateWidget<UOmegaMobileHUDWidget>" in mobile_controller, "Android touch HUD is not created by the mobile controller"
           for mode_path in ("Source/ProjectOmega/ProjectOmegaGameMode.cpp", "Source/ProjectOmega/OmegaSurvivalGameMode.cpp"):

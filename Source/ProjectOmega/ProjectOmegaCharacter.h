@@ -5,6 +5,7 @@
 #include "ProjectOmegaCharacter.generated.h"
 
 class UCameraComponent;
+class UOmegaCombatComponent;
 class USpringArmComponent;
 
 UCLASS()
@@ -30,6 +31,9 @@ protected:
     void Turn(float Value);
     void LookUp(float Value);
     void ApplyCameraMode();
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
+    TObjectPtr<UOmegaCombatComponent> CombatComponent;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
     TObjectPtr<USpringArmComponent> ThirdPersonArm;

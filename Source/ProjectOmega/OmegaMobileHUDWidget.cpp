@@ -63,7 +63,6 @@ void UOmegaMobileHUDWidget::NativeConstruct()
         if (WaveText) WaveText->SetVisibility(ESlateVisibility::Collapsed);
         if (EnemyText) EnemyText->SetVisibility(ESlateVisibility::Collapsed);
         if (EliminationsText) EliminationsText->SetVisibility(ESlateVisibility::Collapsed);
-        if (EliminationsText) EliminationsText->SetVisibility(ESlateVisibility::Collapsed);
     }
     TryBindPlayerHealth();
     TryBindPlayerCombat();

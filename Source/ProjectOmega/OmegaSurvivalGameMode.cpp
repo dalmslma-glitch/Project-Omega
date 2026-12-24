@@ -32,7 +32,6 @@ void AOmegaSurvivalGameMode::BeginPlay()
     }
 
     OnSurvivalEliminationsChanged.Broadcast(SurvivalEliminations);
-    OnSurvivalEliminationsChanged.Broadcast(SurvivalEliminations);
     StartNextWave();
 }
 

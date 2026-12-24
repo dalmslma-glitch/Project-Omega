@@ -8,6 +8,7 @@ class UProgressBar;
 class UOmegaHealthComponent;
 class UOmegaCombatComponent;
 class AProjectOmegaCharacter;
+class AOmegaSquadManager;
 UCLASS()
 class PROJECTOMEGA_API UOmegaMobileHUDWidget : public UUserWidget
 {
@@ -25,6 +26,8 @@ private:
     AProjectOmegaCharacter* GetOmegaCharacter() const;
     void TryBindPlayerHealth();
     void TryBindPlayerCombat();
+    AOmegaSquadManager* GetSquadManager() const;
+    void UpdateSquadStatus();
     UFUNCTION() void HandleSurvivalStateChanged(int32 CurrentWave, int32 AliveEnemies);
     UFUNCTION() void HandleSurvivalEliminationsChanged(int32 TotalEliminations);
     UFUNCTION() void HandleHealthChanged(float CurrentHealth, float MaxHealth);
@@ -40,6 +43,8 @@ private:
     UFUNCTION() void PressFollow();
     UFUNCTION() void PressHold();
     UFUNCTION() void PressRegroup();
+    UFUNCTION() void PressFormation();
+    UFUNCTION() void PressCover();
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;
     UPROPERTY() TObjectPtr<UTextBlock> EnemyText;
     UPROPERTY() TObjectPtr<UTextBlock> EliminationsText;
@@ -47,6 +52,7 @@ private:
     UPROPERTY() TObjectPtr<UTextBlock> HealthText;
     UPROPERTY() TObjectPtr<UTextBlock> CriticalHealthText;
     UPROPERTY() TObjectPtr<UTextBlock> AmmoText;
+    UPROPERTY() TObjectPtr<UTextBlock> SquadText;
     UPROPERTY() TObjectPtr<UProgressBar> HealthBar;
     TWeakObjectPtr<UOmegaHealthComponent> BoundHealthComponent;
     TWeakObjectPtr<UOmegaCombatComponent> BoundCombatComponent;

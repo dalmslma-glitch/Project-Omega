@@ -1,7 +1,7 @@
 #include "OmegaSquadAIController.h"
-
 #include "GameFramework/Pawn.h"
 #include "Navigation/PathFollowingComponent.h"
+#include "OmegaSquadCharacter.h"
 
 AOmegaSquadAIController::AOmegaSquadAIController()
 {
@@ -11,6 +11,11 @@ AOmegaSquadAIController::AOmegaSquadAIController()
 void AOmegaSquadAIController::OnPossess(APawn* InPawn)
 {
     Super::OnPossess(InPawn);
+    if (const AOmegaSquadCharacter* SquadCharacter = Cast<AOmegaSquadCharacter>(InPawn))
+    {
+        SetFormationSlotIndex(SquadCharacter->GetFormationSlotIndex());
+    }
+
     if (!SquadLeader && GetWorld())
     {
         APawn* PlayerPawn = GetWorld()->GetFirstPlayerController()
@@ -19,12 +24,27 @@ void AOmegaSquadAIController::OnPossess(APawn* InPawn)
     }
 }
 
+void AOmegaSquadAIController::SetFormationSlotIndex(int32 NewSlotIndex)
+{
+    FormationSlotIndex = FMath::Max(0, NewSlotIndex);
+    RepathCooldown = 0.0f;
+}
+
+FVector AOmegaSquadAIController::GetFormationTarget() const
+{
+    if (!IsValid(SquadLeader)) return FVector::ZeroVector;
+    const int32 Row = (FormationSlotIndex / 2) + 1;
+    const float SideSign = (FormationSlotIndex % 2 == 0) ? -1.0f : 1.0f;
+    const FVector LocalOffset(-FormationDepthSpacing * Row,
+        FormationLateralSpacing * SideSign, 0.0f);
+    return SquadLeader->GetActorTransform().TransformPosition(LocalOffset);
+}
+
 void AOmegaSquadAIController::SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Leader)
 {
     CurrentOrder = NewOrder;
     if (Leader) SquadLeader = Leader;
     RepathCooldown = 0.0f;
-
     if (CurrentOrder == EOmegaSquadOrder::HoldPosition)
     {
         StopMovement();
@@ -38,8 +58,6 @@ void AOmegaSquadAIController::SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Le
 void AOmegaSquadAIController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    // The player pawn can be replaced after death/respawn. Keep the squad
-    // attached to the currently possessed pawn instead of following a stale one.
     if (GetWorld() && GetWorld()->GetFirstPlayerController())
     {
         APawn* CurrentPlayerPawn = GetWorld()->GetFirstPlayerController()->GetPawn();
@@ -56,19 +74,28 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
     if (RepathCooldown > 0.0f) return;
     RepathCooldown = 0.65f;
 
-    const float Distance = FVector::Dist(GetPawn()->GetActorLocation(), SquadLeader->GetActorLocation());
+    const float LeaderDistance = FVector::Dist(GetPawn()->GetActorLocation(), SquadLeader->GetActorLocation());
     if (CurrentOrder == EOmegaSquadOrder::Regroup)
     {
-        if (Distance <= RegroupDistance) CurrentOrder = EOmegaSquadOrder::Follow;
-        else MoveToActor(SquadLeader, RegroupDistance, true);
+        if (LeaderDistance <= RegroupDistance)
+        {
+            CurrentOrder = EOmegaSquadOrder::Follow;
+            RepathCooldown = 0.0f;
+        }
+        else
+        {
+            MoveToActor(SquadLeader, RegroupDistance, true);
+        }
         return;
     }
 
-    if (Distance > FollowDistance * 1.5f)
+    const FVector FormationTarget = GetFormationTarget();
+    const float SlotDistance = FVector::Dist(GetPawn()->GetActorLocation(), FormationTarget);
+    if (SlotDistance > FollowDistance)
     {
-        MoveToActor(SquadLeader, FollowDistance, true);
+        MoveToLocation(FormationTarget, 90.0f);
     }
-    else if (Distance < FollowDistance * 0.75f)
+    else if (SlotDistance < FollowDistance * 0.6f)
     {
         StopMovement();
     }

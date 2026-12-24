@@ -385,11 +385,23 @@ void AOmegaSquadAIController::UpdateSniperSupport(float DeltaSeconds)
             SniperMagazineAmmo += Reloaded;
             SniperReserveAmmo -= Reloaded;
         }
+        if (SniperReloadRemaining <= 0.0f)
+        {
+            if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadSniperReloading(false);
+        }
         return;
     }
     if (SniperMagazineAmmo <= 0)
     {
-        if (SniperReserveAmmo > 0) SniperReloadRemaining = SniperReloadDuration;
+        if (SniperReserveAmmo > 0)
+        {
+            SniperReloadRemaining = SniperReloadDuration;
+            if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
+            {
+                Character->SetSquadSniperAiming(false);
+                Character->SetSquadSniperReloading(true);
+            }
+        }
         if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadSniperAiming(false);
         return;
     }
@@ -477,7 +489,15 @@ void AOmegaSquadAIController::UpdateSniperSupport(float DeltaSeconds)
         SniperShotCooldown = SniperShotInterval;
         if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadSniperFiring(true);
         GetWorldTimerManager().SetTimer(SniperFireStateTimer, this, &AOmegaSquadAIController::FinishSniperFireAnimationState, 0.18f, false);
-        if (SniperMagazineAmmo <= 0 && SniperReserveAmmo > 0) SniperReloadRemaining = SniperReloadDuration;
+        if (SniperMagazineAmmo <= 0 && SniperReserveAmmo > 0)
+        {
+            SniperReloadRemaining = SniperReloadDuration;
+            if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
+            {
+                Character->SetSquadSniperAiming(false);
+                Character->SetSquadSniperReloading(true);
+            }
+        }
     }
 }
 

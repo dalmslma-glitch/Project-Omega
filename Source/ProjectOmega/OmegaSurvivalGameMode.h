@@ -55,6 +55,9 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Survival|Spawning", meta=(ClampMin="100.0"))
     float FallbackMinSpawnDistance = 1400.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Survival|Spawning", meta=(ClampMin="100.0"))
+    float FallbackSpawnSeparationDistance = 650.0f;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Survival|Spawning", meta=(ClampMin="0.5"))
     float SpawnRetryDelay = 3.0f;
 

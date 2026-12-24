@@ -30,6 +30,9 @@ public:
     UFUNCTION(BlueprintPure, Category="Omega|Cover")
     bool ShouldCrouchAtCover() const { return bCrouchAtCover; }
 
+    UFUNCTION(BlueprintPure, Category="Omega|Cover")
+    bool IsSniperOverwatchPosition() const { return bSniperOverwatchPosition; }
+
 protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Cover")
     TObjectPtr<USceneComponent> SceneRoot;
@@ -39,6 +42,9 @@ protected:
 
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Cover")
     bool bCrouchAtCover = true;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Cover|Sniper")
+    bool bSniperOverwatchPosition = false;
 
 private:
     UPROPERTY()

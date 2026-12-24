@@ -38,7 +38,7 @@ jobs:
               "Source/ProjectOmega/OmegaHealthComponent.cpp",
               "Source/ProjectOmega/OmegaHealthComponent.h",
               "Source/ProjectOmega/OmegaEnemyCharacter.cpp",
-              "Source/ProjectOmega/OmegaEnemyCharacter.h",
+              "Source/ProjectOmega/OmegaEnemyCharacter.h",\n              "Source/ProjectOmega/OmegaSurvivalGameMode.cpp",\n              "Source/ProjectOmega/OmegaSurvivalGameMode.h",
               "Source/ProjectOmega/OmegaEnemyAIController.cpp",
               "Source/ProjectOmega/OmegaEnemyAIController.h",
               "Source/ProjectOmega/OmegaSquadAIController.cpp",

@@ -58,6 +58,8 @@ jobs:
               "Source/ProjectOmega/OmegaDialogueBank.cpp",
               "Source/ProjectOmega/OmegaDialogueSubsystem.h",
               "Source/ProjectOmega/OmegaDialogueSubsystem.cpp",
+              "Tools/Unreal/ImportCommanderVoice.py",
+              "Config/DefaultGame.ini",
               "Docs/DUBBING_AND_LOCALIZATION.md",
               "Docs/DIALOGUE_COVERAGE_MATRIX.md",
               "Docs/CHARACTER_ANIMATION_PIPELINE.md",
@@ -97,6 +99,33 @@ jobs:
           assert len(by_dialogue) == 36, f"Expected 36 dialogue IDs, found {len(by_dialogue)}"
           for dialogue_id, languages in by_dialogue.items():
               assert languages == {"AR", "TR", "EN"}, f"Incomplete language coverage for {dialogue_id}: {languages}"
+          # The script, tracker, and voice manifest must describe the exact same dialogue IDs.
+          import re
+          script_text = (root / "Docs/OPERATION_ZERO_TRILINGUAL_SCRIPT.md").read_text(encoding="utf-8")
+          script_ids = set(re.findall(r"^\\|\\s*(OPZ_[0-9A-Z]+)\\s*\\|", script_text, re.MULTILINE))
+          assert script_ids == set(by_dialogue), f"Script/tracker ID mismatch: script-only={sorted(script_ids - set(by_dialogue))}, tracker-only={sorted(set(by_dialogue) - script_ids)}"
+          assert len(script_ids) == 36, f"Expected 36 authored script lines, found {len(script_ids)}"
+
+          voice_dir = root / "Content/Audio/Voice"
+          expected_sources = {
+              "Omega Commander Arabic Clean.wav": 428646,
+              "Omega Commander Turkish Clean.wav": 383590,
+          }
+          for filename, expected_size in expected_sources.items():
+              source = voice_dir / filename
+              assert source.is_file(), f"Missing committed commander WAV source: {filename}"
+              assert source.stat().st_size == expected_size, f"Unexpected WAV source size for {filename}"
+          for lang, expected_name in (("AR", "Omega Commander Arabic Clean.wav"), ("TR", "Omega Commander Turkish Clean.wav")):
+              row = next(r for r in voice_rows if r["DialogueId"] == "OPZ_002" and r["Language"] == lang)
+              assert row["RecordingStatus"] == "GENERATED_HEYGEN", f"Incorrect recording state for OPZ_002 {lang}"
+              assert row["ImportStatus"] == "NOT_IMPORTED", f"Do not mark OPZ_002 {lang} imported before Unreal import"
+              assert row["InEngineQA"] == "NOT_TESTED", f"Do not mark OPZ_002 {lang} QA passed before playback"
+              assert expected_name in row["TakeNotes"], f"Tracker does not identify committed source for OPZ_002 {lang}"
+
+          integration_script = (root / "Tools/Unreal/ImportCommanderVoice.py").read_text(encoding="utf-8")
+          for marker in ("OPZ_002", "DA_OperationZero_DialogueBank", "Omega Commander Arabic Clean.wav", "Omega Commander Turkish Clean.wav"):
+              assert marker in integration_script, f"Voice import script missing {marker}"
+          print("Dialogue integrity check passed: script IDs match all 108 tracker language slots; committed WAV sources and honest import/QA states verified.")
           print("Voice manifest check passed: 36 dialogue IDs × 3 languages = 108 unique voice slots.")
 
           anim_source = (root / "Source/ProjectOmega/OmegaCharacterAnimInstance.cpp").read_text(encoding="utf-8")

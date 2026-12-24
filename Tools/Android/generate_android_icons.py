@@ -35,7 +35,6 @@ with Image.open(SOURCE) as im:
         top = (master.height - side) // 2
         master = master.crop((left, top, left + side, top + side))
 
-    # Keep the original Android Studio-style resource pack.
     for folder, size in MIPMAP_SIZES.items():
         dest = OUT / "res" / folder
         dest.mkdir(parents=True, exist_ok=True)
@@ -60,32 +59,34 @@ with Image.open(SOURCE) as im:
             dest / "icon.png", optimize=True
         )
 
-    # Also retain the high-resolution default resource and mipmap adaptive icons.
     default_drawable = UE_RES / "drawable"
     master.resize((192, 192), Image.Resampling.LANCZOS).save(
         default_drawable / "icon.png", optimize=True
     )
 
+    adaptive_lines = [
+        '<?xml version="1.0" encoding="utf-8"?>',
+        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">',
+        '    <background android:drawable="@color/omega_icon_background" />',
+        '    <foreground android:drawable="@drawable/ic_launcher_foreground" />',
+        '</adaptive-icon>',
+    ]
+    colors_lines = [
+        '<?xml version="1.0" encoding="utf-8"?>',
+        '<resources>',
+        '    <color name="omega_icon_background">#101820</color>',
+        '</resources>',
+    ]
     for root in (OUT / "res", UE_RES):
         anydpi = root / "mipmap-anydpi-v26"
         anydpi.mkdir(parents=True, exist_ok=True)
-        adaptive_xml = (
-            '<?xml version="1.0" encoding="utf-8"?>\\n'
-            '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\\n'
-            '    <background android:drawable="@color/omega_icon_background" />\\n'
-            '    <foreground android:drawable="@drawable/ic_launcher_foreground" />\\n'
-            '</adaptive-icon>\\n'
-        )
+        adaptive_xml = chr(10).join(adaptive_lines) + chr(10)
         (anydpi / "ic_launcher.xml").write_text(adaptive_xml, encoding="utf-8")
         (anydpi / "ic_launcher_round.xml").write_text(adaptive_xml, encoding="utf-8")
         values = root / "values"
         values.mkdir(parents=True, exist_ok=True)
         (values / "colors.xml").write_text(
-            '<?xml version="1.0" encoding="utf-8"?>\\n'
-            '<resources>\\n'
-            '    <color name="omega_icon_background">#101820</color>\\n'
-            '</resources>\\n',
-            encoding="utf-8",
+            chr(10).join(colors_lines) + chr(10), encoding="utf-8"
         )
 
 print(f"Generated icon archive resources in {OUT}")

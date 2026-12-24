@@ -125,3 +125,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Extended `UOmegaSaveGame` to schema version 4 with persistent fields for those systems; existing campaign and Survival fields are retained.
 - These are C++ source-level persistence APIs using the existing primary/backup save library. They are not yet wired to a playable hub, garage, weather actor, character customization UI, or Photo Mode UI.
 - Unreal 5.6 compilation, old-save migration verification, Android restart/persistence testing, and low-storage failure testing remain pending.
+
+
+## Citadel interaction station foundation — source added, validation pending
+
+- Added `AOmegaCitadelStation`, a reusable Blueprintable C++ actor for War Room, Garage, Equipment Room, Training Yard, and Helipad station points.
+- The `Interact` entry point validates the interacting actor, persists the stable station ID through the progression save API, and broadcasts an activation event only after the save succeeds.
+- The actor is an integration foundation. The Citadel map, station meshes, localized widgets, mobile interaction trace/button wiring, and station-specific screens are not yet present or verified.
+- Unreal 5.6 compilation, station placement, save/relaunch, localization, and Android touch QA remain pending.

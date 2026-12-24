@@ -102,7 +102,7 @@ jobs:
           # The script, tracker, and voice manifest must describe the exact same dialogue IDs.
           import re
           script_text = (root / "Docs/OPERATION_ZERO_TRILINGUAL_SCRIPT.md").read_text(encoding="utf-8")
-          script_ids = set(re.findall(r"^\\|\\s*(OPZ_[0-9A-Z]+)\\s*\\|", script_text, re.MULTILINE))
+          script_ids = set(re.findall(r"^\|\s*(OPZ_[0-9A-Z]+)\s*\|", script_text, re.MULTILINE))
           assert script_ids == set(by_dialogue), f"Script/tracker ID mismatch: script-only={sorted(script_ids - set(by_dialogue))}, tracker-only={sorted(set(by_dialogue) - script_ids)}"
           assert len(script_ids) == 36, f"Expected 36 authored script lines, found {len(script_ids)}"
 

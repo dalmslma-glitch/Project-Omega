@@ -90,10 +90,6 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Appearance")
     TObjectPtr<UOmegaCharacterAppearanceComponent> AppearanceComponent = nullptr;
 
-private:
-    float StandingCapsuleHalfHeight = 0.0f;
-    FVector StandingMeshRelativeLocation = FVector::ZeroVector;
-
     UFUNCTION(BlueprintCallable, Category="Omega|Appearance")
     bool ApplyAppearanceProfile(UOmegaCharacterAppearanceProfile* Profile);
 
@@ -156,4 +152,8 @@ private:
 
     UFUNCTION(BlueprintPure, Category="Omega|Squad")
     int32 GetFormationSlotIndex() const { return FMath::Max(0, FormationSlotIndex); }
+
+private:
+    float StandingCapsuleHalfHeight = 0.0f;
+    FVector StandingMeshRelativeLocation = FVector::ZeroVector;
 };

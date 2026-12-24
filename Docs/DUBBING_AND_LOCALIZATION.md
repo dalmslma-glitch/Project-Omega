@@ -10,6 +10,18 @@ The C++ module now contains:
 
 Arabic is the default voice language. If a selected language has no entry, the subsystem falls back to another available localized entry. A subtitle can still be shown when a recording is not yet assigned; `PlayDialogue` returns false when the selected line has no playable audio asset.
 
+## Mandatory coverage rule — every scenario
+
+Dubbing is a release requirement for **100% of authored scenarios**, not only the Commander or the main cinematic scenes. A scenario cannot be marked complete while any required spoken line lacks a recorded Arabic, Turkish, and English version. This applies to:
+
+- Main campaign cinematics, introductions, transitions, and endings.
+- Every mission briefing, objective update, debrief, and choice branch.
+- Commander, squad, allies, civilians, antagonists, and other speaking characters.
+- Combat barks, acknowledgements, warnings, rescue conversations, exploration dialogue, and radio communications.
+- Survival mode, challenge events, side missions, hub/War Room conversations, and replay variations.
+
+Each spoken line must use one stable DialogueId across languages. Each language gets its own native-speaker performance; translated subtitles alone do not count as dubbing. If a line is intentionally silent, mark it as non-spoken in the script/coverage manifest rather than leaving a missing audio slot.
+
 ## Unreal Editor content setup
 
 1. Compile the ProjectOmega C++ module in Unreal Engine 5.6.
@@ -28,6 +40,10 @@ Arabic is the default voice language. If a selected language has no entry, the s
 - Use consistent naming, sample rate, loudness targets, and audio import settings. Mix dialogue above ambience and effects, with optional ducking during speech.
 - Record radio-filtered variants separately where a mission uses comms.
 - Use subtitle timing and line IDs consistently so localization does not break cinematic sequencing.
+
+## Scenario completion gate
+
+A scenario is voice-complete only after its script is locked, every spoken line has Arabic/Turkish/English recordings assigned, subtitles are checked against the final performance, radio/ambience mix is reviewed, and all three language versions are played through in Unreal. The coverage matrix in `Docs/DIALOGUE_COVERAGE_MATRIX.md` is the tracking source; keep its status updated as scripts and recordings are produced.
 
 ## Honest content status
 

@@ -35,6 +35,8 @@ jobs:
               "Source/ProjectOmega/OmegaCombatComponent.h",
               "Source/ProjectOmega/OmegaEnemyCharacter.cpp",
               "Source/ProjectOmega/OmegaEnemyCharacter.h",
+              "Source/ProjectOmega/OmegaEnemyAIController.cpp",
+              "Source/ProjectOmega/OmegaEnemyAIController.h",
               "Source/ProjectOmega/OmegaSquadAIController.cpp",
               "Source/ProjectOmega/OmegaSquadAIController.h",
               "Source/ProjectOmega/OmegaGraphicsSettings.cpp",

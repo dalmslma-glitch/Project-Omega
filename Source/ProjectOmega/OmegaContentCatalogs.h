@@ -5,7 +5,9 @@
 #include "OmegaContentCatalogs.generated.h"
 
 class APawn;
+class UAnimInstance;
 class USkeletalMesh;
+class UStaticMesh;
 class USoundBase;
 
 UENUM(BlueprintType)
@@ -97,8 +99,21 @@ struct PROJECTOMEGA_API FOmegaVehicleDefinition
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Vehicles")
     bool bSupportsPhotoMode = true;
 
+    /** Main imported body or assembled static vehicle mesh. */
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Vehicles")
     TSoftObjectPtr<UStaticMesh> VehicleMesh;
+
+    /** Optional skeletal rig for animated wheels, tracks, rotors or moving parts. */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Vehicles")
+    TSoftObjectPtr<USkeletalMesh> VehicleRigMesh;
+
+    /** Optional Animation Blueprint class associated with VehicleRigMesh. */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Vehicles")
+    TSoftClassPtr<UAnimInstance> VehicleAnimationClass;
+
+    /** Optional separately imported pieces such as wheels, tracks and rotor blades. */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Vehicles")
+    TArray<TSoftObjectPtr<UStaticMesh>> ComponentMeshes;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Vehicles")
     TSoftClassPtr<APawn> VehiclePawnClass;

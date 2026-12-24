@@ -1,0 +1,181 @@
+#include "OmegaSquadManager.h"
+
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "OmegaSquadCharacter.h"
+
+AOmegaSquadManager::AOmegaSquadManager()
+{
+    PrimaryActorTick.bCanEverTick = false;
+}
+
+void AOmegaSquadManager::BeginPlay()
+{
+    Super::BeginPlay();
+    ResolveLeader();
+
+    if (bDiscoverPlacedSoldiersOnBeginPlay)
+    {
+        RefreshSquad();
+    }
+}
+
+void AOmegaSquadManager::ResolveLeader()
+{
+    if (IsValid(SquadLeader) || !GetWorld())
+    {
+        return;
+    }
+
+    if (APlayerController* PlayerController = GetWorld()->GetFirstPlayerController())
+    {
+        SquadLeader = PlayerController->GetPawn();
+    }
+}
+
+void AOmegaSquadManager::RefreshSquad()
+{
+    if (!GetWorld())
+    {
+        return;
+    }
+
+    ResolveLeader();
+    RegisteredControllers.Reset();
+
+    TArray<AOmegaSquadCharacter*> Soldiers;
+    for (TActorIterator<AOmegaSquadCharacter> It(GetWorld()); It; ++It)
+    {
+        AOmegaSquadCharacter* Soldier = *It;
+        if (IsValid(Soldier) && Soldier != SquadLeader)
+        {
+            Soldiers.Add(Soldier);
+        }
+    }
+
+    Soldiers.Sort([](const AOmegaSquadCharacter& A, const AOmegaSquadCharacter& B)
+    {
+        return A.GetFName().LexicalLess(B.GetFName());
+    });
+
+    for (AOmegaSquadCharacter* Soldier : Soldiers)
+    {
+        RegisterSoldier(Soldier);
+    }
+}
+
+bool AOmegaSquadManager::RegisterSoldier(AOmegaSquadCharacter* Soldier)
+{
+    if (!IsValid(Soldier) || !IsValid(SquadLeader) || Soldier == SquadLeader)
+    {
+        return false;
+    }
+
+    AOmegaSquadAIController* Controller = Cast<AOmegaSquadAIController>(Soldier->GetController());
+    if (!IsValid(Controller))
+    {
+        return false;
+    }
+
+    if (RegisteredControllers.Contains(Controller))
+    {
+        ApplyCurrentCommand(Controller);
+        return true;
+    }
+
+    const int32 NewSlotIndex = RegisteredControllers.Num();
+    RegisteredControllers.Add(Controller);
+    Soldier->FormationSlotIndex = NewSlotIndex;
+    Controller->SetFormationSlotIndex(NewSlotIndex);
+    ApplyCurrentCommand(Controller);
+    return true;
+}
+
+void AOmegaSquadManager::UnregisterSoldier(AOmegaSquadCharacter* Soldier)
+{
+    if (!IsValid(Soldier))
+    {
+        return;
+    }
+
+    AOmegaSquadAIController* Controller = Cast<AOmegaSquadAIController>(Soldier->GetController());
+    if (!IsValid(Controller))
+    {
+        return;
+    }
+
+    Controller->LeaveCover();
+    Controller->StopMovement();
+    RegisteredControllers.Remove(Controller);
+
+    for (int32 Index = 0; Index < RegisteredControllers.Num(); ++Index)
+    {
+        AOmegaSquadAIController* RemainingController = RegisteredControllers[Index];
+        if (IsValid(RemainingController))
+        {
+            if (AOmegaSquadCharacter* RemainingSoldier = Cast<AOmegaSquadCharacter>(RemainingController->GetPawn()))
+            {
+                RemainingSoldier->FormationSlotIndex = Index;
+            }
+            RemainingController->SetFormationSlotIndex(Index);
+        }
+    }
+}
+
+void AOmegaSquadManager::ApplyCurrentCommand(AOmegaSquadAIController* Controller)
+{
+    if (!IsValid(Controller) || !IsValid(SquadLeader))
+    {
+        return;
+    }
+
+    Controller->SetSquadLeader(SquadLeader, true);
+    Controller->SetSquadFormation(InitialFormation);
+    Controller->SetSquadOrder(InitialOrder, SquadLeader);
+}
+
+void AOmegaSquadManager::SetFormationForSquad(EOmegaSquadFormation NewFormation)
+{
+    InitialFormation = NewFormation;
+
+    for (int32 Index = RegisteredControllers.Num() - 1; Index >= 0; --Index)
+    {
+        AOmegaSquadAIController* Controller = RegisteredControllers[Index];
+        if (!IsValid(Controller))
+        {
+            RegisteredControllers.RemoveAt(Index);
+            continue;
+        }
+        Controller->SetSquadFormation(NewFormation);
+    }
+}
+
+void AOmegaSquadManager::SetOrderForSquad(EOmegaSquadOrder NewOrder)
+{
+    InitialOrder = NewOrder;
+    ResolveLeader();
+
+    for (int32 Index = RegisteredControllers.Num() - 1; Index >= 0; --Index)
+    {
+        AOmegaSquadAIController* Controller = RegisteredControllers[Index];
+        if (!IsValid(Controller))
+        {
+            RegisteredControllers.RemoveAt(Index);
+            continue;
+        }
+        Controller->SetSquadOrder(NewOrder, SquadLeader);
+    }
+}
+
+int32 AOmegaSquadManager::GetRegisteredSoldierCount() const
+{
+    int32 Count = 0;
+    for (const AOmegaSquadAIController* Controller : RegisteredControllers)
+    {
+        if (IsValid(Controller))
+        {
+            ++Count;
+        }
+    }
+    return Count;
+}

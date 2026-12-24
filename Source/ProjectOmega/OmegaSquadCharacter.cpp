@@ -60,6 +60,52 @@ bool AOmegaSquadCharacter::ApplyDefaultSquadAnimationProfile()
     return ApplySquadAnimationProfile(DefaultSquadAnimationProfile);
 }
 
+void AOmegaSquadCharacter::SetSquadRole(EOmegaSquadRole NewRole)
+{
+    SquadRoleType = NewRole;
+    switch (NewRole)
+    {
+    case EOmegaSquadRole::Medic: SquadRole = TEXT("Medic"); break;
+    case EOmegaSquadRole::Sniper: SquadRole = TEXT("Sniper"); break;
+    case EOmegaSquadRole::Support: SquadRole = TEXT("Support"); break;
+    case EOmegaSquadRole::Rifleman:
+    default: SquadRole = TEXT("Rifleman"); break;
+    }
+
+    const float RoleSpeedScale = NewRole == EOmegaSquadRole::Sniper ? 0.90f
+        : NewRole == EOmegaSquadRole::Support ? 0.95f : 1.0f;
+    if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+    {
+        const float BaseSpeed = bSquadCrouchMode ? SquadCrouchSpeed
+            : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed);
+        Movement->MaxWalkSpeed = BaseSpeed * RoleSpeedScale;
+    }
+}
+
+float AOmegaSquadCharacter::GetRoleFormationDepthScale() const
+{
+    switch (SquadRoleType)
+    {
+    case EOmegaSquadRole::Medic: return 0.78f;
+    case EOmegaSquadRole::Sniper: return 1.30f;
+    case EOmegaSquadRole::Support: return 1.05f;
+    case EOmegaSquadRole::Rifleman:
+    default: return 1.0f;
+    }
+}
+
+float AOmegaSquadCharacter::GetRoleFormationLateralScale() const
+{
+    switch (SquadRoleType)
+    {
+    case EOmegaSquadRole::Medic: return 0.85f;
+    case EOmegaSquadRole::Sniper: return 1.20f;
+    case EOmegaSquadRole::Support: return 1.10f;
+    case EOmegaSquadRole::Rifleman:
+    default: return 1.0f;
+    }
+}
+
 void AOmegaSquadCharacter::SetSquadAvoidanceEnabled(bool bEnabled)
 {
     bEnableSquadRVOAvoidance = bEnabled;

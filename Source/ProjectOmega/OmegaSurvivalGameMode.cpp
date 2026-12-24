@@ -142,13 +142,21 @@ void AOmegaSurvivalGameMode::SpawnWave()
     }
 }
 
-void AOmegaSurvivalGameMode::HandleEnemyDestroyed(AActor*)
+void AOmegaSurvivalGameMode::HandleEnemyDestroyed(AActor* DestroyedActor)
 {
     AliveEnemies = FMath::Max(0, AliveEnemies - 1);
-    ++SurvivalEliminations;
-    OnSurvivalEliminationsChanged.Broadcast(SurvivalEliminations);
+
+    // Only award an elimination when the enemy's health logic confirmed a kill.
+    // Despawns, cleanup, or other actor destruction must not inflate the counter.
+    const AOmegaEnemyCharacter* DestroyedEnemy = Cast<AOmegaEnemyCharacter>(DestroyedActor);
+    if (DestroyedEnemy && DestroyedEnemy->IsEliminated())
+    {
+        ++SurvivalEliminations;
+        OnSurvivalEliminationsChanged.Broadcast(SurvivalEliminations);
+        SaveSurvivalProgress();
+    }
+
     OnSurvivalStateChanged.Broadcast(CurrentWave, AliveEnemies);
-    SaveSurvivalProgress();
 
     if (AliveEnemies == 0 && GetWorld())
     {

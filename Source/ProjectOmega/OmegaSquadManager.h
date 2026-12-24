@@ -42,6 +42,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Cover")
     int32 MoveSquadToNearestCover(float SearchRadius = 1800.0f);
 
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Sniper")
+    int32 SendSnipersToOverwatch(float SearchRadius = 7000.0f);
+
     UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Movement")
     int32 MoveSquadToLocation(FVector Destination);
 

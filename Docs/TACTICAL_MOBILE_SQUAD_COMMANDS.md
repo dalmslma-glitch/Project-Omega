@@ -13,8 +13,8 @@ The squad status line reports the manager's registered soldier count and current
 
 ## Level setup
 
-1. Place one `AOmegaSquadManager` in the gameplay level.
-2. Assign the player pawn as `SquadLeader`, or leave it unset for automatic player-pawn resolution.
+1. On Android, `AOmegaMobilePlayerController` creates one `AOmegaSquadManager` automatically when the level does not already contain one. For non-Android gameplay, place one manager in the level.
+2. The manager resolves the player pawn automatically when possible; an explicitly assigned `SquadLeader` may be used in placed-manager setups.
 3. Ensure squad characters are possessed by `AOmegaSquadAIController` and have navigation enabled.
 4. Place `AOmegaCoverAnchor` actors at intended cover positions. These are authored cover points, not automatically detected geometry.
 5. Ensure the ground/world surfaces intended for MOVE selection block the Visibility trace channel.

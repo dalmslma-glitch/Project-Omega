@@ -31,7 +31,7 @@ void AOmegaSurvivalGameMode::BeginPlay()
         CurrentWave = FMath::Max(0, SaveData->SurvivalLastWave - 1);
     }
 
-    StartNextWave();
+    OnSurvivalEliminationsChanged.Broadcast(SurvivalEliminations);\n    StartNextWave();
 }
 
 void AOmegaSurvivalGameMode::StartNextWave()

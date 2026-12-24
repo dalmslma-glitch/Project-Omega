@@ -27,6 +27,7 @@ private:
     UFUNCTION() void HandleHealthChanged(float CurrentHealth, float MaxHealth);
     UFUNCTION() void HandleAmmoChanged(int32 MagazineAmmo, int32 ReserveAmmo, bool bReloading);
     UFUNCTION() void PressFire();
+    UFUNCTION() void ReleaseFire();
     UFUNCTION() void PressReload();
     UFUNCTION() void PressJump();
     UFUNCTION() void PressCrouch();

@@ -123,7 +123,12 @@ void AProjectOmegaCharacter::TouchLook(float YawDelta, float PitchDelta)
 
 void AProjectOmegaCharacter::TouchFire()
 {
-    if (CombatComponent) CombatComponent->Fire();
+    if (CombatComponent) CombatComponent->StartFiring();
+}
+
+void AProjectOmegaCharacter::TouchStopFire()
+{
+    if (CombatComponent) CombatComponent->StopFiring();
 }
 
 void AProjectOmegaCharacter::TouchReload()

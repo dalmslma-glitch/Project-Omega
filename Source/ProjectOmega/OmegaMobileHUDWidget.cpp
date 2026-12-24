@@ -41,7 +41,11 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* HoldButton = AddActionButton(TEXT("HoldButton"), FText::FromString(TEXT("HOLD")), FVector2D(-124.0f, 180.0f));
     UButton* RegroupButton = AddActionButton(TEXT("RegroupButton"), FText::FromString(TEXT("REGROUP")), FVector2D(-224.0f, 102.0f));
 
-    if (Fire) Fire->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressFire);
+    if (Fire)
+    {
+        Fire->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressFire);
+        Fire->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseFire);
+    }
     if (Reload) Reload->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressReload);
     if (JumpButton) JumpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressJump);
     if (CrouchButton) CrouchButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCrouch);
@@ -208,6 +212,7 @@ void UOmegaMobileHUDWidget::HandleHealthChanged(float CurrentHealth, float MaxHe
 }
 
 void UOmegaMobileHUDWidget::PressFire() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchFire(); }
+void UOmegaMobileHUDWidget::ReleaseFire() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchStopFire(); }
 void UOmegaMobileHUDWidget::PressReload() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchReload(); }
 void UOmegaMobileHUDWidget::PressJump() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchJump(); }
 void UOmegaMobileHUDWidget::PressCrouch() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchCrouch(); }

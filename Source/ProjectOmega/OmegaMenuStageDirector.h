@@ -55,7 +55,7 @@ private:
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Stage", meta = (AllowPrivateAccess = "true"))
     TObjectPtr<USceneComponent> HelicopterRotor;
 
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Menu Camera", meta = (AllowPrivateAccess = "true", ClampMin = "1.0", ClampMax = "30.0"))
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Menu Camera", meta = (AllowPrivateAccess = "true"))
     FVector CameraStartOffset = FVector(-650.0f, 0.0f, 210.0f);
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Menu Camera", meta = (AllowPrivateAccess = "true"))

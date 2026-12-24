@@ -20,7 +20,8 @@
 - Timed player respawn request flow in Survival GameMode.
 - Blueprint-callable mobile actions for touch movement/look, fire, reload, jump, crouch, camera toggle, and squad orders.
 - Native Android UMG touch HUD source with on-screen Fire, Reload, Jump, Crouch, Camera, Follow, Hold, and Regroup buttons plus live Survival wave/enemy/health display; Android PlayerController creates it at runtime. This has not been compiled or tested on a device.
-- Local campaign SaveGame data structure and save/load Blueprint library.
+- Local campaign SaveGame data structure and save/load Blueprint library, including a saved Arabic/Turkish/English voice-language preference.
+- Trilingual dubbing source pipeline: Arabic/Turkish/English voice-language enum, localized dialogue bank Data Asset, subtitle event, Sound asset playback, language fallback, and save/load preference functions.
 - Android package identity, ARM64 target, landscape orientation, and initial virtual joystick configuration.
 
 ## Work added in this pass
@@ -41,7 +42,7 @@
 - Authored playable map, configured PlayerStarts, NavMesh, enemy spawn points, and Blueprint setup for enemy/companion classes.
 - Final art direction, polished button icons, a dedicated right-side look pad, safe-area/phone aspect-ratio tuning, and device validation remain. The current HUD is a native runtime widget with basic text/buttons and Unreal default virtual joysticks.
 - Survival pickups, perks, boss waves, score balancing, pause/menu flow, and robust save-resume of the exact in-progress wave.
-- Photo Mode, vehicles, aircraft, campaign locations, mission scripting, cinematics, and recorded Arabic/Turkish/English voice acting.
+- Photo Mode, vehicles, aircraft, campaign locations, mission scripting, and authored cinematics remain. Arabic/Turkish/English voice acting has not been recorded or imported; the source dubbing integration pipeline is present but is not finished audible dubbing.
 - Performance, thermal, memory, battery, compatibility, and real-device tests.
 
 ## Important graphics limitation

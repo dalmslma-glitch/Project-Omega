@@ -32,7 +32,31 @@ Run `Tools/Unreal/ImportVehicleAssets.py` from the Unreal Editor Python console 
 
 The script does not download assets, bypass licenses, create a skeletal rig, configure Chaos physics, generate final materials, create a vehicle Pawn, or package an APK. Animated components must later be attached to a correctly rigged vehicle Pawn or imported through a dedicated skeletal animation workflow.
 
-## 2. Catalog assignment
+## 2. First vehicle asset candidates (free licensing)
+
+### Primary reconnaissance vehicle — Vinish.dev Armored Scout Car
+
+- Source: https://vinish.dev/free-3d-models/armored-vehicles
+- Model: Armored Scout Car, generic fictional 4x4 reconnaissance design.
+- Published geometry: 7,640 triangles; approximately 565 KB; GLB format.
+- License: Creative Commons Attribution 4.0 (CC BY 4.0), including commercial use.
+- Required in-game credit: "Armored Scout Car" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
+- The published model is a merged mesh. The turret and wheels must be separated/rigged before they can animate independently.
+- Unreal import route: download GLB, open it in Blender, export FBX, then use the vehicle import helper. Confirm scale, forward axis, materials and collision after import.
+
+This is the selected first reconnaissance visual candidate, not yet downloaded or committed to this repository.
+
+### Optional higher-detail 4x4 reference — tevy Military Utility Vehicle
+
+- Source: https://tevy.dev/models/military-utility-vehicle
+- License: CC0 1.0; no attribution required.
+- Published LODs: 47,458 / 21,011 / 5,844 triangles.
+- Includes interior and named wheel/steering/door moving-part nodes.
+- Available as GLB; convert through Blender before FBX import if needed.
+
+Use the CC0 model as a detail/interior reference or alternative if its silhouette better fits the OMEGA art direction. Do not combine assets unless their licenses and source credits are recorded.
+
+## 3. Catalog assignment
 
 `FOmegaVehicleDefinition` now provides soft-reference slots for:
 - Main static vehicle mesh.
@@ -43,7 +67,7 @@ The script does not download assets, bypass licenses, create a skeletal rig, con
 
 These are asset references only. Empty references remain valid during early development; a catalog entry is not evidence of a playable vehicle.
 
-## 3. Visual acceptance standard
+## 4. Visual acceptance standard
 
 Every production vehicle should have:
 - Original or properly licensed high-quality geometry; no placeholder cubes as final art.
@@ -57,7 +81,7 @@ Every production vehicle should have:
 
 Target source textures may be authored at 2K–4K where justified, but Android runtime variants must be profiled and reduced to fit device memory and bandwidth. Do not force every mobile asset to load 4K textures.
 
-## 4. First playable vehicle order
+## 5. First playable vehicle order
 
 1. Utility 4x4: establish enter/exit, camera, touch steering and passenger attachment.
 2. Armored reconnaissance car: reuse the proven wheeled interaction contract and add squad seats.
@@ -66,7 +90,7 @@ Target source textures may be authored at 2K–4K where justified, but Android r
 5. Recon drone: remote camera, finite battery, return and recovery.
 6. Expand to support, amphibious and mission-specific vehicles after the vertical slice passes QA.
 
-## 5. Required QA before a vehicle is called complete
+## 6. Required QA before a vehicle is called complete
 
 - FBX import log has no failed assets; scale and pivots are checked in Unreal.
 - Meshes, materials, collisions, LODs and moving parts are visually inspected.

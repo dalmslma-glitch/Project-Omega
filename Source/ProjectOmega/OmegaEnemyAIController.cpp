@@ -31,7 +31,9 @@ void AOmegaEnemyAIController::OnPossess(APawn* InPawn)
     Super::OnPossess(InPawn);
     if (Perception)
     {
-        Perception->OnTargetPerceptionUpdated.AddDynamic(
+        // Possession can happen again after respawn/reuse. Keep one perception
+        // callback rather than accumulating duplicate handlers.
+        Perception->OnTargetPerceptionUpdated.AddUniqueDynamic(
             this, &AOmegaEnemyAIController::HandleTargetPerceptionUpdated);
     }
     MoveToNextPatrolPoint();

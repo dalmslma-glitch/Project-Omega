@@ -2,6 +2,7 @@
 
 #include "OmegaCombatComponent.h"
 #include "OmegaCitadelStation.h"
+#include "OmegaArcadeVehiclePawn.h"
 #include "OmegaHealthComponent.h"
 #include "OmegaSquadAIController.h"
 #include "OmegaSurvivalGameMode.h"
@@ -76,6 +77,7 @@ void AProjectOmegaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
     PlayerInputComponent->BindAction("SquadHold", IE_Pressed, this, &AProjectOmegaCharacter::TouchSquadOrder, uint8(1));
     PlayerInputComponent->BindAction("SquadRegroup", IE_Pressed, this, &AProjectOmegaCharacter::TouchSquadOrder, uint8(2));
     PlayerInputComponent->BindAction("Interact", IE_Pressed, this, &AProjectOmegaCharacter::TouchInteract);
+    PlayerInputComponent->BindAction("EnterVehicle", IE_Pressed, this, &AProjectOmegaCharacter::TouchEnterVehicle);
 
     if (CombatComponent)
     {
@@ -214,6 +216,31 @@ bool AProjectOmegaCharacter::TouchInteract()
 
     AOmegaCitadelStation* Station = Cast<AOmegaCitadelStation>(Hit.GetActor());
     return Station && Station->Interact(this);
+}
+
+
+bool AProjectOmegaCharacter::TouchEnterVehicle()
+{
+    AController* PlayerController = GetController();
+    UWorld* World = GetWorld();
+    if (!PlayerController || !World) return false;
+
+    FVector ViewLocation;
+    FRotator ViewRotation;
+    PlayerController->GetPlayerViewPoint(ViewLocation, ViewRotation);
+
+    const FVector TraceEnd = ViewLocation + ViewRotation.Vector() * 500.0f;
+    FHitResult Hit;
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(OmegaVehicleEnter), false, this);
+    QueryParams.AddIgnoredActor(this);
+
+    if (!World->LineTraceSingleByChannel(Hit, ViewLocation, TraceEnd, ECC_Visibility, QueryParams))
+    {
+        return false;
+    }
+
+    AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(Hit.GetActor());
+    return Vehicle && Vehicle->EnterVehicle(this);
 }
 
 void AProjectOmegaCharacter::TouchSquadOrder(uint8 OrderValue)

@@ -22,6 +22,15 @@ AOmegaCitadelStation::AOmegaCitadelStation()
     InteractionVolume->SetGenerateOverlapEvents(false);
 }
 
+void AOmegaCitadelStation::OnConstruction(const FTransform& Transform)
+{
+    Super::OnConstruction(Transform);
+    if (InteractionVolume)
+    {
+        InteractionVolume->SetSphereRadius(InteractionRadius);
+    }
+}
+
 bool AOmegaCitadelStation::Interact(AActor* InteractingActor, int32 UserIndex)
 {
     if (!IsValid(InteractingActor) || StationId.IsNone())

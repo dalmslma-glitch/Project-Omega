@@ -189,6 +189,33 @@ void AOmegaSquadManager::SetOrderForSquad(EOmegaSquadOrder NewOrder)
     }
 }
 
+int32 AOmegaSquadManager::MoveSquadToLocation(FVector Destination)
+{
+    if (!Destination.IsFinite()) return 0;
+
+    const FRotator LeaderRotation = IsValid(SquadLeader) ? SquadLeader->GetActorRotation() : FRotator::ZeroRotator;
+    int32 CommandedSoldiers = 0;
+    for (int32 Index = RegisteredControllers.Num() - 1; Index >= 0; --Index)
+    {
+        AOmegaSquadAIController* Controller = RegisteredControllers[Index];
+        if (!IsValid(Controller) || !IsValid(Controller->GetPawn()))
+        {
+            RegisteredControllers.RemoveAt(Index);
+            continue;
+        }
+
+        const int32 Row = (Index / 2) + 1;
+        const float Side = (Index % 2 == 0) ? -1.0f : 1.0f;
+        const FVector SlotOffset(-220.0f * Row, Side * 150.0f * Row, 0.0f);
+        const FVector SlotDestination = Destination + LeaderRotation.RotateVector(SlotOffset);
+        if (Controller->MoveToLocation(SlotDestination, 90.0f) != EPathFollowingRequestResult::Failed)
+        {
+            ++CommandedSoldiers;
+        }
+    }
+    return CommandedSoldiers;
+}
+
 int32 AOmegaSquadManager::MoveSquadToNearestCover(float SearchRadius)
 {
     int32 CommandedSoldiers = 0;

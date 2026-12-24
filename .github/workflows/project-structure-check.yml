@@ -34,7 +34,9 @@ jobs:
               "Source/ProjectOmega/OmegaSquadCharacter.cpp",
               "Source/ProjectOmega/OmegaSquadCharacter.h",
               "Source/ProjectOmega/OmegaCombatComponent.cpp",
-              "Source/ProjectOmega/OmegaCombatComponent.h",\n              "Source/ProjectOmega/OmegaHealthComponent.cpp",\n              "Source/ProjectOmega/OmegaHealthComponent.h",
+              "Source/ProjectOmega/OmegaCombatComponent.h",
+              "Source/ProjectOmega/OmegaHealthComponent.cpp",
+              "Source/ProjectOmega/OmegaHealthComponent.h",
               "Source/ProjectOmega/OmegaEnemyCharacter.cpp",
               "Source/ProjectOmega/OmegaEnemyCharacter.h",
               "Source/ProjectOmega/OmegaEnemyAIController.cpp",
@@ -54,7 +56,7 @@ jobs:
           input_config = (root / "Config/DefaultInput.ini").read_text(encoding="utf-8")
           assert "PackageName=com.omegastudio.projectomega" in engine_config
           assert "bBuildForArm64=True" in engine_config
-          for action in ('ActionName="Fire"', 'ActionName="Reload"', 'ActionName="ToggleCamera"'):
+          for action in ('ActionName="Fire"', 'ActionName="Reload"', 'ActionName="ToggleCamera"', 'ActionName="SquadFollow"', 'ActionName="SquadHold"', 'ActionName="SquadRegroup"'):
               assert action in input_config, f"Missing input mapping: {action}"
 
           print("Project descriptor, core source files, Android identity, and input mappings are present.")

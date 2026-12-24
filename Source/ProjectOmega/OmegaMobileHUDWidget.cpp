@@ -46,8 +46,15 @@ void UOmegaMobileHUDWidget::NativeConstruct()
 
     if (AOmegaSurvivalGameMode* Mode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr)
     {
+        if (WaveText) WaveText->SetVisibility(ESlateVisibility::Visible);
+        if (EnemyText) EnemyText->SetVisibility(ESlateVisibility::Visible);
         Mode->OnSurvivalStateChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleSurvivalStateChanged);
         HandleSurvivalStateChanged(Mode->GetCurrentWave(), Mode->GetAliveEnemyCount());
+    }
+    else
+    {
+        if (WaveText) WaveText->SetVisibility(ESlateVisibility::Collapsed);
+        if (EnemyText) EnemyText->SetVisibility(ESlateVisibility::Collapsed);
     }
     TryBindPlayerHealth();
 }

@@ -1,24 +1,28 @@
 # Run inside Unreal Editor with Python Editor Script Plugin enabled.
 #
-# Expected source layout:
-#   ProjectOmega/AssetsSource/HumanSquad/Soldier.fbx
-#   ProjectOmega/AssetsSource/HumanSquad/Animations/*.fbx
+# Accepted source layout:
+#   ProjectOmega/AssetsSource/HumanSquad/Soldier.glb   (preferred)
+#   ProjectOmega/AssetsSource/HumanSquad/Soldier.fbx   (fallback)
+#   ProjectOmega/AssetsSource/HumanSquad/Animations/*.(glb|gltf|fbx)
 #   ProjectOmega/AssetsSource/HumanSquad/LICENSE.txt (or ATTRIBUTION.txt)
 #
-# The script imports assets into /Game/Characters/HumanSquad.
-# It never downloads assets, bypasses licensing, or creates animation clips.
+# GLB/GLTF is handed to Unreal 5.6's default Interchange pipeline. Do not
+# attach FBX-specific import options to a GLB task.
+# Imports into /Game/Characters/HumanSquad. This script does not download assets.
 
 import os
 import unreal
 
 PROJECT_DIR = unreal.Paths.project_dir()
 SOURCE_ROOT = os.path.join(PROJECT_DIR, "AssetsSource", "HumanSquad")
-MESH_FILE = os.path.join(SOURCE_ROOT, "Soldier.fbx")
+GLB_FILE = os.path.join(SOURCE_ROOT, "Soldier.glb")
+FBX_FILE = os.path.join(SOURCE_ROOT, "Soldier.fbx")
 ANIMATION_DIR = os.path.join(SOURCE_ROOT, "Animations")
 DESTINATION = "/Game/Characters/HumanSquad"
 ANIMATION_DESTINATION = DESTINATION + "/Animations"
 MESH_ASSET_NAME = "SK_HumanSoldier"
 MIN_SOURCE_BYTES = 1024
+SUPPORTED_ANIMATION_EXTENSIONS = (".glb", ".gltf", ".fbx")
 
 
 def log(message):
@@ -42,7 +46,7 @@ def has_license_record():
     return False
 
 
-def run_import(filename, destination_path, destination_name, import_options):
+def run_import(filename, destination_path, destination_name, import_options=None):
     task = unreal.AssetImportTask()
     task.filename = filename
     task.destination_path = destination_path
@@ -50,7 +54,11 @@ def run_import(filename, destination_path, destination_name, import_options):
     task.automated = True
     task.replace_existing = True
     task.save = True
-    task.options = import_options
+
+    # GLB/GLTF must use Interchange's format-detected default pipeline.
+    # FbxImportUI is only valid for the FBX legacy import path.
+    if import_options is not None:
+        task.options = import_options
 
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     imported_paths = list(task.imported_object_paths or [])
@@ -62,7 +70,7 @@ def run_import(filename, destination_path, destination_name, import_options):
     return imported_paths
 
 
-def make_mesh_options():
+def make_fbx_mesh_options():
     options = unreal.FbxImportUI()
     options.import_mesh = True
     options.import_as_skeletal = True
@@ -73,7 +81,7 @@ def make_mesh_options():
     return options
 
 
-def make_animation_options(skeleton):
+def make_fbx_animation_options(skeleton):
     options = unreal.FbxImportUI()
     options.import_mesh = False
     options.import_as_skeletal = True
@@ -85,34 +93,45 @@ def make_animation_options(skeleton):
 
 
 def main():
-    if not os.path.isfile(MESH_FILE):
-        fail("Missing licensed character FBX: " + MESH_FILE)
+    source_file = GLB_FILE if os.path.isfile(GLB_FILE) else FBX_FILE
+    if not os.path.isfile(source_file):
+        fail("Missing Soldier.glb or Soldier.fbx in " + SOURCE_ROOT)
         return
 
-    mesh_size = os.path.getsize(MESH_FILE)
-    if mesh_size < MIN_SOURCE_BYTES:
-        fail("Character FBX is unexpectedly small (%s bytes); refusing import." % mesh_size)
+    source_size = os.path.getsize(source_file)
+    if source_size < MIN_SOURCE_BYTES:
+        fail("Character source is unexpectedly small (%s bytes)." % source_size)
+        return
+
+    source_ext = os.path.splitext(source_file)[1].lower()
+    if source_ext not in (".glb", ".fbx"):
+        fail("Unsupported main character format: " + source_ext)
         return
 
     if not has_license_record():
-        log("WARNING: no LICENSE/ATTRIBUTION/CREDITS record found beside the source FBX.")
-        log("Import is allowed for local review, but do not redistribute or ship until rights are verified.")
+        log("WARNING: no LICENSE/ATTRIBUTION/CREDITS file found beside the source.")
+        log("Keep the creator's license and verify redistribution rights before shipping.")
 
     unreal.EditorAssetLibrary.make_directory(DESTINATION)
     unreal.EditorAssetLibrary.make_directory(ANIMATION_DESTINATION)
 
+    mesh_options = make_fbx_mesh_options() if source_ext == ".fbx" else None
     imported_paths = run_import(
-        MESH_FILE,
-        DESTINATION,
-        MESH_ASSET_NAME,
-        make_mesh_options()
+        source_file, DESTINATION, MESH_ASSET_NAME, mesh_options
     )
+
     skeleton_path = next(
-        (path for path in imported_paths if path.endswith("_Skeleton")),
+        (path for path in imported_paths if path.lower().endswith("_skeleton")),
         None
     )
+    skeletal_mesh_paths = [
+        path for path in imported_paths
+        if "skeletalmesh" in path.lower() or path.lower().endswith("sk_humansoldier")
+    ]
+
     if not skeleton_path:
-        fail("No Skeleton asset was returned. Check the FBX rig and Unreal import log.")
+        fail("No Skeleton asset was reported. Check Interchange/GLTF support, "
+             "the source rig, and the Unreal import log.")
         return
 
     skeleton = unreal.load_asset(skeleton_path)
@@ -124,35 +143,38 @@ def main():
     if os.path.isdir(ANIMATION_DIR):
         animation_files = [
             name for name in sorted(os.listdir(ANIMATION_DIR))
-            if name.lower().endswith(".fbx")
+            if name.lower().endswith(SUPPORTED_ANIMATION_EXTENSIONS)
             and os.path.isfile(os.path.join(ANIMATION_DIR, name))
         ]
 
-    animation_import_count = 0
+    animation_asset_count = 0
     for filename in animation_files:
         animation_file = os.path.join(ANIMATION_DIR, filename)
         clip_name = os.path.splitext(filename)[0]
-        paths = run_import(
-            animation_file,
-            ANIMATION_DESTINATION,
-            clip_name,
-            make_animation_options(skeleton)
+        extension = os.path.splitext(filename)[1].lower()
+        options = (
+            make_fbx_animation_options(skeleton)
+            if extension == ".fbx" else None
         )
-        if paths:
-            animation_import_count += 1
+        paths = run_import(
+            animation_file, ANIMATION_DESTINATION, clip_name, options
+        )
+        animation_asset_count += len(paths)
 
     unreal.EditorAssetLibrary.save_directory(
-        DESTINATION,
-        only_if_is_dirty=False,
-        recursive=True
+        DESTINATION, only_if_is_dirty=False, recursive=True
     )
 
-    log("Import pass finished.")
+    log("Import pass finished; this is not an in-editor acceptance test.")
+    log("Source format: " + source_ext)
     log("Skeleton: " + skeleton_path)
-    log("Animation FBX files discovered: %s" % len(animation_files))
-    log("Animation files with returned assets: %s" % animation_import_count)
-    log("Next: run AuditHumanCharacterAssets.py and AuditSquadAnimationProfiles.py.")
-    log("This script does not create an AnimBP, retarget incompatible rigs, or certify visual quality.")
+    log("Skeletal-mesh-like returned paths: %s" % len(skeletal_mesh_paths))
+    log("Animation source files discovered: %s" % len(animation_files))
+    log("Animation assets returned: %s" % animation_asset_count)
+    log("Next: inspect the imported mesh, materials, skeleton and clips, then run "
+        "AuditHumanCharacterAssets.py and AuditSquadAnimationProfiles.py.")
+    log("No AnimBP, retargeting, face rig, LODs, physics asset, or visual-quality "
+        "certification is created by this importer.")
 
 
 main()

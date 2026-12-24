@@ -135,6 +135,7 @@ void AOmegaSquadAIController::LeaveCover()
     bEnteredCover = false;
     if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
     {
+        Character->SetSquadProneMode(false);
         Character->SetSquadCrouchMode(false);
     }
 }
@@ -280,7 +281,12 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
                 GetPawn()->SetActorRotation(CurrentCoverAnchor->GetCoverFacingRotation());
                 if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
                 {
-                    Character->SetSquadCrouchMode(CurrentCoverAnchor->ShouldCrouchAtCover());
+                    const bool bEnteredProne = CurrentCoverAnchor->ShouldProneAtCover()
+                        ? Character->SetSquadProneMode(true) : false;
+                    if (!bEnteredProne)
+                    {
+                        Character->SetSquadCrouchMode(CurrentCoverAnchor->ShouldCrouchAtCover());
+                    }
                     Character->SetSquadRunMode(false);
                 }
                 bEnteredCover = true;

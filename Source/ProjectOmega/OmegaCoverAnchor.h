@@ -31,6 +31,9 @@ public:
     bool ShouldCrouchAtCover() const { return bCrouchAtCover; }
 
     UFUNCTION(BlueprintPure, Category="Omega|Cover")
+    bool ShouldProneAtCover() const { return bProneAtCover; }
+
+    UFUNCTION(BlueprintPure, Category="Omega|Cover")
     bool IsSniperOverwatchPosition() const { return bSniperOverwatchPosition; }
 
 protected:
@@ -42,6 +45,9 @@ protected:
 
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Cover")
     bool bCrouchAtCover = true;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Cover")
+    bool bProneAtCover = false;
 
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Omega|Cover|Sniper")
     bool bSniperOverwatchPosition = false;

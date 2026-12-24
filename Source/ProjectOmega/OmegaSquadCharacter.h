@@ -57,6 +57,9 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Animation|Movement", meta=(ClampMin="80.0"))
     float SquadCrouchSpeed = 180.0f;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Animation|Movement", meta=(ClampMin="40.0"))
+    float SquadProneSpeed = 85.0f;
+
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Squad|Avoidance")
     bool bEnableSquadRVOAvoidance = true;
 
@@ -68,6 +71,9 @@ public:
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Movement")
     bool bSquadCrouchMode = false;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Movement")
+    bool bSquadProneMode = false;
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Movement")
     bool bSquadRunMode = false;
@@ -129,6 +135,12 @@ public:
     UFUNCTION(BlueprintPure, Category="Omega|Animation|Stance")
     bool IsSquadCrouchMode() const { return bSquadCrouchMode; }
 
+    UFUNCTION(BlueprintCallable, Category="Omega|Animation|Stance")
+    bool SetSquadProneMode(bool bShouldProne);
+
+    UFUNCTION(BlueprintPure, Category="Omega|Animation|Stance")
+    bool IsSquadProneMode() const { return bSquadProneMode; }
+
     UFUNCTION(BlueprintCallable, Category="Omega|Animation|Sniper")
     void SetSquadSniperAiming(bool bAiming) { bSquadSniperAiming = bAiming; }
 
@@ -140,4 +152,8 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Omega|Squad")
     int32 GetFormationSlotIndex() const { return FMath::Max(0, FormationSlotIndex); }
+
+private:
+    float StandingCapsuleHalfHeight = 0.0f;
+    FVector StandingMeshRelativeLocation = FVector::ZeroVector;
 };

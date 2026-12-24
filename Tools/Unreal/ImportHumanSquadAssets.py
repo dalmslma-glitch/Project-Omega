@@ -155,6 +155,9 @@ def main():
         ]
 
     animation_asset_count = 0
+    if source_ext == ".glb" and not animation_files:
+        log("WARNING: the uploaded GLB contains no embedded animation clips and no separate files were found in Animations/.")
+        log("The mesh may be rigged, but locomotion/combat animation is not supplied by this source.")
     for filename in animation_files:
         animation_file = os.path.join(ANIMATION_DIR, filename)
         clip_name = os.path.splitext(filename)[0]
@@ -177,6 +180,8 @@ def main():
     log("Skeleton: " + skeleton_path)
     log("Skeletal-mesh-like returned paths: %s" % len(skeletal_mesh_paths))
     log("Animation source files discovered: %s" % len(animation_files))
+    if animation_asset_count == 0:
+        log("ANIMATION STATUS: NOT READY - add compatible licensed animation clips, then retarget and test them in Unreal.")
     log("Animation assets returned: %s" % animation_asset_count)
     log("Next: inspect the imported mesh, materials, skeleton and clips, then run "
         "AuditHumanCharacterAssets.py and AuditSquadAnimationProfiles.py.")

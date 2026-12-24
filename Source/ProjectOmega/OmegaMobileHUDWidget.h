@@ -28,6 +28,7 @@ private:
     void TryBindPlayerCombat();
     AOmegaSquadManager* GetSquadManager() const;
     void UpdateSquadStatus();
+    bool TryIssueMoveToTouchPoint(const FVector2D& ScreenPosition);
     UFUNCTION() void HandleSurvivalStateChanged(int32 CurrentWave, int32 AliveEnemies);
     UFUNCTION() void HandleSurvivalEliminationsChanged(int32 TotalEliminations);
     UFUNCTION() void HandleHealthChanged(float CurrentHealth, float MaxHealth);
@@ -45,6 +46,7 @@ private:
     UFUNCTION() void PressRegroup();
     UFUNCTION() void PressFormation();
     UFUNCTION() void PressCover();
+    UFUNCTION() void PressMove();
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;
     UPROPERTY() TObjectPtr<UTextBlock> EnemyText;
     UPROPERTY() TObjectPtr<UTextBlock> EliminationsText;
@@ -56,6 +58,7 @@ private:
     UPROPERTY() TObjectPtr<UProgressBar> HealthBar;
     TWeakObjectPtr<UOmegaHealthComponent> BoundHealthComponent;
     TWeakObjectPtr<UOmegaCombatComponent> BoundCombatComponent;
+    bool bAwaitingMoveDestination = false;
     int32 LookTouchPointerIndex = INDEX_NONE;
     FVector2D LastLookTouchPosition = FVector2D::ZeroVector;
     UPROPERTY(EditDefaultsOnly, Category = "Mobile Controls", meta = (ClampMin = "0.01", ClampMax = "1.0"))

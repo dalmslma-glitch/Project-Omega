@@ -9,7 +9,7 @@
 - Unreal project and C++ source scaffold exists.
 - Player camera/movement, combat/health, enemy and squad AI, survival wave source, save data, native touch HUD source, graphics profile labels and trilingual dialogue source exist in the repository.
 - Vehicle/weapon content catalog data types and a content production plan have been added.
-- Operation Zero has a seven-scene trilingual dialogue draft and a 35-line recording manifest.
+- Operation Zero has a seven-scene trilingual dialogue draft and a 36-line recording manifest.
 - GitHub structure-check workflow passed for the latest source/doc commits listed in Actions.
 - No successful Unreal C++ compilation, packaged APK, Android device test, imported final 3D character/vehicle/weapon assets, or recorded voice assets has been verified.
 

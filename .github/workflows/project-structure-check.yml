@@ -44,6 +44,8 @@ jobs:
               "Source/ProjectOmega/OmegaSquadCharacter.h",
               "Source/ProjectOmega/OmegaCombatComponent.cpp",
               "Source/ProjectOmega/OmegaCombatComponent.h",
+              "Source/ProjectOmega/OmegaAmmoPickup.cpp",
+              "Source/ProjectOmega/OmegaAmmoPickup.h",
               "Source/ProjectOmega/OmegaHealthComponent.cpp",
               "Source/ProjectOmega/OmegaHealthComponent.h",
               "Source/ProjectOmega/OmegaEnemyCharacter.cpp",
@@ -175,8 +177,13 @@ jobs:
           combat_source = (root / "Source/ProjectOmega/OmegaCombatComponent.cpp").read_text(encoding="utf-8")
           for marker in ("FOmegaAmmoChangedSignature", "OnAmmoChanged"):
               assert marker in combat_header, f"Missing combat ammo event declaration: {marker}"
-          for marker in ("OnAmmoChanged.Broadcast", "FinishReload"):
+          for marker in ("OnAmmoChanged.Broadcast", "FinishReload", "AddReserveAmmo"):
               assert marker in combat_source, f"Missing combat ammo event update: {marker}"
+          pickup_source = (root / "Source/ProjectOmega/OmegaAmmoPickup.cpp").read_text(encoding="utf-8")
+          pickup_header = (root / "Source/ProjectOmega/OmegaAmmoPickup.h").read_text(encoding="utf-8")
+          for marker in ("OnComponentBeginOverlap.AddDynamic", "AddReserveAmmo", "IsPlayerControlled", "Destroy()"):
+              assert marker in pickup_source, f"Missing ammo pickup behavior: {marker}"
+          assert "AmmoAmount" in pickup_header, "Ammo pickup amount is not configurable"
 
           for feature in ("SaveSurvivalProgress", "RespawnPlayer", "OnSurvivalStateChanged"):
               assert feature in survival_source, f"Missing survival feature: {feature}"

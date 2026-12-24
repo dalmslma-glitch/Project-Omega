@@ -23,6 +23,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Combat")
     void Reload();
 
+    UFUNCTION(BlueprintCallable, Category="Combat|Ammo")
+    int32 AddReserveAmmo(int32 Amount);
+
     UFUNCTION(BlueprintPure, Category="Combat")
     int32 GetAmmoInMagazine() const { return AmmoInMagazine; }
 
@@ -40,6 +43,9 @@ protected:
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Combat", meta=(ClampMin="0"))
     int32 InitialReserveAmmo = 120;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Combat", meta=(ClampMin="0"))
+    int32 MaximumReserveAmmo = 360;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Combat", meta=(ClampMin="0.01"))
     float Damage = 24.0f;

@@ -35,6 +35,10 @@ For every state, configure the correct skeleton-compatible sequence, looping pol
 
 **Important scope:** these sequence references and state flags are an authoring contract, not animation assets. They do not create an AnimBP, retarget animations, or automatically play the listed sequences. The current runtime low stance is still crouching; the prone references are preparation for a future true prone implementation and do not enable prone movement or capsule changes.
 
+## Animation profile asset audit
+
+Run `Tools/Unreal/AuditSquadAnimationProfiles.py` inside Unreal Editor with the Python Editor Script Plugin enabled. It scans `/Game/Characters` for `OmegaSquadAnimationProfile` Data Assets, checks the Animation Blueprint class and required locomotion references, reports incomplete optional crouch/prone/sniper clip groups, and flags profiles whose referenced sequences use multiple skeletons. The audit is read-only and does not save or modify assets. It is a structural check only; it cannot certify AnimBP compatibility, retarget quality, transitions, or visual playback.
+
 ## Level setup
 
 1. On Android, `AOmegaMobilePlayerController` creates one `AOmegaSquadManager` automatically when the level does not already contain one. For non-Android gameplay, place one manager in the level.

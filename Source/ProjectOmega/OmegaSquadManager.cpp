@@ -46,24 +46,24 @@ void AOmegaSquadManager::RefreshSquad()
     ResolveLeader();
     RegisteredControllers.Reset();
 
-    TArray<AOmegaSquadCharacter*> Soldiers;
+    TArray<TPair<FName, AOmegaSquadCharacter*>> Soldiers;
     for (TActorIterator<AOmegaSquadCharacter> It(GetWorld()); It; ++It)
     {
         AOmegaSquadCharacter* Soldier = *It;
         if (IsValid(Soldier) && Soldier != SquadLeader)
         {
-            Soldiers.Add(Soldier);
+            Soldiers.Emplace(Soldier->GetFName(), Soldier);
         }
     }
 
-    Soldiers.Sort([](const AOmegaSquadCharacter* A, const AOmegaSquadCharacter* B)
+    Soldiers.Sort([](const TPair<FName, AOmegaSquadCharacter*>& A, const TPair<FName, AOmegaSquadCharacter*>& B)
     {
-        return IsValid(A) && IsValid(B) && A->GetFName().LexicalLess(B->GetFName());
+        return A.Key.LexicalLess(B.Key);
     });
 
-    for (AOmegaSquadCharacter* Soldier : Soldiers)
+    for (const TPair<FName, AOmegaSquadCharacter*>& Entry : Soldiers)
     {
-        RegisterSoldier(Soldier);
+        RegisterSoldier(Entry.Value);
     }
 }
 

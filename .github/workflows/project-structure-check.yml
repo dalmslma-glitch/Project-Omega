@@ -59,6 +59,7 @@ jobs:
               "Source/ProjectOmega/OmegaDialogueSubsystem.h",
               "Source/ProjectOmega/OmegaDialogueSubsystem.cpp",
               "Docs/DUBBING_AND_LOCALIZATION.md",
+              "Docs/DIALOGUE_COVERAGE_MATRIX.md",
               "Docs/CHARACTER_ANIMATION_PIPELINE.md",
               "Docs/ANDROID_TOUCH_HUD.md",
               "Config/DefaultEngine.ini",
@@ -79,6 +80,9 @@ jobs:
 
           save_source = (root / "Source/ProjectOmega/OmegaSaveGame.h").read_text(encoding="utf-8")
           assert "VoiceLanguage" in save_source, "Voice language preference is not saved"
+          coverage = (root / "Docs/DIALOGUE_COVERAGE_MATRIX.md").read_text(encoding="utf-8")
+          assert "100% of authored narrative scenarios" in coverage, "Mandatory full-scenario dubbing policy missing"
+          assert "QA passed" in coverage, "Dialogue coverage QA gate missing"
 
           anim_source = (root / "Source/ProjectOmega/OmegaCharacterAnimInstance.cpp").read_text(encoding="utf-8")
           for anim_field in ("GroundSpeed", "Direction", "bIsInAir", "bIsCrouched", "bIsAccelerating"):

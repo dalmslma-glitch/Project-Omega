@@ -25,7 +25,7 @@
 ## Work added in this pass
 
 - Repaired literal escaped newline sequences in player and combat source files.
-- Connected player health depletion to the Survival GameMode elimination/respawn path.
+- Connected player health depletion to the Survival GameMode elimination/respawn path; Survival GameMode now explicitly selects the project player character and releases player-controller movement/look locks after respawn.
 - Added survival wave/best-wave/elimination fields to the local SaveGame object.
 - Added a Blueprint-assignable survival state event suitable for a HUD widget.
 - Added wave progress save/load and a configurable timed respawn source path.

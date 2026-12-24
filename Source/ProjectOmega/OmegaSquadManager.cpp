@@ -53,9 +53,9 @@ void AOmegaSquadManager::RefreshSquad()
         }
     }
 
-    Soldiers.Sort([](const AOmegaSquadCharacter& A, const AOmegaSquadCharacter& B)
+    Soldiers.Sort([](const AOmegaSquadCharacter* A, const AOmegaSquadCharacter* B)
     {
-        return A.GetFName().LexicalLess(B.GetFName());
+        return IsValid(A) && IsValid(B) && A->GetFName().LexicalLess(B->GetFName());
     });
 
     for (AOmegaSquadCharacter* Soldier : Soldiers)

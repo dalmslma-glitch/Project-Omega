@@ -50,6 +50,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Mobile Input")
     void TouchSquadOrder(uint8 OrderValue);
 
+    /** Traces from the active player view and activates a Citadel station if targeted. */
+    UFUNCTION(BlueprintCallable, Category = "Omega|Citadel")
+    bool TouchInteract();
+
 protected:
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
@@ -100,4 +104,7 @@ private:
 
     UPROPERTY(EditAnywhere, Category = "Camera", meta = (ClampMin = "1.0", ClampMax = "30.0"))
     float AimTransitionSpeed = 12.0f;
+
+    UPROPERTY(EditAnywhere, Category = "Omega|Citadel", meta = (ClampMin = "100.0", ClampMax = "1000.0"))
+    float InteractionTraceDistance = 450.0f;
 };

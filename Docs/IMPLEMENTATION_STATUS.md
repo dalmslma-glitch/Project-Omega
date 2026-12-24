@@ -39,6 +39,9 @@
 - Added a Blueprint-assignable survival state event suitable for a HUD widget.
 - Added wave progress save/load and a configurable timed respawn source path.
 
+
+- Added Docs/EXECUTION_ROADMAP.md with phased delivery gates for build setup, vertical slice, vehicles/armor, aircraft, artillery, weapons, Photo Mode, Survival, campaign, trilingual voice production and Android release QA.
+
 ## Not implemented / not verified
 
 - Unreal Editor project generation and C++ compilation.

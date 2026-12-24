@@ -25,7 +25,9 @@ void AOmegaSurvivalGameMode::BeginPlay()
 {
     Super::BeginPlay();
 
-    if (UOmegaSaveGame* SaveData = Cast<UOmegaSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("OmegaCampaign"), 0)))
+    // Use the shared recovery-aware loader so a damaged/missing primary slot
+    // can restore the last valid backup created by SaveCampaignProgress.
+    if (UOmegaSaveGame* SaveData = UOmegaSaveGameLibrary::LoadCampaignProgress(0))
     {
         BestWave = FMath::Max(0, SaveData->SurvivalBestWave);
         SurvivalEliminations = FMath::Max(0, SaveData->SurvivalEliminations);

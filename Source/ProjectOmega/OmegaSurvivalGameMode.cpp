@@ -55,7 +55,12 @@ void AOmegaSurvivalGameMode::SpawnWave()
         return;
     }
 
-    const int32 EnemyCount = StartingEnemiesPerWave + (CurrentWave - 1) * EnemiesAddedPerWave;
+    // Use a wide intermediate and a configurable ceiling to avoid integer overflow
+    // or runaway actor spawning in long survival sessions.
+    const int64 RequestedEnemyCount = static_cast<int64>(FMath::Max(1, StartingEnemiesPerWave))
+        + static_cast<int64>(FMath::Max(0, CurrentWave - 1)) * FMath::Max(0, EnemiesAddedPerWave);
+    const int32 EnemyCount = static_cast<int32>(FMath::Clamp<int64>(
+        RequestedEnemyCount, 1, FMath::Clamp(MaxEnemiesPerWave, 1, 100)));
     TArray<FTransform> SpawnTransforms;
     SpawnTransforms.Reserve(EnemyCount);
 

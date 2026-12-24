@@ -24,6 +24,13 @@
 - Trilingual dubbing source pipeline: Arabic/Turkish/English voice-language enum, localized dialogue bank Data Asset, subtitle event, Sound asset playback, language fallback, and save/load preference functions.
 - Android package identity, ARM64 target, landscape orientation, and initial virtual joystick configuration.
 
+## Latest content-catalog pass
+
+- Added Blueprint data definitions and Data Asset containers for the vehicle roster and weapon families in Source/ProjectOmega/OmegaContentCatalogs.h.
+- Added the vehicle, tracked-vehicle, helicopter, fixed-wing aircraft, artillery and weapon production plan in Docs/VEHICLES_WEAPONS_CONTENT_PLAN.md.
+- Added a per-line Arabic/Turkish/English recording manifest for all 35 Operation Zero dialogue IDs in Docs/VOICE_RECORDING_MANIFEST.csv. Every recording is explicitly marked NOT_RECORDED, NOT_IMPORTED and PENDING QA.
+- These catalog definitions are metadata foundations. They do not yet provide drivable vehicle physics, flyable aircraft, playable artillery, weapon meshes, finished weapon switching, or any recorded voice audio.
+
 ## Work added in this pass
 
 - Repaired literal escaped newline sequences in player and combat source files.

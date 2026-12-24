@@ -23,6 +23,27 @@ public:
     UFUNCTION(BlueprintPure, Category = "Camera")
     bool IsFirstPerson() const { return bFirstPerson; }
 
+    UFUNCTION(BlueprintCallable, Category = "Mobile Input")
+    void TouchMove(float Forward, float Right);
+
+    UFUNCTION(BlueprintCallable, Category = "Mobile Input")
+    void TouchLook(float YawDelta, float PitchDelta);
+
+    UFUNCTION(BlueprintCallable, Category = "Mobile Input")
+    void TouchFire();
+
+    UFUNCTION(BlueprintCallable, Category = "Mobile Input")
+    void TouchReload();
+
+    UFUNCTION(BlueprintCallable, Category = "Mobile Input")
+    void TouchJump();
+
+    UFUNCTION(BlueprintCallable, Category = "Mobile Input")
+    void TouchCrouch();
+
+    UFUNCTION(BlueprintCallable, Category = "Mobile Input")
+    void TouchSquadOrder(uint8 OrderValue);
+
 protected:
     virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
@@ -35,8 +56,6 @@ protected:
 
     UFUNCTION()
     void HandleHealthDepleted();
-
-    void IssueSquadOrder(uint8 OrderValue);
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
     TObjectPtr<UOmegaCombatComponent> CombatComponent;
@@ -61,4 +80,7 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
     bool bFirstPerson = false;
+
+private:
+    bool bTouchCrouched = false;
 };

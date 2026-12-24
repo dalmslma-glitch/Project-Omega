@@ -59,6 +59,7 @@ private:
     TWeakObjectPtr<UOmegaHealthComponent> BoundHealthComponent;
     TWeakObjectPtr<UOmegaCombatComponent> BoundCombatComponent;
     bool bAwaitingMoveDestination = false;
+    float SquadStatusRefreshTimer = 0.0f;
     int32 LookTouchPointerIndex = INDEX_NONE;
     FVector2D LastLookTouchPosition = FVector2D::ZeroVector;
     UPROPERTY(EditDefaultsOnly, Category = "Mobile Controls", meta = (ClampMin = "0.01", ClampMax = "1.0"))

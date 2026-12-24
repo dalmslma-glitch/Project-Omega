@@ -21,7 +21,7 @@
 - Blueprint-callable mobile actions for touch movement/look, fire, reload, jump, crouch, camera toggle, and squad orders.
 - Native Android UMG touch HUD source with on-screen Fire, Reload, Jump, Crouch, Camera, Follow, Hold, and Regroup buttons plus live Survival wave/enemy/health display; Android PlayerController creates it at runtime. This has not been compiled or tested on a device.
 - Local campaign SaveGame data structure and save/load Blueprint library, including a saved Arabic/Turkish/English voice-language preference.
-- Trilingual dubbing source pipeline: Arabic/Turkish/English voice-language enum, localized dialogue bank Data Asset, subtitle event, Sound asset playback, language fallback, and save/load preference functions.
+- Trilingual dubbing source pipeline: Arabic/Turkish/English voice-language enum, localized dialogue bank Data Asset, subtitle event, Sound asset playback, strict selected-language lookup, and save/load preference functions.
 - Android package identity, ARM64 target, landscape orientation, and initial virtual joystick configuration.
 
 ## Latest content-catalog pass
@@ -85,7 +85,7 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added `Docs/VOICE_PRODUCTION_START_PACK.md` with locked Commander voice casting direction, recording specifications, actor direction for the full Operation Zero cast, import steps, mix standards, and QA gates.
 - Added `Docs/VOICE_PRODUCTION_TRACKER.csv` with 105 explicit language-specific assets (35 dialogue IDs × Arabic/Turkish/English), each with its own voice direction and recording/import/QA state.
 - Added `Content/Audio/Voice/README.md` as the destination and naming/format specification for approved recordings.
-- These changes start and organize the production workflow. **They do not create audio recordings**: no actor takes or audio-generation service are available in this workspace, so every asset remains awaiting a real recording and must not be represented as dubbed or imported.
+- These changes organize the production workflow. Two clean HeyGen-generated Commander takes are now tracked separately above; they remain external to the Unreal content folder and are not imported or QA-passed. Do not mark an asset dubbed or imported until its WAV bytes and Unreal SoundWave asset are present and verified.
 
 
 ## Android display orientation — 2026-12-24
@@ -93,3 +93,10 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Verified `Config/DefaultEngine.ini` already sets Android `Orientation=Landscape`.
 - Project direction is landscape-first: gameplay, HUD, menus, survival, and Photo Mode should all be designed for horizontal display; cinematic framing target is 16:9 with safe-area adaptation for wider/taller phone ratios.
 - This is a verified project configuration setting, not yet a device-tested orientation pass. Confirm rotation lock, cutout/safe areas, and touch layout on physical Android devices during QA.
+
+
+## Dialogue language safety — 2026-12-24
+
+- Changed localized dialogue lookup to require an exact match for the selected voice language. It will no longer silently play English/Arabic/Turkish fallback audio when the selected-language take is missing.
+- This protects language correctness while the 105-asset voice set is incomplete. Missing audio remains an explicit production gap, not a substitute voice.
+- This source change has not yet been compiled or exercised in Unreal Editor.

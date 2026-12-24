@@ -40,6 +40,30 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Audio")
     FString VoiceLanguage = TEXT("Arabic");
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Progress")
+    TArray<FName> UnlockedMissionIds;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Garage")
+    TArray<FName> UnlockedVehicleIds;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Progress")
+    TMap<FName, int32> MissionChoiceValues;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Customization")
+    TMap<FName, FName> EquippedCosmeticIds;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|World")
+    FName SelectedWeatherPreset = TEXT("Clear");
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|World", meta = (ClampMin = "0.0", ClampMax = "23.99"))
+    float SelectedTimeOfDayHours = 12.0f;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Hub")
+    FName LastVisitedHubStation = TEXT("WarRoom");
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|PhotoMode")
+    bool bPhotoModeUnlocked = false;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Profile")
-    int32 SaveSchemaVersion = 3;
+    int32 SaveSchemaVersion = 4;
 };

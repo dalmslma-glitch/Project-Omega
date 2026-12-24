@@ -16,6 +16,9 @@ protected:
     virtual void NativeConstruct() override;
     virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
     virtual void NativeDestruct() override;
+    virtual FReply NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
+    virtual FReply NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
+    virtual FReply NativeOnTouchEnded(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
 private:
     UButton* AddActionButton(const FName& WidgetName, const FText& Label, const FVector2D& TopRightOffset);
     UTextBlock* AddStatusText(const FName& WidgetName, const FText& InitialText, const FVector2D& Position);
@@ -45,4 +48,8 @@ private:
     UPROPERTY() TObjectPtr<UProgressBar> HealthBar;
     TWeakObjectPtr<UOmegaHealthComponent> BoundHealthComponent;
     TWeakObjectPtr<UOmegaCombatComponent> BoundCombatComponent;
+    int32 LookTouchPointerIndex = INDEX_NONE;
+    FVector2D LastLookTouchPosition = FVector2D::ZeroVector;
+    UPROPERTY(EditDefaultsOnly, Category = "Mobile Controls", meta = (ClampMin = "0.01", ClampMax = "1.0"))
+    float TouchLookSensitivity = 0.12f;
 };

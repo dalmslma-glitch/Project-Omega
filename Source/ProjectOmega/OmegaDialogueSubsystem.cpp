@@ -21,25 +21,9 @@ const FOmegaLocalizedDialogue* UOmegaDialogueSubsystem::FindLocalizedLine(FName 
     const FOmegaDialogueLine* Line = DialogueBank->FindDialogue(DialogueId);
     if (!Line) return nullptr;
 
-    if (const FOmegaLocalizedDialogue* Exact = Line->Localizations.Find(VoiceLanguage))
-    {
-        return Exact;
-    }
-
-    // Fallback order keeps subtitles available when a particular voice recording is missing.
-    if (const FOmegaLocalizedDialogue* English = Line->Localizations.Find(EOmegaVoiceLanguage::English))
-    {
-        return English;
-    }
-    if (const FOmegaLocalizedDialogue* Arabic = Line->Localizations.Find(EOmegaVoiceLanguage::Arabic))
-    {
-        return Arabic;
-    }
-    if (const FOmegaLocalizedDialogue* Turkish = Line->Localizations.Find(EOmegaVoiceLanguage::Turkish))
-    {
-        return Turkish;
-    }
-    return nullptr;
+    // Never fall back to another language: a missing localized take must not play
+    // dialogue in a language different from the player's selected language.
+    return Line->Localizations.Find(VoiceLanguage);
 }
 
 bool UOmegaDialogueSubsystem::PlayDialogue(FName DialogueId)

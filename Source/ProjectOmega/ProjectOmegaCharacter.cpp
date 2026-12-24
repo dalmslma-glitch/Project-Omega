@@ -68,9 +68,9 @@ void AProjectOmegaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
     PlayerInputComponent->BindAxis("Turn", this, &AProjectOmegaCharacter::Turn);
     PlayerInputComponent->BindAxis("LookUp", this, &AProjectOmegaCharacter::LookUp);
     PlayerInputComponent->BindAction("ToggleCamera", IE_Pressed, this, &AProjectOmegaCharacter::ToggleCameraPerspective);
-    PlayerInputComponent->BindAction("SquadFollow", IE_Pressed, this, &AProjectOmegaCharacter::IssueSquadOrder, uint8(0));
-    PlayerInputComponent->BindAction("SquadHold", IE_Pressed, this, &AProjectOmegaCharacter::IssueSquadOrder, uint8(1));
-    PlayerInputComponent->BindAction("SquadRegroup", IE_Pressed, this, &AProjectOmegaCharacter::IssueSquadOrder, uint8(2));
+    PlayerInputComponent->BindAction("SquadFollow", IE_Pressed, this, &AProjectOmegaCharacter::TouchSquadOrder, uint8(0));
+    PlayerInputComponent->BindAction("SquadHold", IE_Pressed, this, &AProjectOmegaCharacter::TouchSquadOrder, uint8(1));
+    PlayerInputComponent->BindAction("SquadRegroup", IE_Pressed, this, &AProjectOmegaCharacter::TouchSquadOrder, uint8(2));
 
     if (CombatComponent)
     {
@@ -109,16 +109,41 @@ void AProjectOmegaCharacter::ToggleCameraPerspective()
     ApplyCameraMode();
 }
 
-void AProjectOmegaCharacter::HandleHealthDepleted()
+void AProjectOmegaCharacter::TouchMove(float Forward, float Right)
 {
-    GetCharacterMovement()->DisableMovement();
-    if (AOmegaSurvivalGameMode* SurvivalMode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr)
-    {
-        SurvivalMode->HandlePlayerEliminated(this);
-    }
+    MoveForward(FMath::Clamp(Forward, -1.0f, 1.0f));
+    MoveRight(FMath::Clamp(Right, -1.0f, 1.0f));
 }
 
-void AProjectOmegaCharacter::IssueSquadOrder(uint8 OrderValue)
+void AProjectOmegaCharacter::TouchLook(float YawDelta, float PitchDelta)
+{
+    Turn(YawDelta);
+    LookUp(PitchDelta);
+}
+
+void AProjectOmegaCharacter::TouchFire()
+{
+    if (CombatComponent) CombatComponent->Fire();
+}
+
+void AProjectOmegaCharacter::TouchReload()
+{
+    if (CombatComponent) CombatComponent->Reload();
+}
+
+void AProjectOmegaCharacter::TouchJump()
+{
+    Jump();
+}
+
+void AProjectOmegaCharacter::TouchCrouch()
+{
+    bTouchCrouched = !bTouchCrouched;
+    if (bTouchCrouched) Crouch();
+    else UnCrouch();
+}
+
+void AProjectOmegaCharacter::TouchSquadOrder(uint8 OrderValue)
 {
     if (!GetWorld()) return;
 
@@ -133,6 +158,15 @@ void AProjectOmegaCharacter::IssueSquadOrder(uint8 OrderValue)
         {
             SquadController->SetSquadOrder(Order, this);
         }
+    }
+}
+
+void AProjectOmegaCharacter::HandleHealthDepleted()
+{
+    GetCharacterMovement()->DisableMovement();
+    if (AOmegaSurvivalGameMode* SurvivalMode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr)
+    {
+        SurvivalMode->HandlePlayerEliminated(this);
     }
 }
 

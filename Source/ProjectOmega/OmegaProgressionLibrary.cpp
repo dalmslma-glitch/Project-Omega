@@ -38,7 +38,9 @@ bool UOmegaProgressionLibrary::SetVehicleUnlocked(FName Id, bool bUnlocked, int3
 {
     if (Id.IsNone()) return false;
     UOmegaSaveGame* S=LoadProgress(UserIndex); if (!S) return false;
-    SetNameInArray(S->UnlockedVehicleIds,Id,bUnlocked); return CommitProgress(S,UserIndex);
+    SetNameInArray(S->UnlockedVehicleIds,Id,bUnlocked);
+    if (!bUnlocked && S->SelectedVehicleId == Id) S->SelectedVehicleId = NAME_None;
+    return CommitProgress(S,UserIndex);
 }
 bool UOmegaProgressionLibrary::SetMissionChoice(FName Id, int32 Choice, int32 UserIndex)
 {

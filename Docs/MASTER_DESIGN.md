@@ -138,9 +138,12 @@ Use original or properly licensed music and sound effects. The adaptive orchestr
 
 ## 11. Technical constraints and quality
 
-- Build quality tiers (Low / Medium / High / Very High) with device-appropriate defaults.
-- Use dynamic resolution where supported.
-- Profile frame time, memory, thermal behavior, battery use, loading, and touch latency.
+- Graphics presets exposed in the in-game settings: Smooth, Balanced, HD, HDR, and Ultra HD. These are selectable quality profiles, not promises that every device supports every profile.
+- Smooth prioritizes frame stability and lower thermal/power load; Balanced balances image quality and performance; HD increases texture/effect quality; HDR enables supported high-dynamic-range rendering and its associated quality profile; Ultra HD is reserved for capable devices and may use higher-resolution assets/render targets where supported.
+- Detect device capabilities and show only profiles that pass compatibility checks; otherwise clearly mark unavailable profiles rather than allowing a broken setting.
+- Keep frame-rate limits and resolution controls separate from the graphics preset. Use dynamic resolution and scalable effects where supported.
+- Validate every preset on a representative Android device matrix, measuring frame time, memory, thermal behavior, battery use, loading, and visual quality. Never promise a fixed FPS or Ultra HD support without device testing.
+- Profile touch latency as well as frame time, memory, thermal behavior, battery use, and loading.
 - Prefer LODs, efficient materials, baked lighting, and controlled effects when required.
 - Start with modular, bounded play spaces; expand only after memory and streaming tests.
 - Begin with limited authored destruction rather than fully destructible environments.

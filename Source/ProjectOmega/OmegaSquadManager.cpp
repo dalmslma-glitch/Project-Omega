@@ -208,10 +208,8 @@ int32 AOmegaSquadManager::MoveSquadToLocation(FVector Destination)
         const float Side = (Index % 2 == 0) ? -1.0f : 1.0f;
         const FVector SlotOffset(-220.0f * Row, Side * 150.0f * Row, 0.0f);
         const FVector SlotDestination = Destination + LeaderRotation.RotateVector(SlotOffset);
-        if (Controller->MoveToLocation(SlotDestination, 90.0f) != EPathFollowingRequestResult::Failed)
-        {
-            ++CommandedSoldiers;
-        }
+        Controller->SetSquadMoveDestination(SlotDestination);
+        ++CommandedSoldiers;
     }
     return CommandedSoldiers;
 }

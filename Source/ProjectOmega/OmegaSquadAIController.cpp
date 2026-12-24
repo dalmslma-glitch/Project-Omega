@@ -38,7 +38,7 @@ void AOmegaSquadAIController::SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Le
 void AOmegaSquadAIController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if (!SquadLeader || !GetPawn() || CurrentOrder == EOmegaSquadOrder::HoldPosition) return;
+    if (!SquadLeader && GetWorld() && GetWorld()->GetFirstPlayerController())\n    {\n        SquadLeader = GetWorld()->GetFirstPlayerController()->GetPawn();\n    }\n    if (!SquadLeader || !GetPawn() || CurrentOrder == EOmegaSquadOrder::HoldPosition) return;
 
     RepathCooldown -= DeltaSeconds;
     if (RepathCooldown > 0.0f) return;

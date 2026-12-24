@@ -7,7 +7,7 @@ public class ProjectOmega : ModuleRules
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.AddRange(new string[]
         {
-            "Core", "CoreUObject", "Engine", "InputCore", "AIModule", "UMG"
+            "Core", "CoreUObject", "Engine", "InputCore", "AIModule", "NavigationSystem", "UMG"
         });
     }
 }

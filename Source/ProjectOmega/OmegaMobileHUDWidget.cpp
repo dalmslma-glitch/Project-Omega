@@ -77,6 +77,11 @@ void UOmegaMobileHUDWidget::NativeConstruct()
 
 void UOmegaMobileHUDWidget::NativeDestruct()
 {
+    // Do not leave automatic fire running if the HUD is removed while the button is held.
+    if (AProjectOmegaCharacter* Player = GetOmegaCharacter())
+    {
+        Player->TouchStopFire();
+    }
     if (UOmegaHealthComponent* Health = BoundHealthComponent.Get())
     {
         Health->OnHealthChanged.RemoveDynamic(this, &UOmegaMobileHUDWidget::HandleHealthChanged);

@@ -18,6 +18,9 @@ AOmegaSquadCharacter::AOmegaSquadCharacter()
     Movement->BrakingDecelerationWalking = 1400.0f;
     Movement->GroundFriction = 7.0f;
     Movement->bOrientRotationToMovement = true;
+    Movement->bUseRVOAvoidance = bEnableSquadRVOAvoidance;
+    Movement->AvoidanceConsiderationRadius = SquadAvoidanceRadius;
+    Movement->AvoidanceWeight = SquadAvoidanceWeight;
     Movement->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
     bUseControllerRotationYaw = false;
 
@@ -49,6 +52,17 @@ bool AOmegaSquadCharacter::ApplySquadAnimationProfile(UOmegaSquadAnimationProfil
 bool AOmegaSquadCharacter::ApplyDefaultSquadAnimationProfile()
 {
     return ApplySquadAnimationProfile(DefaultSquadAnimationProfile);
+}
+
+void AOmegaSquadCharacter::SetSquadAvoidanceEnabled(bool bEnabled)
+{
+    bEnableSquadRVOAvoidance = bEnabled;
+    if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+    {
+        Movement->bUseRVOAvoidance = bEnabled;
+        Movement->AvoidanceConsiderationRadius = FMath::Max(100.0f, SquadAvoidanceRadius);
+        Movement->AvoidanceWeight = FMath::Clamp(SquadAvoidanceWeight, 0.0f, 1.0f);
+    }
 }
 
 void AOmegaSquadCharacter::SetSquadRunMode(bool bShouldRun)

@@ -1,6 +1,7 @@
 #include "OmegaEnemyAIController.h"
 
 #include "Perception/AIPerceptionComponent.h"
+#include "Navigation/PathFollowingComponent.h"
 #include "Perception/AISenseConfig_Sight.h"
 #include "Perception/AISense.h"
 #include "GameFramework/Pawn.h"

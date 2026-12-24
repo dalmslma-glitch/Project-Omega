@@ -20,6 +20,9 @@ public:
     int32 CompletedMissions = 0;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Progress")
+    TArray<FString> CompletedMissionIds;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Progress")
     int32 CommandPoints = 0;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Progress")
@@ -41,5 +44,5 @@ public:
     FString VoiceLanguage = TEXT("Arabic");
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Profile")
-    int32 SaveSchemaVersion = 3;
+    int32 SaveSchemaVersion = 4;
 };

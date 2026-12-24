@@ -52,8 +52,8 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* CoverButton = AddActionButton(TEXT("CoverButton"), FText::FromString(TEXT("COVER")), FVector2D(-124.0f, 258.0f));
     UButton* MoveButton = AddActionButton(TEXT("MoveButton"), FText::FromString(TEXT("MOVE")), FVector2D(-224.0f, 258.0f));
     UButton* RoleButton = AddActionButton(TEXT("RoleButton"), FText::FromString(TEXT("ROLE")), FVector2D(-24.0f, 336.0f));
-    UButton* MedicButton = AddActionButton(TEXT("MedicButton"), FText::FromString(TEXT("MEDIC +30")), FVector2D(-124.0f, 414.0f));
-    UButton* SupplyButton = AddActionButton(TEXT("SupplyButton"), FText::FromString(TEXT("SUPPLY +30")), FVector2D(-24.0f, 414.0f));
+    UButton* MedicButton = AddActionButton(TEXT("MedicButton"), FText::FromString(TEXT("MEDIC")), FVector2D(-124.0f, 414.0f));
+    UButton* SupplyButton = AddActionButton(TEXT("SupplyButton"), FText::FromString(TEXT("SUPPLY")), FVector2D(-24.0f, 414.0f));
 
     if (Fire)
     {
@@ -448,12 +448,12 @@ void UOmegaMobileHUDWidget::PressMedic()
 {
     const bool bHealed = GetSquadManager() && GetSquadManager()->TryMedicHealPlayer();
     if (SpecialistText) SpecialistText->SetText(FText::FromString(bHealed
-        ? TEXT("MEDIC: +30 HEALTH") : TEXT("MEDIC UNAVAILABLE: NEED MEDIC / INJURY / COOLDOWN")));
+        ? TEXT("MEDIC: TREATMENT COMPLETE (UP TO 30)") : TEXT("MEDIC UNAVAILABLE: NEED MEDIC / INJURY / COOLDOWN")));
 }
 
 void UOmegaMobileHUDWidget::PressSupply()
 {
     const bool bSupplied = GetSquadManager() && GetSquadManager()->TrySupportResupplyPlayer();
     if (SpecialistText) SpecialistText->SetText(FText::FromString(bSupplied
-        ? TEXT("SUPPORT: +30 RESERVE AMMO") : TEXT("SUPPLY UNAVAILABLE: NEED SUPPORT / AMMO SPACE / COOLDOWN")));
+        ? TEXT("SUPPORT: RESUPPLIED (UP TO 30)") : TEXT("SUPPLY UNAVAILABLE: NEED SUPPORT / AMMO SPACE / COOLDOWN")));
 }

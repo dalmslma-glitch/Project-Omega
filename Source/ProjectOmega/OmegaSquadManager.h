@@ -4,9 +4,8 @@
 #include "GameFramework/Actor.h"
 #include "TimerManager.h"
 #include "OmegaSquadAIController.h"
+#include "OmegaSquadCharacter.h"
 #include "OmegaSquadManager.generated.h"
-
-class AOmegaSquadCharacter;
 
 UCLASS()
 class PROJECTOMEGA_API AOmegaSquadManager : public AActor
@@ -46,6 +45,15 @@ public:
     UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Movement")
     int32 MoveSquadToLocation(FVector Destination);
 
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Roles")
+    int32 AssignRoleToNextSoldier(EOmegaSquadRole NewRole);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Roles")
+    void AssignDefaultSquadRoles();
+
+    UFUNCTION(BlueprintPure, Category="Omega|Squad Manager|Roles")
+    EOmegaSquadRole GetSoldierRoleAt(int32 SoldierIndex) const;
+
     UFUNCTION(BlueprintPure, Category="Omega|Squad Manager")
     APawn* GetSquadLeader() const { return SquadLeader; }
 
@@ -78,6 +86,7 @@ private:
     TArray<TObjectPtr<AOmegaSquadAIController>> RegisteredControllers;
 
     FTimerHandle StartupRefreshTimer;
+    int32 NextRoleAssignmentIndex = 0;
 
     void ResolveLeader();
     void ApplyCurrentCommand(AOmegaSquadAIController* Controller);

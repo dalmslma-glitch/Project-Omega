@@ -46,6 +46,8 @@ jobs:
               "Source/ProjectOmega/OmegaCombatComponent.h",
               "Source/ProjectOmega/OmegaAmmoPickup.cpp",
               "Source/ProjectOmega/OmegaAmmoPickup.h",
+              "Source/ProjectOmega/OmegaHealthPickup.cpp",
+              "Source/ProjectOmega/OmegaHealthPickup.h",
               "Source/ProjectOmega/OmegaHealthComponent.cpp",
               "Source/ProjectOmega/OmegaHealthComponent.h",
               "Source/ProjectOmega/OmegaEnemyCharacter.cpp",
@@ -184,6 +186,12 @@ jobs:
           for marker in ("OnComponentBeginOverlap.AddDynamic", "AddReserveAmmo", "IsPlayerControlled", "Destroy()"):
               assert marker in pickup_source, f"Missing ammo pickup behavior: {marker}"
           assert "AmmoAmount" in pickup_header, "Ammo pickup amount is not configurable"
+
+          health_pickup_source = (root / "Source/ProjectOmega/OmegaHealthPickup.cpp").read_text(encoding="utf-8")
+          health_pickup_header = (root / "Source/ProjectOmega/OmegaHealthPickup.h").read_text(encoding="utf-8")
+          for marker in ("OnComponentBeginOverlap.AddDynamic", "FindComponentByClass<UOmegaHealthComponent>", "RestoreHealth", "IsPlayerControlled", "IsDead", "Destroy()"):
+              assert marker in health_pickup_source, f"Missing health pickup behavior: {marker}"
+          assert "HealAmount" in health_pickup_header, "Health pickup amount is not configurable"
 
           for feature in ("SaveSurvivalProgress", "RespawnPlayer", "OnSurvivalStateChanged"):
               assert feature in survival_source, f"Missing survival feature: {feature}"

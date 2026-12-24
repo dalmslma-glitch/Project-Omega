@@ -17,6 +17,6 @@ This source implementation is not a finished combatant or a verified gameplay fe
 - Sight perception uses a configurable sight radius, lose-sight radius, and peripheral vision angle.
 - The controller pursues the player pawn and investigates its last known location.
 - Patrol points are optional; without them the enemy remains stationary until it detects the player.
-- This controller does not yet implement weapon firing, cover selection, squad coordination, hearing, damage reactions, difficulty scaling, or animation behavior.
+- At close range, the controller applies configurable gameplay damage to the player on an attack cooldown. This is a simple placeholder combat loop, not a weapon simulation.\n- It does not yet implement cover selection, squad coordination, hearing, damage reactions, difficulty scaling, or animation behavior.
 - A valid navigation mesh and configured patrol actors are required for movement.
 - C++ has not yet been compiled against Unreal Engine 5.6, and this behavior has not been tested in PIE or on Android.

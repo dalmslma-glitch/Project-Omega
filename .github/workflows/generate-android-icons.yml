@@ -23,7 +23,7 @@ jobs:
       - name: Package icon resources
         run: |
           cd Build/Android
-          zip -r ../../ProjectOmega-Android-Icons.zip Icons
+          zip -r ../../ProjectOmega-Android-Icons.zip Icons UnrealBuildAndroid
       - name: Upload icon pack
         uses: actions/upload-artifact@v4
         with:

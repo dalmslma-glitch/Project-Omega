@@ -62,6 +62,7 @@ jobs:
               "Config/DefaultGame.ini",
               "Docs/DUBBING_AND_LOCALIZATION.md",
               "Docs/DIALOGUE_COVERAGE_MATRIX.md",
+              "Docs/SCENARIO_PRODUCTION_GATE.md",
               "Docs/CHARACTER_ANIMATION_PIPELINE.md",
               "Docs/ANDROID_TOUCH_HUD.md",
               "Config/DefaultEngine.ini",
@@ -83,6 +84,9 @@ jobs:
           save_source = (root / "Source/ProjectOmega/OmegaSaveGame.h").read_text(encoding="utf-8")
           assert "VoiceLanguage" in save_source, "Voice language preference is not saved"
           coverage = (root / "Docs/DIALOGUE_COVERAGE_MATRIX.md").read_text(encoding="utf-8")
+          scenario_gate = (root / "Docs/SCENARIO_PRODUCTION_GATE.md").read_text(encoding="utf-8")
+          for gate in ("RTL layout", "three real approved language recordings", "ANDROID_QA_PASSED", "no language may borrow"):
+              assert gate.lower() in scenario_gate.lower(), f"Scenario production gate missing: {gate}"
           assert "100% of authored narrative scenarios" in coverage, "Mandatory full-scenario dubbing policy missing"
           assert "QA passed" in coverage, "Dialogue coverage QA gate missing"
 

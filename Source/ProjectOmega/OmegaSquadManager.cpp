@@ -134,6 +134,7 @@ void AOmegaSquadManager::ApplyCurrentCommand(AOmegaSquadAIController* Controller
 
     Controller->SetSquadLeader(SquadLeader, true);
     Controller->SetSquadFormation(InitialFormation);
+    Controller->SetFormationSpacing(SquadLateralSpacing, SquadDepthSpacing, SquadLineSpacing);
     Controller->SetSquadOrder(InitialOrder, SquadLeader);
 }
 
@@ -150,6 +151,24 @@ void AOmegaSquadManager::SetFormationForSquad(EOmegaSquadFormation NewFormation)
             continue;
         }
         Controller->SetSquadFormation(NewFormation);
+    }
+}
+
+void AOmegaSquadManager::SetFormationSpacingForSquad(float LateralSpacing, float DepthSpacing, float LineSpacing)
+{
+    SquadLateralSpacing = FMath::Max(50.0f, LateralSpacing);
+    SquadDepthSpacing = FMath::Max(100.0f, DepthSpacing);
+    SquadLineSpacing = FMath::Max(50.0f, LineSpacing);
+
+    for (int32 Index = RegisteredControllers.Num() - 1; Index >= 0; --Index)
+    {
+        AOmegaSquadAIController* Controller = RegisteredControllers[Index];
+        if (!IsValid(Controller))
+        {
+            RegisteredControllers.RemoveAt(Index);
+            continue;
+        }
+        Controller->SetFormationSpacing(SquadLateralSpacing, SquadDepthSpacing, SquadLineSpacing);
     }
 }
 

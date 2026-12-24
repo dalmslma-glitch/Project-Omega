@@ -22,9 +22,7 @@ Create a `UOmegaSquadAnimationProfile` Data Asset for each compatible human skel
 
 The profile validation helpers report locomotion, crouch, prone, and sniper clip completeness independently. The runtime profile application currently requires the Animation Blueprint class and all five locomotion references; optional tactical clips do not block applying a basic locomotion profile.
 
-In the AnimBP Event Graph, read the owning `AOmegaSquadCharacter` and update variables from these accessors/properties:
-
-The native `UOmegaCharacterAnimInstance` now publishes per-frame AnimBP data for squad characters:
+Use the native `UOmegaCharacterAnimInstance` as the AnimBP parent class. Its native update publishes per-frame data, so the graph should consume these variables directly rather than repeating an owner cast:
 - `GroundSpeed`, `Direction`, `bIsMoving`, `bIsInAir`, and `bIsAccelerating` provide locomotion inputs.
 - `bIsSquadCharacter` identifies an `AOmegaSquadCharacter`; `SquadRole` is the underlying `EOmegaSquadRole` byte (Rifleman=0, Medic=1, Sniper=2, Support=3).
 - `bWantsRun`, `bSquadCrouchMode`, and `bSquadProneMode` expose movement intent and tactical stance.
@@ -32,8 +30,27 @@ The native `UOmegaCharacterAnimInstance` now publishes per-frame AnimBP data for
 - For non-squad characters, squad-only values reset to safe defaults each update. Generic `bIsCrouched` remains available for ordinary Unreal character crouch.
 
 Use these AnimInstance variables directly in the AnimBP Event Graph; avoid duplicating owner-cast logic in every state machine. `GroundSpeed` drives locomotion BlendSpaces, `Direction` drives strafing where supported, and `bIsMoving` selects idle versus movement.
-- Use transition priority **Reload > Fire > Aim > Locomotion**; return to Aim only while the aiming flag remains true.
-- Use a short upper-body slot or layered blend for sniper actions so lower-body locomotion can continue when appropriate. Keep reload montage completion and gameplay ammo timing synchronized; the authoritative ammo refill remains in the AI controller.
+
+### Recommended state-machine layout
+
+Build a main locomotion state machine with these states and guarded transitions:
+
+1. **Airborne** — enter when `bIsInAir`; leave when grounded. Keep this transition higher priority than ordinary locomotion, but do not interrupt a required gameplay action montage unless the design explicitly allows it.
+2. **Prone** — enter when `bIsSquadCharacter && bSquadProneMode`; choose Prone Idle when `!bIsMoving`, otherwise Prone Crawl. Exit when `!bSquadProneMode`.
+3. **Crouch** — enter when `bIsSquadCharacter && bSquadCrouchMode`; blend Crouch Idle/Walk using `GroundSpeed`. Exit when `!bSquadCrouchMode`.
+4. **Standing Locomotion** — use a 1D BlendSpace (Idle/Walk/Run) driven by `GroundSpeed`, or a 2D BlendSpace with `GroundSpeed` and `Direction` if directional clips exist. Use `bWantsRun` as a run-speed selector only when the BlendSpace requires a discrete run threshold; prefer measured speed for continuous blending.
+
+Keep stance conditions mutually exclusive: Prone takes precedence over Crouch, and both take precedence over standing locomotion. If the character becomes airborne, return to the appropriate stance state after landing rather than forcing a standing pose.
+
+For sniper actions, add an upper-body state machine or montage slot layered over the locomotion pose:
+- Reload when `bSquadSniperReloading`.
+- Fire when `!bSquadSniperReloading && bSquadSniperFiring`.
+- Aim when `!bSquadSniperReloading && !bSquadSniperFiring && bSquadSniperAiming`.
+- Otherwise use the locomotion pose without an upper-body sniper override.
+
+Use transition priority **Reload > Fire > Aim > Locomotion**; return to Aim only while the aiming flag remains true. Clear the upper-body action pose when all three sniper flags are false. Add a role branch only if role-specific animation assets are authored; `SquadRole` alone does not create a role-specific pose.
+
+Use a short upper-body slot or layered blend for sniper actions so lower-body locomotion can continue when appropriate. Keep reload montage completion and gameplay ammo timing synchronized; the authoritative ammo refill remains in the AI controller. The state machine is a recommended authoring layout, not an existing Blueprint asset.
 
 For every state, configure the correct skeleton-compatible sequence, looping policy, blend duration, and root-motion policy. Test transitions while moving, crouching, changing targets, losing line of sight, and reloading. Do not assign clips from a different skeleton without retargeting and validating them first.
 

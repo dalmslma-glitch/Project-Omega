@@ -76,14 +76,14 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Locked the Commander character direction as **OMEGA Elite Anime Commander**: a distinct fictional male voice, smooth and warm low-mid register, clear resonance, confident cinematic delivery, and no excessive rasp or gravel.
 - Added scene-by-scene performance intensity guidance and a restrained audio post-production target (cleanup EQ, transparent compression, subtle reverb/radio treatment, and loudness matching).
 - Updated the Operation Zero script's Commander performance direction and the trilingual dubbing guide.
-- The Operation Zero tracker still covers 35 dialogue IDs × 3 languages = 105 planned voice assets. Two clean HeyGen commander takes now exist for OPZ_002 (Arabic and Turkish); both are generated but NOT_IMPORTED and NOT_TESTED. The remaining 103 language-specific assets are still awaiting generation/recording.
+- The Operation Zero tracker still covers 36 dialogue IDs × 3 languages = 108 planned voice assets. Two clean HeyGen commander takes now exist for OPZ_002 (Arabic and Turkish); both are generated but NOT_IMPORTED and NOT_TESTED. The remaining 106 language-specific assets are still awaiting generation/recording.
 - **Voice generation update:** two clean HeyGen WAV files were generated for the opening Commander line: `VO_OPZ_002_AR` (4.688 s; HeyGen item `a5df7baa-0451-49fc-8b8d-463540b48061`) and `VO_OPZ_002_TR` (4.177 s; HeyGen item `a66d326b-de0a-4f99-9491-6b6b4f69134d`). They remain in the HeyGen Library and have not yet been copied into `Content/Audio/Voice`, imported as Unreal SoundWave assets, assigned to a dialogue-bank Data Asset, or tested in-engine. English generation was blocked by the exhausted free speech allowance; no automatic retry was made. The other 103 planned language-specific lines remain ungenerated.
 
 
 ## Voice production kickoff package — 2026-12-24
 
 - Added `Docs/VOICE_PRODUCTION_START_PACK.md` with locked Commander voice casting direction, recording specifications, actor direction for the full Operation Zero cast, import steps, mix standards, and QA gates.
-- Added `Docs/VOICE_PRODUCTION_TRACKER.csv` with 105 explicit language-specific assets (35 dialogue IDs × Arabic/Turkish/English), each with its own voice direction and recording/import/QA state.
+- Added `Docs/VOICE_PRODUCTION_TRACKER.csv` with 108 explicit language-specific assets (36 dialogue IDs × Arabic/Turkish/English), each with its own voice direction and recording/import/QA state.
 - Added `Content/Audio/Voice/README.md` as the destination and naming/format specification for approved recordings.
 - These changes organize the production workflow. Two clean HeyGen-generated Commander takes are now tracked separately above; they remain external to the Unreal content folder and are not imported or QA-passed. Do not mark an asset dubbed or imported until its WAV bytes and Unreal SoundWave asset are present and verified.
 

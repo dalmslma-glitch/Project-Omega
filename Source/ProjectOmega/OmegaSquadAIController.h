@@ -45,6 +45,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Squad|Formation")
     void SetSquadFormation(EOmegaSquadFormation NewFormation);
 
+    UFUNCTION(BlueprintCallable, Category="Squad|Formation")
+    void SetFormationSpacing(float LateralSpacing, float DepthSpacing, float LineSpacing);
+
     UFUNCTION(BlueprintPure, Category="Squad|Formation")
     EOmegaSquadFormation GetSquadFormation() const { return SquadFormation; }
 

@@ -1,111 +1,98 @@
 #include "OmegaProgressionLibrary.h"
-
 #include "OmegaSaveGame.h"
 #include "OmegaSaveGameLibrary.h"
 
 namespace
 {
-    UOmegaSaveGame* LoadProgress(int32 UserIndex)
-    {
-        return UOmegaSaveGameLibrary::LoadCampaignProgress(UserIndex);
-    }
-
+    UOmegaSaveGame* LoadProgress(int32 UserIndex) { return UOmegaSaveGameLibrary::LoadCampaignProgress(UserIndex); }
     bool CommitProgress(UOmegaSaveGame* SaveData, int32 UserIndex)
     {
-        if (!SaveData)
-        {
-            return false;
-        }
-
-        SaveData->SaveSchemaVersion = 4;
+        if (!SaveData) return false;
+        SaveData->SaveSchemaVersion = 5;
         return UOmegaSaveGameLibrary::SaveCampaignProgress(SaveData, UserIndex);
     }
-
     void SetNameInArray(TArray<FName>& Values, FName Value, bool bEnabled)
     {
-        if (Value.IsNone())
-        {
-            return;
-        }
-
-        if (bEnabled)
-        {
-            Values.AddUnique(Value);
-        }
-        else
-        {
-            Values.Remove(Value);
-        }
+        if (Value.IsNone()) return;
+        if (bEnabled) Values.AddUnique(Value); else Values.Remove(Value);
     }
-}
-
-bool UOmegaProgressionLibrary::SetMissionUnlocked(FName MissionId, bool bUnlocked, int32 UserIndex)
-{
-    if (MissionId.IsNone()) return false;
-    UOmegaSaveGame* SaveData = LoadProgress(UserIndex);
-    if (!SaveData) return false;
-    SetNameInArray(SaveData->UnlockedMissionIds, MissionId, bUnlocked);
-    return CommitProgress(SaveData, UserIndex);
-}
-
-bool UOmegaProgressionLibrary::SetVehicleUnlocked(FName VehicleId, bool bUnlocked, int32 UserIndex)
-{
-    if (VehicleId.IsNone()) return false;
-    UOmegaSaveGame* SaveData = LoadProgress(UserIndex);
-    if (!SaveData) return false;
-    SetNameInArray(SaveData->UnlockedVehicleIds, VehicleId, bUnlocked);
-    return CommitProgress(SaveData, UserIndex);
-}
-
-bool UOmegaProgressionLibrary::SetMissionChoice(FName MissionId, int32 ChoiceValue, int32 UserIndex)
-{
-    if (MissionId.IsNone()) return false;
-    UOmegaSaveGame* SaveData = LoadProgress(UserIndex);
-    if (!SaveData) return false;
-    SaveData->MissionChoiceValues.Add(MissionId, ChoiceValue);
-    return CommitProgress(SaveData, UserIndex);
-}
-
-bool UOmegaProgressionLibrary::SetEquippedCosmetic(FName SlotId, FName CosmeticId, int32 UserIndex)
-{
-    if (SlotId.IsNone()) return false;
-    UOmegaSaveGame* SaveData = LoadProgress(UserIndex);
-    if (!SaveData) return false;
-
-    if (CosmeticId.IsNone())
+    bool IsMissionUnlocked(const FOmegaMissionDefinition& Mission, const UOmegaSaveGame& SaveData)
     {
-        SaveData->EquippedCosmeticIds.Remove(SlotId);
+        if (!Mission.bUnlockedByDefault && !SaveData.UnlockedMissionIds.Contains(Mission.MissionId)) return false;
+        for (const FName RequiredId : Mission.RequiredCompletedMissionIds)
+            if (!SaveData.CompletedMissionIds.Contains(RequiredId)) return false;
+        return true;
     }
-    else
-    {
-        SaveData->EquippedCosmeticIds.Add(SlotId, CosmeticId);
-    }
-    return CommitProgress(SaveData, UserIndex);
 }
-
-bool UOmegaProgressionLibrary::SetWorldPresentation(FName WeatherPresetId, float TimeOfDayHours, int32 UserIndex)
+bool UOmegaProgressionLibrary::SetMissionUnlocked(FName Id, bool bUnlocked, int32 UserIndex)
 {
-    if (WeatherPresetId.IsNone()) return false;
-    UOmegaSaveGame* SaveData = LoadProgress(UserIndex);
-    if (!SaveData) return false;
-    SaveData->SelectedWeatherPreset = WeatherPresetId;
-    SaveData->SelectedTimeOfDayHours = FMath::Clamp(TimeOfDayHours, 0.0f, 23.99f);
-    return CommitProgress(SaveData, UserIndex);
+    if (Id.IsNone()) return false;
+    UOmegaSaveGame* S=LoadProgress(UserIndex); if (!S) return false;
+    SetNameInArray(S->UnlockedMissionIds,Id,bUnlocked); return CommitProgress(S,UserIndex);
 }
-
-bool UOmegaProgressionLibrary::SetLastVisitedHubStation(FName StationId, int32 UserIndex)
+bool UOmegaProgressionLibrary::SetVehicleUnlocked(FName Id, bool bUnlocked, int32 UserIndex)
 {
-    if (StationId.IsNone()) return false;
-    UOmegaSaveGame* SaveData = LoadProgress(UserIndex);
-    if (!SaveData) return false;
-    SaveData->LastVisitedHubStation = StationId;
-    return CommitProgress(SaveData, UserIndex);
+    if (Id.IsNone()) return false;
+    UOmegaSaveGame* S=LoadProgress(UserIndex); if (!S) return false;
+    SetNameInArray(S->UnlockedVehicleIds,Id,bUnlocked); return CommitProgress(S,UserIndex);
 }
-
+bool UOmegaProgressionLibrary::SetMissionChoice(FName Id, int32 Choice, int32 UserIndex)
+{
+    if (Id.IsNone()) return false;
+    UOmegaSaveGame* S=LoadProgress(UserIndex); if (!S) return false;
+    S->MissionChoiceValues.Add(Id,Choice); return CommitProgress(S,UserIndex);
+}
+bool UOmegaProgressionLibrary::SetEquippedCosmetic(FName Slot, FName Cosmetic, int32 UserIndex)
+{
+    if (Slot.IsNone()) return false;
+    UOmegaSaveGame* S=LoadProgress(UserIndex); if (!S) return false;
+    if (Cosmetic.IsNone()) S->EquippedCosmeticIds.Remove(Slot); else S->EquippedCosmeticIds.Add(Slot,Cosmetic);
+    return CommitProgress(S,UserIndex);
+}
+bool UOmegaProgressionLibrary::SetWorldPresentation(FName Weather, float Hours, int32 UserIndex)
+{
+    if (Weather.IsNone()) return false;
+    UOmegaSaveGame* S=LoadProgress(UserIndex); if (!S) return false;
+    S->SelectedWeatherPreset=Weather; S->SelectedTimeOfDayHours=FMath::Clamp(Hours,0.0f,23.99f);
+    return CommitProgress(S,UserIndex);
+}
+bool UOmegaProgressionLibrary::SetLastVisitedHubStation(FName Id, int32 UserIndex)
+{
+    if (Id.IsNone()) return false;
+    UOmegaSaveGame* S=LoadProgress(UserIndex); if (!S) return false;
+    S->LastVisitedHubStation=Id; return CommitProgress(S,UserIndex);
+}
 bool UOmegaProgressionLibrary::SetPhotoModeUnlocked(bool bUnlocked, int32 UserIndex)
 {
-    UOmegaSaveGame* SaveData = LoadProgress(UserIndex);
-    if (!SaveData) return false;
-    SaveData->bPhotoModeUnlocked = bUnlocked;
-    return CommitProgress(SaveData, UserIndex);
+    UOmegaSaveGame* S=LoadProgress(UserIndex); if (!S) return false;
+    S->bPhotoModeUnlocked=bUnlocked; return CommitProgress(S,UserIndex);
+}
+TArray<FOmegaMissionBoardEntry> UOmegaProgressionLibrary::GetMissionBoardEntries(UOmegaMissionCatalog* Catalog, int32 UserIndex)
+{
+    TArray<FOmegaMissionBoardEntry> Out;
+    if (!Catalog) return Out;
+    UOmegaSaveGame* S=LoadProgress(UserIndex); if (!S) return Out;
+    Out.Reserve(Catalog->Missions.Num());
+    for (const FOmegaMissionDefinition& M : Catalog->Missions)
+    {
+        if (M.MissionId.IsNone()) continue;
+        FOmegaMissionBoardEntry E; E.Mission=M;
+        E.bIsUnlocked=IsMissionUnlocked(M,*S);
+        E.bIsCompleted=S->CompletedMissionIds.Contains(M.MissionId);
+        Out.Add(MoveTemp(E));
+    }
+    return Out;
+}
+bool UOmegaProgressionLibrary::CompleteMission(FName Id, UOmegaMissionCatalog* Catalog, int32 UserIndex)
+{
+    if (Id.IsNone() || !Catalog) return false;
+    const FOmegaMissionDefinition* M=Catalog->Missions.FindByPredicate([Id](const FOmegaMissionDefinition& Candidate){return Candidate.MissionId==Id;});
+    if (!M) return false;
+    UOmegaSaveGame* S=LoadProgress(UserIndex);
+    if (!S || !IsMissionUnlocked(*M,*S)) return false;
+    if (S->CompletedMissionIds.Contains(Id)) return true;
+    S->CompletedMissionIds.Add(Id);
+    ++S->CompletedMissions;
+    for (const FName UnlockId : M->MissionIdsToUnlockOnCompletion) SetNameInArray(S->UnlockedMissionIds,UnlockId,true);
+    return CommitProgress(S,UserIndex);
 }

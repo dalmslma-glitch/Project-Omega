@@ -159,3 +159,10 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added `SelectVehicle`, which rejects unknown or locked vehicles and persists the selected vehicle ID.
 - SaveGame schema advances to version 6 with persistent `SelectedVehicleId`.
 - This is garage data/progression only: no garage UI, vehicle Pawn implementation, driving physics, seat system, or vehicle assets are created by this change. Unreal compile, save migration, and Android QA remain pending.
+
+
+## Guarded garage vehicle deployment — source added, validation pending
+
+- Added `SpawnSelectedVehicle`, a Blueprint-callable world-context API that loads and spawns only the Pawn class belonging to the saved, selected, unlocked vehicle.
+- Missing/locked/unconfigured vehicles and unsafe spawn locations return null; the helper does not create fake mesh-only vehicles.
+- Actual vehicle Pawn Blueprints, driving physics, cameras, seats, squad boarding, audio, imported meshes, Unreal compilation, and Android QA remain pending.

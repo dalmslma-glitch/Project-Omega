@@ -1,6 +1,9 @@
 #include "OmegaProgressionLibrary.h"
 #include "OmegaSaveGame.h"
 #include "OmegaSaveGameLibrary.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
 
 namespace
 {
@@ -96,6 +99,29 @@ TArray<FOmegaGarageEntry> UOmegaProgressionLibrary::GetGarageEntries(UOmegaVehic
         Entries.Add(MoveTemp(Entry));
     }
     return Entries;
+}
+
+
+APawn* UOmegaProgressionLibrary::SpawnSelectedVehicle(const UObject* WorldContextObject, UOmegaVehicleCatalog* Catalog, const FTransform& SpawnTransform, int32 UserIndex)
+{
+    if (!IsValid(WorldContextObject) || !Catalog) return nullptr;
+
+    UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+    if (!World) return nullptr;
+
+    UOmegaSaveGame* SaveData = LoadProgress(UserIndex);
+    if (!SaveData || SaveData->SelectedVehicleId.IsNone()) return nullptr;
+
+    const FOmegaVehicleDefinition* Vehicle = Catalog->Vehicles.FindByPredicate(
+        [SaveData](const FOmegaVehicleDefinition& Candidate) { return Candidate.VehicleId == SaveData->SelectedVehicleId; });
+    if (!Vehicle || !IsVehicleUnlocked(*Vehicle, *SaveData) || Vehicle->VehiclePawnClass.IsNull()) return nullptr;
+
+    UClass* VehicleClass = Vehicle->VehiclePawnClass.LoadSynchronous();
+    if (!VehicleClass || !VehicleClass->IsChildOf(APawn::StaticClass())) return nullptr;
+
+    FActorSpawnParameters SpawnParams;
+    SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
+    return World->SpawnActor<APawn>(VehicleClass, SpawnTransform, SpawnParams);
 }
 
 bool UOmegaProgressionLibrary::SelectVehicle(FName VehicleId, UOmegaVehicleCatalog* Catalog, int32 UserIndex)

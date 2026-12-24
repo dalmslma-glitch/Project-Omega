@@ -27,6 +27,12 @@ AOmegaSquadCharacter::AOmegaSquadCharacter()
     AppearanceComponent = CreateDefaultSubobject<UOmegaCharacterAppearanceComponent>(TEXT("OmegaAppearance"));
 }
 
+void AOmegaSquadCharacter::PostInitializeComponents()
+{
+    Super::PostInitializeComponents();
+    SetSquadAvoidanceEnabled(bEnableSquadRVOAvoidance);
+}
+
 bool AOmegaSquadCharacter::ApplyAppearanceProfile(UOmegaCharacterAppearanceProfile* Profile)
 {
     return IsValid(AppearanceComponent) && AppearanceComponent->ApplyAppearance(Profile);

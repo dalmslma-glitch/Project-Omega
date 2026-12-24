@@ -68,7 +68,7 @@ bool UOmegaCharacterAppearanceComponent::ApplyAppearance(UOmegaCharacterAppearan
             return false;
         }
 
-        if (!Gear.AttachSocket.IsNone() && !Body->DoesSocketExist(Gear.AttachSocket))
+        if (!Gear.AttachSocket.IsNone() && !Profile->BodyMesh->FindSocket(Gear.AttachSocket))
         {
             return false;
         }

@@ -33,4 +33,4 @@ The C++ dialogue types and subsystem provide language selection, localized subti
 
 ## Production coverage
 
-Operation Zero currently has 35 dialogue IDs × 3 languages = 105 planned voice assets. The two generated takes cover only 2 of 105 slots. The remaining 103 require real approved audio generation/recording. No scenario is complete until all of its required language takes are imported and pass in-engine QA.
+Operation Zero currently has 36 dialogue IDs × 3 languages = 108 planned voice assets. The two generated takes cover only 2 of 108 slots. The remaining 106 require real approved audio generation/recording. No scenario is complete until all of its required language takes are imported and pass in-engine QA.

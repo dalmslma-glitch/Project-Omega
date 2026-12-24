@@ -78,3 +78,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Updated the Operation Zero script's Commander performance direction and the trilingual dubbing guide.
 - The existing Operation Zero manifest still tracks 35 dialogue IDs × 3 languages = 105 planned voice assets. All are still marked NOT_RECORDED / NOT_IMPORTED / PENDING.
 - **No generated or recorded voice files were created in this pass.** The repository currently has no finished actor recordings or imported Sound Wave assets; the audio direction is now documented, not yet audible in-game.
+
+
+## Voice production kickoff package — 2026-12-24
+
+- Added `Docs/VOICE_PRODUCTION_START_PACK.md` with locked Commander voice casting direction, recording specifications, actor direction for the full Operation Zero cast, import steps, mix standards, and QA gates.
+- Added `Docs/VOICE_PRODUCTION_TRACKER.csv` with 105 explicit language-specific assets (35 dialogue IDs × Arabic/Turkish/English), each with its own voice direction and recording/import/QA state.
+- Added `Content/Audio/Voice/README.md` as the destination and naming/format specification for approved recordings.
+- These changes start and organize the production workflow. **They do not create audio recordings**: no actor takes or audio-generation service are available in this workspace, so every asset remains awaiting a real recording and must not be represented as dubbed or imported.

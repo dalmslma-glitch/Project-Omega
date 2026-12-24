@@ -166,3 +166,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added `SpawnSelectedVehicle`, a Blueprint-callable world-context API that loads and spawns only the Pawn class belonging to the saved, selected, unlocked vehicle.
 - Missing/locked/unconfigured vehicles and unsafe spawn locations return null; the helper does not create fake mesh-only vehicles.
 - Actual vehicle Pawn Blueprints, driving physics, cameras, seats, squad boarding, audio, imported meshes, Unreal compilation, and Android QA remain pending.
+
+
+## First arcade vehicle Pawn and mobile possession — source added, validation pending
+
+- Added `AOmegaArcadeVehiclePawn` with a collision root, optional static visual, FloatingPawnMovement, follow camera, arcade steering, braking, and driver possession/exit.
+- Added character-side `TouchEnterVehicle` trace and an optional `EnterVehicle` input action.
+- Blueprint touch controls can call throttle, steering, brake, and exit functions.
+- This is explicitly an arcade prototype, not realistic Chaos vehicle physics; passenger seats, squad boarding, wheel/track simulation, damage, audio, meshes, Unreal compile, and Android QA remain pending.

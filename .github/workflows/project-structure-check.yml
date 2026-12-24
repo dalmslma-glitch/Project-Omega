@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate uploaded human squad GLB container
+        run: python3 Tools/Unreal/ValidateHumanSquadGLB.py
       - name: Validate Unreal project descriptor and required source files
         shell: bash
         run: |

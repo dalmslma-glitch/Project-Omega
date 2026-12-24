@@ -17,7 +17,9 @@ enum class EOmegaVehicleCategory : uint8
     ArtilleryPlatform,
     Helicopter,
     FixedWingAircraft,
-    SupportVehicle
+    SupportVehicle,
+    ReconnaissanceVehicle,
+    UnmannedAerialVehicle
 };
 
 UENUM(BlueprintType)
@@ -30,6 +32,7 @@ enum class EOmegaWeaponCategory : uint8
     Shotgun,
     SupportWeapon,
     Launcher,
+    RocketLauncher,
     HeavyEmplacement,
     NonLethal
 };
@@ -41,6 +44,7 @@ enum class EOmegaVehicleControlMode : uint8
     GroundTracked,
     Rotorcraft,
     FixedWing,
+    RemoteDrone,
     StationaryEmplacement
 };
 

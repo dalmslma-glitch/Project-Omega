@@ -19,6 +19,7 @@
 - Local survival progress persistence for last wave, best wave, and eliminations.
 - Timed player respawn request flow in Survival GameMode.
 - Blueprint-callable mobile actions for touch movement/look, fire, reload, jump, crouch, camera toggle, and squad orders.
+- Native Android UMG touch HUD source with on-screen Fire, Reload, Jump, Crouch, Camera, Follow, Hold, and Regroup buttons; Android PlayerController creates it at runtime. This has not been compiled or tested on a device.
 - Local campaign SaveGame data structure and save/load Blueprint library.
 - Android package identity, ARM64 target, landscape orientation, and initial virtual joystick configuration.
 
@@ -34,7 +35,7 @@
 
 - Unreal Editor project generation and C++ compilation.
 - Android SDK/NDK/JDK toolchain validation and APK/AAB packaging.
-- Finished visual Android touch HUD and PlayerController widget instantiation. The player touch-callable methods and HUD integration instructions now exist, but no final Widget Blueprint asset is committed. Aim/ADS and interaction controls remain absent.
+- Final visual polish, right-side look gesture pad, aim/ADS, interaction buttons, safe-area tuning, and real-device validation remain. The native HUD source creates action buttons; Unreal virtual joysticks provide movement/look axes pending integration and testing.
 - Character skeletal meshes, facial assets, animation blueprint, locomotion and weapon animations.
 - Weapon meshes, muzzle/impact effects, audio, recoil, ADS, weapon switching, enemy cover, and complete combat presentation.
 - Authored playable map, configured PlayerStarts, NavMesh, enemy spawn points, and Blueprint setup for enemy/companion classes.

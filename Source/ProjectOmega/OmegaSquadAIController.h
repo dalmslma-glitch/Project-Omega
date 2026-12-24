@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "AIController.h"
+#include "TimerManager.h"
 #include "OmegaSquadAIController.generated.h"
 
 UENUM(BlueprintType)

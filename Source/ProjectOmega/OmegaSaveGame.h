@@ -47,6 +47,9 @@ public:
     TArray<FName> UnlockedVehicleIds;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Progress")
+    TArray<FName> CompletedMissionIds;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Progress")
     TMap<FName, int32> MissionChoiceValues;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Customization")
@@ -65,5 +68,5 @@ public:
     bool bPhotoModeUnlocked = false;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Profile")
-    int32 SaveSchemaVersion = 4;
+    int32 SaveSchemaVersion = 5;
 };

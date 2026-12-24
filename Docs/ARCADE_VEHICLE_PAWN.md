@@ -1,0 +1,32 @@
+# OMEGA Arcade Vehicle Pawn Prototype
+
+**Status:** First generic ground-vehicle Pawn source is added for control/possession prototyping. It is deliberately an arcade movement prototype, not a realistic wheeled/tracked physics simulation.
+
+## Components
+- Box collision root.
+- Optional static mesh visual component.
+- FloatingPawnMovement with editable acceleration/deceleration and speed.
+- Spring-arm follow camera.
+- Driver possession and safe two-side exit attempts.
+
+## Mobile controls
+Blueprint touch UI can call:
+- `TouchDrive(-1..1)`
+- `TouchSteer(-1..1)`
+- `TouchBrake(true/false)`
+- `TouchExitVehicle()`
+
+The player character exposes `TouchEnterVehicle()`, which traces the view and attempts to enter a hit `AOmegaArcadeVehiclePawn`. Optional legacy input mappings are `VehicleThrottle`, `VehicleSteer`, `VehicleExit`, and `EnterVehicle`.
+
+## Unreal Editor setup
+1. Create a Blueprint subclass of `AOmegaArcadeVehiclePawn`.
+2. Assign a licensed vehicle mesh to `VehicleVisual` and tune the collision box to match its body.
+3. Configure its Pawn class in the vehicle catalog entry.
+4. Ensure the vehicle collision blocks Visibility so the player's entry trace can find it.
+5. Add touch UI bindings and tune the camera and arcade values per vehicle.
+
+## Limitations
+- No Chaos Vehicle plugin, wheel suspension, engine/gearbox simulation, tracked movement, water movement, turret, damage, audio, passenger seats, or squad boarding.
+- Only one driver character is supported; passengers are not implemented.
+- The visual mesh is optional and the source contains no third-party vehicle mesh.
+- Compile with Unreal 5.6, test possession/exit collision cases, and profile on Android before treating this as playable.

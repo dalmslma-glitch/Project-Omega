@@ -4,6 +4,7 @@
 #include "GameFramework/Character.h"
 #include "ProjectOmegaCharacter.generated.h"
 
+class AOmegaArcadeVehiclePawn;
 class UCameraComponent;
 class UOmegaCombatComponent;
 class UOmegaHealthComponent;
@@ -53,6 +54,9 @@ public:
     /** Traces from the active player view and activates a Citadel station if targeted. */
     UFUNCTION(BlueprintCallable, Category = "Omega|Citadel")
     bool TouchInteract();
+
+    UFUNCTION(BlueprintCallable, Category = "Omega|Vehicle")
+    bool TouchEnterVehicle();
 
 protected:
     virtual void BeginPlay() override;

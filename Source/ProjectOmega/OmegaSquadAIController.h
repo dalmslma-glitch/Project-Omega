@@ -13,6 +13,16 @@ enum class EOmegaSquadOrder : uint8
 
 class AOmegaCoverAnchor;
 
+UENUM(BlueprintType)
+enum class EOmegaSquadFormation : uint8
+{
+    Wedge UMETA(DisplayName="Wedge"),
+    Column UMETA(DisplayName="Column"),
+    Line UMETA(DisplayName="Line"),
+    EchelonLeft UMETA(DisplayName="Echelon Left"),
+    EchelonRight UMETA(DisplayName="Echelon Right")
+};
+
 UCLASS()
 class PROJECTOMEGA_API AOmegaSquadAIController : public AAIController
 {
@@ -31,6 +41,15 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Squad|Formation")
     void SetFormationSlotIndex(int32 NewSlotIndex);
+
+    UFUNCTION(BlueprintCallable, Category="Squad|Formation")
+    void SetSquadFormation(EOmegaSquadFormation NewFormation);
+
+    UFUNCTION(BlueprintPure, Category="Squad|Formation")
+    EOmegaSquadFormation GetSquadFormation() const { return SquadFormation; }
+
+    UFUNCTION(BlueprintPure, Category="Squad|Formation")
+    FVector GetFormationTargetLocation() const;
 
     UFUNCTION(BlueprintCallable, Category="Squad|Stance")
     bool SetSquadCrouched(bool bShouldCrouch);
@@ -64,6 +83,12 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Formation", meta=(ClampMin="100.0"))
     float FormationDepthSpacing = 190.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Formation", meta=(ClampMin="50.0"))
+    float FormationLineSpacing = 180.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Formation", meta=(ClampMin="50.0"))
+    float FormationFollowTolerance = 95.0f;
+
 private:
     UPROPERTY()
     TObjectPtr<APawn> SquadLeader;
@@ -74,6 +99,7 @@ private:
     bool bEnteredCover = false;
 
     EOmegaSquadOrder CurrentOrder = EOmegaSquadOrder::Follow;
+    EOmegaSquadFormation SquadFormation = EOmegaSquadFormation::Wedge;
     bool bLeaderAssignedExplicitly = false;
     int32 FormationSlotIndex = 0;
     float RepathCooldown = 0.0f;

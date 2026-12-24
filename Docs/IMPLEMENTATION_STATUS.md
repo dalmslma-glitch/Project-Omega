@@ -9,7 +9,7 @@
 - Unreal Engine 5.6 project/module/targets and default game mode.
 - Player character with third-person spring-arm camera and switchable first-person camera.
 - Basic movement and look input mappings.
-- Player combat component: magazine/reserve ammo, fire-rate gate, reload timer, visibility-channel line trace, and point-damage dispatch.
+- Player combat component: magazine/reserve ammo, fire-rate gate, reload timer, visibility-channel line trace, and point-damage dispatch.\n- Player health component: receives gameplay damage, exposes health getters/events, supports restoration, and signals health depletion (source only; no death/respawn flow yet).
 - Damageable enemy character with configurable health and elimination handling.\n- Enemy AI controller source: sight perception, patrol points, investigate-last-known-location, player pursuit, and configurable close-range gameplay damage on a cooldown (implemented in source; not compiled or play-tested).
 - Squad AI controller with Follow, Hold Position, and Regroup orders using Unreal navigation; spawnable squad companion character and keyboard command dispatch (1=Follow, 2=Hold, 3=Regroup) are now present in source, not compiled or play-tested.
 - Keyboard/gamepad action mappings for fire, reload, and camera switching.

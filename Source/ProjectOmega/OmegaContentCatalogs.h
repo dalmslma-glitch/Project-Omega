@@ -13,13 +13,22 @@ enum class EOmegaVehicleCategory : uint8
 {
     UtilityTransport,
     ArmoredTransport,
+    InfantryFightingVehicle,
     MainBattleTank,
     ArtilleryPlatform,
+    MortarCarrier,
+    AirDefenseVehicle,
+    ArmoredReconnaissanceVehicle,
+    MineResistantVehicle,
+    LogisticsVehicle,
+    EngineeringVehicle,
+    RecoveryVehicle,
+    AmphibiousVehicle,
+    MobileCommandVehicle,
     Helicopter,
     FixedWingAircraft,
-    SupportVehicle,
-    ReconnaissanceVehicle,
-    UnmannedAerialVehicle
+    UnmannedAerialVehicle,
+    SupportVehicle
 };
 
 UENUM(BlueprintType)
@@ -33,6 +42,9 @@ enum class EOmegaWeaponCategory : uint8
     SupportWeapon,
     Launcher,
     RocketLauncher,
+    Mortar,
+    AntiAircraftLauncher,
+    AntiAircraftCannon,
     HeavyEmplacement,
     NonLethal
 };
@@ -42,9 +54,11 @@ enum class EOmegaVehicleControlMode : uint8
 {
     GroundWheeled,
     GroundTracked,
+    Amphibious,
     Rotorcraft,
     FixedWing,
     RemoteDrone,
+    TurretedEmplacement,
     StationaryEmplacement
 };
 

@@ -71,13 +71,23 @@ void UOmegaCombatComponent::Fire()
     --AmmoInMagazine;
     OnAmmoChanged.Broadcast(AmmoInMagazine, ReserveAmmo, bIsReloading);
 
+    // Trace from the active player view so the impact follows the screen reticle
+    // in both first-person and over-the-shoulder camera modes.
     FVector ViewLocation;
     FRotator ViewRotation;
-    OwnerPawn->GetActorEyesViewPoint(ViewLocation, ViewRotation);
+    if (AController* OwnerController = OwnerPawn->GetController())
+    {
+        OwnerController->GetPlayerViewPoint(ViewLocation, ViewRotation);
+    }
+    else
+    {
+        OwnerPawn->GetActorEyesViewPoint(ViewLocation, ViewRotation);
+    }
 
     FHitResult Hit;
     FCollisionQueryParams Params(SCENE_QUERY_STAT(OmegaWeaponTrace), true, OwnerPawn);
-    const FVector End = ViewLocation + ViewRotation.Vector() * Range;
+    Params.AddIgnoredActor(GetOwner());
+    const FVector End = ViewLocation + ViewRotation.Vector() * FMath::Max(100.0f, Range);
     if (GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_Visibility, Params) && Hit.GetActor())
     {
         UGameplayStatics::ApplyPointDamage(

@@ -32,6 +32,7 @@ void AOmegaSurvivalGameMode::BeginPlay()
     }
 
     OnSurvivalEliminationsChanged.Broadcast(SurvivalEliminations);
+    OnSurvivalEliminationsChanged.Broadcast(SurvivalEliminations);
     StartNextWave();
 }
 
@@ -146,6 +147,7 @@ void AOmegaSurvivalGameMode::HandleEnemyDestroyed(AActor*)
 {
     AliveEnemies = FMath::Max(0, AliveEnemies - 1);
     ++SurvivalEliminations;
+    OnSurvivalEliminationsChanged.Broadcast(SurvivalEliminations);
     OnSurvivalStateChanged.Broadcast(CurrentWave, AliveEnemies);
     SaveSurvivalProgress();
 

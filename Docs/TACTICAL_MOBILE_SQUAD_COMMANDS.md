@@ -9,7 +9,7 @@ The Android mobile HUD exposes the squad command controls alongside the existing
 - **COVER** asks each registered squad controller to reserve and move to its nearest available `AOmegaCoverAnchor` within the controller's configured search radius.
 - **MOVE** arms destination selection. The next touch on the world surface is deprojected through the owning player camera and visibility-traced; registered soldiers receive staggered destinations around the selected point.
 
-The squad status line reports the manager's registered soldier count and current formation. The mobile HUD uses the existing runtime-created UMG widget; no Blueprint widget asset is required for these added controls.
+The squad status line reports the manager's registered soldier count and current formation. **ROLE** assigns a specialist to the next registered soldier in sequence, cycling Medic, Sniper, Support, and Rifleman. On initial discovery, the manager assigns Medic to slot 1, Sniper to slot 2, Support to slot 3, and Rifleman to remaining slots. Role profiles currently adjust formation depth/lateral spacing and movement speed; they do not yet grant healing, weapon-specific firing, ammunition supply, or revive abilities. The mobile HUD uses the existing runtime-created UMG widget; no Blueprint widget asset is required for these added controls.
 
 ## Level setup
 

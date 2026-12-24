@@ -56,4 +56,4 @@ Every line in the dialogue bank must have:
 
 ## Current truthful status
 
-The repository currently contains the dialogue data structures, language selection/playback source pipeline, subtitle event, and save preference. The actual campaign scripts, actor recordings, imported audio assets, in-engine subtitle presentation, and voice QA are not complete. All language columns therefore remain Pending. The structural GitHub workflow is not a voice-recording or Unreal compilation test.
+The repository contains the dialogue data structures, language selection/playback source pipeline, subtitle event, and save preference. Two clean HeyGen Commander takes (Arabic and Turkish for OPZ_002) have been generated externally but are not imported. The remaining voice takes, complete campaign scripts, imported audio assets, in-engine subtitle presentation, and voice QA are not complete. Scenario-level language columns therefore remain Pending. The structural GitHub workflow is not a voice-recording or Unreal compilation test.

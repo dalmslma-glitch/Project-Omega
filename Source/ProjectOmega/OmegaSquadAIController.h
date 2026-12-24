@@ -1,5 +1,4 @@
 #pragma once
-
 #include "CoreMinimal.h"
 #include "AIController.h"
 #include "OmegaSquadAIController.generated.h"
@@ -16,15 +15,20 @@ UCLASS()
 class PROJECTOMEGA_API AOmegaSquadAIController : public AAIController
 {
     GENERATED_BODY()
-
 public:
     AOmegaSquadAIController();
 
     UFUNCTION(BlueprintCallable, Category="Squad")
     void SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Leader);
 
+    UFUNCTION(BlueprintCallable, Category="Squad|Formation")
+    void SetFormationSlotIndex(int32 NewSlotIndex);
+
     UFUNCTION(BlueprintPure, Category="Squad")
     EOmegaSquadOrder GetSquadOrder() const { return CurrentOrder; }
+
+    UFUNCTION(BlueprintPure, Category="Squad|Formation")
+    int32 GetFormationSlotIndex() const { return FormationSlotIndex; }
 
 protected:
     virtual void OnPossess(APawn* InPawn) override;
@@ -36,10 +40,19 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad", meta=(ClampMin="100.0"))
     float RegroupDistance = 140.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Formation", meta=(ClampMin="50.0"))
+    float FormationLateralSpacing = 160.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Formation", meta=(ClampMin="100.0"))
+    float FormationDepthSpacing = 190.0f;
+
 private:
     UPROPERTY()
     TObjectPtr<APawn> SquadLeader;
 
     EOmegaSquadOrder CurrentOrder = EOmegaSquadOrder::Follow;
+    int32 FormationSlotIndex = 0;
     float RepathCooldown = 0.0f;
+
+    FVector GetFormationTarget() const;
 };

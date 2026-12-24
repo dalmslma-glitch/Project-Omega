@@ -1,4 +1,5 @@
 #include "OmegaEnemyCharacter.h"
+#include "AIController.h"
 
 #include "GameFramework/CharacterMovementComponent.h"
 

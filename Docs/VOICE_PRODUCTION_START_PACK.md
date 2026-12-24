@@ -1,6 +1,6 @@
 # PROJECT OMEGA — Voice Production Start Pack
 
-**Production status:** PRE-PRODUCTION PACKAGE READY — no audio takes have been recorded or generated yet.
+**Production status:** PRE-PRODUCTION PACKAGE WITH TWO SOURCE TAKES — two clean HeyGen Commander takes (Arabic and Turkish for OPZ_002) are generated and committed as WAV source files; neither is imported into Unreal or QA-tested.
 **Scope in this pack:** Operation Zero, 36 dialogue IDs, 3 languages, 108 individual voice assets.
 
 ## Locked creative direction
@@ -13,7 +13,7 @@ Record separate native or fluent professional performances for Arabic, Turkish, 
 
 ## Recording deliverables
 
-- 105 mono dialogue files for the current Operation Zero script (36 lines × 3 languages).
+- 108 language-specific voice assets for the current Operation Zero script (36 DialogueIds × 3 languages). OPZ_002 currently has two source WAVs (AR/TR); 106 language slots remain without approved audio.
 - Preferred master: WAV, 48 kHz, 24-bit PCM, mono.
 - Capture clean, dry dialogue with no music, ambience, or baked-in reverb.
 - Record two takes per line: natural/intimate and cinematic/stronger. Mark the selected take in notes.

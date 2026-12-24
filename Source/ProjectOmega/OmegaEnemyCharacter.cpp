@@ -22,13 +22,12 @@ void AOmegaEnemyCharacter::BeginPlay()
 void AOmegaEnemyCharacter::HandleAnyDamage(AActor*, float Damage, const UDamageType*, AController* InstigatedBy, AActor*)
 {
     if (bEliminated || Damage <= 0.0f) return;
-    if (InstigatedBy && InstigatedBy->IsPlayerController())
-    {
-        bEliminatedByPlayer = true;
-    }
     CurrentHealth = FMath::Clamp(CurrentHealth - Damage, 0.0f, MaxHealth);
     if (CurrentHealth <= 0.0f)
     {
+        // Credit the elimination to the controller that delivered the lethal hit,
+        // not to an earlier player hit followed by environmental/AI damage.
+        bEliminatedByPlayer = InstigatedBy && InstigatedBy->IsPlayerController();
         bEliminated = true;
         GetCharacterMovement()->DisableMovement();
         SetActorEnableCollision(false);

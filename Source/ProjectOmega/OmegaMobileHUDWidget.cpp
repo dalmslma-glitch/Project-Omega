@@ -21,6 +21,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     WaveText = AddStatusText(TEXT("WaveText"), FText::FromString(TEXT("WAVE 1")), FVector2D(24.0f, 20.0f));
     EnemyText = AddStatusText(TEXT("EnemyText"), FText::FromString(TEXT("ENEMIES 0")), FVector2D(24.0f, 54.0f));
     EliminationsText = AddStatusText(TEXT("EliminationsText"), FText::FromString(TEXT("ELIMINATIONS 0")), FVector2D(24.0f, 222.0f));
+    BestWaveText = AddStatusText(TEXT("BestWaveText"), FText::FromString(TEXT("BEST WAVE 0")), FVector2D(24.0f, 256.0f));
     HealthText = AddStatusText(TEXT("HealthText"), FText::FromString(TEXT("HEALTH 100 / 100")), FVector2D(24.0f, 88.0f));
     CriticalHealthText = AddStatusText(TEXT("CriticalHealthText"), FText::FromString(TEXT("CRITICAL HEALTH")), FVector2D(24.0f, 188.0f));
     if (CriticalHealthText) CriticalHealthText->SetVisibility(ESlateVisibility::Collapsed);
@@ -56,6 +57,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
         Mode->OnSurvivalStateChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleSurvivalStateChanged);
         Mode->OnSurvivalEliminationsChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleSurvivalEliminationsChanged);
         HandleSurvivalStateChanged(Mode->GetCurrentWave(), Mode->GetAliveEnemyCount());
+        if (BestWaveText) BestWaveText->SetText(FText::FromString(FString::Printf(TEXT("BEST WAVE %d"), Mode->GetBestWave())));
         HandleSurvivalEliminationsChanged(Mode->GetSurvivalEliminations());
     }
     else
@@ -63,6 +65,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
         if (WaveText) WaveText->SetVisibility(ESlateVisibility::Collapsed);
         if (EnemyText) EnemyText->SetVisibility(ESlateVisibility::Collapsed);
         if (EliminationsText) EliminationsText->SetVisibility(ESlateVisibility::Collapsed);
+        if (BestWaveText) BestWaveText->SetVisibility(ESlateVisibility::Collapsed);
     }
     TryBindPlayerHealth();
     TryBindPlayerCombat();
@@ -150,6 +153,11 @@ void UOmegaMobileHUDWidget::HandleSurvivalStateChanged(int32 CurrentWave, int32 
 {
     if (WaveText) WaveText->SetText(FText::FromString(FString::Printf(TEXT("WAVE %d"), CurrentWave)));
     if (EnemyText) EnemyText->SetText(FText::FromString(FString::Printf(TEXT("ENEMIES %d"), AliveEnemies)));
+    if (BestWaveText)
+    {
+        const AOmegaSurvivalGameMode* Mode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr;
+        if (Mode) BestWaveText->SetText(FText::FromString(FString::Printf(TEXT("BEST WAVE %d"), Mode->GetBestWave())));
+    }
 }
 
 void UOmegaMobileHUDWidget::HandleSurvivalEliminationsChanged(int32 TotalEliminations)

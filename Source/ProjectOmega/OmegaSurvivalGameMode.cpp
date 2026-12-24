@@ -40,8 +40,8 @@ void AOmegaSurvivalGameMode::StartNextWave()
     if (!GetWorld()) return;
 
     ++CurrentWave;
-    OnSurvivalStateChanged.Broadcast(CurrentWave, AliveEnemies);
     SaveSurvivalProgress();
+    OnSurvivalStateChanged.Broadcast(CurrentWave, AliveEnemies);
 
     const float Delay = CurrentWave == 1 ? 2.0f : IntermissionDuration;
     GetWorld()->GetTimerManager().SetTimer(WaveTimer, this, &AOmegaSurvivalGameMode::SpawnWave, Delay, false);

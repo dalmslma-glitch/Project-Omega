@@ -1,13 +1,13 @@
 # Project Omega — Master Design
 
-**Version:** 1.0  
+**Version:** 1.2  
 **Status:** Approved working baseline for prototyping, not a completed game.
 
 > This document consolidates the current design baseline. Items marked as proposed or later-phase are not implemented features. The original uploaded DOCX remains the source archive.
 
 ## 1. Vision
 
-Project Omega is a cinematic military action game for mobile, with a tactical angled top-down / Isometric camera. The intended experience combines a story campaign, replayable PvE operations, a command hub, specialist squad members, and separately scoped online modes.
+Project Omega is a cinematic military action game for mobile, with a third-person over-the-shoulder camera by default and an optional first-person camera that the player can switch to during gameplay. The intended release is a complete offline single-player story campaign with replayable PvE operations, a command hub, and specialist squad members.
 
 The first release must prove responsive touch controls, readable combat, stable performance, and a complete short mission before expanding the world.
 
@@ -25,23 +25,23 @@ The first release must prove responsive touch controls, readable combat, stable 
 
 | Area | Working baseline |
 |---|---|
-| Camera | Angled Isometric / Top-Down |
-| First playable mode | Single-player PvE campaign |
+| Camera | Third-person default; switchable first-person |
+| Release mode | Offline single-player campaign; no internet required during play |
 | First mission | Operation Zero |
 | Hub | The Citadel / War Room |
 | Squad | Commander plus Saqr, Jabal, Lilith, Omicron |
 | Progression | Recruit-to-General rank concept; Command Points |
 | Specializations | Commando, Armored, Strategic |
-| Online | Co-op and PvP are later phases, separated from campaign balance |
+| Online | Not required for the offline campaign; any future online mode is separate and optional |
 | World | Modular regions, not a seamless planet-scale map in the first release |
 
-These are the working decisions for the prototype. Battle Royale, large open-world systems, and persistent world events remain future-mode proposals and must not inflate the first milestone.
+These are the working decisions for the production target. Online co-op, PvP, Battle Royale, and persistent world events are not part of the required offline campaign and must not block it.
 
 ## 4. World and story
 
 Working world title: **The Last Conflict Land**.
 
-The narrative begins in fictionalized environments inspired by Syrian geography and architecture, then may expand to fictional international settings inspired by London, Tokyo, and New York. The story should focus on survival, protecting civilians, rebuilding institutions, truth, trust, and consequences of player choices.
+The campaign begins in fictionalized environments inspired by all 14 Syrian governorates, then expands through fictional international settings inspired by London, Tokyo, New York, and selected cities in Russia and Germany. Regions are delivered as connected, streamed chapters rather than promising one seamless planet-scale map. The story should focus on survival, protecting civilians, rebuilding institutions, truth, trust, and consequences of player choices.
 
 Real locations are sources of visual inspiration only. Missions, factions, targets, and conflict events are fictional. Do not present the game as a simulation of real-world attacks or provide operational real-world guidance.
 
@@ -129,18 +129,24 @@ For the first vertical slice, use placeholder assets and a minimal loadout. Do n
 
 Languages: Arabic, Turkish, English.
 
-Recommended sequence:
+Mandatory production rule: **every authored story scenario and every player-facing narrative exchange must have complete recorded voice acting in Arabic, Turkish, and English before that scenario is marked content-complete.** This includes opening/ending cinematics, mission briefings, in-mission conversations, squad banter, radio/comms, civilian and antagonist dialogue, rescue/exploration scenes, survival-mode narrative events, side missions, and branching/choice-dependent lines. No silent placeholder dialogue may be presented as finished content.
+
+Production sequence:
 1. Localized UI, menus, subtitles, and text.
-2. Recorded dialogue for principal characters.
-3. Full campaign voice acting and selected lip-sync scenes.
+2. Lock each scenario script and its stable dialogue IDs.
+3. Record separate native-speaker performances for every speaking character in Arabic, Turkish, and English; include alternate takes, radio variants, and branching lines where needed.
+4. Import, mix, subtitle-time, and QA every language version in-engine. A scenario is voice-complete only when all required language recordings are assigned and checked.
 
 Use original or properly licensed music and sound effects. The adaptive orchestral direction may blend regional instruments with modern electronic textures. Never clone a real person's voice without explicit consent and rights.
 
 ## 11. Technical constraints and quality
 
-- Build quality tiers (Low / Medium / High / Very High) with device-appropriate defaults.
-- Use dynamic resolution where supported.
-- Profile frame time, memory, thermal behavior, battery use, loading, and touch latency.
+- Graphics presets exposed in the in-game settings: Smooth, Balanced, HD, HDR, and Ultra HD. These are selectable quality profiles, not promises that every device supports every profile.
+- Smooth prioritizes frame stability and lower thermal/power load; Balanced balances image quality and performance; HD increases texture/effect quality; HDR enables supported high-dynamic-range rendering and its associated quality profile; Ultra HD is reserved for capable devices and may use higher-resolution assets/render targets where supported.
+- Detect device capabilities and show only profiles that pass compatibility checks; otherwise clearly mark unavailable profiles rather than allowing a broken setting.
+- Keep frame-rate limits and resolution controls separate from the graphics preset. Use dynamic resolution and scalable effects where supported.
+- Validate every preset on a representative Android device matrix, measuring frame time, memory, thermal behavior, battery use, loading, and visual quality. Never promise a fixed FPS or Ultra HD support without device testing.
+- Profile touch latency as well as frame time, memory, thermal behavior, battery use, and loading.
 - Prefer LODs, efficient materials, baked lighting, and controlled effects when required.
 - Start with modular, bounded play spaces; expand only after memory and streaming tests.
 - Begin with limited authored destruction rather than fully destructible environments.
@@ -187,4 +193,4 @@ Device matrix, performance and thermal testing, security review, localization QA
 
 ## 15. Immediate next step
 
-Create and validate a real Unreal Engine project on a suitable development machine, select a compatible UE5 version, configure Android toolchains, and implement the Operation Zero vertical slice. This repository currently contains planning documents only; no Unreal project, APK, online service, or playable build is claimed to exist.
+Establish a reproducible Unreal Engine 5.6 + Android build environment, compile the current source scaffold, fix compiler/API issues, and implement/test the Operation Zero vertical slice. The repository now contains a UE 5.6 project descriptor, C++ gameplay/dialogue source, Android configuration, production manifests, and two Commander source WAV files. It does not yet contain a verified Unreal compile, editor-authored playable maps/Blueprint assets, packaged APK, or device-tested playable build. No online service or finished playable game is claimed.

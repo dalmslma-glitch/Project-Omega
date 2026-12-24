@@ -1,0 +1,177 @@
+#include "ProjectOmegaCharacter.h"
+
+#include "OmegaCombatComponent.h"
+#include "OmegaHealthComponent.h"
+#include "OmegaSquadAIController.h"
+#include "OmegaSurvivalGameMode.h"
+
+#include "Camera/CameraComponent.h"
+#include "Components/InputComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "Kismet/GameplayStatics.h"
+
+AProjectOmegaCharacter::AProjectOmegaCharacter()
+{
+    PrimaryActorTick.bCanEverTick = false;
+
+    bUseControllerRotationPitch = false;
+    bUseControllerRotationYaw = true;
+    bUseControllerRotationRoll = false;
+
+    GetCharacterMovement()->bOrientRotationToMovement = true;
+    GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
+    GetCharacterMovement()->MaxWalkSpeed = 420.0f;
+
+    CombatComponent = CreateDefaultSubobject<UOmegaCombatComponent>(TEXT("CombatComponent"));
+    HealthComponent = CreateDefaultSubobject<UOmegaHealthComponent>(TEXT("HealthComponent"));
+
+    ThirdPersonArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("ThirdPersonArm"));
+    ThirdPersonArm->SetupAttachment(RootComponent);
+    ThirdPersonArm->TargetArmLength = ThirdPersonDistance;
+    ThirdPersonArm->bUsePawnControlRotation = true;
+    ThirdPersonArm->bEnableCameraLag = true;
+    ThirdPersonArm->CameraLagSpeed = 12.0f;
+    ThirdPersonArm->SocketOffset = FVector(0.0f, 55.0f, 65.0f);
+
+    ThirdPersonCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("ThirdPersonCamera"));
+    ThirdPersonCamera->SetupAttachment(ThirdPersonArm, USpringArmComponent::SocketName);
+    ThirdPersonCamera->bUsePawnControlRotation = false;
+
+    FirstPersonCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FirstPersonCamera"));
+    FirstPersonCamera->SetupAttachment(GetCapsuleComponent());
+    FirstPersonCamera->SetRelativeLocation(FVector(8.0f, 0.0f, FirstPersonEyeHeight));
+    FirstPersonCamera->bUsePawnControlRotation = true;
+
+    ApplyCameraMode();
+}
+
+void AProjectOmegaCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+    ApplyCameraMode();
+
+    if (HealthComponent)
+    {
+        HealthComponent->OnHealthDepleted.AddDynamic(this, &AProjectOmegaCharacter::HandleHealthDepleted);
+    }
+}
+
+void AProjectOmegaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+    Super::SetupPlayerInputComponent(PlayerInputComponent);
+    check(PlayerInputComponent);
+
+    PlayerInputComponent->BindAxis("MoveForward", this, &AProjectOmegaCharacter::MoveForward);
+    PlayerInputComponent->BindAxis("MoveRight", this, &AProjectOmegaCharacter::MoveRight);
+    PlayerInputComponent->BindAxis("Turn", this, &AProjectOmegaCharacter::Turn);
+    PlayerInputComponent->BindAxis("LookUp", this, &AProjectOmegaCharacter::LookUp);
+    PlayerInputComponent->BindAction("ToggleCamera", IE_Pressed, this, &AProjectOmegaCharacter::ToggleCameraPerspective);
+    PlayerInputComponent->BindAction("SquadFollow", IE_Pressed, this, &AProjectOmegaCharacter::TouchSquadOrder, uint8(0));
+    PlayerInputComponent->BindAction("SquadHold", IE_Pressed, this, &AProjectOmegaCharacter::TouchSquadOrder, uint8(1));
+    PlayerInputComponent->BindAction("SquadRegroup", IE_Pressed, this, &AProjectOmegaCharacter::TouchSquadOrder, uint8(2));
+
+    if (CombatComponent)
+    {
+        PlayerInputComponent->BindAction("Fire", IE_Pressed, CombatComponent, &UOmegaCombatComponent::Fire);
+        PlayerInputComponent->BindAction("Reload", IE_Pressed, CombatComponent, &UOmegaCombatComponent::Reload);
+    }
+}
+
+void AProjectOmegaCharacter::MoveForward(float Value)
+{
+    if (!Controller || FMath::IsNearlyZero(Value)) return;
+    const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
+    AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X), Value);
+}
+
+void AProjectOmegaCharacter::MoveRight(float Value)
+{
+    if (!Controller || FMath::IsNearlyZero(Value)) return;
+    const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
+    AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y), Value);
+}
+
+void AProjectOmegaCharacter::Turn(float Value)
+{
+    AddControllerYawInput(Value);
+}
+
+void AProjectOmegaCharacter::LookUp(float Value)
+{
+    AddControllerPitchInput(Value);
+}
+
+void AProjectOmegaCharacter::ToggleCameraPerspective()
+{
+    bFirstPerson = !bFirstPerson;
+    ApplyCameraMode();
+}
+
+void AProjectOmegaCharacter::TouchMove(float Forward, float Right)
+{
+    MoveForward(FMath::Clamp(Forward, -1.0f, 1.0f));
+    MoveRight(FMath::Clamp(Right, -1.0f, 1.0f));
+}
+
+void AProjectOmegaCharacter::TouchLook(float YawDelta, float PitchDelta)
+{
+    Turn(YawDelta);
+    LookUp(PitchDelta);
+}
+
+void AProjectOmegaCharacter::TouchFire()
+{
+    if (CombatComponent) CombatComponent->Fire();
+}
+
+void AProjectOmegaCharacter::TouchReload()
+{
+    if (CombatComponent) CombatComponent->Reload();
+}
+
+void AProjectOmegaCharacter::TouchJump()
+{
+    Jump();
+}
+
+void AProjectOmegaCharacter::TouchCrouch()
+{
+    bTouchCrouched = !bTouchCrouched;
+    if (bTouchCrouched) Crouch();
+    else UnCrouch();
+}
+
+void AProjectOmegaCharacter::TouchSquadOrder(uint8 OrderValue)
+{
+    if (!GetWorld()) return;
+
+    TArray<AActor*> Controllers;
+    UGameplayStatics::GetAllActorsOfClass(GetWorld(), AOmegaSquadAIController::StaticClass(), Controllers);
+    const EOmegaSquadOrder Order = OrderValue == 1 ? EOmegaSquadOrder::HoldPosition
+        : (OrderValue == 2 ? EOmegaSquadOrder::Regroup : EOmegaSquadOrder::Follow);
+
+    for (AActor* Actor : Controllers)
+    {
+        if (AOmegaSquadAIController* SquadController = Cast<AOmegaSquadAIController>(Actor))
+        {
+            SquadController->SetSquadOrder(Order, this);
+        }
+    }
+}
+
+void AProjectOmegaCharacter::HandleHealthDepleted()
+{
+    GetCharacterMovement()->DisableMovement();
+    if (AOmegaSurvivalGameMode* SurvivalMode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr)
+    {
+        SurvivalMode->HandlePlayerEliminated(this);
+    }
+}
+
+void AProjectOmegaCharacter::ApplyCameraMode()
+{
+    if (ThirdPersonCamera) ThirdPersonCamera->SetActive(!bFirstPerson);
+    if (FirstPersonCamera) FirstPersonCamera->SetActive(bFirstPerson);
+}

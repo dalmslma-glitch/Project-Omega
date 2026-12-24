@@ -1,0 +1,139 @@
+#include "OmegaMobileHUDWidget.h"
+#include "ProjectOmegaCharacter.h"
+#include "OmegaHealthComponent.h"
+#include "OmegaSurvivalGameMode.h"
+#include "Blueprint/WidgetTree.h"
+#include "Components/Button.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
+#include "Components/ProgressBar.h"
+#include "Components/TextBlock.h"
+#include "Engine/World.h"
+
+void UOmegaMobileHUDWidget::NativeConstruct()
+{
+    Super::NativeConstruct();
+    if (!WidgetTree) return;
+    UCanvasPanel* Root = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("OmegaTouchRoot"));
+    WidgetTree->RootWidget = Root;
+
+    WaveText = AddStatusText(TEXT("WaveText"), FText::FromString(TEXT("WAVE 1")), FVector2D(24.0f, 20.0f));
+    EnemyText = AddStatusText(TEXT("EnemyText"), FText::FromString(TEXT("ENEMIES 0")), FVector2D(24.0f, 54.0f));
+    HealthText = AddStatusText(TEXT("HealthText"), FText::FromString(TEXT("HEALTH 100 / 100")), FVector2D(24.0f, 88.0f));
+    HealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("HealthBar"));
+    UCanvasPanelSlot* HealthSlot = Root->AddChildToCanvas(HealthBar);
+    HealthSlot->SetAnchors(FAnchors(0.0f, 0.0f));
+    HealthSlot->SetPosition(FVector2D(24.0f, 122.0f));
+    HealthSlot->SetSize(FVector2D(220.0f, 14.0f));
+
+    UButton* Fire = AddActionButton(TEXT("FireButton"), FText::FromString(TEXT("FIRE")), FVector2D(-24.0f, 24.0f));
+    UButton* Reload = AddActionButton(TEXT("ReloadButton"), FText::FromString(TEXT("RELOAD")), FVector2D(-124.0f, 24.0f));
+    UButton* JumpButton = AddActionButton(TEXT("JumpButton"), FText::FromString(TEXT("JUMP")), FVector2D(-24.0f, 102.0f));
+    UButton* CrouchButton = AddActionButton(TEXT("CrouchButton"), FText::FromString(TEXT("CROUCH")), FVector2D(-124.0f, 102.0f));
+    UButton* CameraButton = AddActionButton(TEXT("CameraButton"), FText::FromString(TEXT("CAM")), FVector2D(-224.0f, 24.0f));
+    UButton* FollowButton = AddActionButton(TEXT("FollowButton"), FText::FromString(TEXT("FOLLOW")), FVector2D(-24.0f, 180.0f));
+    UButton* HoldButton = AddActionButton(TEXT("HoldButton"), FText::FromString(TEXT("HOLD")), FVector2D(-124.0f, 180.0f));
+    UButton* RegroupButton = AddActionButton(TEXT("RegroupButton"), FText::FromString(TEXT("REGROUP")), FVector2D(-224.0f, 102.0f));
+
+    if (Fire) Fire->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressFire);
+    if (Reload) Reload->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressReload);
+    if (JumpButton) JumpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressJump);
+    if (CrouchButton) CrouchButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCrouch);
+    if (CameraButton) CameraButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCamera);
+    if (FollowButton) FollowButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressFollow);
+    if (HoldButton) HoldButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressHold);
+    if (RegroupButton) RegroupButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressRegroup);
+
+    if (AOmegaSurvivalGameMode* Mode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr)
+    {
+        if (WaveText) WaveText->SetVisibility(ESlateVisibility::Visible);
+        if (EnemyText) EnemyText->SetVisibility(ESlateVisibility::Visible);
+        Mode->OnSurvivalStateChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleSurvivalStateChanged);
+        HandleSurvivalStateChanged(Mode->GetCurrentWave(), Mode->GetAliveEnemyCount());
+    }
+    else
+    {
+        if (WaveText) WaveText->SetVisibility(ESlateVisibility::Collapsed);
+        if (EnemyText) EnemyText->SetVisibility(ESlateVisibility::Collapsed);
+    }
+    TryBindPlayerHealth();
+}
+
+void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+    Super::NativeTick(MyGeometry, InDeltaTime);
+    TryBindPlayerHealth();
+}
+
+UTextBlock* UOmegaMobileHUDWidget::AddStatusText(const FName& WidgetName, const FText& InitialText, const FVector2D& Position)
+{
+    UCanvasPanel* Root = WidgetTree ? Cast<UCanvasPanel>(WidgetTree->RootWidget) : nullptr;
+    if (!Root) return nullptr;
+    UTextBlock* Text = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), WidgetName);
+    Text->SetText(InitialText);
+    Text->SetColorAndOpacity(FSlateColor(FLinearColor::White));
+    Text->SetShadowColorAndOpacity(FLinearColor(0.0f, 0.0f, 0.0f, 0.85f));
+    UCanvasPanelSlot* Slot = Root->AddChildToCanvas(Text);
+    Slot->SetAnchors(FAnchors(0.0f, 0.0f));
+    Slot->SetPosition(Position);
+    Slot->SetSize(FVector2D(250.0f, 30.0f));
+    return Text;
+}
+
+UButton* UOmegaMobileHUDWidget::AddActionButton(const FName& WidgetName, const FText& Label, const FVector2D& Offset)
+{
+    if (!WidgetTree || !WidgetTree->RootWidget) return nullptr;
+    UCanvasPanel* Root = Cast<UCanvasPanel>(WidgetTree->RootWidget);
+    if (!Root) return nullptr;
+    UButton* Button = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), WidgetName);
+    UTextBlock* Text = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
+    Text->SetText(Label);
+    Text->SetColorAndOpacity(FSlateColor(FLinearColor::White));
+    Text->SetJustification(ETextJustify::Center);
+    Button->SetContent(Text);
+    Button->SetBackgroundColor(FLinearColor(0.015f, 0.09f, 0.075f, 0.82f));
+    UCanvasPanelSlot* Slot = Root->AddChildToCanvas(Button);
+    Slot->SetAnchors(FAnchors(1.0f, 0.0f));
+    Slot->SetAlignment(FVector2D(1.0f, 0.0f));
+    Slot->SetPosition(Offset);
+    Slot->SetSize(FVector2D(88.0f, 64.0f));
+    return Button;
+}
+
+AProjectOmegaCharacter* UOmegaMobileHUDWidget::GetOmegaCharacter() const
+{
+    return Cast<AProjectOmegaCharacter>(GetOwningPlayerPawn());
+}
+
+void UOmegaMobileHUDWidget::TryBindPlayerHealth()
+{
+    AProjectOmegaCharacter* Player = GetOmegaCharacter();
+    UOmegaHealthComponent* Health = Player ? Player->FindComponentByClass<UOmegaHealthComponent>() : nullptr;
+    if (Health && BoundHealthComponent.Get() != Health)
+    {
+        BoundHealthComponent = Health;
+        Health->OnHealthChanged.AddDynamic(this, &UOmegaMobileHUDWidget::HandleHealthChanged);
+        HandleHealthChanged(Health->GetHealth(), Health->GetMaxHealth());
+    }
+}
+
+void UOmegaMobileHUDWidget::HandleSurvivalStateChanged(int32 CurrentWave, int32 AliveEnemies)
+{
+    if (WaveText) WaveText->SetText(FText::FromString(FString::Printf(TEXT("WAVE %d"), CurrentWave)));
+    if (EnemyText) EnemyText->SetText(FText::FromString(FString::Printf(TEXT("ENEMIES %d"), AliveEnemies)));
+}
+
+void UOmegaMobileHUDWidget::HandleHealthChanged(float CurrentHealth, float MaxHealth)
+{
+    if (HealthText) HealthText->SetText(FText::FromString(FString::Printf(TEXT("HEALTH %.0f / %.0f"), CurrentHealth, MaxHealth)));
+    if (HealthBar) HealthBar->SetPercent(MaxHealth > 0.0f ? CurrentHealth / MaxHealth : 0.0f);
+}
+
+void UOmegaMobileHUDWidget::PressFire() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchFire(); }
+void UOmegaMobileHUDWidget::PressReload() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchReload(); }
+void UOmegaMobileHUDWidget::PressJump() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchJump(); }
+void UOmegaMobileHUDWidget::PressCrouch() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchCrouch(); }
+void UOmegaMobileHUDWidget::PressCamera() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->ToggleCameraPerspective(); }
+void UOmegaMobileHUDWidget::PressFollow() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchSquadOrder(0); }
+void UOmegaMobileHUDWidget::PressHold() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchSquadOrder(1); }
+void UOmegaMobileHUDWidget::PressRegroup() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchSquadOrder(2); }

@@ -1,0 +1,119 @@
+# Implementation Status — Project Omega
+
+**Updated:** 2026-12-24  
+**Branch:** `feature/omega-core-gameplay-spec`  
+**Status:** Unreal Engine 5.6 source scaffold. The repository contains initial gameplay source, but no successful Unreal compile, Android package, or device test has been recorded.
+
+## Implemented in repository source (not yet compiled)
+
+- Unreal Engine 5.6 project/module/targets and default game mode.
+- Player character with third-person spring-arm camera and switchable first-person camera.
+- Basic movement and look input mappings.
+- Player combat component: magazine/reserve ammo, fire-rate gate, reload timer, visibility-channel line trace, and point-damage dispatch.
+- Player health component: gameplay damage, health getters/events, restoration, and health-depleted notification.
+- Damageable enemy character and enemy AI source: sight perception, patrol points, investigation, pursuit, and configurable close-range damage.
+- Squad AI source with Follow, Hold Position, and Regroup orders; spawnable companion character and keyboard command dispatch.
+- Five named graphics profiles: Smooth, Balanced, HD, HDR, Ultra HD.
+- Offline survival wave GameMode source with configurable spawn points, escalating enemy counts, and intermission timing.
+- Native Survival HUD displays live wave, remaining enemies, player health text, and a health bar; it subscribes to Survival GameMode and player health events.
+- Local survival progress persistence for last wave, best wave, and eliminations.
+- Timed player respawn request flow in Survival GameMode.
+- Blueprint-callable mobile actions for touch movement/look, fire, reload, jump, crouch, camera toggle, and squad orders.
+- Native Android UMG touch HUD source with on-screen Fire, Reload, Jump, Crouch, Camera, Follow, Hold, and Regroup buttons plus live Survival wave/enemy/health display; Android PlayerController creates it at runtime. This has not been compiled or tested on a device.
+- Local campaign SaveGame data structure and save/load Blueprint library, including a saved Arabic/Turkish/English voice-language preference.
+- Trilingual dubbing source pipeline: Arabic/Turkish/English voice-language enum, localized dialogue bank Data Asset, subtitle event, Sound asset playback, strict selected-language lookup, and save/load preference functions.
+- Android package identity, ARM64 target, landscape orientation, and initial virtual joystick configuration.
+
+## Latest content-catalog pass
+
+- Added Blueprint data definitions and Data Asset containers for the vehicle roster and weapon families in Source/ProjectOmega/OmegaContentCatalogs.h.
+- Added the vehicle, tracked-vehicle, helicopter, fixed-wing aircraft, artillery and weapon production plan in Docs/VEHICLES_WEAPONS_CONTENT_PLAN.md.
+- Added a per-line Arabic/Turkish/English recording manifest for all 36 Operation Zero dialogue IDs in Docs/VOICE_RECORDING_MANIFEST.csv. Every recording is explicitly marked NOT_RECORDED, NOT_IMPORTED and PENDING QA.
+- These catalog definitions are metadata foundations. They do not yet provide drivable vehicle physics, flyable aircraft, playable artillery, weapon meshes, finished weapon switching, or any recorded voice audio.
+
+## Work added in this pass
+
+- Repaired literal escaped newline sequences in player and combat source files.
+- Connected player health depletion to the Survival GameMode elimination/respawn path; Survival GameMode now explicitly selects the project player character and releases player-controller movement/look locks after respawn.
+- Added survival wave/best-wave/elimination fields to the local SaveGame object.
+- Added a Blueprint-assignable survival state event suitable for a HUD widget.
+- Added wave progress save/load and a configurable timed respawn source path.
+
+
+- Added Docs/EXECUTION_ROADMAP.md with phased delivery gates for build setup, vertical slice, vehicles/armor, aircraft, artillery, weapons, Photo Mode, Survival, campaign, trilingual voice production and Android release QA.
+
+## Not implemented / not verified
+
+- Unreal Editor project generation and C++ compilation.
+- Android SDK/NDK/JDK toolchain validation and APK/AAB packaging.
+- Final visual polish, right-side look gesture pad, aim/ADS, interaction buttons, safe-area tuning, and real-device validation remain. The native HUD source creates action buttons; Unreal virtual joysticks provide movement/look axes pending integration and testing.
+- Final character skeletal meshes, faces, rigs, and authored locomotion/weapon animation assets are still missing. A C++ Animation Instance now exposes GroundSpeed, Direction, falling, crouch, and acceleration data for a future Animation Blueprint.
+- Weapon meshes, muzzle/impact effects, audio, recoil, ADS, weapon switching, enemy cover, and complete combat presentation.
+- Authored playable map, configured PlayerStarts, NavMesh, enemy spawn points, and Blueprint setup for enemy/companion classes.
+- Final art direction, polished button icons, a dedicated right-side look pad, safe-area/phone aspect-ratio tuning, and device validation remain. The current HUD is a native runtime widget with basic text/buttons and Unreal default virtual joysticks.
+- Survival pickups, perks, boss waves, score balancing, pause/menu flow, and robust save-resume of the exact in-progress wave.
+- Photo Mode, vehicles, aircraft, campaign locations, mission scripting, and authored cinematics remain. Full Arabic/Turkish/English voice acting is not complete. Two clean commander source WAV takes (Arabic and Turkish) are committed in Content/Audio/Voice but are not imported into Unreal; 106 of 108 language slots remain without approved audio. The source dubbing integration pipeline is present but no dialogue is yet verified audible in-game.
+- Performance, thermal, memory, battery, compatibility, and real-device tests.
+
+## Important graphics limitation
+
+HDR and Ultra HD currently remain named scalability profiles, not validated HDR output or native 4K rendering. The five profiles need per-device tuning and real-device testing.
+
+## Next engineering gates
+
+1. Compile the module in Unreal Engine 5.6 and fix compiler/API issues.
+2. Create a test map with PlayerStarts, NavMesh, enemy spawn points, and configured Blueprint classes.
+3. Create UMG touch and Survival HUD assets and bind them to the exposed player/GameMode data.
+4. Verify damage, death, respawn, wave progression, and save/load in PIE.
+5. Validate Android SDK/NDK/JDK and package ARM64 APK; install and test on target devices.
+6. Add final character/weapon assets, animation, audio, Photo Mode, and authored campaign content.
+
+**Release truth gate:** no feature is declared complete until it compiles, packages, runs on a named Android device, and has test evidence. This repository contains source implementation work, not a finished or verified playable game.
+
+
+## Latest dubbing direction pass — 2026-12-24
+
+- Locked the Commander character direction as **OMEGA Elite Anime Commander**: a distinct fictional male voice, smooth and warm low-mid register, clear resonance, confident cinematic delivery, and no excessive rasp or gravel.
+- Added scene-by-scene performance intensity guidance and a restrained audio post-production target (cleanup EQ, transparent compression, subtle reverb/radio treatment, and loudness matching).
+- Updated the Operation Zero script's Commander performance direction and the trilingual dubbing guide.
+- The Operation Zero tracker still covers 36 dialogue IDs × 3 languages = 108 planned voice assets. Two clean HeyGen commander WAV source files for OPZ_002 (Arabic and Turkish) are committed in Content/Audio/Voice; both remain NOT_IMPORTED and NOT_TESTED. The remaining 106 language-specific assets are still awaiting generation/recording.
+- **Voice generation update:** two clean HeyGen WAV files were generated for the opening Commander line: `VO_OPZ_002_AR` (4.688 s; HeyGen item `a5df7baa-0451-49fc-8b8d-463540b48061`) and `VO_OPZ_002_TR` (4.177 s; HeyGen item `a66d326b-de0a-4f99-9491-6b6b4f69134d`). They are committed in `Content/Audio/Voice`, but have not yet been imported as Unreal SoundWave assets, assigned to the dialogue-bank Data Asset in the editor, or tested in-engine. English generation was blocked by the exhausted free speech allowance; no automatic retry was made. The other 103 planned language-specific lines remain ungenerated.
+
+
+## Voice production kickoff package — 2026-12-24
+
+- Added `Docs/VOICE_PRODUCTION_START_PACK.md` with locked Commander voice casting direction, recording specifications, actor direction for the full Operation Zero cast, import steps, mix standards, and QA gates.
+- Added `Docs/VOICE_PRODUCTION_TRACKER.csv` with 108 explicit language-specific assets (36 dialogue IDs × Arabic/Turkish/English), each with its own voice direction and recording/import/QA state.
+- Added `Content/Audio/Voice/README.md` as the destination and naming/format specification for approved recordings.
+- These changes organize the production workflow. Two clean HeyGen-generated Commander WAV sources are tracked separately above and committed in the Unreal source content folder; they are not yet imported as Unreal assets or QA-passed. Do not mark an asset dubbed or imported until its WAV bytes and Unreal SoundWave asset are present and verified.
+
+
+## Android display orientation — 2026-12-24
+
+- Verified `Config/DefaultEngine.ini` already sets Android `Orientation=Landscape`.
+- Project direction is landscape-first: gameplay, HUD, menus, survival, and Photo Mode should all be designed for horizontal display; cinematic framing target is 16:9 with safe-area adaptation for wider/taller phone ratios.
+- This is a verified project configuration setting, not yet a device-tested orientation pass. Confirm rotation lock, cutout/safe areas, and touch layout on physical Android devices during QA.
+
+
+## Dialogue language safety — 2026-12-24
+
+- Changed localized dialogue lookup to require an exact match for the selected voice language. It will no longer silently play English/Arabic/Turkish fallback audio when the selected-language take is missing.
+- This protects language correctness while the 105-asset voice set is incomplete. Missing audio remains an explicit production gap, not a substitute voice.
+- This source change has not yet been compiled or exercised in Unreal Editor.
+
+
+## Voice integration engineering update — 2026-12-24
+
+- Verified the Operation Zero script contains 36 unique DialogueIds and the production tracker contains exactly those same 36 IDs × 3 languages (108 language slots); no script IDs are missing from the tracker and no tracker IDs are extra.
+- Verified the clean Arabic and Turkish OPZ_002 WAV source files are committed in `Content/Audio/Voice/` (428,646 and 383,590 bytes respectively).
+- Added an Unreal Editor Python import script to create native SoundWave imports and populate `/Game/Dialogue/DA_OperationZero_DialogueBank` for the two available OPZ_002 language takes.
+- Added subsystem startup loading for that Data Asset and cook-directory configuration for dialogue/voice assets.
+- Corrected the tracker semantics: OPZ_002 AR/TR are `GENERATED_HEYGEN`, `NOT_IMPORTED`, `NOT_TESTED`. Uploading source WAV bytes to GitHub does not count as Unreal import or in-engine QA.
+- These source/config/script changes are committed, but no Unreal Editor execution, C++ compile, PIE playback, Android package, or device QA has been completed in this workspace. The subtitle UMG widget and mission/cinematic dialogue event integration are still required.
+
+
+## Scenario production governance — 2026-12-24
+
+- Added `Docs/SCENARIO_PRODUCTION_GATE.md` as the required quality gate for every campaign mission, cinematic, branching choice, side mission, survival event, and optional conversation.
+- The gate defines stable scenario/line metadata, three-language recording and localization, Unreal import, subtitle/RTL integration, branch continuity, save/load, PIE, Android QA, and evidence requirements.
+- Operation Zero remains SCRIPT DRAFT / NOT INTEGRATED / NOT QA PASSED. The 36-line script and 108-slot tracker match; two Commander source WAVs exist, but 106 language slots and all engine/device QA remain outstanding.

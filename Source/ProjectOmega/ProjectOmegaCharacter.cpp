@@ -1,5 +1,5 @@
 #include "ProjectOmegaCharacter.h"
-#include "OmegaCombatComponent.h"\n#include "OmegaSquadAIController.h"\n\n#include "Kismet/GameplayStatics.h"
+#include "OmegaCombatComponent.h"\n#include "OmegaHealthComponent.h"\n#include "OmegaSquadAIController.h"\n\n#include "Kismet/GameplayStatics.h"
 
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -19,7 +19,7 @@ AProjectOmegaCharacter::AProjectOmegaCharacter()
     GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
     GetCharacterMovement()->MaxWalkSpeed = 420.0f;
 
-    CombatComponent = CreateDefaultSubobject<UOmegaCombatComponent>(TEXT("CombatComponent"));
+    CombatComponent = CreateDefaultSubobject<UOmegaCombatComponent>(TEXT("CombatComponent"));\n    HealthComponent = CreateDefaultSubobject<UOmegaHealthComponent>(TEXT("HealthComponent"));
 
     ThirdPersonArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("ThirdPersonArm"));
     ThirdPersonArm->SetupAttachment(RootComponent);

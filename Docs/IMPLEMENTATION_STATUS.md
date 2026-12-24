@@ -117,3 +117,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added `Docs/SCENARIO_PRODUCTION_GATE.md` as the required quality gate for every campaign mission, cinematic, branching choice, side mission, survival event, and optional conversation.
 - The gate defines stable scenario/line metadata, three-language recording and localization, Unreal import, subtitle/RTL integration, branch continuity, save/load, PIE, Android QA, and evidence requirements.
 - Operation Zero remains SCRIPT DRAFT / NOT INTEGRATED / NOT QA PASSED. The 36-line script and 108-slot tracker match; two Commander source WAVs exist, but 106 language slots and all engine/device QA remain outstanding.
+
+
+## Persistent world progression API — source added, validation pending
+
+- Added `UOmegaProgressionLibrary` Blueprint-callable setters for unlocked missions, unlocked vehicles, mission choice values, equipped cosmetic IDs, world weather/time presentation, last visited Citadel station, and Photo Mode unlock state.
+- Extended `UOmegaSaveGame` to schema version 4 with persistent fields for those systems; existing campaign and Survival fields are retained.
+- These are C++ source-level persistence APIs using the existing primary/backup save library. They are not yet wired to a playable hub, garage, weather actor, character customization UI, or Photo Mode UI.
+- Unreal 5.6 compilation, old-save migration verification, Android restart/persistence testing, and low-storage failure testing remain pending.

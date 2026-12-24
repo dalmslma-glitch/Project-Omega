@@ -113,4 +113,20 @@ private:
     float RepathCooldown = 0.0f;
 
     FVector GetFormationTarget() const;
+    void UpdateSniperSupport(float DeltaSeconds);
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Sniper", meta=(ClampMin="1000.0"))
+    float SniperEngagementRange = 16000.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Sniper", meta=(ClampMin="0.1"))
+    float SniperShotInterval = 2.5f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Sniper", meta=(ClampMin="1.0"))
+    float SniperDamage = 85.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Sniper", meta=(ClampMin="1.0", ClampMax="89.0"))
+    float SniperHalfAngleDegrees = 65.0f;
+
+    float SniperScanCooldown = 0.0f;
+    float SniperShotCooldown = 0.0f;
 };

@@ -3,6 +3,9 @@
 #include "OmegaHealthComponent.h"
 #include "OmegaCombatComponent.h"
 #include "OmegaSurvivalGameMode.h"
+#include "OmegaSquadManager.h"
+#include "OmegaSquadAIController.h"
+#include "EngineUtils.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
 #include "Components/CanvasPanel.h"
@@ -28,6 +31,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     CriticalHealthText = AddStatusText(TEXT("CriticalHealthText"), FText::FromString(TEXT("CRITICAL HEALTH")), FVector2D(24.0f, 188.0f));
     if (CriticalHealthText) CriticalHealthText->SetVisibility(ESlateVisibility::Collapsed);
     AmmoText = AddStatusText(TEXT("AmmoText"), FText::FromString(TEXT("AMMO 30 / 120")), FVector2D(24.0f, 156.0f));
+    SquadText = AddStatusText(TEXT("SquadText"), FText::FromString(TEXT("SQUAD 0 | WEDGE")), FVector2D(24.0f, 290.0f));
     HealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("HealthBar"));
     UCanvasPanelSlot* HealthSlot = Root->AddChildToCanvas(HealthBar);
     HealthSlot->SetAnchors(FAnchors(0.0f, 0.0f));
@@ -43,6 +47,8 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* HoldButton = AddActionButton(TEXT("HoldButton"), FText::FromString(TEXT("HOLD")), FVector2D(-124.0f, 180.0f));
     UButton* RegroupButton = AddActionButton(TEXT("RegroupButton"), FText::FromString(TEXT("REGROUP")), FVector2D(-224.0f, 102.0f));
     UButton* AimButton = AddActionButton(TEXT("AimButton"), FText::FromString(TEXT("AIM")), FVector2D(-224.0f, 180.0f));
+    UButton* FormationButton = AddActionButton(TEXT("FormationButton"), FText::FromString(TEXT("FORM")), FVector2D(-24.0f, 258.0f));
+    UButton* CoverButton = AddActionButton(TEXT("CoverButton"), FText::FromString(TEXT("COVER")), FVector2D(-124.0f, 258.0f));
 
     if (Fire)
     {
@@ -61,6 +67,9 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (FollowButton) FollowButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressFollow);
     if (HoldButton) HoldButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressHold);
     if (RegroupButton) RegroupButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressRegroup);
+    if (FormationButton) FormationButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressFormation);
+    if (CoverButton) CoverButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCover);
+    UpdateSquadStatus();
 
     if (AOmegaSurvivalGameMode* Mode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr)
     {
@@ -162,6 +171,7 @@ void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
     Super::NativeTick(MyGeometry, InDeltaTime);
     TryBindPlayerHealth();
     TryBindPlayerCombat();
+    UpdateSquadStatus();
 }
 
 UTextBlock* UOmegaMobileHUDWidget::AddStatusText(const FName& WidgetName, const FText& InitialText, const FVector2D& Position)
@@ -283,4 +293,65 @@ void UOmegaMobileHUDWidget::PressCrouch() { if (AProjectOmegaCharacter* P = GetO
 void UOmegaMobileHUDWidget::PressCamera() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->ToggleCameraPerspective(); }
 void UOmegaMobileHUDWidget::PressFollow() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchSquadOrder(0); }
 void UOmegaMobileHUDWidget::PressHold() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchSquadOrder(1); }
-void UOmegaMobileHUDWidget::PressRegroup() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchSquadOrder(2); }
+void UOmegaMobileHUDWidget::PressRegroup()
+{
+    if (AOmegaSquadManager* Manager = GetSquadManager()) Manager->SetOrderForSquad(EOmegaSquadOrder::Regroup);
+    else if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchSquadOrder(2);
+    UpdateSquadStatus();
+}
+
+AOmegaSquadManager* UOmegaMobileHUDWidget::GetSquadManager() const
+{
+    if (!GetWorld()) return nullptr;
+    for (TActorIterator<AOmegaSquadManager> It(GetWorld()); It; ++It)
+    {
+        if (IsValid(*It)) return *It;
+    }
+    return nullptr;
+}
+
+void UOmegaMobileHUDWidget::UpdateSquadStatus()
+{
+    if (!SquadText) return;
+    if (AOmegaSquadManager* Manager = GetSquadManager())
+    {
+        const TCHAR* FormationLabel = TEXT("WEDGE");
+        switch (Manager->GetCurrentFormation())
+        {
+        case EOmegaSquadFormation::Column: FormationLabel = TEXT("COLUMN"); break;
+        case EOmegaSquadFormation::Line: FormationLabel = TEXT("LINE"); break;
+        case EOmegaSquadFormation::EchelonLeft: FormationLabel = TEXT("ECHELON L"); break;
+        case EOmegaSquadFormation::EchelonRight: FormationLabel = TEXT("ECHELON R"); break;
+        case EOmegaSquadFormation::Wedge:
+        default: break;
+        }
+        SquadText->SetText(FText::FromString(FString::Printf(TEXT("SQUAD %d | %s"), Manager->GetRegisteredSoldierCount(), FormationLabel)));
+    }
+    else
+    {
+        SquadText->SetText(FText::FromString(TEXT("SQUAD | MANAGER NOT PLACED")));
+    }
+}
+
+void UOmegaMobileHUDWidget::PressFormation()
+{
+    AOmegaSquadManager* Manager = GetSquadManager();
+    if (!Manager) return;
+    const EOmegaSquadFormation Current = Manager->GetCurrentFormation();
+    const EOmegaSquadFormation Next = Current == EOmegaSquadFormation::Wedge ? EOmegaSquadFormation::Column
+        : Current == EOmegaSquadFormation::Column ? EOmegaSquadFormation::Line
+        : Current == EOmegaSquadFormation::Line ? EOmegaSquadFormation::EchelonLeft
+        : Current == EOmegaSquadFormation::EchelonLeft ? EOmegaSquadFormation::EchelonRight
+        : EOmegaSquadFormation::Wedge;
+    Manager->SetFormationForSquad(Next);
+    UpdateSquadStatus();
+}
+
+void UOmegaMobileHUDWidget::PressCover()
+{
+    if (AOmegaSquadManager* Manager = GetSquadManager())
+    {
+        Manager->MoveSquadToNearestCover();
+    }
+    UpdateSquadStatus();
+}

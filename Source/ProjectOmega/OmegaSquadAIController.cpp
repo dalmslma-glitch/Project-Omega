@@ -1,4 +1,6 @@
 #include "OmegaSquadAIController.h"
+#include "OmegaCoverAnchor.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "OmegaSquadCharacter.h"
@@ -6,6 +8,12 @@
 AOmegaSquadAIController::AOmegaSquadAIController()
 {
     PrimaryActorTick.bCanEverTick = true;
+}
+
+void AOmegaSquadAIController::OnUnPossess()
+{
+    LeaveCover();
+    Super::OnUnPossess();
 }
 
 void AOmegaSquadAIController::OnPossess(APawn* InPawn)
@@ -28,6 +36,68 @@ bool AOmegaSquadAIController::SetSquadCrouched(bool bShouldCrouch)
 {
     AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn());
     return IsValid(Character) && Character->SetSquadCrouchMode(bShouldCrouch);
+}
+
+bool AOmegaSquadAIController::MoveToNearestCover(float SearchRadius)
+{
+    if (!GetPawn() || !GetWorld() || SearchRadius <= 0.0f)
+    {
+        return false;
+    }
+
+    LeaveCover();
+    AOmegaCoverAnchor* BestAnchor = nullptr;
+    float BestDistanceSquared = FMath::Square(SearchRadius);
+    for (TActorIterator<AOmegaCoverAnchor> It(GetWorld()); It; ++It)
+    {
+        AOmegaCoverAnchor* Candidate = *It;
+        if (!IsValid(Candidate) || !Candidate->IsCoverAvailable())
+        {
+            continue;
+        }
+
+        const float DistanceSquared = FVector::DistSquared(GetPawn()->GetActorLocation(), Candidate->GetActorLocation());
+        if (DistanceSquared < BestDistanceSquared)
+        {
+            BestDistanceSquared = DistanceSquared;
+            BestAnchor = Candidate;
+        }
+    }
+
+    if (!IsValid(BestAnchor) || !BestAnchor->TryReserve(this))
+    {
+        return false;
+    }
+
+    CurrentCoverAnchor = BestAnchor;
+    bEnteredCover = false;
+    if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
+    {
+        Character->SetSquadRunMode(false);
+        Character->SetSquadCrouchMode(false);
+    }
+
+    const EPathFollowingRequestResult::Type Result = MoveToLocation(BestAnchor->GetActorLocation(), 80.0f);
+    if (Result == EPathFollowingRequestResult::Failed)
+    {
+        LeaveCover();
+        return false;
+    }
+    return true;
+}
+
+void AOmegaSquadAIController::LeaveCover()
+{
+    if (IsValid(CurrentCoverAnchor))
+    {
+        CurrentCoverAnchor->ReleaseReservation(this);
+    }
+    CurrentCoverAnchor = nullptr;
+    bEnteredCover = false;
+    if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
+    {
+        Character->SetSquadCrouchMode(false);
+    }
 }
 
 void AOmegaSquadAIController::SetFormationSlotIndex(int32 NewSlotIndex)
@@ -60,6 +130,7 @@ void AOmegaSquadAIController::SetSquadLeader(APawn* NewLeader, bool bExplicitAss
 
 void AOmegaSquadAIController::SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Leader)
 {
+    LeaveCover();
     CurrentOrder = NewOrder;
     if (IsValid(Leader) && Leader != GetPawn())
     {
@@ -93,9 +164,40 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
             RepathCooldown = 0.0f;
         }
     }
+    if (IsValid(CurrentCoverAnchor) && GetPawn())
+    {
+        const float CoverDistance = FVector::Dist(GetPawn()->GetActorLocation(), CurrentCoverAnchor->GetActorLocation());
+        if (CoverDistance <= 115.0f)
+        {
+            if (!bEnteredCover)
+            {
+                GetPawn()->SetActorRotation(CurrentCoverAnchor->GetCoverFacingRotation());
+                if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
+                {
+                    Character->SetSquadCrouchMode(CurrentCoverAnchor->ShouldCrouchAtCover());
+                    Character->SetSquadRunMode(false);
+                }
+                bEnteredCover = true;
+            }
+            StopMovement();
+            return;
+        }
+    }
+
     if (!SquadLeader || !GetPawn() || CurrentOrder == EOmegaSquadOrder::HoldPosition)
     {
         if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(false);
+        return;
+    }
+
+    if (IsValid(CurrentCoverAnchor))
+    {
+        RepathCooldown -= DeltaSeconds;
+        if (RepathCooldown <= 0.0f)
+        {
+            RepathCooldown = 0.65f;
+            MoveToLocation(CurrentCoverAnchor->GetActorLocation(), 80.0f);
+        }
         return;
     }
 

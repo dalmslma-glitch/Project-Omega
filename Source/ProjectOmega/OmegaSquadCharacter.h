@@ -37,6 +37,12 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Animation|Movement", meta=(ClampMin="100.0"))
     float SquadRunSpeed = 620.0f;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Animation|Movement", meta=(ClampMin="80.0"))
+    float SquadCrouchSpeed = 180.0f;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Movement")
+    bool bSquadCrouchMode = false;
+
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Movement")
     bool bSquadRunMode = false;
 
@@ -63,6 +69,12 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Omega|Animation|Movement")
     float GetSquadPlanarSpeed() const;
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Animation|Stance")
+    bool SetSquadCrouchMode(bool bShouldCrouch);
+
+    UFUNCTION(BlueprintPure, Category="Omega|Animation|Stance")
+    bool IsSquadCrouchMode() const { return bSquadCrouchMode; }
 
     UFUNCTION(BlueprintPure, Category="Omega|Squad")
     int32 GetFormationSlotIndex() const { return FMath::Max(0, FormationSlotIndex); }

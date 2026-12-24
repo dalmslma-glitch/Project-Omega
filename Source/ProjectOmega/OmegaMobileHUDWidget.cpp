@@ -184,6 +184,7 @@ void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
     Super::NativeTick(MyGeometry, InDeltaTime);
     TryBindPlayerHealth();
     TryBindPlayerCombat();
+    if (!bAwaitingMoveDestination) UpdateSquadStatus();
 }
 
 UTextBlock* UOmegaMobileHUDWidget::AddStatusText(const FName& WidgetName, const FText& InitialText, const FVector2D& Position)

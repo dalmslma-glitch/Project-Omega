@@ -193,7 +193,9 @@ int32 AOmegaSquadManager::MoveSquadToLocation(FVector Destination)
 {
     if (!Destination.IsFinite()) return 0;
 
-    const FRotator LeaderRotation = IsValid(SquadLeader) ? SquadLeader->GetActorRotation() : FRotator::ZeroRotator;
+    const FRotator LeaderRotation = IsValid(SquadLeader)
+        ? FRotator(0.0f, SquadLeader->GetActorRotation().Yaw, 0.0f)
+        : FRotator::ZeroRotator;
     int32 CommandedSoldiers = 0;
     for (int32 Index = RegisteredControllers.Num() - 1; Index >= 0; --Index)
     {

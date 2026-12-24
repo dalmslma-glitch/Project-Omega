@@ -37,6 +37,9 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Profile")
     FString CommanderCallsign = TEXT("Commander");
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Audio")
+    FString VoiceLanguage = TEXT("Arabic");
+
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Profile")
-    int32 SaveSchemaVersion = 2;
+    int32 SaveSchemaVersion = 3;
 };

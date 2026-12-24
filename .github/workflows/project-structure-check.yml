@@ -1,0 +1,54 @@
+name: Project Omega source structure
+
+on:
+  push:
+    branches:
+      - feature/omega-core-gameplay-spec
+  pull_request:
+    branches:
+      - main
+      - feature/omega-core-gameplay-spec
+
+jobs:
+  source-structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Unreal project descriptor and required source files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path(".")
+          descriptor = json.loads((root / "ProjectOmega.uproject").read_text(encoding="utf-8"))
+          assert descriptor.get("EngineAssociation") == "5.6", "Unexpected Unreal Engine association"
+          modules = descriptor.get("Modules", [])
+          assert any(m.get("Name") == "ProjectOmega" for m in modules), "ProjectOmega runtime module missing"
+
+          required = [
+              "Source/ProjectOmega/ProjectOmega.Build.cs",
+              "Source/ProjectOmega/ProjectOmegaCharacter.cpp",
+              "Source/ProjectOmega/ProjectOmegaCharacter.h",
+              "Source/ProjectOmega/OmegaCombatComponent.cpp",
+              "Source/ProjectOmega/OmegaCombatComponent.h",
+              "Source/ProjectOmega/OmegaGraphicsSettings.cpp",
+              "Source/ProjectOmega/OmegaSaveGameLibrary.cpp",
+              "Config/DefaultEngine.ini",
+              "Config/DefaultInput.ini",
+              "Docs/IMPLEMENTATION_STATUS.md",
+          ]
+          missing = [p for p in required if not (root / p).is_file()]
+          assert not missing, "Missing required project files: " + ", ".join(missing)
+
+          engine_config = (root / "Config/DefaultEngine.ini").read_text(encoding="utf-8")
+          input_config = (root / "Config/DefaultInput.ini").read_text(encoding="utf-8")
+          assert "PackageName=com.omegastudio.projectomega" in engine_config
+          assert "bBuildForArm64=True" in engine_config
+          for action in ('ActionName="Fire"', 'ActionName="Reload"', 'ActionName="ToggleCamera"'):
+              assert action in input_config, f"Missing input mapping: {action}"
+
+          print("Project descriptor, core source files, Android identity, and input mappings are present.")
+          print("Note: this structural check does not compile Unreal C++ or package an Android APK.")
+          PY

@@ -30,7 +30,13 @@ AOmegaSquadCharacter::AOmegaSquadCharacter()
 void AOmegaSquadCharacter::PostInitializeComponents()
 {
     Super::PostInitializeComponents();
+    const FString LegacyRole = SquadRole.ToString();
+    if (LegacyRole.Equals(TEXT("Medic"), ESearchCase::IgnoreCase)) SquadRoleType = EOmegaSquadRole::Medic;
+    else if (LegacyRole.Equals(TEXT("Sniper"), ESearchCase::IgnoreCase)) SquadRoleType = EOmegaSquadRole::Sniper;
+    else if (LegacyRole.Equals(TEXT("Support"), ESearchCase::IgnoreCase)) SquadRoleType = EOmegaSquadRole::Support;
+    else SquadRoleType = EOmegaSquadRole::Rifleman;
     SetSquadAvoidanceEnabled(bEnableSquadRVOAvoidance);
+    SetSquadRunMode(bSquadRunMode);
 }
 
 bool AOmegaSquadCharacter::ApplyAppearanceProfile(UOmegaCharacterAppearanceProfile* Profile)
@@ -162,6 +168,6 @@ bool AOmegaSquadCharacter::SetSquadCrouchMode(bool bShouldCrouch)
 
     UnCrouch(false);
     bSquadCrouchMode = bIsCrouched;
-    Movement->MaxWalkSpeed = bSquadCrouchMode ? SquadCrouchSpeed : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed);
+    Movement->MaxWalkSpeed = (bSquadCrouchMode ? SquadCrouchSpeed : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed)) * GetRoleMoveSpeedScale();
     return !bSquadCrouchMode;
 }

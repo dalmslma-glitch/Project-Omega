@@ -154,7 +154,7 @@ void AOmegaSurvivalGameMode::HandleEnemyDestroyed(AActor* DestroyedActor)
     // Only award an elimination when the enemy's health logic confirmed a kill.
     // Despawns, cleanup, or other actor destruction must not inflate the counter.
     const AOmegaEnemyCharacter* DestroyedEnemy = Cast<AOmegaEnemyCharacter>(DestroyedActor);
-    if (DestroyedEnemy && DestroyedEnemy->IsEliminated())
+    if (DestroyedEnemy && DestroyedEnemy->IsEliminated() && DestroyedEnemy->WasEliminatedByPlayer())
     {
         ++SurvivalEliminations;
         OnSurvivalEliminationsChanged.Broadcast(SurvivalEliminations);

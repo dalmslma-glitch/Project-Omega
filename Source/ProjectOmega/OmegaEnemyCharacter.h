@@ -18,6 +18,9 @@ public:
     UFUNCTION(BlueprintPure, Category="Health")
     bool IsEliminated() const { return bEliminated; }
 
+    UFUNCTION(BlueprintPure, Category="Health")
+    bool WasEliminatedByPlayer() const { return bEliminatedByPlayer; }
+
 protected:
     virtual void BeginPlay() override;
 
@@ -33,4 +36,7 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Health")
     bool bEliminated = false;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Health")
+    bool bEliminatedByPlayer = false;
 };

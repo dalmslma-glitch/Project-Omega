@@ -189,6 +189,57 @@ void AOmegaSquadManager::SetOrderForSquad(EOmegaSquadOrder NewOrder)
     }
 }
 
+int32 AOmegaSquadManager::AssignRoleToNextSoldier(EOmegaSquadRole NewRole)
+{
+    TArray<AOmegaSquadAIController*> ActiveControllers;
+    for (AOmegaSquadAIController* Controller : RegisteredControllers)
+    {
+        if (IsValid(Controller) && IsValid(Controller->GetPawn())) ActiveControllers.Add(Controller);
+    }
+    if (ActiveControllers.IsEmpty()) return INDEX_NONE;
+
+    ActiveControllers.Sort([](const AOmegaSquadAIController& A, const AOmegaSquadAIController& B)
+    {
+        return A.GetFormationSlotIndex() < B.GetFormationSlotIndex();
+    });
+    NextRoleAssignmentIndex = NextRoleAssignmentIndex % ActiveControllers.Num();
+    const int32 AssignedIndex = NextRoleAssignmentIndex;
+    if (AOmegaSquadCharacter* Soldier = Cast<AOmegaSquadCharacter>(ActiveControllers[AssignedIndex]->GetPawn()))
+    {
+        Soldier->SetSquadRole(NewRole);
+        ++NextRoleAssignmentIndex;
+        return AssignedIndex;
+    }
+    return INDEX_NONE;
+}
+
+void AOmegaSquadManager::AssignDefaultSquadRoles()
+{
+    NextRoleAssignmentIndex = 0;
+    for (int32 Index = 0; Index < RegisteredControllers.Num(); ++Index)
+    {
+        AOmegaSquadAIController* Controller = RegisteredControllers[Index];
+        AOmegaSquadCharacter* Soldier = IsValid(Controller) ? Cast<AOmegaSquadCharacter>(Controller->GetPawn()) : nullptr;
+        if (!IsValid(Soldier)) continue;
+        const EOmegaSquadRole Role = Index == 0 ? EOmegaSquadRole::Medic
+            : Index == 1 ? EOmegaSquadRole::Sniper
+            : Index == 2 ? EOmegaSquadRole::Support : EOmegaSquadRole::Rifleman;
+        Soldier->SetSquadRole(Role);
+    }
+}
+
+EOmegaSquadRole AOmegaSquadManager::GetSoldierRoleAt(int32 SoldierIndex) const
+{
+    for (const AOmegaSquadAIController* Controller : RegisteredControllers)
+    {
+        if (IsValid(Controller) && Controller->GetFormationSlotIndex() == SoldierIndex)
+        {
+            if (const AOmegaSquadCharacter* Soldier = Cast<AOmegaSquadCharacter>(Controller->GetPawn())) return Soldier->GetSquadRole();
+        }
+    }
+    return EOmegaSquadRole::Rifleman;
+}
+
 int32 AOmegaSquadManager::MoveSquadToLocation(FVector Destination)
 {
     if (!Destination.IsFinite()) return 0;

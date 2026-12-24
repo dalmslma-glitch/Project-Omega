@@ -79,6 +79,9 @@ struct PROJECTOMEGA_API FOmegaVehicleDefinition
     FText DisplayName;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Vehicles")
+    bool bUnlockedByDefault = false;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Vehicles")
     EOmegaVehicleCategory Category = EOmegaVehicleCategory::UtilityTransport;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Vehicles")
@@ -151,6 +154,27 @@ struct PROJECTOMEGA_API FOmegaWeaponDefinition
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Weapons")
     TSoftObjectPtr<USoundBase> FireSound;
+};
+
+USTRUCT(BlueprintType)
+struct PROJECTOMEGA_API FOmegaGarageEntry
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Garage")
+    FOmegaVehicleDefinition Vehicle;
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Garage")
+    bool bIsUnlocked = false;
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Garage")
+    bool bIsSelected = false;
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Garage")
+    bool bHasVehicleVisual = false;
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Garage")
+    bool bHasPlayablePawnClass = false;
 };
 
 UCLASS(BlueprintType)

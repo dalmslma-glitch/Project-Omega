@@ -2,6 +2,7 @@
 #include "OmegaEnemyAIController.h"
 
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/Controller.h"
 
 AOmegaEnemyCharacter::AOmegaEnemyCharacter()
 {
@@ -18,9 +19,13 @@ void AOmegaEnemyCharacter::BeginPlay()
     OnTakeAnyDamage.AddDynamic(this, &AOmegaEnemyCharacter::HandleAnyDamage);
 }
 
-void AOmegaEnemyCharacter::HandleAnyDamage(AActor*, float Damage, const UDamageType*, AController*, AActor*)
+void AOmegaEnemyCharacter::HandleAnyDamage(AActor*, float Damage, const UDamageType*, AController* InstigatedBy, AActor*)
 {
     if (bEliminated || Damage <= 0.0f) return;
+    if (InstigatedBy && InstigatedBy->IsPlayerController())
+    {
+        bEliminatedByPlayer = true;
+    }
     CurrentHealth = FMath::Clamp(CurrentHealth - Damage, 0.0f, MaxHealth);
     if (CurrentHealth <= 0.0f)
     {

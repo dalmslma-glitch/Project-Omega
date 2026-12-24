@@ -85,6 +85,10 @@ jobs:
           assert "VoiceLanguage" in save_source, "Voice language preference is not saved"
           coverage = (root / "Docs/DIALOGUE_COVERAGE_MATRIX.md").read_text(encoding="utf-8")
           scenario_gate = (root / "Docs/SCENARIO_PRODUCTION_GATE.md").read_text(encoding="utf-8")
+          for scenario_name in ("Ghost Walk", "The Shard Archive", "False Signal", "The Fog Lifts", "The Darkness Protocol", "Operation Silence", "Steel Roar", "Sky of Fire", "Concrete Conquest", "Bridge of Resolve", "The Capital Signal", "Living Memories", "Sovereignty Charter"):
+              assert scenario_name in coverage, f"Dialogue coverage matrix missing designed scenario: {scenario_name}"
+          for region in ("Damascus", "Rural Damascus", "Aleppo", "Homs", "Hama", "Latakia", "Tartus", "Idlib", "Deir ez-Zor", "Raqqa", "Hasakah", "Daraa", "Suwayda", "Quneitra"):
+              assert region in coverage, f"Dialogue coverage matrix missing regional environment: {region}"
           for gate in ("RTL layout", "three real approved language recordings", "ANDROID_QA_PASSED", "no language may borrow"):
               assert gate.lower() in scenario_gate.lower(), f"Scenario production gate missing: {gate}"
           assert "100% of authored narrative scenarios" in coverage, "Mandatory full-scenario dubbing policy missing"

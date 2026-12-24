@@ -2,40 +2,46 @@
 
 **Updated:** 2026-12-24  
 **Branch:** `feature/omega-core-gameplay-spec`  
-**Status:** Unreal project scaffold and initial C++ camera/movement foundation committed; not yet compiled or packaged.
+**Status:** Unreal Engine 5.6 source scaffold with initial player movement, camera, local save helpers, graphics presets, and a basic hitscan combat component. No successful engine compile, Android package, or device test has been recorded.
 
-## Added to the repository
+## Implemented in repository source (not yet compiled)
 
-- `ProjectOmega.uproject` targeting Unreal Engine 5.6.
-- Runtime module and game/editor target source structure.
-- `AProjectOmegaCharacter`: a basic third-person character with a spring-arm follow camera and a first-person camera.
-- `UOmegaGraphicsSettings`: initial Smooth, Balanced, HD, HDR, and Ultra HD scalability profiles.
-- `UOmegaSaveGame` and Blueprint save/load helpers for local campaign progress.
-- Initial Unreal virtual joystick configuration for Android touch testing.
-- Runtime camera toggle function; keyboard binding `V`.
-- Initial keyboard and gamepad axis mappings.
-- Game mode selecting the Project Omega character as the default pawn.
-- Updated design direction: offline single-player campaign, third-person default, switchable first-person, and the five requested graphics presets.
+- Unreal Engine 5.6 project/module/targets and default game mode.
+- Player character with third-person spring-arm camera and switchable first-person camera.
+- Basic movement and look input mappings.
+- Player combat component: magazine/reserve ammo, fire-rate gate, reload timer, visibility-channel line trace, and point-damage dispatch.
+- Keyboard/gamepad action mappings for fire, reload, and camera switching.
+- Initial five named graphics profiles (Smooth, Balanced, HD, HDR, Ultra HD).
+- Local campaign SaveGame data structure and save/load Blueprint library.
+- Initial Android package identity, ARM64-only target, and landscape orientation configuration.
+- Initial default Android virtual joystick configuration.
 
-## Not implemented or verified yet
+## Important graphics limitation
 
-- Unreal Editor project generation, C++ compilation, and Android packaging.
-- Touch camera-look tuning and an in-game on-screen camera-switch button still need implementation and device testing.
-- Character skeletal mesh, animation blueprint, locomotion animations, weapon meshes, aiming and firing.
-- Squad AI and companion follow/command behavior.
-- Operation Zero map, environment art, mission scripting, cinematics, and dialogue recordings.
-- Runtime graphics preset code has been added, but the profiles still need compilation, device capability checks, visual tuning, and Android performance testing.
-- Basic local save/load data helpers have been added; campaign integration, migration/version handling, and save/load testing remain.
-- Audio language switching and recorded Arabic/Turkish/English voice acting remain.
-- Device performance, thermal, memory, battery, and compatibility tests.
+The five requested names exist, but HDR and Ultra HD currently map to the same Unreal scalability level and 100% resolution scale. This does **not** implement real HDR output, native 4K rendering, device capability detection, or validated PUBG-equivalent quality. These profiles require proper per-device tuning and tests.
+
+## Not implemented yet
+
+- Unreal Editor project generation and C++ compilation.
+- Android SDK/NDK/JDK toolchain validation and APK/AAB packaging.
+- Real Android touch HUD: camera look, fire, reload, camera toggle, aim, crouch, jump, and interaction buttons.
+- Character skeletal mesh, facial assets, animation blueprint, locomotion/weapon animations.
+- Weapon meshes, muzzle/impact effects, audio, recoil, ADS, weapon switching, and damageable enemy health/AI.
+- Squad companion AI and command system.
+- Operation Zero playable map, mission scripting, cinematics, dialogue, and authored environments.
+- Photo Mode and Survival mode gameplay loops.
+- Vehicles, aircraft, world map/campaign locations, and campaign content.
+- Recorded Arabic/Turkish/English voice acting and language switching.
+- Performance, thermal, memory, battery, compatibility, and real-device tests.
 
 ## Next engineering gates
 
-1. Open the project with the selected Unreal Engine 5.6 installation and resolve any version/toolchain issues.
-2. Compile the C++ module and create a minimal test map.
-3. Add Android touch controls and verify third-person/first-person switching on a real device.
-4. Add a rigged character and animation set, then implement aim and weapon interaction.
-5. Build the Operation Zero training environment and mission flow.
-6. Implement and profile the five graphics presets on target Android hardware.
+1. Open with Unreal Engine 5.6 and compile the C++ module; fix all compiler/API issues.
+2. Generate a test map and verify player spawn, movement, camera toggle, firing, reload, and damage in PIE.
+3. Install the Android toolchain, package ARM64, and test on named target devices.
+4. Build touch HUD and damageable enemy/squad AI.
+5. Produce a playable Operation Zero vertical slice with real art/audio assets.
+6. Add Photo Mode and Survival, then campaign chapters and world content.
+7. Tune graphics presets against actual Android device capabilities and performance budgets.
 
-**Truthful release gate:** no feature is considered complete until it compiles, packages, runs on a named Android device, and has test evidence. The repository currently contains source scaffolding, not a finished or playable game.
+**Release truth gate:** no feature is declared complete until it compiles, packages, runs on a named Android device, and has test evidence. This repository currently contains source implementation work, not a finished or verified playable game.

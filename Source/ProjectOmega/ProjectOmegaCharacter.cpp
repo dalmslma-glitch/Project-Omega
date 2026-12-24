@@ -1,4 +1,5 @@
 #include "ProjectOmegaCharacter.h"
+#include "OmegaCombatComponent.h"
 
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -17,6 +18,8 @@ AProjectOmegaCharacter::AProjectOmegaCharacter()
     GetCharacterMovement()->bOrientRotationToMovement = true;
     GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
     GetCharacterMovement()->MaxWalkSpeed = 420.0f;
+
+    CombatComponent = CreateDefaultSubobject<UOmegaCombatComponent>(TEXT("CombatComponent"));
 
     ThirdPersonArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("ThirdPersonArm"));
     ThirdPersonArm->SetupAttachment(RootComponent);
@@ -54,6 +57,11 @@ void AProjectOmegaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
     PlayerInputComponent->BindAxis("Turn", this, &AProjectOmegaCharacter::Turn);
     PlayerInputComponent->BindAxis("LookUp", this, &AProjectOmegaCharacter::LookUp);
     PlayerInputComponent->BindAction("ToggleCamera", IE_Pressed, this, &AProjectOmegaCharacter::ToggleCameraPerspective);
+    if (CombatComponent)
+    {
+        PlayerInputComponent->BindAction("Fire", IE_Pressed, CombatComponent, &UOmegaCombatComponent::Fire);
+        PlayerInputComponent->BindAction("Reload", IE_Pressed, CombatComponent, &UOmegaCombatComponent::Reload);
+    }
 }
 
 void AProjectOmegaCharacter::MoveForward(float Value)

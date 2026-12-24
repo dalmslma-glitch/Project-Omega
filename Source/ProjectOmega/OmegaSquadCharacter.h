@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "OmegaSquadAnimationProfile.h"
 #include "OmegaSquadCharacter.generated.h"
 
 class UOmegaCharacterAppearanceComponent;
@@ -27,6 +28,9 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Appearance")
     TObjectPtr<UOmegaCharacterAppearanceProfile> DefaultAppearanceProfile = nullptr;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Animation")
+    TObjectPtr<UOmegaSquadAnimationProfile> DefaultSquadAnimationProfile = nullptr;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Appearance")
     TObjectPtr<UOmegaCharacterAppearanceComponent> AppearanceComponent = nullptr;
 
@@ -35,6 +39,12 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Omega|Appearance")
     bool ApplyDefaultAppearanceProfile();
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Animation")
+    bool ApplySquadAnimationProfile(UOmegaSquadAnimationProfile* Profile);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Animation")
+    bool ApplyDefaultSquadAnimationProfile();
 
     UFUNCTION(BlueprintPure, Category="Omega|Squad")
     int32 GetFormationSlotIndex() const { return FMath::Max(0, FormationSlotIndex); }

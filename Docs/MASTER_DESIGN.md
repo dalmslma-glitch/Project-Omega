@@ -193,4 +193,4 @@ Device matrix, performance and thermal testing, security review, localization QA
 
 ## 15. Immediate next step
 
-Create and validate a real Unreal Engine project on a suitable development machine, select a compatible UE5 version, configure Android toolchains, and implement the Operation Zero vertical slice. This repository currently contains planning documents only; no Unreal project, APK, online service, or playable build is claimed to exist.
+Establish a reproducible Unreal Engine 5.6 + Android build environment, compile the current source scaffold, fix compiler/API issues, and implement/test the Operation Zero vertical slice. The repository now contains a UE 5.6 project descriptor, C++ gameplay/dialogue source, Android configuration, production manifests, and two Commander source WAV files. It does not yet contain a verified Unreal compile, editor-authored playable maps/Blueprint assets, packaged APK, or device-tested playable build. No online service or finished playable game is claimed.

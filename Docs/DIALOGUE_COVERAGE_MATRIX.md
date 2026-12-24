@@ -17,20 +17,47 @@ No scenario may be called voice-complete before `QA passed`.
 | Scenario / content group | Required speaking roles / coverage | Arabic | Turkish | English | Overall |
 |---|---|---:|---:|---:|---|
 | Bootcamp / Operation Zero | Commander, Saqr, Jabal, Lilith, Omicron, training voices | Pending | Pending | Pending | Script draft (Draft 01) |
-| Sovereignty Recovery — Operation Silence | Commander, squad, allies, civilians, antagonists | Pending | Pending | Pending | Planned |
-| Sovereignty Recovery — Steel Roar | Commander, squad, allies, civilians, antagonists | Pending | Pending | Pending | Planned |
-| Sovereignty Recovery — Sky of Fire | Commander, squad, allies, civilians, antagonists | Pending | Pending | Pending | Planned |
-| Urban arc — Concrete Conquest | Commander, squad, allies, civilians, antagonists | Pending | Pending | Pending | Planned |
-| Urban arc — Bridge of Resolve | Commander, squad, allies, civilians, antagonists | Pending | Pending | Pending | Planned |
-| Urban arc — The Capital Signal | Commander, squad, allies, civilians, antagonists | Pending | Pending | Pending | Planned |
-| Tokyo-inspired — The Darkness Protocol | Commander, squad, local characters, allies, antagonists | Pending | Pending | Pending | Planned |
-| London-inspired — The Fog of Betrayal | Commander, squad, witnesses, civilians, antagonists | Pending | Pending | Pending | Planned |
-| New York-inspired — Steel Horizon / Steel Inferno | Commander, squad, civilians, allies, antagonists | Pending | Pending | Pending | Planned |
+| Sovereignty Recovery — Operation Silence | Commander, squad, allies, civilians, fictional antagonists | Pending | Pending | Pending | Planned |
+| Sovereignty Recovery — Steel Roar | Commander, squad, allies, civilians, fictional antagonists | Pending | Pending | Pending | Planned |
+| Sovereignty Recovery — Sky of Fire | Commander, squad, allies, civilians, fictional antagonists | Pending | Pending | Pending | Planned |
+| Urban arc — Concrete Conquest | Commander, squad, civilians, fictional antagonists | Pending | Pending | Pending | Planned |
+| Urban arc — Bridge of Resolve | Commander, squad, civilians, fictional antagonists | Pending | Pending | Pending | Planned |
+| Urban arc — The Capital Signal | Commander, squad, civilians, fictional antagonists | Pending | Pending | Pending | Planned |
+| Tokyo-inspired — The Darkness Protocol | Commander, squad, local characters, allies, fictional antagonists | Pending | Pending | Pending | Planned |
+| London arc — The Fog of Betrayal (chapter umbrella) | Commander, squad, witnesses, civilians, fictional antagonists | Pending | Pending | Pending | Planned |
+| London sub-mission — Ghost Walk | Commander, witnesses, local contacts | Pending | Pending | Pending | Planned |
+| London sub-mission — The Shard Archive | Commander, trapped civilian, local contacts | Pending | Pending | Pending | Planned |
+| London sub-mission — False Signal | Commander, witnesses, squad, conflicting sources | Pending | Pending | Pending | Planned |
+| London sub-mission — The Fog Lifts | Commander, revealed character(s), squad | Pending | Pending | Pending | Planned |
+| New York-inspired — Steel Horizon / Steel Inferno (title unresolved) | Commander, squad, civilians, allies, fictional antagonists | Pending | Pending | Pending | Planned |
 | The Citadel / War Room | Commander, squad, mission staff, visitors | Pending | Pending | Pending | Planned |
+| Living Memories — mission outcome archive interactions | Commander, squad, recorded characters | Pending | Pending | Pending | Planned |
+| Sovereignty Charter — values and ending branches | Commander, squad, branching character cast | Pending | Pending | Pending | Planned |
 | Living Memories / post-campaign scenes | Commander, squad, recorded characters | Pending | Pending | Pending | Planned |
 | Sovereignty Charter / endings | Commander, squad, branching character cast | Pending | Pending | Pending | Planned |
 | Survival mode and long challenges | Commander, squad, announcer, event characters | Pending | Pending | Pending | Planned |
 | Side missions and optional encounters | All characters with spoken lines | Pending | Pending | Pending | Planned |
+
+## Regional environment coverage — Syria-inspired chapter set
+
+The approved design calls for fictionalized environments inspired by all 14 Syrian governorates. These are regional environment coverage items, not an assumption that each governorate must become a separate mission. Narrative mission names, speaking cast, and sequence for each region remain to be authored and approved.
+
+| Region inspiration | Scenario / dialogue coverage |
+|---|---|
+| Damascus | Planned — fictionalized setting; mission breakdown pending |
+| Rural Damascus | Planned — fictionalized setting; mission breakdown pending |
+| Aleppo | Planned — fictionalized setting; mission breakdown pending |
+| Homs | Planned — fictionalized setting; mission breakdown pending |
+| Hama | Planned — fictionalized setting; mission breakdown pending |
+| Latakia | Planned — fictionalized setting; mission breakdown pending |
+| Tartus | Planned — fictionalized setting; mission breakdown pending |
+| Idlib | Planned — fictionalized setting; mission breakdown pending |
+| Deir ez-Zor | Planned — fictionalized setting; mission breakdown pending |
+| Raqqa | Planned — fictionalized setting; mission breakdown pending |
+| Hasakah | Planned — fictionalized setting; mission breakdown pending |
+| Daraa | Planned — fictionalized setting; mission breakdown pending |
+| Suwayda | Planned — fictionalized setting; mission breakdown pending |
+| Quneitra | Planned — fictionalized setting; mission breakdown pending |
 
 ## Required line-level manifest fields
 

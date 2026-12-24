@@ -5,6 +5,9 @@
 #include "Animation/AnimInstance.h"
 #include "OmegaSquadAIController.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/World.h"
 
 AOmegaSquadCharacter::AOmegaSquadCharacter()
 {
@@ -37,6 +40,15 @@ void AOmegaSquadCharacter::PostInitializeComponents()
         else if (LegacyRole.Equals(TEXT("Sniper"), ESearchCase::IgnoreCase)) SquadRoleType = EOmegaSquadRole::Sniper;
         else if (LegacyRole.Equals(TEXT("Support"), ESearchCase::IgnoreCase)) SquadRoleType = EOmegaSquadRole::Support;
     }
+    if (const UCapsuleComponent* Capsule = GetCapsuleComponent())
+    {
+        StandingCapsuleHalfHeight = Capsule->GetUnscaledCapsuleHalfHeight();
+    }
+    if (const USkeletalMeshComponent* CharacterMesh = GetMesh())
+    {
+        StandingMeshRelativeLocation = CharacterMesh->GetRelativeLocation();
+    }
+
     SetSquadRole(SquadRoleType);
     SetSquadAvoidanceEnabled(bEnableSquadRVOAvoidance);
     SetSquadRunMode(bSquadRunMode);
@@ -84,8 +96,9 @@ void AOmegaSquadCharacter::SetSquadRole(EOmegaSquadRole NewRole)
     const float RoleSpeedScale = GetRoleMoveSpeedScale();
     if (UCharacterMovementComponent* Movement = GetCharacterMovement())
     {
-        const float BaseSpeed = bSquadCrouchMode ? SquadCrouchSpeed
-            : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed);
+        const float BaseSpeed = bSquadProneMode ? SquadProneSpeed
+            : (bSquadCrouchMode ? SquadCrouchSpeed
+                : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed));
         Movement->MaxWalkSpeed = BaseSpeed * RoleSpeedScale;
     }
 }
@@ -139,10 +152,12 @@ void AOmegaSquadCharacter::SetSquadAvoidanceEnabled(bool bEnabled)
 
 void AOmegaSquadCharacter::SetSquadRunMode(bool bShouldRun)
 {
-    bSquadRunMode = bShouldRun && !bSquadCrouchMode;
+    bSquadRunMode = bShouldRun && !bSquadCrouchMode && !bSquadProneMode;
     if (UCharacterMovementComponent* Movement = GetCharacterMovement())
     {
-        Movement->MaxWalkSpeed = (bSquadCrouchMode ? SquadCrouchSpeed : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed)) * GetRoleMoveSpeedScale();
+        const float BaseSpeed = bSquadProneMode ? SquadProneSpeed
+            : (bSquadCrouchMode ? SquadCrouchSpeed : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed));
+        Movement->MaxWalkSpeed = BaseSpeed * GetRoleMoveSpeedScale();
     }
 }
 
@@ -160,6 +175,11 @@ bool AOmegaSquadCharacter::SetSquadCrouchMode(bool bShouldCrouch)
         return false;
     }
 
+    if (bSquadProneMode && !SetSquadProneMode(false))
+    {
+        return false;
+    }
+
     if (bShouldCrouch)
     {
         bSquadRunMode = false;
@@ -173,4 +193,95 @@ bool AOmegaSquadCharacter::SetSquadCrouchMode(bool bShouldCrouch)
     bSquadCrouchMode = bIsCrouched;
     Movement->MaxWalkSpeed = (bSquadCrouchMode ? SquadCrouchSpeed : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed)) * GetRoleMoveSpeedScale();
     return !bSquadCrouchMode;
+}
+
+bool AOmegaSquadCharacter::SetSquadProneMode(bool bShouldProne)
+{
+    UCapsuleComponent* Capsule = GetCapsuleComponent();
+    UCharacterMovementComponent* Movement = GetCharacterMovement();
+    USkeletalMeshComponent* CharacterMesh = GetMesh();
+    if (!Capsule || !Movement || !CharacterMesh || StandingCapsuleHalfHeight <= 0.0f)
+    {
+        return false;
+    }
+
+    if (bShouldProne)
+    {
+        if (bSquadProneMode)
+        {
+            return true;
+        }
+        if (Movement->IsFalling())
+        {
+            return false;
+        }
+        if (bIsCrouched)
+        {
+            UnCrouch(false);
+            if (bIsCrouched)
+            {
+                return false;
+            }
+        }
+
+        const float Radius = Capsule->GetUnscaledCapsuleRadius();
+        const float CurrentHalfHeight = Capsule->GetUnscaledCapsuleHalfHeight();
+        const float ProneHalfHeight = FMath::Max(Radius + 2.0f, StandingCapsuleHalfHeight * 0.52f);
+        const float LowerBy = CurrentHalfHeight - ProneHalfHeight;
+        if (LowerBy <= KINDA_SMALL_NUMBER)
+        {
+            return false;
+        }
+
+        const FVector OriginalLocation = GetActorLocation();
+        Capsule->SetCapsuleHalfHeight(ProneHalfHeight, true);
+        const FVector ProneLocation = OriginalLocation - FVector(0.0f, 0.0f, LowerBy);
+        FHitResult MoveHit;
+        SetActorLocation(ProneLocation, true, &MoveHit);
+        if (FVector::DistSquared(GetActorLocation(), ProneLocation) > 1.0f)
+        {
+            SetActorLocation(OriginalLocation, false, nullptr, ETeleportType::TeleportPhysics);
+            Capsule->SetCapsuleHalfHeight(CurrentHalfHeight, true);
+            return false;
+        }
+
+        CharacterMesh->SetRelativeLocation(StandingMeshRelativeLocation + FVector(0.0f, 0.0f, LowerBy));
+        bSquadProneMode = true;
+        bSquadCrouchMode = false;
+        bSquadRunMode = false;
+        Movement->MaxWalkSpeed = SquadProneSpeed * GetRoleMoveSpeedScale();
+        return true;
+    }
+
+    if (!bSquadProneMode)
+    {
+        return true;
+    }
+
+    const float CurrentHalfHeight = Capsule->GetUnscaledCapsuleHalfHeight();
+    const float RaiseBy = StandingCapsuleHalfHeight - CurrentHalfHeight;
+    const FVector StandingLocation = GetActorLocation() + FVector(0.0f, 0.0f, RaiseBy);
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(OmegaProneStandCheck), false, this);
+    const bool bStandingSpaceBlocked = GetWorld() && GetWorld()->OverlapBlockingTestByChannel(
+        StandingLocation, GetActorQuat(), ECC_Pawn,
+        FCollisionShape::MakeCapsule(Capsule->GetUnscaledCapsuleRadius(), StandingCapsuleHalfHeight),
+        QueryParams);
+    if (bStandingSpaceBlocked)
+    {
+        return false;
+    }
+
+    FHitResult MoveHit;
+    SetActorLocation(StandingLocation, true, &MoveHit);
+    if (FVector::DistSquared(GetActorLocation(), StandingLocation) > 1.0f)
+    {
+        return false;
+    }
+
+    Capsule->SetCapsuleHalfHeight(StandingCapsuleHalfHeight, true);
+    CharacterMesh->SetRelativeLocation(StandingMeshRelativeLocation);
+    bSquadProneMode = false;
+    Movement->MaxWalkSpeed = (bSquadCrouchMode ? SquadCrouchSpeed
+        : (bSquadRunMode ? SquadRunSpeed : SquadWalkSpeed)) * GetRoleMoveSpeedScale();
+    return true;
 }

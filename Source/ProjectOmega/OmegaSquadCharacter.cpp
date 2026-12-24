@@ -1,4 +1,6 @@
 #include "OmegaSquadCharacter.h"
+
+#include "OmegaCharacterAppearanceComponent.h"
 #include "OmegaSquadAIController.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -8,4 +10,6 @@ AOmegaSquadCharacter::AOmegaSquadCharacter()
     AIControllerClass = AOmegaSquadAIController::StaticClass();
     AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
     GetCharacterMovement()->MaxWalkSpeed = 390.0f;
+
+    AppearanceComponent = CreateDefaultSubobject<UOmegaCharacterAppearanceComponent>(TEXT("OmegaAppearance"));
 }

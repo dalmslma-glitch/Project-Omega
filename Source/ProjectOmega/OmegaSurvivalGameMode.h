@@ -8,7 +8,8 @@ class AOmegaEnemyCharacter;
 class AController;
 class AProjectOmegaCharacter;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOmegaSurvivalStateChanged, int32, CurrentWave, int32, AliveEnemies);\nDECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOmegaSurvivalEliminationsChanged, int32, TotalEliminations);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOmegaSurvivalStateChanged, int32, CurrentWave, int32, AliveEnemies);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOmegaSurvivalEliminationsChanged, int32, TotalEliminations);
 
 UCLASS()
 class PROJECTOMEGA_API AOmegaSurvivalGameMode : public AGameModeBase

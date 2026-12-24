@@ -1,18 +1,18 @@
-# Squad Companion Setup
+# Human Squad Formation Setup
 
-## Add companions to a test level
+## Human character foundation
 
-1. Open the Unreal project and create a Blueprint child of `AOmegaSquadCharacter` (for example, `BP_OmegaSquadCharacter`).
-2. Add a skeletal mesh and animation Blueprint to the character Blueprint. The native class intentionally does not invent or bundle character art.
-3. Place one or more companion Blueprints in a test level.
-4. Add a `NavMeshBoundsVolume` covering the walkable area and build navigation.
-5. Ensure the player character is spawned by the active GameMode.
-6. In a keyboard test build, press **1** for Follow, **2** for Hold Position, and **3** for Regroup. The player character dispatches the selected order to all placed `AOmegaSquadAIController` instances.
+AOmegaSquadCharacter derives from Unreal ACharacter and is intended for human skeletal characters. Each placed character exposes SquadCallsign, SquadRole, and an individual FormationSlotIndex. Assign a licensed humanoid skeletal mesh, compatible skeleton, Animation Blueprint, uniform, helmet, vest, and equipment on a Blueprint child. Native code does not fabricate or bundle art assets.
 
-## Current limits
+## Follow formation
 
-- This is a basic navigation/order foundation, not a finished squad combat system.
-- Companions need authored meshes, animations, audio, and level placement.
-- Commands are keyboard test bindings only; Android touch command UI is not implemented.
-- No automatic squad spawning, formation slots, cover system, revive behavior, or companion combat is implemented.
-- Requires a valid NavMesh and has not been compiled or tested in Unreal Editor or on Android.
+The squad AI reads each character slot when possessed and follows a two-column wedge behind the current player pawn. Slots are instance-specific, so soldiers no longer all path toward the same actor point. Set unique slot indexes (0, 1, 2, 3...) on each placed squad member. A NavMeshBoundsVolume must cover the walkable area. Follow, Hold Position, and Regroup remain available through AOmegaSquadAIController::SetSquadOrder.
+
+## Still required before production-ready
+
+- Import and validate high-quality human meshes, facial rigs, uniforms, and equipment.
+- Build locomotion, weapon-ready, crouch, cover, and squad interaction animations.
+- Add touch command UI, spawning/respawn, cover behavior, companion combat, revive logic, and formation obstacle recovery.
+- Test navigation and animation in Unreal Editor, then profile and test on Android.
+
+This source change improves runtime formation behavior; it does not include finished 3D art or claim an Unreal/Android build passed.

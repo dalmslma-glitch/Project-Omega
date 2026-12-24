@@ -155,6 +155,8 @@ def main():
         ]
 
     animation_asset_count = 0
+    animation_success_count = 0
+    animation_failure_count = 0
     if source_ext == ".glb" and not animation_files:
         log("WARNING: the uploaded GLB contains no embedded animation clips and no separate files were found in Animations/.")
         log("The mesh may be rigged, but locomotion/combat animation is not supplied by this source.")
@@ -162,14 +164,27 @@ def main():
         animation_file = os.path.join(ANIMATION_DIR, filename)
         clip_name = os.path.splitext(filename)[0]
         extension = os.path.splitext(filename)[1].lower()
+        if os.path.getsize(animation_file) < MIN_SOURCE_BYTES:
+            fail("Animation source is unexpectedly small; skipped: " + filename)
+            animation_failure_count += 1
+            continue
         options = (
             make_fbx_animation_options(skeleton)
             if extension == ".fbx" else None
         )
-        paths = run_import(
-            animation_file, ANIMATION_DESTINATION, clip_name, options
-        )
-        animation_asset_count += len(paths)
+        try:
+            paths = run_import(
+                animation_file, ANIMATION_DESTINATION, clip_name, options
+            )
+        except Exception as exc:
+            fail("Animation import raised an exception for %s: %s" % (filename, exc))
+            animation_failure_count += 1
+            continue
+        if paths:
+            animation_success_count += 1
+            animation_asset_count += len(paths)
+        else:
+            animation_failure_count += 1
 
     unreal.EditorAssetLibrary.save_directory(
         DESTINATION, only_if_is_dirty=False, recursive=True
@@ -180,11 +195,15 @@ def main():
     log("Skeleton: " + skeleton_path)
     log("Skeletal-mesh-like returned paths: %s" % len(skeletal_mesh_paths))
     log("Animation source files discovered: %s" % len(animation_files))
+    log("Animation files imported with returned assets: %s" % animation_success_count)
+    log("Animation files that failed or returned no assets: %s" % animation_failure_count)
     if animation_asset_count == 0:
         log("ANIMATION STATUS: NOT READY - add compatible licensed animation clips, then retarget and test them in Unreal.")
     log("Animation assets returned: %s" % animation_asset_count)
     log("Next: inspect the imported mesh, materials, skeleton and clips, then run "
         "AuditHumanCharacterAssets.py and AuditSquadAnimationProfiles.py.")
+    log("IMPORTANT: assigning the target Skeleton in FBX import settings does not prove bone compatibility.")
+    log("Verify bone hierarchy, reference pose, root motion, and animation playback in Unreal.")
     log("No AnimBP, retargeting, face rig, LODs, physics asset, or visual-quality "
         "certification is created by this importer.")
 

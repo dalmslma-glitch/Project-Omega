@@ -1,5 +1,5 @@
 #include "ProjectOmegaCharacter.h"
-#include "OmegaCombatComponent.h"
+#include "OmegaCombatComponent.h"\n#include "OmegaSquadAIController.h"\n\n#include "Kismet/GameplayStatics.h"
 
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -56,7 +56,7 @@ void AProjectOmegaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
     PlayerInputComponent->BindAxis("MoveRight", this, &AProjectOmegaCharacter::MoveRight);
     PlayerInputComponent->BindAxis("Turn", this, &AProjectOmegaCharacter::Turn);
     PlayerInputComponent->BindAxis("LookUp", this, &AProjectOmegaCharacter::LookUp);
-    PlayerInputComponent->BindAction("ToggleCamera", IE_Pressed, this, &AProjectOmegaCharacter::ToggleCameraPerspective);
+    PlayerInputComponent->BindAction("ToggleCamera", IE_Pressed, this, &AProjectOmegaCharacter::ToggleCameraPerspective);\n    PlayerInputComponent->BindAction("SquadFollow", IE_Pressed, this, &AProjectOmegaCharacter::IssueSquadOrder, uint8(0));\n    PlayerInputComponent->BindAction("SquadHold", IE_Pressed, this, &AProjectOmegaCharacter::IssueSquadOrder, uint8(1));\n    PlayerInputComponent->BindAction("SquadRegroup", IE_Pressed, this, &AProjectOmegaCharacter::IssueSquadOrder, uint8(2));
     if (CombatComponent)
     {
         PlayerInputComponent->BindAction("Fire", IE_Pressed, CombatComponent, &UOmegaCombatComponent::Fire);
@@ -94,7 +94,7 @@ void AProjectOmegaCharacter::ToggleCameraPerspective()
     ApplyCameraMode();
 }
 
-void AProjectOmegaCharacter::ApplyCameraMode()
+void AProjectOmegaCharacter::IssueSquadOrder(uint8 OrderValue)\n{\n    if (!GetWorld()) return;\n    TArray<AActor*> Controllers;\n    UGameplayStatics::GetAllActorsOfClass(GetWorld(), AOmegaSquadAIController::StaticClass(), Controllers);\n    const EOmegaSquadOrder Order = OrderValue == 1 ? EOmegaSquadOrder::HoldPosition\n        : (OrderValue == 2 ? EOmegaSquadOrder::Regroup : EOmegaSquadOrder::Follow);\n    for (AActor* Actor : Controllers)\n    {\n        if (AOmegaSquadAIController* SquadController = Cast<AOmegaSquadAIController>(Actor))\n        {\n            SquadController->SetSquadOrder(Order, this);\n        }\n    }\n}\n\nvoid AProjectOmegaCharacter::ApplyCameraMode()
 {
     if (ThirdPersonCamera) ThirdPersonCamera->SetActive(!bFirstPerson);
     if (FirstPersonCamera) FirstPersonCamera->SetActive(bFirstPerson);

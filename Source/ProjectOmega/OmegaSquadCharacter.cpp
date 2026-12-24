@@ -262,7 +262,13 @@ bool AOmegaSquadCharacter::SetSquadProneMode(bool bShouldProne)
     const float RaiseBy = StandingCapsuleHalfHeight - CurrentHalfHeight;
     const FVector StandingLocation = GetActorLocation() + FVector(0.0f, 0.0f, RaiseBy);
     FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(OmegaProneStandCheck), false, this);
-    const bool bStandingSpaceBlocked = GetWorld() && GetWorld()->OverlapBlockingTestByChannel(
+    UWorld* World = GetWorld();
+    if (!World)
+    {
+        return false;
+    }
+
+    const bool bStandingSpaceBlocked = World->OverlapBlockingTestByChannel(
         StandingLocation, GetActorQuat(), ECC_Pawn,
         FCollisionShape::MakeCapsule(Capsule->GetUnscaledCapsuleRadius(), StandingCapsuleHalfHeight),
         QueryParams);
@@ -271,10 +277,14 @@ bool AOmegaSquadCharacter::SetSquadProneMode(bool bShouldProne)
         return false;
     }
 
+    const FVector ProneLocation = GetActorLocation();
     FHitResult MoveHit;
     SetActorLocation(StandingLocation, true, &MoveHit);
     if (FVector::DistSquared(GetActorLocation(), StandingLocation) > 1.0f)
     {
+        // A swept move may stop partway. Restore the exact prone transform so
+        // the actor never remains between stance heights with a short capsule.
+        SetActorLocation(ProneLocation, false, nullptr, ETeleportType::TeleportPhysics);
         return false;
     }
 

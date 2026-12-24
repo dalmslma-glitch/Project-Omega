@@ -57,3 +57,14 @@ Run `Tools/Unreal/AuditSquadAnimationProfiles.py` inside Unreal Editor with the 
 - The manager only commands soldiers successfully registered with it. Runtime-spawned soldiers must be registered after AI possession.
 - If no manager is placed, the legacy Follow/Hold/Regroup path remains available, while FORM/COVER/MOVE and specialist abilities require the manager.
 - These source changes have not been compiled in Unreal Engine or tested in an Android APK/device in this environment. Validate UMG touch routing, screen-space deprojection, Visibility collision, NavMesh pathing, animation transitions, and squad spacing in UE 5.6 before release.
+
+## Prone stance validation checklist
+
+Before enabling **Prone At Cover** in a shipping map, validate each supported squad skeletal mesh and capsule setup in Unreal Engine 5.6:
+
+- Enter prone on flat ground, on a slope, beside a wall, and while close to another Pawn; confirm the capsule stays grounded and does not tunnel through blocking geometry.
+- Attempt to stand under a low ceiling and beside overhangs; the character must remain fully prone when the standing capsule overlaps blocking geometry.
+- Force a swept stand-up move to stop partway; the actor must return to its original prone location and retain its short capsule.
+- Test prone-to-crouch, crouch-to-prone, cover exit, squad regroup, and possession loss; verify stance flags, capsule dimensions, mesh offset, and movement speed stay synchronized.
+- Confirm the selected prone idle/crawl animations are retargeted to the exact squad skeleton and that the AnimBP reads `IsSquadProneMode()`.
+- Repeat on target Android devices and inspect frame time, collision behavior, and NavMesh pathing. Source changes alone do not constitute a successful Unreal or Android test.

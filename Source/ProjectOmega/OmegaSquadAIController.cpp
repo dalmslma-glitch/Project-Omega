@@ -174,6 +174,20 @@ void AOmegaSquadAIController::SetSquadLeader(APawn* NewLeader, bool bExplicitAss
     RepathCooldown = 0.0f;
 }
 
+void AOmegaSquadAIController::SetSquadMoveDestination(FVector Destination)
+{
+    if (!Destination.IsFinite() || !GetPawn()) return;
+    LeaveCover();
+    SquadMoveDestination = Destination;
+    CurrentOrder = EOmegaSquadOrder::MoveToPoint;
+    RepathCooldown = 0.0f;
+    if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
+    {
+        Character->SetSquadCrouchMode(false);
+        Character->SetSquadRunMode(true);
+    }
+}
+
 void AOmegaSquadAIController::SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Leader)
 {
     LeaveCover();
@@ -243,6 +257,25 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
         {
             RepathCooldown = 0.65f;
             MoveToLocation(CurrentCoverAnchor->GetActorLocation(), 80.0f);
+        }
+        return;
+    }
+
+    if (CurrentOrder == EOmegaSquadOrder::MoveToPoint && GetPawn())
+    {
+        const float DestinationDistance = FVector::Dist(GetPawn()->GetActorLocation(), SquadMoveDestination);
+        if (DestinationDistance <= 110.0f)
+        {
+            CurrentOrder = EOmegaSquadOrder::HoldPosition;
+            if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn())) Character->SetSquadRunMode(false);
+            StopMovement();
+            return;
+        }
+        RepathCooldown -= DeltaSeconds;
+        if (RepathCooldown <= 0.0f)
+        {
+            RepathCooldown = 0.65f;
+            MoveToLocation(SquadMoveDestination, 90.0f);
         }
         return;
     }

@@ -8,6 +8,7 @@ class UProgressBar;
 class UOmegaHealthComponent;
 class UOmegaCombatComponent;
 class AProjectOmegaCharacter;
+class AOmegaSquadManager;
 UCLASS()
 class PROJECTOMEGA_API UOmegaMobileHUDWidget : public UUserWidget
 {
@@ -25,6 +26,9 @@ private:
     AProjectOmegaCharacter* GetOmegaCharacter() const;
     void TryBindPlayerHealth();
     void TryBindPlayerCombat();
+    AOmegaSquadManager* GetSquadManager() const;
+    void UpdateSquadStatus();
+    bool TryIssueMoveToTouchPoint(const FVector2D& ScreenPosition);
     UFUNCTION() void HandleSurvivalStateChanged(int32 CurrentWave, int32 AliveEnemies);
     UFUNCTION() void HandleSurvivalEliminationsChanged(int32 TotalEliminations);
     UFUNCTION() void HandleHealthChanged(float CurrentHealth, float MaxHealth);
@@ -40,6 +44,9 @@ private:
     UFUNCTION() void PressFollow();
     UFUNCTION() void PressHold();
     UFUNCTION() void PressRegroup();
+    UFUNCTION() void PressFormation();
+    UFUNCTION() void PressCover();
+    UFUNCTION() void PressMove();
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;
     UPROPERTY() TObjectPtr<UTextBlock> EnemyText;
     UPROPERTY() TObjectPtr<UTextBlock> EliminationsText;
@@ -47,9 +54,12 @@ private:
     UPROPERTY() TObjectPtr<UTextBlock> HealthText;
     UPROPERTY() TObjectPtr<UTextBlock> CriticalHealthText;
     UPROPERTY() TObjectPtr<UTextBlock> AmmoText;
+    UPROPERTY() TObjectPtr<UTextBlock> SquadText;
     UPROPERTY() TObjectPtr<UProgressBar> HealthBar;
     TWeakObjectPtr<UOmegaHealthComponent> BoundHealthComponent;
     TWeakObjectPtr<UOmegaCombatComponent> BoundCombatComponent;
+    bool bAwaitingMoveDestination = false;
+    float SquadStatusRefreshTimer = 0.0f;
     int32 LookTouchPointerIndex = INDEX_NONE;
     FVector2D LastLookTouchPosition = FVector2D::ZeroVector;
     UPROPERTY(EditDefaultsOnly, Category = "Mobile Controls", meta = (ClampMin = "0.01", ClampMax = "1.0"))

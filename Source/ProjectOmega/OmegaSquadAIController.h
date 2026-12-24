@@ -8,7 +8,8 @@ enum class EOmegaSquadOrder : uint8
 {
     Follow UMETA(DisplayName="Follow"),
     HoldPosition UMETA(DisplayName="Hold Position"),
-    Regroup UMETA(DisplayName="Regroup")
+    Regroup UMETA(DisplayName="Regroup"),
+    MoveToPoint UMETA(DisplayName="Move To Point")
 };
 
 class AOmegaCoverAnchor;
@@ -32,6 +33,9 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Squad")
     void SetSquadOrder(EOmegaSquadOrder NewOrder, APawn* Leader);
+
+    UFUNCTION(BlueprintCallable, Category="Squad|Movement")
+    void SetSquadMoveDestination(FVector Destination);
 
     UFUNCTION(BlueprintCallable, Category="Squad")
     void SetSquadLeader(APawn* NewLeader, bool bExplicitAssignment = true);
@@ -105,6 +109,7 @@ private:
     EOmegaSquadFormation SquadFormation = EOmegaSquadFormation::Wedge;
     bool bLeaderAssignedExplicitly = false;
     int32 FormationSlotIndex = 0;
+    FVector SquadMoveDestination = FVector::ZeroVector;
     float RepathCooldown = 0.0f;
 
     FVector GetFormationTarget() const;

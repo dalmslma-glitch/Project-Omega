@@ -1,0 +1,29 @@
+# Tactical Mobile Squad Commands
+
+## Runtime controls
+
+The Android mobile HUD exposes the squad command controls alongside the existing combat buttons:
+
+- **FORM** cycles Wedge, Column, Line, Echelon Left, and Echelon Right.
+- **FOLLOW**, **HOLD**, and **REGROUP** issue the corresponding squad order.
+- **COVER** asks each registered squad controller to reserve and move to its nearest available `AOmegaCoverAnchor` within the controller's configured search radius.
+- **MOVE** arms destination selection. The next touch on the world surface is deprojected through the owning player camera and visibility-traced; registered soldiers receive staggered destinations around the selected point.
+
+The squad status line reports the manager's registered soldier count and current formation. The mobile HUD uses the existing runtime-created UMG widget; no Blueprint widget asset is required for these added controls.
+
+## Level setup
+
+1. On Android, `AOmegaMobilePlayerController` creates one `AOmegaSquadManager` automatically when the level does not already contain one. For non-Android gameplay, place one manager in the level.
+2. The manager resolves the player pawn automatically when possible; an explicitly assigned `SquadLeader` may be used in placed-manager setups.
+3. Ensure squad characters are possessed by `AOmegaSquadAIController` and have navigation enabled.
+4. Place `AOmegaCoverAnchor` actors at intended cover positions. These are authored cover points, not automatically detected geometry.
+5. Ensure the ground/world surfaces intended for MOVE selection block the Visibility trace channel.
+6. Provide a valid NavMesh covering squad routes and destinations.
+
+## Limits and verification
+
+- MOVE is a point-order helper, not a full tactical map, minimap, drag-to-place formation editor, or obstacle-aware squad planner. Individual destinations are staggered in a simple row pattern; narrow passages can still cause crowding. The AI controller holds the MoveToPoint order until it reaches its assigned destination, then changes to HoldPosition.
+- COVER selects the nearest available authored anchor, not the safest anchor by threat, line-of-sight, or ballistic exposure.
+- The manager only commands soldiers successfully registered with it. Runtime-spawned soldiers must be registered after AI possession.
+- If no manager is placed, the legacy Follow/Hold/Regroup path remains available, while FORM/COVER/MOVE require the manager.
+- These source changes have not been compiled in Unreal Engine or tested in an Android APK/device in this environment. Validate UMG touch routing, screen-space deprojection, Visibility collision, NavMesh pathing, and squad spacing in UE 5.6 before release.

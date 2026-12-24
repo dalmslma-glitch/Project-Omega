@@ -21,6 +21,12 @@ public:
     void Fire();
 
     UFUNCTION(BlueprintCallable, Category="Combat")
+    void StartFiring();
+
+    UFUNCTION(BlueprintCallable, Category="Combat")
+    void StopFiring();
+
+    UFUNCTION(BlueprintCallable, Category="Combat")
     void Reload();
 
     UFUNCTION(BlueprintCallable, Category="Combat|Ammo")
@@ -37,6 +43,7 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Combat", meta=(ClampMin="1"))
     int32 MagazineCapacity = 30;
@@ -67,4 +74,5 @@ private:
     bool bIsReloading = false;
     float LastFireTime = -1000.0f;
     FTimerHandle ReloadTimer;
+    FTimerHandle FireTimer;
 };

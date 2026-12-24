@@ -9,6 +9,9 @@
 - `ProjectOmega.uproject` targeting Unreal Engine 5.6.
 - Runtime module and game/editor target source structure.
 - `AProjectOmegaCharacter`: a basic third-person character with a spring-arm follow camera and a first-person camera.
+- `UOmegaGraphicsSettings`: initial Smooth, Balanced, HD, HDR, and Ultra HD scalability profiles.
+- `UOmegaSaveGame` and Blueprint save/load helpers for local campaign progress.
+- Initial Unreal virtual joystick configuration for Android touch testing.
 - Runtime camera toggle function; keyboard binding `V`.
 - Initial keyboard and gamepad axis mappings.
 - Game mode selecting the Project Omega character as the default pawn.
@@ -17,12 +20,13 @@
 ## Not implemented or verified yet
 
 - Unreal Editor project generation, C++ compilation, and Android packaging.
-- Android touch joystick, touch camera look, and on-screen camera-switch button.
+- Touch camera-look tuning and an in-game on-screen camera-switch button still need implementation and device testing.
 - Character skeletal mesh, animation blueprint, locomotion animations, weapon meshes, aiming and firing.
 - Squad AI and companion follow/command behavior.
 - Operation Zero map, environment art, mission scripting, cinematics, and dialogue recordings.
-- Smooth / Balanced / HD / HDR / Ultra HD runtime scalability profiles.
-- Offline save/load, campaign progression, audio language switching, and recorded Arabic/Turkish/English voice acting.
+- Runtime graphics preset code has been added, but the profiles still need compilation, device capability checks, visual tuning, and Android performance testing.
+- Basic local save/load data helpers have been added; campaign integration, migration/version handling, and save/load testing remain.
+- Audio language switching and recorded Arabic/Turkish/English voice acting remain.
 - Device performance, thermal, memory, battery, and compatibility tests.
 
 ## Next engineering gates

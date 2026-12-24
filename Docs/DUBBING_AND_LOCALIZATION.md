@@ -33,6 +33,37 @@ Each spoken line must use one stable DialogueId across languages. Each language 
 7. Bind `OnSubtitleChanged` to the subtitle widget. Call `PlayDialogue` from mission events and cinematic sequences.
 8. Load the save game and call `ApplySavedVoiceLanguage`; before saving, call `WriteVoiceLanguageToSave`.
 
+## OMEGA Elite Anime Commander — locked voice direction
+
+The Commander is a **new fictional male character voice**, not a processed copy of the user's voice. Cast a male performer with a smooth, warm low-mid register, clear resonance, confident diction, and a controlled anime-cinematic delivery. The sound must feel authoritative and youthful/mature rather than elderly, with **no heavy rasp, gravel, distortion, or constant shouting**.
+
+### Commander performance map
+- Briefing and calm dialogue: warm, composed, intimate; medium-low energy.
+- Team leadership: firm, reassuring, precise; slightly stronger projection.
+- Urgent alerts: faster articulation and focused urgency, not screaming.
+- Emotional choices: softer onset, natural breath, sincere pauses.
+- Mission climax: elevated intensity and cinematic presence while retaining vocal clarity.
+- Radio lines: same performance identity with a subtle radio treatment; do not change the underlying character voice.
+
+### Audio post-production target
+- Preserve natural timbre; do not pitch-shift aggressively.
+- Gentle high-pass cleanup around 70–90 Hz where appropriate; remove room rumble.
+- Light subtractive EQ for boxiness/mud only when heard in the recording; modest presence lift for intelligibility.
+- Transparent compression (approximately 2:1 to 3:1) with restrained gain reduction; avoid pumping.
+- De-ess only when sibilance is distracting.
+- Very subtle room/cinematic reverb on non-radio dialogue; short, controlled radio ambience on comms.
+- Peak and loudness-match all language versions; check phone speakers and headphones.
+- Never use distortion, extreme bass boost, or heavy artificial rasp as a shortcut to authority.
+
+### Character voice palette
+- Commander: smooth, resonant, confident anime-cinematic male voice.
+- Saqr: precise, calm, intelligent, measured.
+- Jabal: warm, sturdy, friendly, lightly textured but not harsh.
+- Lilith: clear, alert, confident, concise.
+- Omicron: thoughtful, even-paced, technical without sounding robotic.
+- Training Control: neutral, professional broadcast/radio delivery.
+- Simulated Teammate: natural young-adult urgency, with emotional control.
+
 ## Recording and cinematic direction
 
 - Record separate native-speaker performances for every character and language; do not machine-translate actor intent or reuse one language's recording as another.

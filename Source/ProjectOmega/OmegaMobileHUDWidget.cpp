@@ -32,6 +32,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (CriticalHealthText) CriticalHealthText->SetVisibility(ESlateVisibility::Collapsed);
     AmmoText = AddStatusText(TEXT("AmmoText"), FText::FromString(TEXT("AMMO 30 / 120")), FVector2D(24.0f, 156.0f));
     SquadText = AddStatusText(TEXT("SquadText"), FText::FromString(TEXT("SQUAD 0 | WEDGE")), FVector2D(24.0f, 290.0f));
+    SpecialistText = AddStatusText(TEXT("SpecialistText"), FText::FromString(TEXT("SPECIALISTS READY")), FVector2D(24.0f, 324.0f));
     HealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("HealthBar"));
     UCanvasPanelSlot* HealthSlot = Root->AddChildToCanvas(HealthBar);
     HealthSlot->SetAnchors(FAnchors(0.0f, 0.0f));
@@ -51,6 +52,8 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* CoverButton = AddActionButton(TEXT("CoverButton"), FText::FromString(TEXT("COVER")), FVector2D(-124.0f, 258.0f));
     UButton* MoveButton = AddActionButton(TEXT("MoveButton"), FText::FromString(TEXT("MOVE")), FVector2D(-224.0f, 258.0f));
     UButton* RoleButton = AddActionButton(TEXT("RoleButton"), FText::FromString(TEXT("ROLE")), FVector2D(-24.0f, 336.0f));
+    UButton* MedicButton = AddActionButton(TEXT("MedicButton"), FText::FromString(TEXT("MEDIC +30")), FVector2D(-124.0f, 414.0f));
+    UButton* SupplyButton = AddActionButton(TEXT("SupplyButton"), FText::FromString(TEXT("SUPPLY +30")), FVector2D(-24.0f, 414.0f));
 
     if (Fire)
     {
@@ -73,6 +76,8 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (CoverButton) CoverButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCover);
     if (MoveButton) MoveButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressMove);
     if (RoleButton) RoleButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressRole);
+    if (MedicButton) MedicButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressMedic);
+    if (SupplyButton) SupplyButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressSupply);
     UpdateSquadStatus();
 
     if (AOmegaSurvivalGameMode* Mode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr)
@@ -436,4 +441,19 @@ bool UOmegaMobileHUDWidget::TryIssueMoveToTouchPoint(const FVector2D& ScreenPosi
     const int32 MovedCount = Manager->MoveSquadToLocation(Hit.ImpactPoint);
     if (SquadText) SquadText->SetText(FText::FromString(FString::Printf(TEXT("MOVE ORDER: %d SOLDIERS"), MovedCount)));
     return true;
+}
+
+
+void UOmegaMobileHUDWidget::PressMedic()
+{
+    const bool bHealed = GetSquadManager() && GetSquadManager()->TryMedicHealPlayer();
+    if (SpecialistText) SpecialistText->SetText(FText::FromString(bHealed
+        ? TEXT("MEDIC: +30 HEALTH") : TEXT("MEDIC UNAVAILABLE: NEED MEDIC / INJURY / COOLDOWN")));
+}
+
+void UOmegaMobileHUDWidget::PressSupply()
+{
+    const bool bSupplied = GetSquadManager() && GetSquadManager()->TrySupportResupplyPlayer();
+    if (SpecialistText) SpecialistText->SetText(FText::FromString(bSupplied
+        ? TEXT("SUPPORT: +30 RESERVE AMMO") : TEXT("SUPPLY UNAVAILABLE: NEED SUPPORT / AMMO SPACE / COOLDOWN")));
 }

@@ -37,7 +37,7 @@ protected:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Enemy AI")
     TObjectPtr<UAISenseConfig_Sight> SightConfig;
 
-    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Enemy AI|Patrol")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Enemy AI|Patrol")
     TArray<TObjectPtr<AActor>> PatrolPoints;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Enemy AI", meta=(ClampMin="100.0"))

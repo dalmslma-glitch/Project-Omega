@@ -107,7 +107,33 @@ void AOmegaEnemyAIController::Tick(float DeltaSeconds)
     {
         LastKnownLocation = CurrentTarget->GetActorLocation();
         const float Distance = FVector::Dist(GetPawn()->GetActorLocation(), LastKnownLocation);
-        if (Distance > AttackRange && RepathTimer <= 0.0f)
+        if (Distance <= AttackRange)
+        {
+            // The enemy can only land an attack when it has a clear line of sight.
+            FVector EyeLocation;
+            FRotator EyeRotation;
+            GetPawn()->GetActorEyesViewPoint(EyeLocation, EyeRotation);
+
+            FHitResult Hit;
+            FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(OmegaEnemyAttack), true, GetPawn());
+            const FVector TargetLocation = CurrentTarget->GetActorLocation();
+            const bool bHasLineOfSight = GetWorld()->LineTraceSingleByChannel(
+                Hit, EyeLocation, TargetLocation, ECC_Visibility, QueryParams)
+                && Hit.GetActor() == CurrentTarget;
+
+            if (bHasLineOfSight && AttackCooldown <= 0.0f)
+            {
+                UGameplayStatics::ApplyDamage(
+                    CurrentTarget, AttackDamage, this, GetPawn(), nullptr);
+                AttackCooldown = AttackInterval;
+            }
+            else if (!bHasLineOfSight && RepathTimer <= 0.0f)
+            {
+                MoveToActor(CurrentTarget, AttackRange * 0.65f, true);
+                RepathTimer = RepathInterval;
+            }
+        }
+        else if (RepathTimer <= 0.0f)
         {
             MoveToActor(CurrentTarget, AttackRange * 0.75f, true);
             RepathTimer = RepathInterval;

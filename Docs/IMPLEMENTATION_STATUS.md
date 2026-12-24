@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-24  
 **Branch:** `feature/omega-core-gameplay-spec`  
-**Status:** Unreal Engine 5.6 source scaffold with initial player movement, camera, local save helpers, graphics presets, and a basic hitscan combat component. No successful engine compile, Android package, or device test has been recorded.
+**Status:** Unreal Engine 5.6 source scaffold. The repository contains initial gameplay source, but no successful Unreal compile, Android package, or device test has been recorded.
 
 ## Implemented in repository source (not yet compiled)
 
@@ -10,42 +10,49 @@
 - Player character with third-person spring-arm camera and switchable first-person camera.
 - Basic movement and look input mappings.
 - Player combat component: magazine/reserve ammo, fire-rate gate, reload timer, visibility-channel line trace, and point-damage dispatch.
-- Player health component: receives gameplay damage, exposes health getters/events, supports restoration, and signals health depletion (source only; no death/respawn flow yet).
-- Damageable enemy character with configurable health and elimination handling.\n- Enemy AI controller source: sight perception, patrol points, investigate-last-known-location, player pursuit, and configurable close-range gameplay damage on a cooldown (implemented in source; not compiled or play-tested).
-- Squad AI controller with Follow, Hold Position, and Regroup orders using Unreal navigation; spawnable squad companion character and keyboard command dispatch (1=Follow, 2=Hold, 3=Regroup) are now present in source, not compiled or play-tested.
-- Keyboard/gamepad action mappings for fire, reload, and camera switching.
-- Initial five named graphics profiles (Smooth, Balanced, HD, HDR, Ultra HD).
-- Initial offline survival wave GameMode source with configurable spawn points, escalating enemy counts, and intermission timing (not compiled or tested).
+- Player health component: gameplay damage, health getters/events, restoration, and health-depleted notification.
+- Damageable enemy character and enemy AI source: sight perception, patrol points, investigation, pursuit, and configurable close-range damage.
+- Squad AI source with Follow, Hold Position, and Regroup orders; spawnable companion character and keyboard command dispatch.
+- Five named graphics profiles: Smooth, Balanced, HD, HDR, Ultra HD.
+- Offline survival wave GameMode source with configurable spawn points, escalating enemy counts, and intermission timing.
+- Survival HUD data event exposing current wave and living enemy count for a Blueprint/UMG widget to subscribe to.
+- Local survival progress persistence for last wave, best wave, and eliminations.
+- Timed player respawn request flow in Survival GameMode.
 - Local campaign SaveGame data structure and save/load Blueprint library.
-- Initial Android package identity, ARM64-only target, and landscape orientation configuration.
-- Initial default Android virtual joystick configuration.
+- Android package identity, ARM64 target, landscape orientation, and initial virtual joystick configuration.
+
+## Work added in this pass
+
+- Repaired literal escaped newline sequences in player and combat source files.
+- Connected player health depletion to the Survival GameMode elimination/respawn path.
+- Added survival wave/best-wave/elimination fields to the local SaveGame object.
+- Added a Blueprint-assignable survival state event suitable for a HUD widget.
+- Added wave progress save/load and a configurable timed respawn source path.
+
+## Not implemented / not verified
+
+- Unreal Editor project generation and C++ compilation.
+- Android SDK/NDK/JDK toolchain validation and APK/AAB packaging.
+- Complete Android touch HUD: camera-look region, fire, reload, aim, crouch, jump, camera toggle, squad commands, and interaction buttons. The current virtual joystick setting is not a complete touch interface.
+- Character skeletal meshes, facial assets, animation blueprint, locomotion and weapon animations.
+- Weapon meshes, muzzle/impact effects, audio, recoil, ADS, weapon switching, enemy cover, and complete combat presentation.
+- Authored playable map, configured PlayerStarts, NavMesh, enemy spawn points, and Blueprint setup for enemy/companion classes.
+- Actual UMG Survival HUD asset and visual styling; only the data/event source is present.
+- Survival pickups, perks, boss waves, score balancing, pause/menu flow, and robust save-resume of the exact in-progress wave.
+- Photo Mode, vehicles, aircraft, campaign locations, mission scripting, cinematics, and recorded Arabic/Turkish/English voice acting.
+- Performance, thermal, memory, battery, compatibility, and real-device tests.
 
 ## Important graphics limitation
 
-The five requested names exist, but HDR and Ultra HD currently map to the same Unreal scalability level and 100% resolution scale. This does **not** implement real HDR output, native 4K rendering, device capability detection, or validated PUBG-equivalent quality. These profiles require proper per-device tuning and tests.
-
-## Not implemented yet
-
-- Unreal Editor project generation and C++ compilation (including newly added AIModule dependency).
-- Android SDK/NDK/JDK toolchain validation and APK/AAB packaging.
-- Real Android touch HUD: camera look, fire, reload, camera toggle, aim, crouch, jump, and interaction buttons.
-- Character skeletal mesh, facial assets, animation blueprint, locomotion/weapon animations.
-- Weapon meshes, muzzle/impact effects, audio, recoil, ADS, weapon switching, enemy cover/advanced combat AI, and complete combat presentation.
-- Automated squad spawning, touch command UI, cover behavior, and navigation validation in a playable map. Keyboard squad commands and a spawnable companion class exist in source but require level setup and testing. Enemy perception/patrol/investigation/pursuit and basic range/cooldown damage source also require Unreal compile and gameplay validation.
-- Operation Zero playable map, mission scripting, cinematics, dialogue, and authored environments.
-- Photo Mode, survival HUD/score/pickups/perks/boss waves/save-resume, and player respawn flow.
-- Vehicles, aircraft, world map/campaign locations, and campaign content.
-- Recorded Arabic/Turkish/English voice acting and language switching.
-- Performance, thermal, memory, battery, compatibility, and real-device tests.
+HDR and Ultra HD currently remain named scalability profiles, not validated HDR output or native 4K rendering. The five profiles need per-device tuning and real-device testing.
 
 ## Next engineering gates
 
-1. Open with Unreal Engine 5.6 and compile the C++ module; fix all compiler/API issues.
-2. Generate a test map and verify player spawn, movement, camera toggle, firing, reload, and damage in PIE.
-3. Install the Android toolchain, package ARM64, and test on named target devices.
-4. Build touch HUD and damageable enemy/squad AI.
-5. Produce a playable Operation Zero vertical slice with real art/audio assets.
-6. Add Photo Mode and Survival, then campaign chapters and world content.
-7. Tune graphics presets against actual Android device capabilities and performance budgets.
+1. Compile the module in Unreal Engine 5.6 and fix compiler/API issues.
+2. Create a test map with PlayerStarts, NavMesh, enemy spawn points, and configured Blueprint classes.
+3. Create UMG touch and Survival HUD assets and bind them to the exposed player/GameMode data.
+4. Verify damage, death, respawn, wave progression, and save/load in PIE.
+5. Validate Android SDK/NDK/JDK and package ARM64 APK; install and test on target devices.
+6. Add final character/weapon assets, animation, audio, Photo Mode, and authored campaign content.
 
-**Release truth gate:** no feature is declared complete until it compiles, packages, runs on a named Android device, and has test evidence. This repository currently contains source implementation work, not a finished or verified playable game.
+**Release truth gate:** no feature is declared complete until it compiles, packages, runs on a named Android device, and has test evidence. This repository contains source implementation work, not a finished or verified playable game.

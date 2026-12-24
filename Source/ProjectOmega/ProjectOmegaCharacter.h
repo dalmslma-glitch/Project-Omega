@@ -5,7 +5,7 @@
 #include "ProjectOmegaCharacter.generated.h"
 
 class UCameraComponent;
-class UOmegaCombatComponent;
+class UOmegaCombatComponent;\nclass UOmegaHealthComponent;
 class USpringArmComponent;
 
 UCLASS()
@@ -33,7 +33,7 @@ protected:
     void ApplyCameraMode();\n    void IssueSquadOrder(uint8 OrderValue);
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
-    TObjectPtr<UOmegaCombatComponent> CombatComponent;
+    TObjectPtr<UOmegaCombatComponent> CombatComponent;\n\n    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Health")\n    TObjectPtr<UOmegaHealthComponent> HealthComponent;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
     TObjectPtr<USpringArmComponent> ThirdPersonArm;

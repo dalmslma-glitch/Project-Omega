@@ -52,7 +52,7 @@
 - Authored playable map, configured PlayerStarts, NavMesh, enemy spawn points, and Blueprint setup for enemy/companion classes.
 - Final art direction, polished button icons, a dedicated right-side look pad, safe-area/phone aspect-ratio tuning, and device validation remain. The current HUD is a native runtime widget with basic text/buttons and Unreal default virtual joysticks.
 - Survival pickups, perks, boss waves, score balancing, pause/menu flow, and robust save-resume of the exact in-progress wave.
-- Photo Mode, vehicles, aircraft, campaign locations, mission scripting, and authored cinematics remain. Arabic/Turkish/English voice acting has not been recorded or imported; the source dubbing integration pipeline is present but is not finished audible dubbing.
+- Photo Mode, vehicles, aircraft, campaign locations, mission scripting, and authored cinematics remain. Full Arabic/Turkish/English voice acting is not complete. Two generated commander WAV takes exist externally in HeyGen (Arabic and Turkish) but are not imported; the other 103 planned takes remain outstanding. The source dubbing integration pipeline is present but no dialogue is yet verified audible in-game.
 - Performance, thermal, memory, battery, compatibility, and real-device tests.
 
 ## Important graphics limitation
@@ -76,8 +76,8 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Locked the Commander character direction as **OMEGA Elite Anime Commander**: a distinct fictional male voice, smooth and warm low-mid register, clear resonance, confident cinematic delivery, and no excessive rasp or gravel.
 - Added scene-by-scene performance intensity guidance and a restrained audio post-production target (cleanup EQ, transparent compression, subtle reverb/radio treatment, and loudness matching).
 - Updated the Operation Zero script's Commander performance direction and the trilingual dubbing guide.
-- The existing Operation Zero manifest still tracks 35 dialogue IDs × 3 languages = 105 planned voice assets. All are still marked NOT_RECORDED / NOT_IMPORTED / PENDING.
-- **No generated or recorded voice files were created in this pass.** The repository currently has no finished actor recordings or imported Sound Wave assets; the audio direction is now documented, not yet audible in-game.
+- The Operation Zero tracker still covers 35 dialogue IDs × 3 languages = 105 planned voice assets. Two clean HeyGen commander takes now exist for OPZ_002 (Arabic and Turkish); both are generated but NOT_IMPORTED and NOT_TESTED. The remaining 103 language-specific assets are still awaiting generation/recording.
+- **Voice generation update:** two clean HeyGen WAV files were generated for the opening Commander line: `VO_OPZ_002_AR` (4.688 s; HeyGen item `a5df7baa-0451-49fc-8b8d-463540b48061`) and `VO_OPZ_002_TR` (4.177 s; HeyGen item `a66d326b-de0a-4f99-9491-6b6b4f69134d`). They remain in the HeyGen Library and have not yet been copied into `Content/Audio/Voice`, imported as Unreal SoundWave assets, assigned to a dialogue-bank Data Asset, or tested in-engine. English generation was blocked by the exhausted free speech allowance; no automatic retry was made. The other 103 planned language-specific lines remain ungenerated.
 
 
 ## Voice production kickoff package — 2026-12-24

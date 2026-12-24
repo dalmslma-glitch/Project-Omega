@@ -33,6 +33,9 @@ public:
     void TouchFire();
 
     UFUNCTION(BlueprintCallable, Category = "Mobile Input")
+    void TouchStopFire();
+
+    UFUNCTION(BlueprintCallable, Category = "Mobile Input")
     void TouchReload();
 
     UFUNCTION(BlueprintCallable, Category = "Mobile Input")

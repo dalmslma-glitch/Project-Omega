@@ -84,6 +84,21 @@ jobs:
           assert "100% of authored narrative scenarios" in coverage, "Mandatory full-scenario dubbing policy missing"
           assert "QA passed" in coverage, "Dialogue coverage QA gate missing"
 
+          import csv
+          with (root / "Docs/VOICE_PRODUCTION_TRACKER.csv").open(encoding="utf-8", newline="") as handle:
+              voice_rows = list(csv.DictReader(handle))
+          assert len(voice_rows) == 105, f"Expected 105 voice slots, found {len(voice_rows)}"
+          by_dialogue = {}
+          asset_names = set()
+          for row in voice_rows:
+              by_dialogue.setdefault(row["DialogueId"], set()).add(row["Language"])
+              assert row["AssetName"] not in asset_names, f"Duplicate voice asset name: {row['AssetName']}"
+              asset_names.add(row["AssetName"])
+          assert len(by_dialogue) == 35, f"Expected 35 dialogue IDs, found {len(by_dialogue)}"
+          for dialogue_id, languages in by_dialogue.items():
+              assert languages == {"AR", "TR", "EN"}, f"Incomplete language coverage for {dialogue_id}: {languages}"
+          print("Voice manifest check passed: 35 dialogue IDs × 3 languages = 105 unique voice slots.")
+
           anim_source = (root / "Source/ProjectOmega/OmegaCharacterAnimInstance.cpp").read_text(encoding="utf-8")
           for anim_field in ("GroundSpeed", "Direction", "bIsInAir", "bIsCrouched", "bIsAccelerating"):
               assert anim_field in anim_source, f"Missing animation data field: {anim_field}"

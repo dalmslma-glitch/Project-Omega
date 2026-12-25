@@ -2,6 +2,8 @@
 
 #include "Omega2DAnimationStateComponent.h"
 #include "Omega2DTopDownCameraComponent.h"
+#include "OmegaCombatComponent.h"
+#include "OmegaHealthComponent.h"
 #include "Components/InputComponent.h"
 #include "Components/SphereComponent.h"
 #include "GameFramework/FloatingPawnMovement.h"
@@ -27,6 +29,8 @@ AOmegaTopDown2DPawn::AOmegaTopDown2DPawn()
 
     AnimationState = CreateDefaultSubobject<UOmega2DAnimationStateComponent>(TEXT("2DAnimationState"));
     TopDownCamera = CreateDefaultSubobject<UOmega2DTopDownCameraComponent>(TEXT("TopDownCameraAdapter"));
+    CombatComponent = CreateDefaultSubobject<UOmegaCombatComponent>(TEXT("TopDownCombat"));
+    HealthComponent = CreateDefaultSubobject<UOmegaHealthComponent>(TEXT("TopDownHealth"));
 
     AutoPossessPlayer = EAutoReceiveInput::Disabled;
     bUseControllerRotationYaw = false;
@@ -38,6 +42,11 @@ void AOmegaTopDown2DPawn::BeginPlay()
     if (MovementComponent)
     {
         MovementComponent->MaxSpeed = TopDownMaxSpeed;
+    }
+    if (CombatComponent)
+    {
+        CombatComponent->OnAmmoChanged.AddUniqueDynamic(this, &AOmegaTopDown2DPawn::HandleTopDownAmmoChanged);
+        CombatComponent->SetFiringDirectionOverride(FVector(0.0f, -1.0f, 0.0f));
     }
 }
 
@@ -102,10 +111,38 @@ void AOmegaTopDown2DPawn::SetTopDownAimDirection(FVector2D Direction)
     }
 
     bHasAimDirection = true;
-    if (AnimationState)
+    if (AnimationState) AnimationState->SetFacingVector(Direction);
+    if (CombatComponent) CombatComponent->SetFiringDirectionOverride(FVector(Direction.X, Direction.Y, 0.0f));
+}
+
+void AOmegaTopDown2DPawn::StartTopDownFire()
+{
+    if (HealthComponent && HealthComponent->IsDead()) return;
+    if (CombatComponent) CombatComponent->StartFiring();
+    if (AnimationState) AnimationState->SetCombatAction(EOmega2DCombatAction::Firing);
+}
+void AOmegaTopDown2DPawn::StopTopDownFire()
+{
+    if (CombatComponent) CombatComponent->StopFiring();
+    if (AnimationState) AnimationState->SetCombatAction(bHasAimDirection ? EOmega2DCombatAction::Aiming : EOmega2DCombatAction::None);
+}
+void AOmegaTopDown2DPawn::ReloadTopDownWeapon()
+{
+    if (HealthComponent && HealthComponent->IsDead()) return;
+    if (CombatComponent && !CombatComponent->IsReloading())
     {
-        AnimationState->SetFacingVector(Direction);
+        CombatComponent->Reload();
+        if (CombatComponent->IsReloading() && AnimationState) AnimationState->SetCombatAction(EOmega2DCombatAction::Reloading);
     }
+}
+void AOmegaTopDown2DPawn::SetTopDownAiming(bool bAiming)
+{
+    if (AnimationState) AnimationState->SetCombatAction(bAiming ? EOmega2DCombatAction::Aiming : EOmega2DCombatAction::None);
+}
+void AOmegaTopDown2DPawn::HandleTopDownAmmoChanged(int32, int32, bool bReloading)
+{
+    if (AnimationState && !bReloading && AnimationState->GetAnimationState() == EOmega2DAnimationState::Reload)
+        AnimationState->SetCombatAction(bHasAimDirection ? EOmega2DCombatAction::Aiming : EOmega2DCombatAction::None);
 }
 
 bool AOmegaTopDown2DPawn::ActivateTopDownCamera()

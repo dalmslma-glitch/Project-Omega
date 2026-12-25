@@ -8,6 +8,7 @@ class USphereComponent;
 class UFloatingPawnMovement;
 class UOmega2DAnimationStateComponent;
 class UOmega2DTopDownCameraComponent;
+class UOmega2DSpritePresentationComponent;
 class UOmegaCombatComponent;
 class UOmegaHealthComponent;
 
@@ -58,6 +59,9 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|2D")
     TObjectPtr<UOmega2DTopDownCameraComponent> TopDownCamera;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|2D|Presentation")
+    TObjectPtr<UOmega2DSpritePresentationComponent> SpritePresentation;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|2D|Combat") TObjectPtr<UOmegaCombatComponent> CombatComponent;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|2D|Health") TObjectPtr<UOmegaHealthComponent> HealthComponent;
 

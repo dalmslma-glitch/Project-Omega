@@ -13,12 +13,14 @@ CREW_IMPORTER = os.path.join(PROJECT_DIR, "Tools", "Unreal", "ImportOmegaCrewAss
 SQUAD_IMPORTER = os.path.join(PROJECT_DIR, "Tools", "Unreal", "ImportOmegaSquadCharacters.py")
 HUMAN_IMPORTER = os.path.join(PROJECT_DIR, "Tools", "Unreal", "ImportHumanSquadAssets.py")
 AUDIT_SCRIPT = os.path.join(PROJECT_DIR, "Tools", "Unreal", "AuditOmegaImportedAssets.py")
+VISUAL_QUALITY_AUDIT_SCRIPT = os.path.join(PROJECT_DIR, "Tools", "Unreal", "AuditOmegaMobileVisualQuality.py")
+VISUAL_QUALITY_SPEC = os.path.join(PROJECT_DIR, "Config", "OmegaMobileVisualQuality.json")
 CREW_FILES = ("tank-crewman.glb", "military-pilot.glb")
 SQUAD_FILES = ("desert-soldier.glb", "field-officer.glb", "jungle-scout.glb", "combat-engineer.glb", "combat-medic.glb", "navy-sailor.glb", "paratrooper.glb", "radio-operator.glb", "winter-soldier.glb")
 
 
 def preflight():
-    required = [MANIFEST, VEHICLE_IMPORTER, CREW_IMPORTER, SQUAD_IMPORTER, HUMAN_IMPORTER, AUDIT_SCRIPT]
+    required = [MANIFEST, VEHICLE_IMPORTER, CREW_IMPORTER, SQUAD_IMPORTER, HUMAN_IMPORTER, AUDIT_SCRIPT, VISUAL_QUALITY_AUDIT_SCRIPT, VISUAL_QUALITY_SPEC]
     required.append(os.path.join(PROJECT_DIR, "infantry-soldier.glb"))
     required.extend(os.path.join(PROJECT_DIR, name) for name in CREW_FILES + SQUAD_FILES)
     missing = [path for path in required if not os.path.isfile(path)]
@@ -74,10 +76,11 @@ def main():
     crew_ok = run_importer(CREW_IMPORTER, "tank crew and pilot")
     squad_ok = run_importer(SQUAD_IMPORTER, "nine additional squad characters")
     audit_ok = run_importer(AUDIT_SCRIPT, "post-import asset audit") if vehicle_ok and infantry_ok and crew_ok and squad_ok else False
-    if vehicle_ok and infantry_ok and crew_ok and squad_ok and audit_ok:
-        unreal.log("[OMEGA Batch Import] Import scripts and post-import inventory audit completed. Review OmegaImportAudit.json and inspect rigs, pivots, materials, physics, and gameplay in the editor.")
+    visual_quality_ok = run_importer(VISUAL_QUALITY_AUDIT_SCRIPT, "mobile 3D visual-quality inventory") if vehicle_ok and infantry_ok and crew_ok and squad_ok and audit_ok else False
+    if vehicle_ok and infantry_ok and crew_ok and squad_ok and audit_ok and visual_quality_ok:
+        unreal.log("[OMEGA Batch Import] Import scripts and post-import inventory audit completed. Review OmegaImportAudit.json and OmegaMobileVisualQualityAudit.json; inspect PBR graphs, LODs, pivots, collision, lighting and gameplay in the editor.")
     else:
-        unreal.log_error("[OMEGA Batch Import] Vehicle, infantry, crew, squad import or post-import audit reported a failure. Review Output Log and Saved/OmegaImportAudit.json.")
+        unreal.log_error("[OMEGA Batch Import] Vehicle, infantry, crew, squad import, asset audit or mobile visual-quality inventory reported a failure. Review Output Log and Saved/OmegaImportAudit.json.")
 
 
 main()

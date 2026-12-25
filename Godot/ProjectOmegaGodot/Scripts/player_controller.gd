@@ -265,15 +265,23 @@ func _drive_active_vehicle(delta: float) -> void:
 		return
 	var keys := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var axes := keys if keys.length() > 0.05 else move_value
+	var is_tank := bool(vehicle.get_meta("is_tank", false))
 	var throttle := -axes.y
 	var forward := -vehicle.global_transform.basis.z
 	var current_speed := Vector2(vehicle.velocity.x, vehicle.velocity.z).dot(Vector2(forward.x, forward.z))
-	var target_speed := 14.0 if throttle > 0.05 else (-5.0 if throttle < -0.05 else 0.0)
-	var acceleration := 5.5 if absf(throttle) > 0.05 else 8.0
+	var forward_limit := 8.5 if is_tank else 14.0
+	var reverse_limit := -4.0 if is_tank else -5.0
+	var target_speed := forward_limit if throttle > 0.05 else (reverse_limit if throttle < -0.05 else 0.0)
+	var acceleration := 3.8 if is_tank else (5.5 if absf(throttle) > 0.05 else 8.0)
 	current_speed = move_toward(current_speed, target_speed, acceleration * delta)
-	if absf(axes.x) > 0.05 and absf(current_speed) > 0.35:
-		var steering := 1.45 * clampf(absf(current_speed) / 5.0, 0.25, 1.0)
-		vehicle.rotation.y -= axes.x * steering * signf(current_speed) * delta
+	if is_tank:
+		if absf(axes.x) > 0.05:
+			var turn_rate := 0.82 if absf(current_speed) > 0.35 else 0.62
+			vehicle.rotation.y -= axes.x * turn_rate * (signf(current_speed) if absf(current_speed) > 0.35 else 1.0) * delta
+	else:
+		if absf(axes.x) > 0.05 and absf(current_speed) > 0.35:
+			var steering := 1.45 * clampf(absf(current_speed) / 5.0, 0.25, 1.0)
+			vehicle.rotation.y -= axes.x * steering * signf(current_speed) * delta
 	forward = -vehicle.global_transform.basis.z
 	vehicle.velocity.x = forward.x * current_speed
 	vehicle.velocity.z = forward.z * current_speed
@@ -285,7 +293,35 @@ func _drive_active_vehicle(delta: float) -> void:
 	for part in vehicle.get_children():
 		if part is Node3D and part.is_in_group("vehicle_wheels"):
 			part.rotate_object_local(Vector3.RIGHT, current_speed * delta / 0.42)
+	if is_tank:
+		_update_tank_turret(vehicle, delta)
 	rotation.y = vehicle.rotation.y
+
+func _update_tank_turret(vehicle: CharacterBody3D, delta: float) -> void:
+	var turret := vehicle.get_node_or_null("TankTurretPivot") as Node3D
+	if turret == null:
+		return
+	var target_yaw := camera_pivot.rotation.y
+	turret.rotation.y = lerp_angle(turret.rotation.y, target_yaw, minf(1.0, delta * 5.5))
+	turret.rotation.x = lerpf(turret.rotation.x, clampf(camera_pivot.rotation.x, -0.12, 0.22), minf(1.0, delta * 4.0))
+
+func _fire_tank_cannon() -> void:
+	if fire_cooldown > 0.0 or not is_instance_valid(active_vehicle):
+		return
+	var turret := active_vehicle.get_node_or_null("TankTurretPivot") as Node3D
+	if turret == null:
+		return
+	fire_cooldown = 1.15
+	var forward := -turret.global_transform.basis.z
+	var origin := turret.global_position + forward * 3.4 + Vector3.UP * 0.12
+	var endpoint := origin + forward * 180.0
+	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
+	query.exclude = [self, active_vehicle]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		var target: Object = hit.get("collider")
+		if target and target.has_method("apply_damage"):
+			target.apply_damage(100.0)
 
 
 
@@ -322,7 +358,11 @@ func _create_training_weapon() -> void:
 	weapon.add_child(barrel)
 
 func _fire_weapon() -> void:
-	if is_instance_valid(active_vehicle) or is_reloading or fire_cooldown > 0.0:
+	if is_instance_valid(active_vehicle):
+		if bool(active_vehicle.get_meta("is_tank", false)):
+			_fire_tank_cannon()
+		return
+	if is_reloading or fire_cooldown > 0.0:
 		return
 	if ammo_in_magazine <= 0:
 		_start_reload()
@@ -418,4 +458,4 @@ func _toggle_vehicle() -> void:
 	if arm:
 		arm.spring_length = 7.5
 	if vehicle_button:
-		vehicle_button.text = "نزول"
+		vehicle_button.text = "نزول الدبابة" if bool(active_vehicle.get_meta("is_tank", false)) else "نزول"

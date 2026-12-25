@@ -10,6 +10,7 @@
 #include "EngineUtils.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
+#include "Components/Border.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/ProgressBar.h"
@@ -42,6 +43,24 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     HealthSlot->SetAnchors(FAnchors(0.0f, 0.0f));
     HealthSlot->SetPosition(FVector2D(24.0f, 122.0f));
     HealthSlot->SetSize(FVector2D(220.0f, 14.0f));
+
+    // Visual virtual joystick. HitTestInvisible keeps all touch routing in this HUD.
+    MovementStickBase = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("MovementStickBase"));
+    MovementStickBase->SetBrushColor(FLinearColor(0.02f, 0.08f, 0.07f, 0.48f));
+    MovementStickBase->SetVisibility(ESlateVisibility::Collapsed);
+    MovementStickBase->SetVisibility(ESlateVisibility::HitTestInvisible);
+    UCanvasPanelSlot* StickBaseSlot = Root->AddChildToCanvas(MovementStickBase);
+    StickBaseSlot->SetAnchors(FAnchors(0.0f, 0.0f));
+    StickBaseSlot->SetSize(FVector2D(140.0f, 140.0f));
+    StickBaseSlot->SetPosition(FVector2D(34.0f, 0.0f));
+
+    MovementStickKnob = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("MovementStickKnob"));
+    MovementStickKnob->SetBrushColor(FLinearColor(0.18f, 0.72f, 0.48f, 0.88f));
+    MovementStickKnob->SetVisibility(ESlateVisibility::HitTestInvisible);
+    UCanvasPanelSlot* StickKnobSlot = Root->AddChildToCanvas(MovementStickKnob);
+    StickKnobSlot->SetAnchors(FAnchors(0.0f, 0.0f));
+    StickKnobSlot->SetSize(FVector2D(52.0f, 52.0f));
+    StickKnobSlot->SetPosition(FVector2D(78.0f, 44.0f));
 
     UButton* Fire = AddActionButton(TEXT("FireButton"), FText::FromString(TEXT("FIRE")), FVector2D(-24.0f, 24.0f));
     UButton* Reload = AddActionButton(TEXT("ReloadButton"), FText::FromString(TEXT("RELOAD")), FVector2D(-124.0f, 24.0f));

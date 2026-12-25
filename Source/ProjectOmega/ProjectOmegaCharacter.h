@@ -11,6 +11,7 @@ class UOmegaHealthComponent;
 class USpringArmComponent;
 class USkeletalMesh;
 class UAnimInstance;
+class UAnimSequence;
 
 UCLASS()
 class PROJECTOMEGA_API AProjectOmegaCharacter : public ACharacter
@@ -82,6 +83,9 @@ protected:
     void Turn(float Value);
     void LookUp(float Value);
     void ApplyCameraMode();
+    void InitializeFallbackAnimationDriver();
+    void UpdateFallbackAnimation();
+    UAnimSequence* SelectFallbackAnimation() const;
 
     UFUNCTION()
     void HandleHealthDepleted();
@@ -109,6 +113,25 @@ protected:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Omega|Character")
     TSubclassOf<UAnimInstance> PlayerAnimationBlueprintClass;
 
+    UPROPERTY(EditDefaultsOnly, Category = "Omega|Animation")
+    TSoftObjectPtr<UAnimSequence> FallbackIdleAnimation;
+    UPROPERTY(EditDefaultsOnly, Category = "Omega|Animation")
+    TSoftObjectPtr<UAnimSequence> FallbackWalkAnimation;
+    UPROPERTY(EditDefaultsOnly, Category = "Omega|Animation")
+    TSoftObjectPtr<UAnimSequence> FallbackRunAnimation;
+    UPROPERTY(EditDefaultsOnly, Category = "Omega|Animation")
+    TSoftObjectPtr<UAnimSequence> FallbackJumpAnimation;
+    UPROPERTY(EditDefaultsOnly, Category = "Omega|Animation")
+    TSoftObjectPtr<UAnimSequence> FallbackCrouchIdleAnimation;
+    UPROPERTY(EditDefaultsOnly, Category = "Omega|Animation")
+    TSoftObjectPtr<UAnimSequence> FallbackCrouchWalkAnimation;
+    UPROPERTY(EditDefaultsOnly, Category = "Omega|Animation")
+    TSoftObjectPtr<UAnimSequence> FallbackAimAnimation;
+    UPROPERTY(EditDefaultsOnly, Category = "Omega|Animation")
+    TSoftObjectPtr<UAnimSequence> FallbackFireAnimation;
+    UPROPERTY(EditDefaultsOnly, Category = "Omega|Animation")
+    TSoftObjectPtr<UAnimSequence> FallbackReloadAnimation;
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera", meta = (ClampMin = "100.0", ClampMax = "600.0"))
     float ThirdPersonDistance = 320.0f;
 
@@ -129,6 +152,17 @@ private:
     float SprintSpeed = 650.0f;
     bool bTouchAiming = false;
     bool bTouchFiring = false;
+    bool bFallbackAnimationDriverActive = false;
+    TWeakObjectPtr<UAnimSequence> ActiveFallbackAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> CachedIdleAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> CachedWalkAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> CachedRunAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> CachedJumpAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> CachedCrouchIdleAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> CachedCrouchWalkAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> CachedAimAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> CachedFireAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> CachedReloadAnimation;
 
     UPROPERTY(EditAnywhere, Category = "Camera", meta = (ClampMin = "40.0", ClampMax = "85.0"))
     float AimFieldOfView = 65.0f;

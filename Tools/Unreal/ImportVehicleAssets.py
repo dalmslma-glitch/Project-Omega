@@ -1,9 +1,10 @@
-# Run inside Unreal Editor 5.6 with the Python Editor Script Plugin enabled.
-# Supports GLB/glTF through Interchange and legacy FBX part kits.
-# This imports source assets only; it does not assemble playable vehicle Blueprints.
+# Run inside Unreal Editor 5.6 with Python Editor Script and Interchange plugins enabled.
+# Imports manifest-mapped root GLB/glTF files and legacy per-vehicle FBX/GLB folders.
+# This is source ingestion only; it does not create playable vehicle Blueprints.
 import json, os, re, unreal
 PROJECT_DIR = unreal.Paths.project_dir()
 SOURCE_ROOT = os.path.join(PROJECT_DIR, "AssetsSource", "Vehicles")
+REPOSITORY_ROOT = os.path.abspath(os.path.join(PROJECT_DIR, ".."))
 MANIFEST_PATH = os.path.join(PROJECT_DIR, "Config", "VehicleAssetManifest.json")
 DESTINATION_ROOT = "/Game/Vehicles"
 VALID_ID = re.compile(r"^[A-Za-z0-9_]+$")
@@ -55,6 +56,16 @@ def import_gltf(filename, vehicle_id):
     unreal.log("Imported GLB/glTF objects: " + ", ".join(names))
     return bool(names)
 
+def import_vehicle_file(filename, vehicle_id):
+    unreal.EditorAssetLibrary.make_directory(DESTINATION_ROOT + "/" + vehicle_id)
+    extension = os.path.splitext(filename)[1].lower()
+    if extension in (".glb", ".gltf"):
+        return import_gltf(filename, vehicle_id)
+    if extension == ".fbx":
+        return import_fbx(filename, vehicle_id)
+    unreal.log_warning("Unsupported vehicle source: " + filename)
+    return False
+
 def main():
     imported_count = failed_count = pending_count = 0
     for vehicle in load_manifest():
@@ -63,33 +74,31 @@ def main():
             unreal.log_error("Invalid vehicle ID: " + str(vehicle_id))
             failed_count += 1
             continue
+        found_files = []
+        # Uploaded phone assets currently live in repository root; manifest maps each exact filename.
+        root_filename = vehicle.get("source_file")
+        if root_filename:
+            root_path = os.path.join(REPOSITORY_ROOT, root_filename)
+            if os.path.isfile(root_path):
+                found_files.append(root_path)
+        # Keep support for organized source folders and FBX kits.
         folder = os.path.join(SOURCE_ROOT, vehicle_id)
-        if not os.path.isdir(folder):
-            unreal.log_warning("PENDING licensed source assets: " + vehicle_id)
+        if os.path.isdir(folder):
+            for name in sorted(os.listdir(folder)):
+                if name.lower().endswith((".glb", ".gltf", ".fbx")):
+                    path = os.path.join(folder, name)
+                    if path not in found_files:
+                        found_files.append(path)
+        if not found_files:
+            unreal.log_warning("PENDING source file: " + vehicle_id)
             pending_count += 1
             continue
-        names = sorted(os.listdir(folder))
-        gltf_files = [os.path.join(folder, n) for n in names if n.lower().endswith((".glb", ".gltf"))]
-        fbx_by_stem = {os.path.splitext(n)[0]: os.path.join(folder, n) for n in names if n.lower().endswith(".fbx")}
-        if gltf_files:
-            unreal.EditorAssetLibrary.make_directory(DESTINATION_ROOT + "/" + vehicle_id)
-            for filename in gltf_files:
-                if import_gltf(filename, vehicle_id): imported_count += 1
-                else: failed_count += 1
-        if fbx_by_stem:
-            missing = sorted(set(vehicle.get("required_parts", [])) - set(fbx_by_stem))
-            if missing:
-                unreal.log_error("Incomplete FBX kit " + vehicle_id + "; missing: " + ", ".join(missing))
-                failed_count += 1
+        for filename in found_files:
+            if import_vehicle_file(filename, vehicle_id):
+                imported_count += 1
             else:
-                unreal.EditorAssetLibrary.make_directory(DESTINATION_ROOT + "/" + vehicle_id)
-                for filename in fbx_by_stem.values():
-                    if import_fbx(filename, vehicle_id): imported_count += 1
-                    else: failed_count += 1
-        if not gltf_files and not fbx_by_stem:
-            unreal.log_warning("No GLB/glTF/FBX source files found for " + vehicle_id)
-            pending_count += 1
+                failed_count += 1
         unreal.EditorAssetLibrary.save_directory(DESTINATION_ROOT + "/" + vehicle_id, only_if_is_dirty=False, recursive=True)
-    unreal.log("Vehicle import summary — imported source files: " + str(imported_count) + "; failed imports/kits: " + str(failed_count) + "; pending kits: " + str(pending_count) + ". Inspect node hierarchy, pivots, scale, collision, materials, LODs and mobile performance.")
+    unreal.log("Vehicle import summary — imported source files: " + str(imported_count) + "; failed imports: " + str(failed_count) + "; pending assets: " + str(pending_count) + ". Inspect node hierarchy, pivots, scale, collision, materials, LODs and mobile performance.")
 
 main()

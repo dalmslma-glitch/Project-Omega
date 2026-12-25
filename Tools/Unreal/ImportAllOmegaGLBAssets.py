@@ -10,11 +10,12 @@ PROJECT_DIR = unreal.Paths.project_dir()
 MANIFEST = os.path.join(PROJECT_DIR, "Config", "VehicleAssetManifest.json")
 VEHICLE_IMPORTER = os.path.join(PROJECT_DIR, "Tools", "Unreal", "ImportVehicleAssets.py")
 CREW_IMPORTER = os.path.join(PROJECT_DIR, "Tools", "Unreal", "ImportOmegaCrewAssets.py")
+AUDIT_SCRIPT = os.path.join(PROJECT_DIR, "Tools", "Unreal", "AuditOmegaImportedAssets.py")
 CREW_FILES = ("tank-crewman.glb", "military-pilot.glb")
 
 
 def preflight():
-    required = [MANIFEST, VEHICLE_IMPORTER, CREW_IMPORTER]
+    required = [MANIFEST, VEHICLE_IMPORTER, CREW_IMPORTER, AUDIT_SCRIPT]
     required.extend(os.path.join(PROJECT_DIR, name) for name in CREW_FILES)
     missing = [path for path in required if not os.path.isfile(path)]
     if missing:
@@ -66,10 +67,11 @@ def main():
         return
     vehicle_ok = run_importer(VEHICLE_IMPORTER, "vehicles and aircraft")
     crew_ok = run_importer(CREW_IMPORTER, "tank crew and pilot")
-    if vehicle_ok and crew_ok:
-        unreal.log("[OMEGA Batch Import] Both importer scripts completed. This is not proof that every source imported; inspect their per-file summaries and the Content Browser.")
+    audit_ok = run_importer(AUDIT_SCRIPT, "post-import asset audit") if vehicle_ok and crew_ok else False
+    if vehicle_ok and crew_ok and audit_ok:
+        unreal.log("[OMEGA Batch Import] Import scripts and post-import inventory audit completed. Review OmegaImportAudit.json and inspect rigs, pivots, materials, physics, and gameplay in the editor.")
     else:
-        unreal.log_error("[OMEGA Batch Import] One or more importer scripts failed. Review Output Log.")
+        unreal.log_error("[OMEGA Batch Import] Import or post-import audit reported a failure. Review Output Log and Saved/OmegaImportAudit.json.")
 
 
 main()

@@ -1,17 +1,21 @@
 # Ground vehicle squad passenger seats
 
-Ground vehicles expose configurable passenger attachment points through
-`AOmegaArcadeVehiclePawn::PassengerSeatPoints`.
+Every `AOmegaArcadeVehiclePawn` now creates four passenger seat anchor components in C++.
+Because they are default subobjects, all vehicle Blueprints derived from this class inherit
+them automatically; no manual component creation or array assignment is required.
 
-## Unreal Editor setup
+## Default seat anchors
 
-1. Create or open a Blueprint derived from `AOmegaArcadeVehiclePawn`.
-2. Add one `Scene Component` per passenger seat (for example, rear-left and rear-right).
-3. Position and rotate each seat component where the passenger should sit.
-4. Select the vehicle Blueprint defaults or instance and assign the components to
-   `PassengerSeatPoints` in the **Omega | Vehicle | Passengers** category.
-5. Ensure the vehicle has enough seats for the intended squad. Unassigned or invalid
-   seat entries are skipped.
+- `PassengerSeat_RearLeft`
+- `PassengerSeat_RearRight`
+- `PassengerSeat_CargoLeft`
+- `PassengerSeat_CargoRight`
+
+They are attached to the vehicle collision root with generic starter positions. Open each
+vehicle Blueprint, select the seat component in the Components tree, and adjust its
+relative transform to match the actual cabin, troop compartment, or cargo bed. The
+anchors are transform points, not visible seat meshes; the vehicle model must provide
+the visible seating geometry.
 
 ## Runtime API
 
@@ -27,9 +31,8 @@ Ground vehicles expose configurable passenger attachment points through
 
 ## Current limitations
 
-This is a configurable prototype, not a complete vehicle interaction system. Seat
-components must be placed in the Blueprint. Exit positions are approximate and are
-not checked with a ground/navmesh trace; validate them on each map. Passenger
-animations, seat belts, doors, turret crew roles, and automatic player/driver
-interaction are not implemented by this change. The existing player driver enter/exit
-flow remains separate.
+The four default anchors are generic and need per-Blueprint positioning to fit each
+vehicle model accurately. Exit positions are approximate and are not checked with a
+ground/navmesh trace; validate them on each map. Passenger animations, seat belts,
+doors, turret crew roles, and automatic player/driver interaction are not implemented
+by this change. The existing player driver enter/exit flow remains separate.

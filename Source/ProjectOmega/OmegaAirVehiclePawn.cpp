@@ -7,6 +7,8 @@
 #include "GameFramework/FloatingPawnMovement.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Controller.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "OmegaSquadCharacter.h"
 #include "GameFramework/SpringArmComponent.h"
 AOmegaAirVehiclePawn::AOmegaAirVehiclePawn()
 {
@@ -149,6 +151,57 @@ bool AOmegaAirVehiclePawn::ExitVehicle()
  return true;
 }
 void AOmegaAirVehiclePawn::TouchExitVehicle(){ExitVehicle();}
+
+bool AOmegaAirVehiclePawn::BoardPassenger(AOmegaSquadCharacter* Soldier)
+{
+ if(!IsValid(Soldier)||PassengerSeatPoints.IsEmpty()||PassengerOccupants.Contains(Soldier))return false;
+ if(FVector::DistSquared(Soldier->GetActorLocation(),GetActorLocation())>FMath::Square(1800.0f))return false;
+ int32 SeatIndex=INDEX_NONE;
+ for(int32 Index=0;Index<PassengerSeatPoints.Num();++Index)
+ {
+  if(IsValid(PassengerSeatPoints[Index])&&!PassengerOccupants.IsValidIndex(Index)){SeatIndex=Index;break;}
+ }
+ if(SeatIndex==INDEX_NONE)return false;
+ if(PassengerOccupants.Num()<PassengerSeatPoints.Num())PassengerOccupants.SetNum(PassengerSeatPoints.Num());
+ UCharacterMovementComponent* Movement=Soldier->GetCharacterMovement();
+ if(Movement){Movement->StopMovementImmediately();Movement->DisableMovement();}
+ Soldier->StopAnimMontage();
+ Soldier->GetController()->StopMovement();
+ Soldier->SetActorEnableCollision(false);
+ if(!Soldier->AttachToComponent(PassengerSeatPoints[SeatIndex],FAttachmentTransformRules::SnapToTargetNotIncludingScale))
+ {
+  Soldier->SetActorEnableCollision(true);
+  if(Movement)Movement->SetMovementMode(MOVE_Walking);
+  return false;
+ }
+ PassengerOccupants[SeatIndex]=Soldier;
+ return true;
+}
+int32 AOmegaAirVehiclePawn::DisembarkAllPassengers()
+{
+ int32 Count=0;
+ for(int32 Index=0;Index<PassengerOccupants.Num();++Index)
+ {
+  AOmegaSquadCharacter* Soldier=PassengerOccupants[Index];
+  if(!IsValid(Soldier))continue;
+  Soldier->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+  const FVector Side=GetActorRightVector()*(Index%2==0?-1.0f:1.0f);
+  const FVector ExitLocation=GetActorLocation()+Side*(320.0f+100.0f*(Index/2))-GetActorForwardVector()*180.0f;
+  Soldier->SetActorLocation(ExitLocation,false,nullptr,ETeleportType::TeleportPhysics);
+  Soldier->SetActorEnableCollision(true);
+  if(UCharacterMovementComponent* Movement=Soldier->GetCharacterMovement())Movement->SetMovementMode(MOVE_Walking);
+  PassengerOccupants[Index]=nullptr;
+  ++Count;
+ }
+ return Count;
+}
+int32 AOmegaAirVehiclePawn::GetPassengerCount() const
+{
+ int32 Count=0;
+ for(const AOmegaSquadCharacter* Soldier:PassengerOccupants)if(IsValid(Soldier))++Count;
+ return Count;
+}
+
 
 void AOmegaAirVehiclePawn::TouchThrottle(float V){ThrottleInput=FMath::Clamp(V,-1.0f,1.0f);}
 void AOmegaAirVehiclePawn::TouchYaw(float V){YawInput=FMath::Clamp(V,-1.0f,1.0f);}

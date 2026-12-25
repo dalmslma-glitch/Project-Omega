@@ -5,6 +5,7 @@
 class UButton;
 class UTextBlock;
 class UProgressBar;
+class UBorder;
 class UOmegaHealthComponent;
 class UOmegaCombatComponent;
 class AProjectOmegaCharacter;
@@ -75,6 +76,8 @@ private:
     bool bHUDLandingGearDeployed = true;
     bool bHUDAirDoorOpen = false;
     UPROPERTY() TObjectPtr<UProgressBar> HealthBar;
+    UPROPERTY() TObjectPtr<UBorder> MovementStickBase;
+    UPROPERTY() TObjectPtr<UBorder> MovementStickKnob;
     TWeakObjectPtr<UOmegaHealthComponent> BoundHealthComponent;
     TWeakObjectPtr<UOmegaCombatComponent> BoundCombatComponent;
     bool bAwaitingMoveDestination = false;
@@ -87,6 +90,7 @@ private:
     FVector2D TopDownMoveOrigin = FVector2D::ZeroVector;
     // Camera-relative virtual joystick input for the 3D player character.
     FVector2D PlayerMoveInput = FVector2D::ZeroVector;
+    FVector2D PlayerMoveTouchPosition = FVector2D::ZeroVector;
     FVector2D TopDownAimOrigin = FVector2D::ZeroVector;
     float TopDownJoystickRadius = 90.0f;
     UPROPERTY(EditDefaultsOnly, Category = "Mobile Controls", meta = (ClampMin = "0.01", ClampMax = "1.0"))

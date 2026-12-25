@@ -5,13 +5,10 @@ var hud_label: Label
 var subtitle_label: Label
 var mission_button: Button
 var objective_index := 0
-var language_index := 0
 var mission_index := 0
 var completed := false
 var mission_nodes: Array[Node] = []
 
-var languages := ["ar", "tr", "en"]
-var language_names := ["العربية", "Türkçe", "English"]
 
 var missions: Array[Dictionary] = [
 	{
@@ -224,10 +221,6 @@ func _create_hud() -> void:
 	mission_button.custom_minimum_size = Vector2(150, 42)
 	mission_button.pressed.connect(_next_mission)
 	header.add_child(mission_button)
-	language_button = Button.new()
-	language_button.custom_minimum_size = Vector2(110, 42)
-	language_button.pressed.connect(_cycle_language)
-	header.add_child(language_button)
 	hud_label = Label.new()
 	hud_label.name = "MissionObjective"
 	hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

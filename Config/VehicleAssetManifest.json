@@ -154,7 +154,6 @@
     {
       "id": "omega_scout_helicopter",
       "family": "scout_helicopter",
-      "source_file": "executive-helicopter.glb",
       "required_parts": [
         "Fuselage",
         "Rotor_Main",
@@ -225,6 +224,17 @@
         "Rotor_FR",
         "Rotor_RL",
         "Rotor_RR"
+      ]
+    },
+    {
+      "id": "omega_executive_helicopter",
+      "family": "executive_helicopter",
+      "source_file": "executive-helicopter.glb",
+      "required_parts": [],
+      "moving_parts": [
+        "Rotor_Main",
+        "Rotor_Tail",
+        "LandingGear"
       ]
     }
   ]

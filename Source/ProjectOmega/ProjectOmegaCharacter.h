@@ -30,6 +30,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Mobile Input")
     void TouchSprint(bool bSprinting);
 
+    UFUNCTION(BlueprintPure, Category = "Mobile Input")
+    bool IsTouchSprinting() const { return bTouchSprinting; }
+
+    UFUNCTION(BlueprintPure, Category = "Mobile Input")
+    bool IsTouchAiming() const { return bTouchAiming; }
+
     UFUNCTION(BlueprintCallable, Category = "Mobile Input")
     void TouchLook(float YawDelta, float PitchDelta);
 

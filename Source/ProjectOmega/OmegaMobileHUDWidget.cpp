@@ -1,6 +1,7 @@
 #include "OmegaMobileHUDWidget.h"
 #include "OmegaAirVehiclePawn.h"
 #include "ProjectOmegaCharacter.h"
+#include "OmegaTopDown2DPawn.h"
 #include "OmegaHealthComponent.h"
 #include "OmegaCombatComponent.h"
 #include "OmegaSurvivalGameMode.h"
@@ -143,13 +144,13 @@ void UOmegaMobileHUDWidget::NativeDestruct()
 
 FReply UOmegaMobileHUDWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-    const FVector2D LocalPosition = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+    const FVector2D ScreenPosition = InGestureEvent.GetScreenSpacePosition();
+    const FVector2D LocalPosition = InGeometry.AbsoluteToLocal(ScreenPosition);
     const FVector2D LocalSize = InGeometry.GetLocalSize();
 
-    // When MOVE is armed, the next world touch selects a destination instead of rotating the camera.
     if (bAwaitingMoveDestination)
     {
-        if (TryIssueMoveToTouchPoint(InGestureEvent.GetScreenSpacePosition()))
+        if (TryIssueMoveToTouchPoint(ScreenPosition))
         {
             bAwaitingMoveDestination = false;
             UpdateSquadStatus();
@@ -157,12 +158,29 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchStarted(const FGeometry& InGeometry, 
         return FReply::Handled();
     }
 
-    // Reserve the left side for movement and let child action buttons handle
-    // their own touches. A drag on the open right-side area controls the camera.
+    // Dedicated top-down controls: left pointer moves, right pointer aims.
+    if (GetTopDownPawn())
+    {
+        const int32 Pointer = InGestureEvent.GetPointerIndex();
+        if (LocalPosition.X < LocalSize.X * 0.42f && TopDownMovePointerIndex == INDEX_NONE)
+        {
+            TopDownMovePointerIndex = Pointer;
+            TopDownMoveOrigin = LocalPosition;
+            GetTopDownPawn()->TouchMoveTopDown(0.0f, 0.0f);
+            return FReply::Handled();
+        }
+        if (LocalPosition.X >= LocalSize.X * 0.42f && TopDownAimPointerIndex == INDEX_NONE)
+        {
+            TopDownAimPointerIndex = Pointer;
+            TopDownAimOrigin = LocalPosition;
+            return FReply::Handled();
+        }
+    }
+
     if (LookTouchPointerIndex == INDEX_NONE && LocalPosition.X >= LocalSize.X * 0.42f)
     {
         LookTouchPointerIndex = InGestureEvent.GetPointerIndex();
-        LastLookTouchPosition = InGestureEvent.GetScreenSpacePosition();
+        LastLookTouchPosition = ScreenPosition;
         return FReply::Handled();
     }
 
@@ -171,7 +189,27 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchStarted(const FGeometry& InGeometry, 
 
 FReply UOmegaMobileHUDWidget::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-    if (LookTouchPointerIndex != INDEX_NONE && InGestureEvent.GetPointerIndex() == LookTouchPointerIndex)
+    const FVector2D LocalPosition = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+    const int32 Pointer = InGestureEvent.GetPointerIndex();
+
+    if (AOmegaTopDown2DPawn* Pawn = GetTopDownPawn())
+    {
+        if (Pointer == TopDownMovePointerIndex)
+        {
+            FVector2D Input = (LocalPosition - TopDownMoveOrigin) / FMath::Max(TopDownJoystickRadius, 1.0f);
+            Input = Input.GetClampedToMaxSize(1.0f);
+            Pawn->TouchMoveTopDown(-Input.Y, Input.X);
+            return FReply::Handled();
+        }
+        if (Pointer == TopDownAimPointerIndex)
+        {
+            const FVector2D Aim = (LocalPosition - TopDownAimOrigin).GetSafeNormal();
+            if (!Aim.IsNearlyZero()) Pawn->SetTopDownAimDirection(Aim);
+            return FReply::Handled();
+        }
+    }
+
+    if (LookTouchPointerIndex != INDEX_NONE && Pointer == LookTouchPointerIndex)
     {
         const FVector2D CurrentPosition = InGestureEvent.GetScreenSpacePosition();
         const FVector2D Delta = CurrentPosition - LastLookTouchPosition;
@@ -193,13 +231,26 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchMoved(const FGeometry& InGeometry, co
 
 FReply UOmegaMobileHUDWidget::NativeOnTouchEnded(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-    if (LookTouchPointerIndex != INDEX_NONE && InGestureEvent.GetPointerIndex() == LookTouchPointerIndex)
+    const int32 Pointer = InGestureEvent.GetPointerIndex();
+    if (Pointer == TopDownMovePointerIndex)
+    {
+        TopDownMovePointerIndex = INDEX_NONE;
+        TopDownMoveOrigin = FVector2D::ZeroVector;
+        if (AOmegaTopDown2DPawn* Pawn = GetTopDownPawn()) Pawn->TouchMoveTopDown(0.0f, 0.0f);
+        return FReply::Handled();
+    }
+    if (Pointer == TopDownAimPointerIndex)
+    {
+        TopDownAimPointerIndex = INDEX_NONE;
+        TopDownAimOrigin = FVector2D::ZeroVector;
+        return FReply::Handled();
+    }
+    if (LookTouchPointerIndex != INDEX_NONE && Pointer == LookTouchPointerIndex)
     {
         LookTouchPointerIndex = INDEX_NONE;
         LastLookTouchPosition = FVector2D::ZeroVector;
         return FReply::Handled();
     }
-
     return Super::NativeOnTouchEnded(InGeometry, InGestureEvent);
 }
 
@@ -255,6 +306,11 @@ UButton* UOmegaMobileHUDWidget::AddActionButton(const FName& WidgetName, const F
 AProjectOmegaCharacter* UOmegaMobileHUDWidget::GetOmegaCharacter() const
 {
     return Cast<AProjectOmegaCharacter>(GetOwningPlayerPawn());
+}
+
+AOmegaTopDown2DPawn* UOmegaMobileHUDWidget::GetTopDownPawn() const
+{
+    return Cast<AOmegaTopDown2DPawn>(GetOwningPlayerPawn());
 }
 
 AOmegaAirVehiclePawn* UOmegaMobileHUDWidget::GetAirVehicle() const

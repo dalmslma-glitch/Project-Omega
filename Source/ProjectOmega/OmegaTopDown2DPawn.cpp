@@ -2,6 +2,7 @@
 
 #include "Omega2DAnimationStateComponent.h"
 #include "Omega2DTopDownCameraComponent.h"
+#include "Omega2DSpritePresentationComponent.h"
 #include "OmegaCombatComponent.h"
 #include "OmegaHealthComponent.h"
 #include "Components/InputComponent.h"
@@ -29,6 +30,7 @@ AOmegaTopDown2DPawn::AOmegaTopDown2DPawn()
 
     AnimationState = CreateDefaultSubobject<UOmega2DAnimationStateComponent>(TEXT("2DAnimationState"));
     TopDownCamera = CreateDefaultSubobject<UOmega2DTopDownCameraComponent>(TEXT("TopDownCameraAdapter"));
+    SpritePresentation = CreateDefaultSubobject<UOmega2DSpritePresentationComponent>(TEXT("TopDownSpritePresentation"));
     CombatComponent = CreateDefaultSubobject<UOmegaCombatComponent>(TEXT("TopDownCombat"));
     HealthComponent = CreateDefaultSubobject<UOmegaHealthComponent>(TEXT("TopDownHealth"));
 

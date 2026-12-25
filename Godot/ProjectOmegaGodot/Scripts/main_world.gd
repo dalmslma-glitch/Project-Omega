@@ -14,6 +14,14 @@ func _ready() -> void:
 	env.environment = e
 	add_child(env)
 
+	# Arabic OMEGA commander voice sample: plays once when the mission world starts.
+	var commander_voice := AudioStreamPlayer.new()
+	commander_voice.name = "OmegaCommanderArabicVoice"
+	commander_voice.stream = load("res://Audio/omega_commander_ar.mp3")
+	commander_voice.volume_db = -3.0
+	add_child(commander_voice)
+	commander_voice.play()
+
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -32, 0)
 	sun.shadow_enabled = true

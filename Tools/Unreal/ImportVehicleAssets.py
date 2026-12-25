@@ -114,5 +114,7 @@ def main():
                 failed_count += 1
         unreal.EditorAssetLibrary.save_directory(DESTINATION_ROOT + "/" + vehicle_id, only_if_is_dirty=False, recursive=True)
     unreal.log("Vehicle import summary — imported source files: " + str(imported_count) + "; failed imports: " + str(failed_count) + "; pending assets: " + str(pending_count) + ". Inspect node hierarchy, pivots, scale, collision, materials, LODs and mobile performance.")
+    if failed_count:
+        raise RuntimeError("Vehicle import failed for " + str(failed_count) + " source file(s); see Output Log.")
 
 main()

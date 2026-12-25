@@ -61,5 +61,7 @@ def main():
             failed += 1
     unreal.log("[OMEGA Crew Import] Summary: imported source files=" + str(success) + "; failed or missing=" + str(failed))
     unreal.log("[OMEGA Crew Import] This does not certify skeletal mesh type, skeleton compatibility, animation, or gameplay integration.")
+    if failed:
+        raise RuntimeError("Crew/pilot import failed for " + str(failed) + " source file(s); see Output Log.")
 
 main()

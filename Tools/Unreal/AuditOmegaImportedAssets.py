@@ -13,6 +13,15 @@ CREW_TARGETS = {
     "infantry-soldier.glb": "/Game/Characters/Soldier/Infantry",
     "tank-crewman.glb": "/Game/Characters/Crew/TankCrewman",
     "military-pilot.glb": "/Game/Characters/Crew/MilitaryPilot",
+    "desert-soldier.glb": "/Game/Characters/HumanSquad/DesertSoldier",
+    "field-officer.glb": "/Game/Characters/HumanSquad/FieldOfficer",
+    "jungle-scout.glb": "/Game/Characters/HumanSquad/JungleScout",
+    "combat-engineer.glb": "/Game/Characters/HumanSquad/CombatEngineer",
+    "combat-medic.glb": "/Game/Characters/HumanSquad/CombatMedic",
+    "navy-sailor.glb": "/Game/Characters/HumanSquad/NavySailor",
+    "paratrooper.glb": "/Game/Characters/HumanSquad/Paratrooper",
+    "radio-operator.glb": "/Game/Characters/HumanSquad/RadioOperator",
+    "winter-soldier.glb": "/Game/Characters/HumanSquad/WinterSoldier",
 }
 
 

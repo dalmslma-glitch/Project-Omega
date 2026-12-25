@@ -278,6 +278,101 @@ func _spawn_rural_damascus_settlement() -> void:
 	# Low-detail convoy vehicle blockout, kept lightweight for Android.
 	_create_convoy_vehicle(Vector3(29, 0.0, -18), "ReliefTruck")
 	_create_convoy_vehicle(Vector3(35, 0.0, -22), "EscortTruck")
+	_create_drivable_tank(Vector3(43, 0.0, -18))
+
+
+func _create_drivable_tank(tank_position: Vector3) -> void:
+	var tank := CharacterBody3D.new()
+	tank.name = "OmegaBattleTank"
+	tank.add_to_group("drivable_vehicles")
+	tank.set_meta("is_tank", true)
+	tank.collision_layer = 1
+	tank.collision_mask = 1
+	var hull_collision := CollisionShape3D.new()
+	var hull_shape := BoxShape3D.new()
+	hull_shape.size = Vector3(3.1, 1.55, 5.0)
+	hull_collision.shape = hull_shape
+	hull_collision.position.y = 1.0
+	tank.add_child(hull_collision)
+	var armor := StandardMaterial3D.new()
+	armor.albedo_color = Color(0.22, 0.27, 0.21)
+	armor.metallic = 0.48
+	armor.roughness = 0.72
+	var dark_track := StandardMaterial3D.new()
+	dark_track.albedo_color = Color(0.075, 0.085, 0.075)
+	dark_track.metallic = 0.32
+	dark_track.roughness = 0.92
+	var hull := MeshInstance3D.new()
+	hull.name = "TankArmoredHull"
+	var hull_mesh := BoxMesh.new()
+	hull_mesh.size = Vector3(3.0, 1.05, 4.8)
+	hull.mesh = hull_mesh
+	hull.position.y = 1.0
+	hull.material_override = armor
+	tank.add_child(hull)
+	var upper := MeshInstance3D.new()
+	upper.name = "TankUpperArmor"
+	var upper_mesh := BoxMesh.new()
+	upper_mesh.size = Vector3(2.65, 0.55, 3.0)
+	upper.mesh = upper_mesh
+	upper.position = Vector3(0, 1.72, 0.15)
+	upper.material_override = armor
+	tank.add_child(upper)
+	for side in [-1.0, 1.0]:
+		var track := MeshInstance3D.new()
+		track.name = "TankTrack"
+		var track_mesh := BoxMesh.new()
+		track_mesh.size = Vector3(0.48, 1.05, 4.9)
+		track.mesh = track_mesh
+		track.position = Vector3(side * 1.62, 0.72, 0)
+		track.material_override = dark_track
+		tank.add_child(track)
+		for wheel_index in range(5):
+			var road_wheel := MeshInstance3D.new()
+			road_wheel.name = "TankRoadWheel_%s_%d" % [str(side), wheel_index]
+			road_wheel.add_to_group("vehicle_wheels")
+			var wheel_mesh := CylinderMesh.new()
+			wheel_mesh.top_radius = 0.37
+			wheel_mesh.bottom_radius = 0.37
+			wheel_mesh.height = 0.22
+			road_wheel.mesh = wheel_mesh
+			road_wheel.rotation_degrees.z = 90
+			road_wheel.position = Vector3(side * 1.72, 0.58, -1.75 + float(wheel_index) * 0.88)
+			road_wheel.material_override = dark_track
+			tank.add_child(road_wheel)
+	var turret := Node3D.new()
+	turret.name = "TankTurretPivot"
+	turret.position = Vector3(0, 2.0, -0.1)
+	tank.add_child(turret)
+	var turret_mesh := MeshInstance3D.new()
+	var turret_shape := BoxMesh.new()
+	turret_shape.size = Vector3(1.95, 0.72, 1.85)
+	turret_mesh.mesh = turret_shape
+	turret_mesh.material_override = armor
+	turret.add_child(turret_mesh)
+	var cannon := MeshInstance3D.new()
+	cannon.name = "TankMainCannon"
+	var cannon_mesh := CylinderMesh.new()
+	cannon_mesh.top_radius = 0.105
+	cannon_mesh.bottom_radius = 0.15
+	cannon_mesh.height = 3.1
+	cannon.mesh = cannon_mesh
+	cannon.rotation_degrees.x = 90
+	cannon.position = Vector3(0, 0.02, -2.0)
+	cannon.material_override = dark_track
+	turret.add_child(cannon)
+	var muzzle := MeshInstance3D.new()
+	var muzzle_mesh := CylinderMesh.new()
+	muzzle_mesh.top_radius = 0.17
+	muzzle_mesh.bottom_radius = 0.17
+	muzzle_mesh.height = 0.22
+	muzzle.mesh = muzzle_mesh
+	muzzle.rotation_degrees.x = 90
+	muzzle.position = Vector3(0, 0.02, -3.55)
+	muzzle.material_override = armor
+	turret.add_child(muzzle)
+	tank.position = tank_position
+	add_child(tank)
 
 
 func _create_convoy_vehicle(vehicle_position: Vector3, vehicle_name: String) -> void:

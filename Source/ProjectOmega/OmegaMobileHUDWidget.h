@@ -8,6 +8,7 @@ class UProgressBar;
 class UOmegaHealthComponent;
 class UOmegaCombatComponent;
 class AProjectOmegaCharacter;
+class AOmegaAirVehiclePawn;
 class AOmegaSquadManager;
 UCLASS()
 class PROJECTOMEGA_API UOmegaMobileHUDWidget : public UUserWidget
@@ -28,6 +29,8 @@ private:
     void TryBindPlayerCombat();
     AOmegaSquadManager* GetSquadManager() const;
     void UpdateSquadStatus();
+    AOmegaAirVehiclePawn* GetAirVehicle() const;
+    void UpdateAirVehicleStatus();
     bool TryIssueMoveToTouchPoint(const FVector2D& ScreenPosition);
     UFUNCTION() void HandleSurvivalStateChanged(int32 CurrentWave, int32 AliveEnemies);
     UFUNCTION() void HandleSurvivalEliminationsChanged(int32 TotalEliminations);
@@ -47,6 +50,10 @@ private:
     UFUNCTION() void PressFormation();
     UFUNCTION() void PressCover();
     UFUNCTION() void PressOverwatch();
+    UFUNCTION() void ToggleAltitudeHold();
+    UFUNCTION() void ToggleReturnHome();
+    UFUNCTION() void ToggleLandingGear();
+    UFUNCTION() void ToggleAirDoor();
     UFUNCTION() void PressMove();
     UFUNCTION() void PressRole();
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;
@@ -58,6 +65,13 @@ private:
     UPROPERTY() TObjectPtr<UTextBlock> AmmoText;
     UPROPERTY() TObjectPtr<UTextBlock> SquadText;
     UPROPERTY() TObjectPtr<UTextBlock> SpecialistText;
+    UPROPERTY() TObjectPtr<UTextBlock> AirVehicleText;
+    UPROPERTY() TObjectPtr<UButton> AltitudeHoldButton;
+    UPROPERTY() TObjectPtr<UButton> ReturnHomeButton;
+    UPROPERTY() TObjectPtr<UButton> AircraftGearButton;
+    UPROPERTY() TObjectPtr<UButton> AircraftDoorButton;
+    bool bHUDLandingGearDeployed = true;
+    bool bHUDAirDoorOpen = false;
     UPROPERTY() TObjectPtr<UProgressBar> HealthBar;
     TWeakObjectPtr<UOmegaHealthComponent> BoundHealthComponent;
     TWeakObjectPtr<UOmegaCombatComponent> BoundCombatComponent;

@@ -1,4 +1,5 @@
 #include "OmegaMobileHUDWidget.h"
+#include "OmegaAirVehiclePawn.h"
 #include "ProjectOmegaCharacter.h"
 #include "OmegaHealthComponent.h"
 #include "OmegaCombatComponent.h"
@@ -33,6 +34,8 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     AmmoText = AddStatusText(TEXT("AmmoText"), FText::FromString(TEXT("AMMO 30 / 120")), FVector2D(24.0f, 156.0f));
     SquadText = AddStatusText(TEXT("SquadText"), FText::FromString(TEXT("SQUAD 0 | WEDGE")), FVector2D(24.0f, 290.0f));
     SpecialistText = AddStatusText(TEXT("SpecialistText"), FText::FromString(TEXT("SPECIALISTS READY")), FVector2D(24.0f, 324.0f));
+    AirVehicleText = AddStatusText(TEXT("AirVehicleText"), FText::FromString(TEXT("AIRCRAFT HUD")), FVector2D(24.0f, 360.0f));
+    if (AirVehicleText) AirVehicleText->SetVisibility(ESlateVisibility::Collapsed);
     HealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("HealthBar"));
     UCanvasPanelSlot* HealthSlot = Root->AddChildToCanvas(HealthBar);
     HealthSlot->SetAnchors(FAnchors(0.0f, 0.0f));
@@ -55,6 +58,10 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* MedicButton = AddActionButton(TEXT("MedicButton"), FText::FromString(TEXT("MEDIC")), FVector2D(-124.0f, 414.0f));
     UButton* SupplyButton = AddActionButton(TEXT("SupplyButton"), FText::FromString(TEXT("SUPPLY")), FVector2D(-24.0f, 414.0f));
     UButton* OverwatchButton = AddActionButton(TEXT("OverwatchButton"), FText::FromString(TEXT("OVERWATCH")), FVector2D(-124.0f, 492.0f));
+    AltitudeHoldButton = AddActionButton(TEXT("AltitudeHoldButton"), FText::FromString(TEXT("ALT HOLD")), FVector2D(-324.0f, 24.0f));
+    ReturnHomeButton = AddActionButton(TEXT("ReturnHomeButton"), FText::FromString(TEXT("RETURN")), FVector2D(-324.0f, 102.0f));
+    AircraftGearButton = AddActionButton(TEXT("AircraftGearButton"), FText::FromString(TEXT("GEAR")), FVector2D(-324.0f, 180.0f));
+    AircraftDoorButton = AddActionButton(TEXT("AircraftDoorButton"), FText::FromString(TEXT("DOOR")), FVector2D(-324.0f, 258.0f));
 
     if (Fire)
     {
@@ -80,6 +87,10 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (MedicButton) MedicButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressMedic);
     if (SupplyButton) SupplyButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressSupply);
     if (OverwatchButton) OverwatchButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressOverwatch);
+    if (AltitudeHoldButton) AltitudeHoldButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleAltitudeHold);
+    if (ReturnHomeButton) ReturnHomeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleReturnHome);
+    if (AircraftGearButton) AircraftGearButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleLandingGear);
+    if (AircraftDoorButton) AircraftDoorButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleAirDoor);
     UpdateSquadStatus();
 
     if (AOmegaSurvivalGameMode* Mode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr)
@@ -170,6 +181,10 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchMoved(const FGeometry& InGeometry, co
         {
             Player->TouchLook(Delta.X * TouchLookSensitivity, -Delta.Y * TouchLookSensitivity);
         }
+        else if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle())
+        {
+            Aircraft->SetRemoteCameraInput(Delta.X * TouchLookSensitivity, -Delta.Y * TouchLookSensitivity);
+        }
         return FReply::Handled();
     }
 
@@ -194,6 +209,7 @@ void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
     TryBindPlayerHealth();
     TryBindPlayerCombat();
     SquadStatusRefreshTimer += InDeltaTime;
+    UpdateAirVehicleStatus();
     if (SquadStatusRefreshTimer >= 0.5f)
     {
         SquadStatusRefreshTimer = 0.0f;
@@ -239,6 +255,28 @@ UButton* UOmegaMobileHUDWidget::AddActionButton(const FName& WidgetName, const F
 AProjectOmegaCharacter* UOmegaMobileHUDWidget::GetOmegaCharacter() const
 {
     return Cast<AProjectOmegaCharacter>(GetOwningPlayerPawn());
+}
+
+AOmegaAirVehiclePawn* UOmegaMobileHUDWidget::GetAirVehicle() const
+{
+    return Cast<AOmegaAirVehiclePawn>(GetOwningPlayerPawn());
+}
+
+void UOmegaMobileHUDWidget::UpdateAirVehicleStatus()
+{
+    AOmegaAirVehiclePawn* Aircraft = GetAirVehicle();
+    if (!AirVehicleText) return;
+    const ESlateVisibility AirVisibility = Aircraft ? ESlateVisibility::Visible : ESlateVisibility::Collapsed;
+    AirVehicleText->SetVisibility(AirVisibility);
+    if (AltitudeHoldButton) AltitudeHoldButton->SetVisibility(AirVisibility);
+    if (ReturnHomeButton) ReturnHomeButton->SetVisibility(AirVisibility);
+    if (AircraftGearButton) AircraftGearButton->SetVisibility(AirVisibility);
+    if (AircraftDoorButton) AircraftDoorButton->SetVisibility(AirVisibility);
+    if (!Aircraft) return;
+    AirVehicleText->SetText(FText::FromString(FString::Printf(TEXT("BATTERY %.0f%%  SIGNAL %.0f%%  ALT %.0f  %s%s"),
+        Aircraft->GetBatteryPercent(), Aircraft->GetSignalPercent(), Aircraft->GetActorLocation().Z / 100.0f,
+        Aircraft->IsAltitudeHoldEnabled() ? TEXT("ALT HOLD ") : TEXT(""),
+        Aircraft->IsReturningHome() ? TEXT("RETURNING") : TEXT(""))));
 }
 
 void UOmegaMobileHUDWidget::TryBindPlayerHealth()
@@ -467,4 +505,23 @@ void UOmegaMobileHUDWidget::PressOverwatch()
     if (SpecialistText) SpecialistText->SetText(FText::FromString(Count > 0
         ? FString::Printf(TEXT("SNIPERS MOVING TO OVERWATCH: %d"), Count)
         : TEXT("NO SNIPER / NO MARKED HIGH-GROUND POSITION")));
+}
+
+void UOmegaMobileHUDWidget::ToggleAltitudeHold()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->SetAltitudeHoldEnabled(!Aircraft->IsAltitudeHoldEnabled());
+    UpdateAirVehicleStatus();
+}
+void UOmegaMobileHUDWidget::ToggleReturnHome()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->SetReturnToHomeEnabled(!Aircraft->IsReturningHome());
+    UpdateAirVehicleStatus();
+}
+void UOmegaMobileHUDWidget::ToggleLandingGear()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) { bHUDLandingGearDeployed = !bHUDLandingGearDeployed; Aircraft->SetLandingGearDeployed(bHUDLandingGearDeployed); }
+}
+void UOmegaMobileHUDWidget::ToggleAirDoor()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) { bHUDAirDoorOpen = !bHUDAirDoorOpen; Aircraft->SetDoorOpen(bHUDAirDoorOpen); }
 }

@@ -24,14 +24,28 @@ def import_character(filename, destination):
     params = unreal.ImportAssetParameters()
     params.is_automated = True
     params.replace_existing = True
-    imported = manager.import_asset(destination, source_data, params)
-    if not imported:
-        unreal.log_error("[OMEGA Crew Import] Interchange returned no assets for " + filename)
+    result = manager.import_asset(destination, source_data, params)
+    # Python reflection may expose the bool overload or (bool, imported_objects).
+    if isinstance(result, tuple):
+        succeeded = bool(result[0]) if result else False
+        imported_objects = result[1] if len(result) > 1 else []
+    else:
+        succeeded = bool(result)
+        imported_objects = []
+    if not succeeded:
+        unreal.log_error("[OMEGA Crew Import] Interchange failed for " + filename)
         return False
-    paths = [asset.get_path_name() for asset in imported if asset]
+    paths = [asset.get_path_name() for asset in imported_objects if asset]
+    if not paths:
+        paths = unreal.EditorAssetLibrary.list_assets(
+            destination, recursive=True, include_folder=False
+        )
+    if not paths:
+        unreal.log_error("[OMEGA Crew Import] Import reported success but no assets were found for " + filename)
+        return False
     unreal.log("[OMEGA Crew Import] " + filename + " -> " + ", ".join(paths))
     unreal.EditorAssetLibrary.save_directory(destination, only_if_is_dirty=False, recursive=True)
-    return bool(paths)
+    return True
 
 def main():
     success = 0

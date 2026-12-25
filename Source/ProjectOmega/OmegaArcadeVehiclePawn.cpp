@@ -5,10 +5,13 @@
 #include "Components/InputComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/FloatingPawnMovement.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Components/SceneComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "AIController.h"
 
 AOmegaArcadeVehiclePawn::AOmegaArcadeVehiclePawn()
 {
@@ -50,6 +53,7 @@ void AOmegaArcadeVehiclePawn::BeginPlay()
     SteeringPivotBaseRotations.Reset();
     for (const TObjectPtr<UStaticMeshComponent>& Pivot : SteeringWheelPivots)
         SteeringPivotBaseRotations.Add(IsValid(Pivot) ? Pivot->GetRelativeRotation() : FRotator::ZeroRotator);
+    PassengerOccupants.SetNum(PassengerSeatPoints.Num());
 }
 
 void AOmegaArcadeVehiclePawn::Tick(float DeltaSeconds)
@@ -187,6 +191,122 @@ bool AOmegaArcadeVehiclePawn::ExitVehicle()
     SteeringInput = 0.0f;
     bBrakePressed = false;
     return true;
+}
+
+
+bool AOmegaArcadeVehiclePawn::BoardPassenger(ACharacter* Character)
+{
+    if (!IsValid(Character) || Character == OccupantCharacter || PassengerSeatPoints.IsEmpty())
+    {
+        return false;
+    }
+
+    for (const TObjectPtr<ACharacter>& Existing : PassengerOccupants)
+    {
+        if (Existing == Character) return false;
+    }
+
+    UCharacterMovementComponent* CharacterMovement = Character->GetCharacterMovement();
+    if (!IsValid(CharacterMovement)) return false;
+
+    if (PassengerOccupants.Num() != PassengerSeatPoints.Num())
+    {
+        PassengerOccupants.SetNum(PassengerSeatPoints.Num());
+    }
+
+    for (int32 Index = 0; Index < PassengerSeatPoints.Num(); ++Index)
+    {
+        USceneComponent* Seat = PassengerSeatPoints[Index];
+        if (!IsValid(Seat)) continue;
+        if (PassengerOccupants[Index] != nullptr && IsValid(PassengerOccupants[Index])) continue;
+
+        if (AAIController* AIController = Cast<AAIController>(Character->GetController()))
+        {
+            AIController->StopMovement();
+        }
+
+        Character->GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        CharacterMovement->StopMovementImmediately();
+        CharacterMovement->DisableMovement();
+        Character->SetActorEnableCollision(false);
+        Character->AttachToComponent(Seat, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+        PassengerOccupants[Index] = Character;
+        return true;
+    }
+    return false;
+}
+
+int32 AOmegaArcadeVehiclePawn::DisembarkAllPassengers()
+{
+    int32 Disembarked = 0;
+    const FVector Right = GetActorRightVector();
+    const FVector Forward = GetActorForwardVector();
+
+    for (int32 Index = 0; Index < PassengerOccupants.Num(); ++Index)
+    {
+        ACharacter* Character = PassengerOccupants[Index];
+        if (!IsValid(Character))
+        {
+            PassengerOccupants[Index] = nullptr;
+            continue;
+        }
+
+        USceneComponent* Seat = PassengerSeatPoints.IsValidIndex(Index) ? PassengerSeatPoints[Index] : nullptr;
+        const FVector SeatLocation = IsValid(Seat) ? Seat->GetComponentLocation() : GetActorLocation();
+        const FVector Candidates[] =
+        {
+            SeatLocation + Right * 180.0f,
+            SeatLocation - Right * 180.0f,
+            SeatLocation - Forward * 220.0f
+        };
+
+        Character->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+        Character->SetActorEnableCollision(true);
+        if (UCapsuleComponent* Capsule = Character->GetCapsuleComponent())
+        {
+            Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+        }
+
+        bool bPlaced = false;
+        for (const FVector& Candidate : Candidates)
+        {
+            if (Character->TeleportTo(Candidate, GetActorRotation(), false, false))
+            {
+                bPlaced = true;
+                break;
+            }
+        }
+
+        if (!bPlaced)
+        {
+            Character->AttachToComponent(IsValid(Seat) ? Seat : CollisionRoot,
+                FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+            Character->SetActorEnableCollision(false);
+            if (UCapsuleComponent* Capsule = Character->GetCapsuleComponent())
+            {
+                Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            }
+            continue;
+        }
+
+        if (UCharacterMovementComponent* Movement = Character->GetCharacterMovement())
+        {
+            Movement->SetMovementMode(MOVE_Walking);
+        }
+        PassengerOccupants[Index] = nullptr;
+        ++Disembarked;
+    }
+    return Disembarked;
+}
+
+int32 AOmegaArcadeVehiclePawn::GetPassengerCount() const
+{
+    int32 Count = 0;
+    for (const TObjectPtr<ACharacter>& Passenger : PassengerOccupants)
+    {
+        if (IsValid(Passenger)) ++Count;
+    }
+    return Count;
 }
 
 void AOmegaArcadeVehiclePawn::TouchDrive(float Value)

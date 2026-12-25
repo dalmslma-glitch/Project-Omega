@@ -10,6 +10,7 @@ MANIFEST_PATH = os.path.join(PROJECT_DIR, "Config", "VehicleAssetManifest.json")
 REPORT_PATH = os.path.join(unreal.Paths.project_saved_dir(), "OmegaImportAudit.json")
 
 CREW_TARGETS = {
+    "infantry-soldier.glb": "/Game/Characters/Soldier/Infantry",
     "tank-crewman.glb": "/Game/Characters/Crew/TankCrewman",
     "military-pilot.glb": "/Game/Characters/Crew/MilitaryPilot",
 }

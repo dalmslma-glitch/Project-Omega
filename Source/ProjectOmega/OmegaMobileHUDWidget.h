@@ -8,6 +8,7 @@ class UProgressBar;
 class UOmegaHealthComponent;
 class UOmegaCombatComponent;
 class AProjectOmegaCharacter;
+class AOmegaTopDown2DPawn;
 class AOmegaAirVehiclePawn;
 class AOmegaSquadManager;
 UCLASS()
@@ -25,6 +26,7 @@ private:
     UButton* AddActionButton(const FName& WidgetName, const FText& Label, const FVector2D& TopRightOffset);
     UTextBlock* AddStatusText(const FName& WidgetName, const FText& InitialText, const FVector2D& Position);
     AProjectOmegaCharacter* GetOmegaCharacter() const;
+    AOmegaTopDown2DPawn* GetTopDownPawn() const;
     void TryBindPlayerHealth();
     void TryBindPlayerCombat();
     AOmegaSquadManager* GetSquadManager() const;
@@ -80,6 +82,11 @@ private:
     int32 RoleCycleIndex = 0;
     int32 LookTouchPointerIndex = INDEX_NONE;
     FVector2D LastLookTouchPosition = FVector2D::ZeroVector;
+    int32 TopDownMovePointerIndex = INDEX_NONE;
+    int32 TopDownAimPointerIndex = INDEX_NONE;
+    FVector2D TopDownMoveOrigin = FVector2D::ZeroVector;
+    FVector2D TopDownAimOrigin = FVector2D::ZeroVector;
+    float TopDownJoystickRadius = 90.0f;
     UPROPERTY(EditDefaultsOnly, Category = "Mobile Controls", meta = (ClampMin = "0.01", ClampMax = "1.0"))
     float TouchLookSensitivity = 0.12f;
 };

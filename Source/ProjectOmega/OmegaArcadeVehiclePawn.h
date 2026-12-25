@@ -46,6 +46,18 @@ public:
     UFUNCTION(BlueprintPure, Category="Omega|Vehicle|Passengers")
     int32 GetPassengerCount() const;
 
+    UFUNCTION(BlueprintCallable, Category="Omega|Vehicle|Access")
+    void SetDoorsOpen(bool bOpen);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Vehicle|Access")
+    void SetRearRampOpen(bool bOpen);
+
+    UFUNCTION(BlueprintPure, Category="Omega|Vehicle|Access")
+    bool AreDoorsOpen() const { return bDoorsOpen; }
+
+    UFUNCTION(BlueprintPure, Category="Omega|Vehicle|Access")
+    bool IsRearRampOpen() const { return bRearRampOpen; }
+
     UFUNCTION(BlueprintCallable, Category="Omega|Vehicle|Mobile")
     void TouchDrive(float Value);
 
@@ -92,8 +104,23 @@ protected:
     UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Vehicle|Moving Parts")
     TObjectPtr<USceneComponent> BarrelPitchPivot;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Crew")
+    TObjectPtr<USceneComponent> DriverSeatPoint;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Passengers")
     TArray<TObjectPtr<USceneComponent>> PassengerSeatPoints;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Access")
+    TArray<TObjectPtr<USceneComponent>> EntryPoints;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Access")
+    TArray<TObjectPtr<USceneComponent>> ExitPoints;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Access")
+    TArray<TObjectPtr<USceneComponent>> DoorPivots;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Access")
+    TObjectPtr<USceneComponent> RearRampPivot;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Camera")
     TObjectPtr<USpringArmComponent> CameraBoom;
@@ -137,6 +164,15 @@ protected:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Moving Parts")
     float BarrelDegreesPerSecond = 30.0f;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Access", meta=(ClampMin="1.0"))
+    float AccessAnimationSpeed = 4.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Access", meta=(ClampMin="0.0", ClampMax="120.0"))
+    float DoorOpenAngle = 78.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Access", meta=(ClampMin="0.0", ClampMax="100.0"))
+    float RearRampOpenAngle = 58.0f;
+
 private:
     UPROPERTY(Transient)
     TObjectPtr<ACharacter> OccupantCharacter;
@@ -150,6 +186,10 @@ private:
     float TurretInput = 0.0f;
     float BarrelInput = 0.0f;
     TArray<FRotator> SteeringPivotBaseRotations;
+    TArray<FRotator> DoorPivotBaseRotations;
+    FRotator RearRampBaseRotation = FRotator::ZeroRotator;
+    bool bDoorsOpen = false;
+    bool bRearRampOpen = false;
 
     void HandleThrottleAxis(float Value);
     void HandleSteeringAxis(float Value);

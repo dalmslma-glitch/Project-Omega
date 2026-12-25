@@ -24,6 +24,7 @@ if len(glbs) < 20:
     print(f"FAIL expected at least 20 copied GLB assets, found {len(glbs)}")
     sys.exit(1)
 
+project_text = project.read_text(encoding="utf-8")
 world_text = world.read_text(encoding="utf-8")
 controller_text = controller.read_text(encoding="utf-8")
 target_text = target_dummy.read_text(encoding="utf-8")
@@ -32,6 +33,7 @@ mission_text = mission_director.read_text(encoding="utf-8")
 registry = json.loads(campaign_registry.read_text(encoding="utf-8"))
 mission_ids = {item.get("id") for item in registry.get("missions", [])}
 checks = {
+    "Android ETC2/ASTC texture import enabled": "textures/vram_compression/import_etc2_astc=true" in project_text,
     "3D scene root": '[node name="OmegaWorld" type="Node3D"]' in scene.read_text(encoding="utf-8"),
     "3D terrain and solid collision": "StaticBody3D" in world_text and "CollisionShape3D" in world_text,
     "existing infantry GLB instantiation": 'res://Assets/infantry-soldier.glb' in world_text,

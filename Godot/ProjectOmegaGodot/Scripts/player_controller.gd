@@ -248,12 +248,18 @@ func _process(delta: float) -> void:
 	if flying:
 		if vehicle_button:
 			vehicle_button.text = "هبط للخروج" if active_vehicle.global_position.y > 2.5 else "نزول المروحية"
-		var rotor := active_vehicle.get_node_or_null("HelicopterVisual/MainRotorPivot") as Node3D
-		if rotor:
-			rotor.rotate_y(delta * 30.0)
-		var tail_rotor := active_vehicle.get_node_or_null("HelicopterVisual/TailRotorPivot") as Node3D
-		if tail_rotor:
-			tail_rotor.rotate_z(delta * 42.0)
+		var helicopter_visual := active_vehicle.get_node_or_null("HelicopterVisual") as Node3D
+		if helicopter_visual:
+			var rotor := helicopter_visual.find_child("Main_Rotor", true, false) as Node3D
+			if rotor == null:
+				rotor = helicopter_visual.get_node_or_null("MainRotorPivot") as Node3D
+			if rotor:
+				rotor.rotate_y(delta * 30.0)
+			var tail_rotor := helicopter_visual.find_child("Tail_Rotor", true, false) as Node3D
+			if tail_rotor == null:
+				tail_rotor = helicopter_visual.get_node_or_null("TailRotorPivot") as Node3D
+			if tail_rotor:
+				tail_rotor.rotate_z(delta * 42.0)
 	if camera:
 		var target_fov := aim_fov if (aim_touch or Input.is_action_pressed("aim")) else 76.0
 		camera.fov = lerpf(camera.fov, target_fov, 0.18)

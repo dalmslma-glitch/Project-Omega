@@ -67,10 +67,14 @@ def run_import(filename, destination_path, destination_name, import_options=None
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     imported_paths = list(task.imported_object_paths or [])
     if not imported_paths:
-        fail("No assets were reported for import: " + filename)
+        imported_paths = unreal.EditorAssetLibrary.list_assets(
+            destination_path, recursive=True, include_folder=False
+        )
+    if not imported_paths:
+        fail("No assets were reported or found after import: " + filename)
     else:
         for asset_path in imported_paths:
-            log("Imported: " + asset_path)
+            log("Imported/found: " + asset_path)
     return imported_paths
 
 
@@ -108,17 +112,17 @@ def main():
         source_file = FBX_FILE
     if not os.path.isfile(source_file):
         fail("Missing infantry-soldier.glb in project root or Soldier.glb, Military_Male_01 (1).glb, Soldier.fbx in " + SOURCE_ROOT)
-        return
+        raise RuntimeError("Infantry source file is missing.")
 
     source_size = os.path.getsize(source_file)
     if source_size < MIN_SOURCE_BYTES:
         fail("Character source is unexpectedly small (%s bytes)." % source_size)
-        return
+        raise RuntimeError("Infantry source file is too small.")
 
     source_ext = os.path.splitext(source_file)[1].lower()
     if source_ext not in (".glb", ".fbx"):
         fail("Unsupported main character format: " + source_ext)
-        return
+        raise RuntimeError("Unsupported infantry source format.")
 
     if not has_license_record():
         log("WARNING: no LICENSE/ATTRIBUTION/CREDITS file found beside the source.")
@@ -132,24 +136,31 @@ def main():
         source_file, DESTINATION, MESH_ASSET_NAME, mesh_options
     )
 
-    skeleton_path = next(
-        (path for path in imported_paths if path.lower().endswith("_skeleton")),
-        None
+    discovered_paths = unreal.EditorAssetLibrary.list_assets(
+        DESTINATION, recursive=True, include_folder=False
     )
-    skeletal_mesh_paths = [
-        path for path in imported_paths
-        if "skeletalmesh" in path.lower() or path.lower().endswith("sk_humansoldier")
-    ]
+    all_paths = sorted(set(imported_paths + list(discovered_paths or [])))
+    skeleton_path = None
+    skeletal_mesh_paths = []
+    for asset_path in all_paths:
+        asset = unreal.EditorAssetLibrary.load_asset(asset_path)
+        if not asset:
+            continue
+        class_name = asset.get_class().get_name()
+        if class_name == "Skeleton":
+            skeleton_path = asset_path
+        elif class_name == "SkeletalMesh":
+            skeletal_mesh_paths.append(asset_path)
 
-    if not skeleton_path:
-        fail("No Skeleton asset was reported. Check Interchange/GLTF support, "
-             "the source rig, and the Unreal import log.")
-        return
+    if not skeleton_path or not skeletal_mesh_paths:
+        fail("Imported folder must contain both a Skeleton and a SkeletalMesh. "
+             "Check Interchange/GLTF support, the source rig, and the Unreal import log.")
+        raise RuntimeError("Infantry GLB did not produce both Skeleton and SkeletalMesh assets.")
 
-    skeleton = unreal.load_asset(skeleton_path)
+    skeleton = unreal.EditorAssetLibrary.load_asset(skeleton_path)
     if not skeleton:
         fail("Could not load imported Skeleton: " + skeleton_path)
-        return
+        raise RuntimeError("Imported Skeleton could not be loaded.")
 
     animation_files = []
     if os.path.isdir(ANIMATION_DIR):

@@ -34,6 +34,8 @@ var max_player_health := 100.0
 var player_health := 100.0
 var health_label: Label
 var is_down := false
+var active_vehicle: Node3D
+var vehicle_button: Button
 
 func _ready() -> void:
 	_add_keyboard_actions()
@@ -42,7 +44,7 @@ func _ready() -> void:
 	_find_animation_player()
 
 func _add_keyboard_actions() -> void:
-	var keys := {"move_left": KEY_A, "move_right": KEY_D, "move_forward": KEY_W, "move_back": KEY_S, "jump": KEY_SPACE, "sprint": KEY_SHIFT, "aim": KEY_CTRL, "fire": KEY_F, "reload": KEY_R}
+	var keys := {"move_left": KEY_A, "move_right": KEY_D, "move_forward": KEY_W, "move_back": KEY_S, "jump": KEY_SPACE, "sprint": KEY_SHIFT, "aim": KEY_CTRL, "fire": KEY_F, "reload": KEY_R, "interact": KEY_E}
 	for action in keys:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
@@ -91,6 +93,7 @@ func _create_touch_hud() -> void:
 	_add_hud_button(root, "تصويب", Vector2(-112, -202), Vector2(88, 62), "aim")
 	_add_hud_button(root, "إطلاق", Vector2(-222, -205), Vector2(96, 78), "fire")
 	_add_hud_button(root, "تلقيم", Vector2(-222, -292), Vector2(96, 62), "reload")
+	vehicle_button = _add_hud_button(root, "قيادة", Vector2(-112, -292), Vector2(96, 62), "vehicle")
 	health_label = Label.new()
 	health_label.name = "PlayerHealth"
 	health_label.text = "الصحة: 100 / 100"
@@ -128,7 +131,7 @@ func _panel_style(color: Color, radius: int) -> StyleBoxFlat:
 	style.border_color = Color(0.8, 0.9, 0.82, 0.55)
 	return style
 
-func _add_hud_button(root: Control, caption: String, offset: Vector2, dimensions: Vector2, action: String) -> void:
+func _add_hud_button(root: Control, caption: String, offset: Vector2, dimensions: Vector2, action: String) -> Button:
 	var button := Button.new()
 	button.text = caption
 	button.size = dimensions
@@ -141,6 +144,7 @@ func _add_hud_button(root: Control, caption: String, offset: Vector2, dimensions
 	button.button_down.connect(func(): _set_touch_action(action, true))
 	button.button_up.connect(func(): _set_touch_action(action, false))
 	root.add_child(button)
+	return button
 
 func _set_touch_action(action: String, pressed: bool) -> void:
 	if action == "fire":
@@ -149,6 +153,9 @@ func _set_touch_action(action: String, pressed: bool) -> void:
 	elif action == "reload":
 		if pressed:
 			_start_reload()
+	elif action == "vehicle":
+		if pressed:
+			_toggle_vehicle()
 	elif action == "jump":
 		if pressed:
 			Input.action_press("jump")
@@ -229,6 +236,8 @@ func _physics_process(delta: float) -> void:
 		_fire_weapon()
 	if Input.is_action_just_pressed("reload"):
 		_start_reload()
+	if Input.is_action_just_pressed("interact"):
+		_toggle_vehicle()
 	var keys := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var axes := keys if keys.length() > 0.05 else move_value
 	var b := camera_pivot.global_transform.basis
@@ -236,10 +245,13 @@ func _physics_process(delta: float) -> void:
 	direction.y = 0
 	direction = direction.normalized()
 	var sprinting := sprint_touch or Input.is_action_pressed("sprint")
-	var speed := sprint_speed if sprinting else walk_speed
+	var speed := (12.0 if sprinting else 9.0) if is_instance_valid(active_vehicle) else (sprint_speed if sprinting else walk_speed)
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	move_and_slide()
+	if is_instance_valid(active_vehicle):
+		active_vehicle.global_position = global_position + Vector3(0.0, -0.12, 0.0)
+		active_vehicle.global_rotation.y = rotation.y
 	if direction.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 9.0)
 		_play_clip("Run" if sprinting else "Walk")
@@ -279,7 +291,7 @@ func _create_training_weapon() -> void:
 	weapon.add_child(barrel)
 
 func _fire_weapon() -> void:
-	if is_reloading or fire_cooldown > 0.0:
+	if is_instance_valid(active_vehicle) or is_reloading or fire_cooldown > 0.0:
 		return
 	if ammo_in_magazine <= 0:
 		_start_reload()
@@ -324,3 +336,37 @@ func _respawn_after_delay() -> void:
 	velocity = Vector3.ZERO
 	player_health = max_player_health
 	is_down = false
+
+func _toggle_vehicle() -> void:
+	if is_instance_valid(active_vehicle):
+		active_vehicle = null
+		if model_root:
+			model_root.visible = true
+		var arm := camera_pivot.get_child(0) as SpringArm3D if camera_pivot and camera_pivot.get_child_count() > 0 else null
+		if arm:
+			arm.spring_length = 5.0
+		if vehicle_button:
+			vehicle_button.text = "قيادة"
+		return
+	var nearest: Node3D = null
+	var nearest_distance := 5.5
+	for candidate in get_tree().get_nodes_in_group("drivable_vehicles"):
+		if not is_instance_valid(candidate) or not (candidate is Node3D):
+			continue
+		var vehicle := candidate as Node3D
+		var distance := global_position.distance_to(vehicle.global_position)
+		if distance < nearest_distance:
+			nearest = vehicle
+			nearest_distance = distance
+	if nearest == null:
+		return
+	active_vehicle = nearest
+	if model_root:
+		model_root.visible = false
+	global_position = active_vehicle.global_position + Vector3(0.0, 0.12, 0.0)
+	rotation.y = active_vehicle.global_rotation.y
+	var arm := camera_pivot.get_child(0) as SpringArm3D if camera_pivot.get_child_count() > 0 else null
+	if arm:
+		arm.spring_length = 7.0
+	if vehicle_button:
+		vehicle_button.text = "نزول"

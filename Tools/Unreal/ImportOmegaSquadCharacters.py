@@ -1,6 +1,5 @@
 # Run inside Unreal Editor 5.6 with Python Editor Script and Interchange enabled.
-# Imports the nine additional user-provided squad character GLBs.
-# The player-controlled commander remains infantry-soldier.glb; these are squad/NPC variants.
+# Imports nine additional squad GLBs and requires compatible embedded locomotion clips.
 import os
 import unreal
 
@@ -16,6 +15,8 @@ DESTINATIONS = {
     "radio-operator.glb": "/Game/Characters/HumanSquad/RadioOperator",
     "winter-soldier.glb": "/Game/Characters/HumanSquad/WinterSoldier",
 }
+REQUIRED_CLIPS = {"Idle", "Walk", "Run"}
+
 
 def import_character(filename, destination):
     source = os.path.join(PROJECT_DIR, filename)
@@ -38,24 +39,67 @@ def import_character(filename, destination):
     if not succeeded:
         unreal.log_error("[OMEGA Squad Import] Interchange failed: " + filename)
         return False
+
     paths = [asset.get_path_name() for asset in imported_objects if asset]
-    if not paths:
-        paths = unreal.EditorAssetLibrary.list_assets(destination, recursive=True, include_folder=False)
+    paths.extend(unreal.EditorAssetLibrary.list_assets(
+        destination, recursive=True, include_folder=False
+    ) or [])
+    paths = sorted(set(paths))
     if not paths:
         unreal.log_error("[OMEGA Squad Import] No assets found after import: " + filename)
         return False
-    class_counts = {}
+
+    meshes = []
+    skeletons = []
+    sequences = []
     for path in paths:
         asset = unreal.EditorAssetLibrary.load_asset(path)
-        if asset:
-            kind = asset.get_class().get_name()
-            class_counts[kind] = class_counts.get(kind, 0) + 1
-    if class_counts.get("SkeletalMesh", 0) == 0 or class_counts.get("Skeleton", 0) == 0:
-        unreal.log_error("[OMEGA Squad Import] SkeletalMesh/Skeleton not confirmed for " + filename + ": " + str(class_counts))
+        if not asset:
+            continue
+        kind = asset.get_class().get_name()
+        if kind == "SkeletalMesh":
+            meshes.append(asset)
+        elif kind == "Skeleton":
+            skeletons.append(asset)
+        elif kind == "AnimSequence":
+            sequences.append(asset)
+
+    if not meshes or not skeletons:
+        unreal.log_error("[OMEGA Squad Import] SkeletalMesh/Skeleton not confirmed for " + filename)
         return False
+
+    mesh_skeleton = meshes[0].get_editor_property("skeleton")
+    mesh_skeleton_path = mesh_skeleton.get_path_name() if mesh_skeleton else ""
+    compatible = set()
+    incompatible = []
+    for sequence in sequences:
+        sequence_skeleton = sequence.get_editor_property("skeleton")
+        sequence_skeleton_path = sequence_skeleton.get_path_name() if sequence_skeleton else ""
+        clip_name = sequence.get_name()
+        if mesh_skeleton_path and sequence_skeleton_path == mesh_skeleton_path:
+            compatible.add(clip_name)
+            unreal.log("[OMEGA Squad Import] Compatible clip " + filename + ": " + clip_name)
+        else:
+            incompatible.append(clip_name)
+            unreal.log_error("[OMEGA Squad Import] Incompatible Skeleton: " + filename + " / " + clip_name)
+
+    missing = sorted(REQUIRED_CLIPS - compatible)
+    if missing:
+        unreal.log_error(
+            "[OMEGA Squad Import] Required compatible locomotion clips missing for "
+            + filename + ": " + ", ".join(missing)
+        )
+        return False
+
     unreal.EditorAssetLibrary.save_directory(destination, only_if_is_dirty=False, recursive=True)
-    unreal.log("[OMEGA Squad Import] PASS " + filename + " -> " + destination + " | " + str(class_counts))
+    unreal.log(
+        "[OMEGA Squad Import] PASS " + filename + " -> " + destination
+        + " | mesh=1; skeleton=1; compatible locomotion="
+        + ", ".join(sorted(REQUIRED_CLIPS))
+        + "; incompatible clips=" + str(len(incompatible))
+    )
     return True
+
 
 def main():
     passed = 0
@@ -71,6 +115,7 @@ def main():
             failed += 1
     unreal.log("[OMEGA Squad Import] Summary: passed=" + str(passed) + "; failed=" + str(failed))
     if failed:
-        raise RuntimeError("One or more squad character GLBs failed import; inspect Output Log.")
+        raise RuntimeError("One or more squad character GLBs failed import or locomotion validation.")
+
 
 main()

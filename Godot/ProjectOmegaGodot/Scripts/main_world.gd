@@ -281,9 +281,17 @@ func _spawn_rural_damascus_settlement() -> void:
 
 
 func _create_convoy_vehicle(vehicle_position: Vector3, vehicle_name: String) -> void:
-	var vehicle := Node3D.new()
+	var vehicle := CharacterBody3D.new()
 	vehicle.name = vehicle_name
 	vehicle.add_to_group("drivable_vehicles")
+	vehicle.collision_layer = 1
+	vehicle.collision_mask = 1
+	var body_collision := CollisionShape3D.new()
+	var body_shape := BoxShape3D.new()
+	body_shape.size = Vector3(2.25, 1.75, 4.1)
+	body_collision.shape = body_shape
+	body_collision.position.y = 1.0
+	vehicle.add_child(body_collision)
 	var chassis := MeshInstance3D.new()
 	var chassis_mesh := BoxMesh.new()
 	chassis_mesh.size = Vector3(2.4, 1.0, 4.4)
@@ -304,6 +312,7 @@ func _create_convoy_vehicle(vehicle_position: Vector3, vehicle_name: String) -> 
 	for x in [-1.15, 1.15]:
 		for z in [-1.35, 1.35]:
 			var wheel := MeshInstance3D.new()
+			wheel.add_to_group("vehicle_wheels")
 			var wheel_mesh := CylinderMesh.new()
 			wheel_mesh.top_radius = 0.42
 			wheel_mesh.bottom_radius = 0.42

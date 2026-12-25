@@ -1,6 +1,6 @@
 # Run this single script inside Unreal Editor 5.6.
 # Requires the Python Editor Script Plugin and Interchange framework/plugin.
-# Imports the ten mapped vehicle/aircraft GLBs plus tank crewman and military pilot.
+# Imports the ten mapped vehicle/aircraft GLBs, player infantry, tank crewman and pilot.
 # It does not create vehicle Blueprints, configure physics, or certify gameplay readiness.
 import json
 import os
@@ -45,7 +45,7 @@ def preflight():
         unreal.log_error("[OMEGA Batch Import] Interchange Python API is unavailable.")
         return False
     unreal.log("[OMEGA Batch Import] Preflight passed: " +
-               str(len(mapped) + len(CREW_FILES)) + " mapped GLB sources found.")
+               str(len(mapped) + len(CREW_FILES) + 1) + " mapped GLB sources found (including player infantry).")
     return True
 
 

@@ -27,7 +27,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools platforms;android-34 build-tools;34.0.0 cmdline-tools;latest cmake;3.10.2.4988404 ndk;23.2.8568313
+          packages: platform-tools platforms;android-35 build-tools;35.0.0 cmdline-tools;latest cmake;3.10.2.4988404 ndk;23.2.8568313
 
       - name: Download Godot 4.4 and Android export templates
         run: |
@@ -53,13 +53,16 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "JAVA_HOME=$JAVA_HOME"
+          ls -la "$HOME/.local/share/godot/export_templates/4.4.stable"
 
       - name: Import project and export Android ARM64 APK
         working-directory: Godot/ProjectOmegaGodot
         run: |
           mkdir -p build
-          Godot_v4.4-stable_linux.x86_64 --headless --editor --path . --quit
-          Godot_v4.4-stable_linux.x86_64 --headless --path . --export-debug "Android" build/ProjectOmega.apk
+          Godot_v4.4-stable_linux.x86_64 --headless --editor --path . --quit --verbose
+          Godot_v4.4-stable_linux.x86_64 --headless --path . --export-debug "Android" build/ProjectOmega.apk --verbose
           test -s build/ProjectOmega.apk
           file build/ProjectOmega.apk
           ls -lh build/ProjectOmega.apk

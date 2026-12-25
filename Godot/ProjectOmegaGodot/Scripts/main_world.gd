@@ -587,6 +587,7 @@ func _spawn_enemies() -> void:
 	for i in range(3):
 		var enemy := CharacterBody3D.new()
 		enemy.name = "EnemySoldier_%02d" % i
+		enemy.add_to_group("enemies")
 		enemy.set_script(enemy_script)
 		var hitbox := CollisionShape3D.new()
 		var capsule := CapsuleShape3D.new()

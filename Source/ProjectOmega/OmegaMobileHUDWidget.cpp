@@ -122,6 +122,7 @@ void UOmegaMobileHUDWidget::NativeDestruct()
     {
         Player->TouchStopFire();
         Player->TouchAim(false);
+        Player->TouchSprint(false);
     }
     if (AOmegaTopDown2DPawn* Pawn = GetTopDownPawn()) Pawn->StopTopDownFire();
     if (UOmegaHealthComponent* Health = BoundHealthComponent.Get())
@@ -210,6 +211,7 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchMoved(const FGeometry& InGeometry, co
             FVector2D Input = (LocalPosition - TopDownMoveOrigin) / FMath::Max(TopDownJoystickRadius, 1.0f);
             Input = Input.GetClampedToMaxSize(1.0f);
             PlayerMoveInput = FVector2D(-Input.Y, Input.X);
+            Player->TouchSprint(Input.SizeSquared() >= 0.64f);
             return FReply::Handled();
         }
     }
@@ -259,6 +261,7 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchEnded(const FGeometry& InGeometry, co
         TopDownMovePointerIndex = INDEX_NONE;
         TopDownMoveOrigin = FVector2D::ZeroVector;
         PlayerMoveInput = FVector2D::ZeroVector;
+        if (AProjectOmegaCharacter* Player = GetOmegaCharacter()) Player->TouchSprint(false);
         if (AOmegaTopDown2DPawn* Pawn = GetTopDownPawn()) Pawn->TouchMoveTopDown(0.0f, 0.0f);
         return FReply::Handled();
     }

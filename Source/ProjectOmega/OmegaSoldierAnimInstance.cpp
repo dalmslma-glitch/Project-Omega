@@ -1,4 +1,5 @@
-#include "OmegaSoldierAnimInstance.h"\n#include "ProjectOmegaCharacter.h"
+#include "OmegaSoldierAnimInstance.h"
+#include "ProjectOmegaCharacter.h"
 
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -34,7 +35,9 @@ void UOmegaSoldierAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 
     const UCharacterMovementComponent* Movement = Character->GetCharacterMovement();
     bIsInAir = Movement && Movement->IsFalling();
-    const AProjectOmegaCharacter* OmegaCharacter = Cast<AProjectOmegaCharacter>(Character);\n    bIsSprinting = OmegaCharacter && OmegaCharacter->IsTouchSprinting();\n    bIsAiming = OmegaCharacter && OmegaCharacter->IsTouchAiming();
+    const AProjectOmegaCharacter* OmegaCharacter = Cast<AProjectOmegaCharacter>(Character);
+    bIsSprinting = OmegaCharacter && OmegaCharacter->IsTouchSprinting();
+    bIsAiming = OmegaCharacter && OmegaCharacter->IsTouchAiming();
 
     const FRotator ActorYaw(0.0f, Character->GetActorRotation().Yaw, 0.0f);
     const FVector LocalVelocity = ActorYaw.UnrotateVector(PlanarVelocity);

@@ -22,57 +22,57 @@
     {
       "id": "SYR_HOMS",
       "name_ar": "حمص",
-      "status": "PLANNED"
+      "status": "IN_ENGINE_PROTOTYPE"
     },
     {
       "id": "SYR_HAMA",
       "name_ar": "حماة",
-      "status": "PLANNED"
+      "status": "IN_ENGINE_PROTOTYPE"
     },
     {
       "id": "SYR_LATakia",
       "name_ar": "اللاذقية",
-      "status": "PLANNED"
+      "status": "IN_ENGINE_PROTOTYPE"
     },
     {
       "id": "SYR_TARTUS",
       "name_ar": "طرطوس",
-      "status": "PLANNED"
+      "status": "IN_ENGINE_PROTOTYPE"
     },
     {
       "id": "SYR_IDLIB",
       "name_ar": "إدلب",
-      "status": "PLANNED"
+      "status": "IN_ENGINE_PROTOTYPE"
     },
     {
       "id": "SYR_DEIR_EZ_ZOR",
       "name_ar": "دير الزور",
-      "status": "PLANNED"
+      "status": "IN_ENGINE_PROTOTYPE"
     },
     {
       "id": "SYR_RAQAA",
       "name_ar": "الرقة",
-      "status": "PLANNED"
+      "status": "IN_ENGINE_PROTOTYPE"
     },
     {
       "id": "SYR_HASAKAH",
       "name_ar": "الحسكة",
-      "status": "PLANNED"
+      "status": "IN_ENGINE_PROTOTYPE"
     },
     {
       "id": "SYR_DARAA",
       "name_ar": "درعا",
-      "status": "PLANNED"
+      "status": "IN_ENGINE_PROTOTYPE"
     },
     {
       "id": "SYR_SUWAYDA",
       "name_ar": "السويداء",
-      "status": "PLANNED"
+      "status": "IN_ENGINE_PROTOTYPE"
     },
     {
       "id": "SYR_QUNEITRA",
       "name_ar": "القنيطرة",
-      "status": "PLANNED"
+      "status": "IN_ENGINE_PROTOTYPE"
     }
   ],
   "missions": [
@@ -147,6 +147,281 @@
         "Secure the Old Market passage",
         "Recover the radio log from the command post",
         "Reach the safe extraction zone"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id": "SYR_HOMS_01",
+      "region_id": "SYR_HOMS",
+      "title_ar": "نبض المدينة",
+      "title_tr": "Şehrin Nabzı",
+      "title_en": "Heartbeat of the City",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "ساعد الطاقم الطبي في الوصول إلى العيادة",
+        "استعد قائمة الإمدادات المفقودة",
+        "رافق فريق الإغاثة إلى نقطة الأمان"
+      ],
+      "objectives_tr": [
+        "Sağlık ekibinin kliniğe ulaşmasına yardım et",
+        "Kayıp yardım malzemeleri listesini al",
+        "Yardım ekibine güvenli noktaya kadar eşlik et"
+      ],
+      "objectives_en": [
+        "Help the medical team reach the clinic",
+        "Recover the missing supply manifest",
+        "Escort the relief team to the safe point"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id": "SYR_HAMA_01",
+      "region_id": "SYR_HAMA",
+      "title_ar": "على ضفاف العاصي",
+      "title_tr": "Asi Kıyısında",
+      "title_en": "By the Orontes",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "افتح ممراً آمناً قرب الجسر",
+        "أعد تشغيل محطة المياه",
+        "رافق فريق الإنقاذ إلى نقطة التجمع"
+      ],
+      "objectives_tr": [
+        "Köprü yakınında güvenli bir geçit aç",
+        "Su istasyonunu yeniden çalıştır",
+        "Kurtarma ekibine toplanma noktasına kadar eşlik et"
+      ],
+      "objectives_en": [
+        "Open a safe passage near the bridge",
+        "Restore the water station",
+        "Escort the rescue team to the assembly point"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id": "SYR_LATakia_01",
+      "region_id": "SYR_LATakia",
+      "title_ar": "نداء الساحل",
+      "title_tr": "Kıyı Çağrısı",
+      "title_en": "Coastal Signal",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "اعثر على طاقم القارب العالق",
+        "فعّل منارة الإرشاد الساحلية",
+        "رافق الطاقم إلى المرفأ الآمن"
+      ],
+      "objectives_tr": [
+        "Mahsur kalan tekne mürettebatını bul",
+        "Kıyı yönlendirme fenerini etkinleştir",
+        "Mürettebata güvenli limana kadar eşlik et"
+      ],
+      "objectives_en": [
+        "Find the stranded boat crew",
+        "Activate the coastal guidance beacon",
+        "Escort the crew to the safe harbor"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id": "SYR_TARTUS_01",
+      "region_id": "SYR_TARTUS",
+      "title_ar": "مرفأ الأمل",
+      "title_tr": "Umut Limanı",
+      "title_en": "Harbor of Hope",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "اعثر على صناديق الإمدادات الطبية",
+        "أعد تشغيل اتصال المرفأ",
+        "رافق سفينة الإغاثة إلى الرصيف"
+      ],
+      "objectives_tr": [
+        "Tıbbi yardım sandıklarını bul",
+        "Liman telsizini yeniden çalıştır",
+        "Yardım gemisine iskeleye kadar eşlik et"
+      ],
+      "objectives_en": [
+        "Locate the medical supply crates",
+        "Restore the harbor radio",
+        "Guide the relief vessel to the pier"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id": "SYR_IDLIB_01",
+      "region_id": "SYR_IDLIB",
+      "title_ar": "طريق البساتين",
+      "title_tr": "Bahçeler Yolu",
+      "title_en": "Orchard Route",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "اعثر على فريق الإغاثة المفقود",
+        "افتح الطريق بين البساتين",
+        "رافق القافلة إلى مركز المساعدة"
+      ],
+      "objectives_tr": [
+        "Kayıp yardım ekibini bul",
+        "Meyve bahçeleri arasındaki yolu aç",
+        "Konvoya yardım merkezine kadar eşlik et"
+      ],
+      "objectives_en": [
+        "Find the missing relief team",
+        "Open the route through the orchards",
+        "Escort the convoy to the aid center"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id": "SYR_DEIR_EZ_ZOR_01",
+      "region_id": "SYR_DEIR_EZ_ZOR",
+      "title_ar": "عبور الفرات",
+      "title_tr": "Fırat Geçişi",
+      "title_en": "Across the Euphrates",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "اعثر على العائلات المنتظرة قرب النهر",
+        "فعّل إشارة نقطة العبور الآمنة",
+        "رافق العائلات إلى الضفة الآمنة"
+      ],
+      "objectives_tr": [
+        "Nehir yakınında bekleyen aileleri bul",
+        "Güvenli geçiş noktasının sinyalini etkinleştir",
+        "Ailelere güvenli kıyıya kadar eşlik et"
+      ],
+      "objectives_en": [
+        "Find the families waiting near the river",
+        "Activate the safe-crossing signal",
+        "Escort the families to the safe bank"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id": "SYR_RAQAA_01",
+      "region_id": "SYR_RAQAA",
+      "title_ar": "رسالة من النهر",
+      "title_tr": "Nehirden Mesaj",
+      "title_en": "Message from the River",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "استعد سجل محطة المياه",
+        "أعد تشغيل مضخة المياه",
+        "توجه إلى منطقة التجمع الآمنة"
+      ],
+      "objectives_tr": [
+        "Su istasyonunun kayıtlarını al",
+        "Su pompasını yeniden çalıştır",
+        "Güvenli toplanma alanına git"
+      ],
+      "objectives_en": [
+        "Recover the water station records",
+        "Restart the water pump",
+        "Reach the safe assembly area"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id": "SYR_HASAKAH_01",
+      "region_id": "SYR_HASAKAH",
+      "title_ar": "حقول الشمال",
+      "title_tr": "Kuzey Tarlaları",
+      "title_en": "Northern Fields",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "اعثر على محطة الحقول",
+        "أمّن صناديق الدواء",
+        "اتصل بفريق الإنقاذ وحدد نقطة الالتقاء"
+      ],
+      "objectives_tr": [
+        "Tarla istasyonunu bul",
+        "İlaç sandıklarını güvene al",
+        "Kurtarma ekibiyle iletişim kur ve buluşma noktasını belirle"
+      ],
+      "objectives_en": [
+        "Locate the field station",
+        "Secure the medicine crates",
+        "Contact the rescue team and set the rendezvous point"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id": "SYR_DARAA_01",
+      "region_id": "SYR_DARAA",
+      "title_ar": "بوابة الجنوب",
+      "title_tr": "Güney Kapısı",
+      "title_en": "Southern Gate",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "ساعد المدنيين في الوصول إلى العيادة",
+        "استعد بطارية جهاز الاتصال",
+        "توجه إلى نقطة الإخلاء"
+      ],
+      "objectives_tr": [
+        "Sivillerin kliniğe ulaşmasına yardım et",
+        "Telsiz bataryasını al",
+        "Tahliye noktasına git"
+      ],
+      "objectives_en": [
+        "Help civilians reach the clinic",
+        "Recover the radio battery",
+        "Proceed to the evacuation point"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id": "SYR_SUWAYDA_01",
+      "region_id": "SYR_SUWAYDA",
+      "title_ar": "ظل الجبل",
+      "title_tr": "Dağın Gölgesi",
+      "title_en": "Mountain Shadow",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "اعثر على فريق المسح المفقود",
+        "فعّل محطة الاتصال الجبلية",
+        "عد بالفريق إلى القاعدة"
+      ],
+      "objectives_tr": [
+        "Kayıp araştırma ekibini bul",
+        "Dağ iletişim istasyonunu etkinleştir",
+        "Ekiple üsse dön"
+      ],
+      "objectives_en": [
+        "Find the missing survey team",
+        "Activate the mountain relay",
+        "Return to base with the team"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id": "SYR_QUNEITRA_01",
+      "region_id": "SYR_QUNEITRA",
+      "title_ar": "مرتفعات السلام",
+      "title_tr": "Barış Tepeleri",
+      "title_en": "Highland Signal",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "اعثر على فريق المراقبة",
+        "أصلح منارة الإشارة",
+        "رافق المدنيين إلى الملجأ الآمن"
+      ],
+      "objectives_tr": [
+        "Gözetleme ekibini bul",
+        "Sinyal işaretini onar",
+        "Sivillere güvenli sığınağa kadar eşlik et"
+      ],
+      "objectives_en": [
+        "Find the observation team",
+        "Repair the signal beacon",
+        "Escort civilians to the safe shelter"
       ],
       "voice_status": "NOT_RECORDED",
       "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"

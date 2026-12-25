@@ -17,10 +17,10 @@ AOmegaAirVehiclePawn is a shared arcade flight-control base for helicopter and d
 - GetBatteryPercent() exposes a 0-100 value for HUD display.
 
 ## Battery behavior
-Battery capacity and idle/flight drain are tunable per Blueprint. Low battery reduces maximum speed; an exhausted battery limits speed and cuts manual vertical thrust without destroying the actor. This is a gameplay meter, not a real battery model.
+RemoteControlRange, CameraPitchLimit, and CameraDegreesPerInputSecond are tunable per Blueprint. Battery capacity and idle/flight drain are tunable per Blueprint. Low battery reduces maximum speed; an exhausted battery limits speed and cuts manual vertical thrust without destroying the actor. This is a gameplay meter, not a real battery model.
 
 ## Moving parts and camera
-Assign rotor meshes to RotorComponents and tune RotorSpinAxis. Assign scene pivots to LandingGearPivots and DoorPivots. Gear and doors now interpolate smoothly using MovingPartInterpSpeed. The follow camera can serve as a basic drone chase camera; a dedicated remote-camera feed, signal range, gimbal, and UI switching remain future work.
+Assign rotor meshes to RotorComponents and tune RotorSpinAxis. Assign scene pivots to LandingGearPivots and DoorPivots. Gear and doors now interpolate smoothly using MovingPartInterpSpeed. The follow camera can be aimed as a basic remote gimbal using SetRemoteCameraInput(Yaw, Pitch). GetSignalPercent() reports range quality. When the drone exceeds RemoteControlRange from its launch point, signal loss is reported and the pawn automatically enables altitude hold and return-to-home. This is a simple gameplay distance check, not radio propagation or obstacle-aware navigation.
 
 ## Blueprint setup
 Create helicopter and drone subclasses, assign licensed separate-part meshes, set collision extents and camera offsets, configure rotor axes and pivots, then connect touch controls. Tune battery and movement values independently.

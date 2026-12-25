@@ -85,6 +85,8 @@ private:
     int32 TopDownMovePointerIndex = INDEX_NONE;
     int32 TopDownAimPointerIndex = INDEX_NONE;
     FVector2D TopDownMoveOrigin = FVector2D::ZeroVector;
+    // Camera-relative virtual joystick input for the 3D player character.
+    FVector2D PlayerMoveInput = FVector2D::ZeroVector;
     FVector2D TopDownAimOrigin = FVector2D::ZeroVector;
     float TopDownJoystickRadius = 90.0f;
     UPROPERTY(EditDefaultsOnly, Category = "Mobile Controls", meta = (ClampMin = "0.01", ClampMax = "1.0"))

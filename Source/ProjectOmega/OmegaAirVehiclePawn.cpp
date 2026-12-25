@@ -4,6 +4,7 @@
 #include "Components/InputComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "GameFramework/FloatingPawnMovement.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Controller.h"
@@ -38,6 +39,15 @@ AOmegaAirVehiclePawn::AOmegaAirVehiclePawn()
 void AOmegaAirVehiclePawn::BeginPlay()
 {
  Super::BeginPlay();
+ if(VehicleVisual&&!VehicleMeshAsset.IsNull())
+ {
+  if(UStaticMesh* ImportedMesh=VehicleMeshAsset.LoadSynchronous())
+  {
+   VehicleVisual->SetStaticMesh(ImportedMesh);
+   UE_LOG(LogTemp,Log,TEXT("PROJECT OMEGA: Air vehicle mesh assigned: %s"),*ImportedMesh->GetName());
+  }
+  else UE_LOG(LogTemp,Warning,TEXT("PROJECT OMEGA: Configured aircraft mesh could not be loaded."));
+ }
  HomeLocation=GetActorLocation();
  AltitudeHoldTargetZ=HomeLocation.Z;
  BatteryRemainingSeconds=FMath::Max(0.0f,BatteryCapacitySeconds);

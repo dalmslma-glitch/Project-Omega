@@ -4,6 +4,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/InputComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -213,6 +214,18 @@ void AOmegaArcadeVehiclePawn::ApplyVehicleLayoutPreset()
 void AOmegaArcadeVehiclePawn::BeginPlay()
 {
     Super::BeginPlay();
+    if (VehicleVisual && !VehicleMeshAsset.IsNull())
+    {
+        if (UStaticMesh* ImportedMesh = VehicleMeshAsset.LoadSynchronous())
+        {
+            VehicleVisual->SetStaticMesh(ImportedMesh);
+            UE_LOG(LogTemp, Log, TEXT("PROJECT OMEGA: Ground vehicle mesh assigned: %s"), *ImportedMesh->GetName());
+        }
+        else
+        {
+            UE_LOG(LogTemp, Warning, TEXT("PROJECT OMEGA: Configured ground vehicle mesh could not be loaded."));
+        }
+    }
     SteeringPivotBaseRotations.Reset();
     for (const TObjectPtr<UStaticMeshComponent>& Pivot : SteeringWheelPivots)
         SteeringPivotBaseRotations.Add(IsValid(Pivot) ? Pivot->GetRelativeRotation() : FRotator::ZeroRotator);

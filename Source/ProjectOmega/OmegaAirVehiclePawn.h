@@ -71,7 +71,7 @@ protected:
  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Mechanics", meta=(ClampMin="0.1")) float MovingPartInterpSpeed=5.0f;
 private:
  UPROPERTY(Transient) TObjectPtr<ACharacter> OccupantCharacter;
- UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Air Vehicle|Passengers") TArray<TObjectPtr<USceneComponent>> PassengerSeatPoints;
+ UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Air Vehicle|Passengers", meta=(AllowPrivateAccess="true")) TArray<TObjectPtr<USceneComponent>> PassengerSeatPoints;
  UPROPERTY(Transient) TArray<TObjectPtr<AOmegaSquadCharacter>> PassengerOccupants;
  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Boarding", meta=(AllowPrivateAccess="true", ClampMin="100.0")) float ExitDistance=260.0f;
  float ThrottleInput=0.0f, YawInput=0.0f, PitchInput=0.0f, RollInput=0.0f;

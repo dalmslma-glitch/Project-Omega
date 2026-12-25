@@ -178,6 +178,16 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchStarted(const FGeometry& InGeometry, 
         }
     }
 
+    // 3D third-person controls: reserve the left side for the movement stick.
+    // The right-side pointer remains dedicated to camera look.
+    if (GetOmegaCharacter() && LocalPosition.X < LocalSize.X * 0.42f && TopDownMovePointerIndex == INDEX_NONE)
+    {
+        TopDownMovePointerIndex = InGestureEvent.GetPointerIndex();
+        TopDownMoveOrigin = LocalPosition;
+        PlayerMoveInput = FVector2D::ZeroVector;
+        return FReply::Handled();
+    }
+
     if (LookTouchPointerIndex == INDEX_NONE && LocalPosition.X >= LocalSize.X * 0.42f)
     {
         LookTouchPointerIndex = InGestureEvent.GetPointerIndex();
@@ -192,6 +202,17 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchMoved(const FGeometry& InGeometry, co
 {
     const FVector2D LocalPosition = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
     const int32 Pointer = InGestureEvent.GetPointerIndex();
+
+    if (AProjectOmegaCharacter* Player = GetOmegaCharacter())
+    {
+        if (Pointer == TopDownMovePointerIndex)
+        {
+            FVector2D Input = (LocalPosition - TopDownMoveOrigin) / FMath::Max(TopDownJoystickRadius, 1.0f);
+            Input = Input.GetClampedToMaxSize(1.0f);
+            PlayerMoveInput = FVector2D(-Input.Y, Input.X);
+            return FReply::Handled();
+        }
+    }
 
     if (AOmegaTopDown2DPawn* Pawn = GetTopDownPawn())
     {
@@ -237,6 +258,7 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchEnded(const FGeometry& InGeometry, co
     {
         TopDownMovePointerIndex = INDEX_NONE;
         TopDownMoveOrigin = FVector2D::ZeroVector;
+        PlayerMoveInput = FVector2D::ZeroVector;
         if (AOmegaTopDown2DPawn* Pawn = GetTopDownPawn()) Pawn->TouchMoveTopDown(0.0f, 0.0f);
         return FReply::Handled();
     }
@@ -260,6 +282,12 @@ void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
     Super::NativeTick(MyGeometry, InDeltaTime);
     TryBindPlayerHealth();
     TryBindPlayerCombat();
+    // Reapply joystick input every frame so the soldier keeps moving while
+    // the player's thumb is held still inside the virtual stick radius.
+    if (AProjectOmegaCharacter* Player = GetOmegaCharacter())
+    {
+        if (TopDownMovePointerIndex != INDEX_NONE) Player->TouchMove(PlayerMoveInput.X, PlayerMoveInput.Y);
+    }
     SquadStatusRefreshTimer += InDeltaTime;
     UpdateAirVehicleStatus();
     if (SquadStatusRefreshTimer >= 0.5f)

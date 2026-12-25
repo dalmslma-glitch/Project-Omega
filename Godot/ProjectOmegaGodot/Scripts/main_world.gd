@@ -283,6 +283,7 @@ func _spawn_rural_damascus_settlement() -> void:
 func _create_convoy_vehicle(vehicle_position: Vector3, vehicle_name: String) -> void:
 	var vehicle := Node3D.new()
 	vehicle.name = vehicle_name
+	vehicle.add_to_group("drivable_vehicles")
 	var chassis := MeshInstance3D.new()
 	var chassis_mesh := BoxMesh.new()
 	chassis_mesh.size = Vector3(2.4, 1.0, 4.4)

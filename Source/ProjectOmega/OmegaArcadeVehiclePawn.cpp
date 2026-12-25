@@ -225,7 +225,10 @@ bool AOmegaArcadeVehiclePawn::BoardPassenger(ACharacter* Character)
             AIController->StopMovement();
         }
 
-        Character->GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        if (UCapsuleComponent* Capsule = Character->GetCapsuleComponent())
+        {
+            Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        }
         CharacterMovement->StopMovementImmediately();
         CharacterMovement->DisableMovement();
         Character->SetActorEnableCollision(false);
@@ -279,8 +282,11 @@ int32 AOmegaArcadeVehiclePawn::DisembarkAllPassengers()
 
         if (!bPlaced)
         {
-            Character->AttachToComponent(IsValid(Seat) ? Seat : CollisionRoot,
-                FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+            USceneComponent* AttachParent = IsValid(Seat) ? Seat : Cast<USceneComponent>(CollisionRoot.Get());
+            if (IsValid(AttachParent))
+            {
+                Character->AttachToComponent(AttachParent, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+            }
             Character->SetActorEnableCollision(false);
             if (UCapsuleComponent* Capsule = Character->GetCapsuleComponent())
             {

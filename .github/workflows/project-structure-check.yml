@@ -33,8 +33,6 @@ jobs:
         run: python3 Tools/Unreal/ValidateOmegaPlayerAnimationBridge.py
       - name: Validate player fallback animation driver
         run: python3 Tools/Unreal/ValidateOmegaPlayerFallbackAnimation.py
-      - name: Validate fallback animation skeleton compatibility
-        run: python3 Tools/Unreal/ValidateOmegaPlayerFallbackAnimation.py
       - name: Validate human animation coverage audit
         run: python3 Tools/Unreal/ValidateHumanAnimationCoverageAudit.py
       - name: Check Unreal Python tool syntax

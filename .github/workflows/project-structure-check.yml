@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate uploaded human squad GLB container
         run: python3 Tools/Unreal/ValidateHumanSquadGLB.py
+      - name: Validate safe FBX source animation importer
+        run: python3 Tools/Unreal/ValidateHumanAnimationImporter.py
       - name: Validate Unreal project descriptor and required source files
         shell: bash
         run: |

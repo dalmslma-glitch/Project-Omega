@@ -8,9 +8,10 @@ scene = root / "Main.tscn"
 world = root / "Scripts" / "main_world.gd"
 controller = root / "Scripts" / "player_controller.gd"
 target_dummy = root / "Scripts" / "target_dummy.gd"
+enemy_ai = root / "Scripts" / "enemy_ai.gd"
 assets = root / "Assets"
 
-required = [project, scene, world, controller, target_dummy]
+required = [project, scene, world, controller, target_dummy, enemy_ai]
 missing = [str(p.relative_to(root)) for p in required if not p.is_file()]
 if missing:
     print("FAIL missing project files:", ", ".join(missing))
@@ -24,6 +25,7 @@ if len(glbs) < 20:
 world_text = world.read_text(encoding="utf-8")
 controller_text = controller.read_text(encoding="utf-8")
 target_text = target_dummy.read_text(encoding="utf-8")
+enemy_text = enemy_ai.read_text(encoding="utf-8")
 checks = {
     "3D scene root": '[node name="OmegaWorld" type="Node3D"]' in scene.read_text(encoding="utf-8"),
     "3D terrain and solid collision": "StaticBody3D" in world_text and "CollisionShape3D" in world_text,
@@ -41,6 +43,8 @@ checks = {
     "fire and reload HUD controls": '"FIRE"' in controller_text and '"RELOAD"' in controller_text,
     "damageable 3D target dummy": "func apply_damage" in target_text and "queue_free()" in target_text,
     "five training targets spawned": "range(5)" in world_text and "_spawn_training_targets()" in world_text,
+    "enemy patrol and awareness AI": "detection_range" in enemy_text and "wander_direction" in enemy_text and "move_and_slide()" in enemy_text,
+    "three 3D enemies spawned": "range(3)" in world_text and "_spawn_enemies()" in world_text and "desert-soldier.glb" in world_text,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():

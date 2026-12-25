@@ -258,7 +258,17 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchMoved(const FGeometry& InGeometry, co
         {
             FVector2D Input = (LocalPosition - TopDownMoveOrigin) / FMath::Max(TopDownJoystickRadius, 1.0f);
             Input = Input.GetClampedToMaxSize(1.0f);
-            PlayerMoveInput = FVector2D(-Input.Y, Input.X);
+            const float InputMagnitude = Input.Size();
+            const float DeadZone = FMath::Clamp(TouchMoveDeadZone, 0.0f, 0.5f);
+            if (InputMagnitude <= DeadZone)
+            {
+                PlayerMoveInput = FVector2D::ZeroVector;
+            }
+            else
+            {
+                const float RemappedMagnitude = FMath::Clamp((InputMagnitude - DeadZone) / FMath::Max(1.0f - DeadZone, KINDA_SMALL_NUMBER), 0.0f, 1.0f);
+                PlayerMoveInput = FVector2D(-Input.Y, Input.X).GetSafeNormal() * RemappedMagnitude;
+            }
             PlayerMoveTouchPosition = TopDownMoveOrigin + Input * TopDownJoystickRadius;
             if (MovementStickKnob)
             {

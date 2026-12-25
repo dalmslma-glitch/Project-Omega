@@ -367,22 +367,32 @@ func _drive_helicopter(vehicle: CharacterBody3D, axes: Vector2, delta: float) ->
 	rotation.y = vehicle.rotation.y
 
 func _update_tank_turret(vehicle: CharacterBody3D, delta: float) -> void:
-	var turret := vehicle.get_node_or_null("TankTurretPivot") as Node3D
+	var tank_visual := vehicle.get_node_or_null("TankVisual") as Node3D
+	if tank_visual == null:
+		return
+	var turret := tank_visual.find_child("Turret", true, false) as Node3D
 	if turret == null:
 		return
 	var target_yaw := camera_pivot.rotation.y
 	turret.rotation.y = lerp_angle(turret.rotation.y, target_yaw, minf(1.0, delta * 5.5))
-	turret.rotation.x = lerpf(turret.rotation.x, clampf(camera_pivot.rotation.x, -0.12, 0.22), minf(1.0, delta * 4.0))
+	var gun := turret.find_child("Gun", true, false) as Node3D
+	if gun != null:
+		gun.rotation.x = lerpf(gun.rotation.x, clampf(-camera_pivot.rotation.x * 0.25, -0.16, 0.16), minf(1.0, delta * 4.0))
 
 func _fire_tank_cannon() -> void:
 	if fire_cooldown > 0.0 or not is_instance_valid(active_vehicle):
 		return
-	var turret := active_vehicle.get_node_or_null("TankTurretPivot") as Node3D
+	var tank_visual := active_vehicle.get_node_or_null("TankVisual") as Node3D
+	if tank_visual == null:
+		return
+	var turret := tank_visual.find_child("Turret", true, false) as Node3D
 	if turret == null:
 		return
 	fire_cooldown = 1.15
-	var forward := -turret.global_transform.basis.z
-	var origin := turret.global_position + forward * 3.4 + Vector3.UP * 0.12
+	# The imported tank model faces local +Z; its visual root is rotated to face world -Z.
+	var forward := turret.global_transform.basis.z.normalized()
+	var gun := turret.find_child("Gun", true, false) as Node3D
+	var origin := (gun.global_position + forward * 2.4) if gun != null else (turret.global_position + forward * 4.0)
 	var endpoint := origin + forward * 180.0
 	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
 	query.exclude = [self, active_vehicle]

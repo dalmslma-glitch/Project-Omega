@@ -105,11 +105,17 @@ func _add_character_card(parent: HBoxContainer, title_text: String, detail: Stri
 	desc.add_theme_font_size_override("font_size", 14)
 	content.add_child(desc)
 	var ready_label := Label.new()
-	ready_label.text = "● جاهز للمهمة"
+	ready_label.text = "◆ مرجع المظهر معتمد"
 	ready_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ready_label.add_theme_color_override("font_color", Color(0.42, 0.88, 0.58))
+	ready_label.add_theme_color_override("font_color", Color(0.92, 0.72, 0.32))
 	ready_label.add_theme_font_size_override("font_size", 13)
 	content.add_child(ready_label)
+	var model_status := Label.new()
+	model_status.text = "النموذج ثلاثي الأبعاد قيد التجهيز"
+	model_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	model_status.add_theme_color_override("font_color", Color(0.72, 0.78, 0.80))
+	model_status.add_theme_font_size_override("font_size", 11)
+	content.add_child(model_status)
 	_add_flag_widget(content, 78, 22)
 
 func _add_flag_widget(parent: Node, flag_width: float, stripe_height: float) -> void:

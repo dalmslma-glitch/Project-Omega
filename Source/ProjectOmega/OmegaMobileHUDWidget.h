@@ -11,6 +11,7 @@ class UOmegaCombatComponent;
 class AProjectOmegaCharacter;
 class AOmegaTopDown2DPawn;
 class AOmegaAirVehiclePawn;
+class AOmegaArcadeVehiclePawn;
 class AOmegaSquadManager;
 UCLASS()
 class PROJECTOMEGA_API UOmegaMobileHUDWidget : public UUserWidget
@@ -62,6 +63,16 @@ private:
     UFUNCTION() void PressRole();
     UFUNCTION() void PressInteract();
     UFUNCTION() void PressVehicle();
+    UFUNCTION() void PressVehicleAccelerate();
+    UFUNCTION() void ReleaseVehicleAccelerate();
+    UFUNCTION() void PressVehicleReverse();
+    UFUNCTION() void ReleaseVehicleReverse();
+    UFUNCTION() void PressVehicleSteerLeft();
+    UFUNCTION() void PressVehicleSteerRight();
+    UFUNCTION() void ReleaseVehicleSteering();
+    UFUNCTION() void PressVehicleBrake();
+    UFUNCTION() void ReleaseVehicleBrake();
+
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;
     UPROPERTY() TObjectPtr<UTextBlock> EnemyText;
     UPROPERTY() TObjectPtr<UTextBlock> EliminationsText;
@@ -77,6 +88,7 @@ private:
     UPROPERTY() TObjectPtr<UButton> AircraftGearButton;
     UPROPERTY() TObjectPtr<UButton> AircraftDoorButton;
     UPROPERTY() TArray<TObjectPtr<UButton>> SquadCommandButtons;
+    UPROPERTY() TArray<TObjectPtr<UButton>> GroundVehicleButtons;
     bool bSquadMenuOpen = false;
     bool bHUDLandingGearDeployed = true;
     bool bHUDAirDoorOpen = false;

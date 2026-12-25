@@ -73,6 +73,13 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* AimButton = AddActionButton(TEXT("AimButton"), FText::FromString(TEXT("AIM")), FVector2D(-224.0f, 180.0f));
     UButton* InteractButton = AddActionButton(TEXT("InteractButton"), FText::FromString(TEXT("USE")), FVector2D(-24.0f, 180.0f));
     UButton* VehicleButton = AddActionButton(TEXT("VehicleButton"), FText::FromString(TEXT("VEHICLE")), FVector2D(-124.0f, 180.0f));
+    UButton* DriveForwardButton = AddActionButton(TEXT("DriveForwardButton"), FText::FromString(TEXT("DRIVE +")), FVector2D(-424.0f, 24.0f));
+    UButton* DriveReverseButton = AddActionButton(TEXT("DriveReverseButton"), FText::FromString(TEXT("DRIVE -")), FVector2D(-424.0f, 102.0f));
+    UButton* SteerLeftButton = AddActionButton(TEXT("SteerLeftButton"), FText::FromString(TEXT("LEFT")), FVector2D(-524.0f, 24.0f));
+    UButton* SteerRightButton = AddActionButton(TEXT("SteerRightButton"), FText::FromString(TEXT("RIGHT")), FVector2D(-524.0f, 102.0f));
+    UButton* VehicleBrakeButton = AddActionButton(TEXT("VehicleBrakeButton"), FText::FromString(TEXT("BRAKE")), FVector2D(-424.0f, 180.0f));
+    GroundVehicleButtons = { DriveForwardButton, DriveReverseButton, SteerLeftButton, SteerRightButton, VehicleBrakeButton };
+    for (UButton* Control : GroundVehicleButtons) if (Control) Control->SetVisibility(ESlateVisibility::Collapsed);
     UButton* FormationButton = AddActionButton(TEXT("FormationButton"), FText::FromString(TEXT("FORM")), FVector2D(-24.0f, 258.0f));
     UButton* CoverButton = AddActionButton(TEXT("CoverButton"), FText::FromString(TEXT("COVER")), FVector2D(-124.0f, 258.0f));
     UButton* MoveButton = AddActionButton(TEXT("MoveButton"), FText::FromString(TEXT("MOVE")), FVector2D(-224.0f, 258.0f));
@@ -113,6 +120,11 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     }
     if (InteractButton) InteractButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressInteract);
     if (VehicleButton) VehicleButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicle);
+    if (DriveForwardButton) { DriveForwardButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleAccelerate); DriveForwardButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleAccelerate); }
+    if (DriveReverseButton) { DriveReverseButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleReverse); DriveReverseButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleReverse); }
+    if (SteerLeftButton) { SteerLeftButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleSteerLeft); SteerLeftButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleSteering); }
+    if (SteerRightButton) { SteerRightButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleSteerRight); SteerRightButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleSteering); }
+    if (VehicleBrakeButton) { VehicleBrakeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleBrake); VehicleBrakeButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleBrake); }
     if (Reload) Reload->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressReload);
     if (JumpButton) JumpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressJump);
     if (CrouchButton) CrouchButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCrouch);
@@ -425,6 +437,8 @@ AOmegaAirVehiclePawn* UOmegaMobileHUDWidget::GetAirVehicle() const
 void UOmegaMobileHUDWidget::UpdateAirVehicleStatus()
 {
     AOmegaAirVehiclePawn* Aircraft = GetAirVehicle();
+    const bool bInGroundVehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn()) != nullptr;
+    for (UButton* Control : GroundVehicleButtons) if (Control) Control->SetVisibility(bInGroundVehicle ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
     if (!AirVehicleText) return;
     const ESlateVisibility AirVisibility = Aircraft ? ESlateVisibility::Visible : ESlateVisibility::Collapsed;
     AirVehicleText->SetVisibility(AirVisibility);
@@ -616,6 +630,43 @@ void UOmegaMobileHUDWidget::PressMove()
 {
     bAwaitingMoveDestination = true;
     if (SquadText) SquadText->SetText(FText::FromString(TEXT("TAP MAP TO MOVE SQUAD")));
+}
+
+void UOmegaMobileHUDWidget::PressVehicleAccelerate()
+{
+    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(1.0f);
+}
+void UOmegaMobileHUDWidget::ReleaseVehicleAccelerate()
+{
+    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(0.0f);
+}
+void UOmegaMobileHUDWidget::PressVehicleReverse()
+{
+    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(-1.0f);
+}
+void UOmegaMobileHUDWidget::ReleaseVehicleReverse()
+{
+    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(0.0f);
+}
+void UOmegaMobileHUDWidget::PressVehicleSteerLeft()
+{
+    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchSteer(-1.0f);
+}
+void UOmegaMobileHUDWidget::PressVehicleSteerRight()
+{
+    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchSteer(1.0f);
+}
+void UOmegaMobileHUDWidget::ReleaseVehicleSteering()
+{
+    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchSteer(0.0f);
+}
+void UOmegaMobileHUDWidget::PressVehicleBrake()
+{
+    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchBrake(true);
+}
+void UOmegaMobileHUDWidget::ReleaseVehicleBrake()
+{
+    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchBrake(false);
 }
 
 void UOmegaMobileHUDWidget::PressInteract()

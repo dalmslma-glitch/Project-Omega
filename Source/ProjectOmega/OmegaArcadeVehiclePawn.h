@@ -10,6 +10,7 @@ class UCameraComponent;
 class UFloatingPawnMovement;
 class USpringArmComponent;
 class UStaticMeshComponent;
+class USceneComponent;
 
 /**
  * Lightweight arcade vehicle prototype for mobile gameplay wiring.
@@ -24,6 +25,7 @@ public:
     AOmegaArcadeVehiclePawn();
 
     virtual void Tick(float DeltaSeconds) override;
+    virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
     UFUNCTION(BlueprintPure, Category="Omega|Vehicle")
@@ -45,6 +47,12 @@ public:
     void TouchBrake(bool bPressed);
 
     UFUNCTION(BlueprintCallable, Category="Omega|Vehicle|Mobile")
+    void TouchTurretRotate(float Value);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Vehicle|Mobile")
+    void TouchBarrelElevate(float Value);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Vehicle|Mobile")
     void TouchExitVehicle();
 
 protected:
@@ -56,6 +64,24 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle")
     TObjectPtr<UFloatingPawnMovement> ArcadeMovement;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Vehicle|Moving Parts")
+    TArray<TObjectPtr<UStaticMeshComponent>> WheelComponents;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Vehicle|Moving Parts")
+    TArray<TObjectPtr<UStaticMeshComponent>> SteeringWheelPivots;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Vehicle|Moving Parts")
+    TArray<TObjectPtr<UStaticMeshComponent>> TrackComponents;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Vehicle|Moving Parts")
+    TArray<TObjectPtr<UStaticMeshComponent>> RotorComponents;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Vehicle|Moving Parts")
+    TObjectPtr<USceneComponent> TurretYawPivot;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Vehicle|Moving Parts")
+    TObjectPtr<USceneComponent> BarrelPitchPivot;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Camera")
     TObjectPtr<USpringArmComponent> CameraBoom;
@@ -75,6 +101,30 @@ protected:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Tuning", meta=(ClampMin="50.0"))
     float ExitDistance = 220.0f;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Moving Parts", meta=(ClampMin="1.0"))
+    float WheelRadiusCm = 45.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Moving Parts")
+    FVector WheelSpinAxis = FVector(0.0f, 1.0f, 0.0f);
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Moving Parts")
+    FVector RotorSpinAxis = FVector(0.0f, 0.0f, 1.0f);
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Moving Parts", meta=(ClampMin="0.0", ClampMax="90.0"))
+    float MaxWheelSteerDegrees = 32.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Moving Parts")
+    float TrackScrollRate = 0.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Moving Parts")
+    float RotorDegreesPerSecond = 1200.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Moving Parts")
+    float TurretDegreesPerSecond = 55.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Moving Parts")
+    float BarrelDegreesPerSecond = 30.0f;
+
 private:
     UPROPERTY(Transient)
     TObjectPtr<ACharacter> OccupantCharacter;
@@ -82,6 +132,9 @@ private:
     float ThrottleInput = 0.0f;
     float SteeringInput = 0.0f;
     bool bBrakePressed = false;
+    float TurretInput = 0.0f;
+    float BarrelInput = 0.0f;
+    TArray<FRotator> SteeringPivotBaseRotations;
 
     void HandleThrottleAxis(float Value);
     void HandleSteeringAxis(float Value);

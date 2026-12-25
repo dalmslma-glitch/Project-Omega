@@ -8,6 +8,7 @@
 #include "GameFramework/Controller.h"
 #include "GameFramework/FloatingPawnMovement.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Components/SceneComponent.h"
 
 AOmegaArcadeVehiclePawn::AOmegaArcadeVehiclePawn()
 {
@@ -43,6 +44,14 @@ AOmegaArcadeVehiclePawn::AOmegaArcadeVehiclePawn()
     AutoPossessPlayer = EAutoReceiveInput::Disabled;
 }
 
+void AOmegaArcadeVehiclePawn::BeginPlay()
+{
+    Super::BeginPlay();
+    SteeringPivotBaseRotations.Reset();
+    for (const TObjectPtr<UStaticMeshComponent>& Pivot : SteeringWheelPivots)
+        SteeringPivotBaseRotations.Add(IsValid(Pivot) ? Pivot->GetRelativeRotation() : FRotator::ZeroRotator);
+}
+
 void AOmegaArcadeVehiclePawn::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
@@ -67,6 +76,32 @@ void AOmegaArcadeVehiclePawn::Tick(float DeltaSeconds)
     }
 
     ArcadeMovement->MaxSpeed = bBrakePressed ? BrakingSpeed : ArcadeTopSpeed;
+
+    const float SignedForwardSpeed = FVector::DotProduct(GetVelocity(), GetActorForwardVector());
+    const float WheelDegrees = FMath::RadiansToDegrees(SignedForwardSpeed * DeltaSeconds / FMath::Max(1.0f, WheelRadiusCm));
+    const FQuat WheelDelta(WheelSpinAxis.GetSafeNormal(), FMath::DegreesToRadians(WheelDegrees));
+    for (const TObjectPtr<UStaticMeshComponent>& Wheel : WheelComponents)
+        if (IsValid(Wheel)) Wheel->AddLocalRotation(WheelDelta);
+
+    for (int32 Index = 0; Index < SteeringWheelPivots.Num(); ++Index)
+    {
+        if (!IsValid(SteeringWheelPivots[Index])) continue;
+        const FRotator Base = SteeringPivotBaseRotations.IsValidIndex(Index) ? SteeringPivotBaseRotations[Index] : FRotator::ZeroRotator;
+        SteeringWheelPivots[Index]->SetRelativeRotation(Base + FRotator(0.0f, SteeringInput * MaxWheelSteerDegrees, 0.0f));
+    }
+
+    for (const TObjectPtr<UStaticMeshComponent>& Track : TrackComponents)
+        if (IsValid(Track) && !FMath::IsNearlyZero(TrackScrollRate))
+            Track->AddLocalRotation(FRotator(0.0f, 0.0f, SignedForwardSpeed * TrackScrollRate * DeltaSeconds));
+
+    const FQuat RotorDelta(RotorSpinAxis.GetSafeNormal(), FMath::DegreesToRadians(RotorDegreesPerSecond * DeltaSeconds));
+    for (const TObjectPtr<UStaticMeshComponent>& Rotor : RotorComponents)
+        if (IsValid(Rotor)) Rotor->AddLocalRotation(RotorDelta);
+
+    if (IsValid(TurretYawPivot) && !FMath::IsNearlyZero(TurretInput))
+        TurretYawPivot->AddLocalRotation(FRotator(0.0f, TurretInput * TurretDegreesPerSecond * DeltaSeconds, 0.0f));
+    if (IsValid(BarrelPitchPivot) && !FMath::IsNearlyZero(BarrelInput))
+        BarrelPitchPivot->AddLocalRotation(FRotator(BarrelInput * BarrelDegreesPerSecond * DeltaSeconds, 0.0f, 0.0f));
 }
 
 void AOmegaArcadeVehiclePawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -168,6 +203,16 @@ void AOmegaArcadeVehiclePawn::TouchBrake(bool bPressed)
 {
     bBrakePressed = bPressed;
     if (bPressed) ThrottleInput = 0.0f;
+}
+
+void AOmegaArcadeVehiclePawn::TouchTurretRotate(float Value)
+{
+    TurretInput = FMath::Clamp(Value, -1.0f, 1.0f);
+}
+
+void AOmegaArcadeVehiclePawn::TouchBarrelElevate(float Value)
+{
+    BarrelInput = FMath::Clamp(Value, -1.0f, 1.0f);
 }
 
 void AOmegaArcadeVehiclePawn::TouchExitVehicle()

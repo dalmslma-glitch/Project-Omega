@@ -34,6 +34,9 @@ checks = {
     "touch jump, sprint and aim buttons": all(x in controller_text for x in ['"JUMP"', '"SPRINT"', '"AIM"']),
     "aim camera zoom": "aim_fov" in controller_text and "camera.fov = lerpf" in controller_text,
     "jump touch action wired": 'Input.action_press("jump")' in controller_text,
+    "weapon firing raycast": "PhysicsRayQueryParameters3D.create" in controller_text and "_fire_weapon()" in controller_text,
+    "reload and magazine": "magazine_size" in controller_text and "_finish_reload()" in controller_text,
+    "fire and reload HUD controls": '"FIRE"' in controller_text and '"RELOAD"' in controller_text,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():

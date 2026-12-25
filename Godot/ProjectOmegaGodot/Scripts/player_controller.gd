@@ -40,6 +40,7 @@ var heli_up_button: Button
 var heli_down_button: Button
 var heli_up_touch := false
 var heli_down_touch := false
+var heli_rocket_ammo := 8
 
 func _ready() -> void:
 	_add_keyboard_actions()
@@ -228,7 +229,14 @@ func _process(delta: float) -> void:
 		health_label.add_theme_color_override("font_color", Color(1.0, 0.38, 0.32) if player_health <= 30.0 else Color(0.45, 1.0, 0.62))
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
 	if ammo_label:
-		ammo_label.text = "جارٍ التلقيم..." if is_reloading else "%d / %d" % [ammo_in_magazine, magazine_size]
+		if is_reloading:
+			ammo_label.text = "جارٍ إعادة التسليح..."
+		elif is_instance_valid(active_vehicle) and bool(active_vehicle.get_meta("is_helicopter", false)):
+			ammo_label.text = "صواريخ: %d / 8" % heli_rocket_ammo
+		elif is_instance_valid(active_vehicle) and bool(active_vehicle.get_meta("is_tank", false)):
+			ammo_label.text = "مدفع الدبابة جاهز"
+		else:
+			ammo_label.text = "%d / %d" % [ammo_in_magazine, magazine_size]
 	if joystick_knob:
 		var offset := move_value * 42.0
 		joystick_knob.position = Vector2(48, 48) + offset
@@ -422,6 +430,8 @@ func _fire_weapon() -> void:
 	if is_instance_valid(active_vehicle):
 		if bool(active_vehicle.get_meta("is_tank", false)):
 			_fire_tank_cannon()
+		elif bool(active_vehicle.get_meta("is_helicopter", false)):
+			_fire_helicopter_rocket()
 		return
 	if is_reloading or fire_cooldown > 0.0:
 		return
@@ -440,15 +450,49 @@ func _fire_weapon() -> void:
 		if target and target.has_method("apply_damage"):
 			target.apply_damage(25.0)
 
+
+func _fire_helicopter_rocket() -> void:
+	if is_reloading or fire_cooldown > 0.0:
+		return
+	if heli_rocket_ammo <= 0:
+		_start_reload()
+		return
+	if not is_instance_valid(active_vehicle):
+		return
+	heli_rocket_ammo -= 1
+	fire_cooldown = 0.85
+	var forward := -active_vehicle.global_transform.basis.z
+	var origin := active_vehicle.global_position + Vector3.UP * 1.45 + forward * 3.0
+	var endpoint := origin + forward * 170.0
+	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
+	query.exclude = [self, active_vehicle]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		var impact := hit.get("collider") as Object
+		if impact and impact.has_method("apply_damage"):
+			impact.apply_damage(80.0)
+
 func _start_reload() -> void:
-	if is_reloading or ammo_in_magazine >= magazine_size:
+	if is_reloading:
+		return
+	if is_instance_valid(active_vehicle) and bool(active_vehicle.get_meta("is_helicopter", false)):
+		if heli_rocket_ammo >= 8:
+			return
+		is_reloading = true
+		if reload_timer:
+			reload_timer.start(3.5)
+		return
+	if ammo_in_magazine >= magazine_size:
 		return
 	is_reloading = true
 	if reload_timer:
-		reload_timer.start()
+		reload_timer.start(reload_duration)
 
 func _finish_reload() -> void:
-	ammo_in_magazine = magazine_size
+	if is_instance_valid(active_vehicle) and bool(active_vehicle.get_meta("is_helicopter", false)):
+		heli_rocket_ammo = 8
+	else:
+		ammo_in_magazine = magazine_size
 	is_reloading = false
 
 func take_damage(amount: float) -> void:

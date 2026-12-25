@@ -71,6 +71,9 @@ void UOmega2DSpritePresentationComponent::TickComponent(float DeltaTime, ELevelT
 {
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
+    // Poll the presentation-neutral state so movement/aim/combat transitions select a new sequence.
+    RefreshSprite();
+
     if (!bHasActiveSequence || !AnimationState)
     {
         return;

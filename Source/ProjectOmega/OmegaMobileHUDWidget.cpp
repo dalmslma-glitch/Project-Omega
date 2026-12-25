@@ -196,12 +196,6 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     }
     TryBindPlayerHealth();
     TryBindPlayerCombat();
-    if (AimReticleText)
-    {
-        const AProjectOmegaCharacter* Player = GetOmegaCharacter();
-        AimReticleText->SetVisibility(Player && Player->IsTouchAiming()
-            ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
-    }
 }
 
 void UOmegaMobileHUDWidget::NativeDestruct()
@@ -406,6 +400,12 @@ void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
     Super::NativeTick(MyGeometry, InDeltaTime);
     TryBindPlayerHealth();
     TryBindPlayerCombat();
+    if (AimReticleText)
+    {
+        const AProjectOmegaCharacter* Player = GetOmegaCharacter();
+        AimReticleText->SetVisibility(Player && Player->IsTouchAiming()
+            ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+    }
     // Reapply joystick input every frame so the soldier keeps moving while
     // the player's thumb is held still inside the virtual stick radius.
     if (AProjectOmegaCharacter* Player = GetOmegaCharacter())

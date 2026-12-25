@@ -14,6 +14,7 @@ class PROJECTOMEGA_API AOmegaAirVehiclePawn : public APawn
  GENERATED_BODY()
 public:
  AOmegaAirVehiclePawn();
+ virtual void BeginPlay() override;
  virtual void Tick(float DeltaSeconds) override;
  virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
  UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Mobile") void TouchThrottle(float Value);
@@ -21,6 +22,11 @@ public:
  UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Mobile") void TouchPitch(float Value);
  UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Mobile") void TouchRoll(float Value);
  UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Mobile") void TouchBrake(bool bPressed);
+ UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Flight Assist") void SetAltitudeHoldEnabled(bool bEnabled);
+ UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Flight Assist") void SetReturnToHomeEnabled(bool bEnabled);
+ UFUNCTION(BlueprintPure, Category="Omega|Air Vehicle|Flight Assist") float GetBatteryPercent() const;
+ UFUNCTION(BlueprintPure, Category="Omega|Air Vehicle|Flight Assist") bool IsAltitudeHoldEnabled() const { return bAltitudeHoldEnabled; }
+ UFUNCTION(BlueprintPure, Category="Omega|Air Vehicle|Flight Assist") bool IsReturningHome() const { return bReturnToHome; }
  UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Mechanics") void SetLandingGearDeployed(bool bDeployed);
  UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Mechanics") void SetDoorOpen(bool bOpen);
 protected:
@@ -32,21 +38,31 @@ protected:
  UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Air Vehicle|Moving Parts") TArray<TObjectPtr<UStaticMeshComponent>> RotorComponents;
  UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Air Vehicle|Moving Parts") TArray<TObjectPtr<USceneComponent>> LandingGearPivots;
  UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Air Vehicle|Moving Parts") TArray<TObjectPtr<USceneComponent>> DoorPivots;
- UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Tuning", meta=(ClampMin="100.0")) float MaximumSpeed = 2600.0f;
- UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Tuning", meta=(ClampMin="100.0")) float Acceleration = 850.0f;
- UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Tuning", meta=(ClampMin="0.0")) float RotorDegreesPerSecond = 1800.0f;
- UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Tuning") FVector RotorSpinAxis = FVector(0,0,1);
- UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Tuning", meta=(ClampMin="0.0", ClampMax="89.0")) float MaximumPitchDegrees = 35.0f;
- UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Tuning", meta=(ClampMin="0.0", ClampMax="89.0")) float MaximumRollDegrees = 40.0f;
- UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Mechanics") FRotator LandingGearDeployedRotation = FRotator::ZeroRotator;
- UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Mechanics") FRotator LandingGearRetractedRotation = FRotator(0,0,90);
- UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Mechanics") FRotator DoorClosedRotation = FRotator::ZeroRotator;
- UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Mechanics") FRotator DoorOpenRotation = FRotator(0,0,75);
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Tuning", meta=(ClampMin="100.0")) float MaximumSpeed=2600.0f;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Tuning", meta=(ClampMin="100.0")) float Acceleration=850.0f;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Tuning", meta=(ClampMin="0.0")) float RotorDegreesPerSecond=1800.0f;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Tuning") FVector RotorSpinAxis=FVector(0,0,1);
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Tuning", meta=(ClampMin="0.0", ClampMax="89.0")) float MaximumPitchDegrees=35.0f;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Tuning", meta=(ClampMin="0.0", ClampMax="89.0")) float MaximumRollDegrees=40.0f;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Flight Assist", meta=(ClampMin="0.1")) float AltitudeHoldGain=0.0015f;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Flight Assist", meta=(ClampMin="0.0")) float ReturnHomeArrivalRadius=250.0f;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Battery", meta=(ClampMin="1.0")) float BatteryCapacitySeconds=1800.0f;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Battery", meta=(ClampMin="0.0")) float BatteryIdleDrainPerSecond=0.003f;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Battery", meta=(ClampMin="0.0")) float BatteryFlightDrainPerSecond=0.018f;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Mechanics") FRotator LandingGearDeployedRotation=FRotator::ZeroRotator;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Mechanics") FRotator LandingGearRetractedRotation=FRotator(0,0,90);
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Mechanics") FRotator DoorClosedRotation=FRotator::ZeroRotator;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Mechanics") FRotator DoorOpenRotation=FRotator(0,0,75);
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Mechanics", meta=(ClampMin="0.1")) float MovingPartInterpSpeed=5.0f;
 private:
- float ThrottleInput=0, YawInput=0, PitchInput=0, RollInput=0;
+ float ThrottleInput=0.0f, YawInput=0.0f, PitchInput=0.0f, RollInput=0.0f;
+ float BatteryRemainingSeconds=1800.0f, AltitudeHoldTargetZ=0.0f;
  bool bBrakePressed=false, bLandingGearDeployed=true, bDoorOpen=false;
+ bool bAltitudeHoldEnabled=false, bReturnToHome=false;
+ FVector HomeLocation=FVector::ZeroVector;
  void HandleThrottleAxis(float Value);
  void HandleYawAxis(float Value);
  void HandlePitchAxis(float Value);
  void HandleRollAxis(float Value);
+ void UpdateMovingParts(float DeltaSeconds);
 };

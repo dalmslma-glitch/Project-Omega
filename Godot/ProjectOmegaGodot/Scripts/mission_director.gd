@@ -3,7 +3,6 @@ extends Node
 var world: Node3D
 var hud_label: Label
 var subtitle_label: Label
-var language_button: Button
 var mission_button: Button
 var objective_index := 0
 var language_index := 0
@@ -210,7 +209,7 @@ func _create_hud() -> void:
 	world.add_child(layer)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(18, 18)
-	panel.custom_minimum_size = Vector2(560, 158)
+	panel.custom_minimum_size = Vector2(520, 158)
 	layer.add_child(panel)
 	var column := VBoxContainer.new()
 	panel.add_child(column)
@@ -241,10 +240,6 @@ func _create_hud() -> void:
 	subtitle_label.add_theme_font_size_override("font_size", 15)
 	subtitle_label.add_theme_color_override("font_color", Color(0.95, 0.82, 0.48))
 	column.add_child(subtitle_label)
-
-func _cycle_language() -> void:
-	language_index = (language_index + 1) % languages.size()
-	_update_hud()
 
 func _next_mission() -> void:
 	_activate_mission((mission_index + 1) % missions.size())
@@ -322,10 +317,9 @@ func _on_extracted(body: Node3D) -> void:
 func _update_hud() -> void:
 	if hud_label == null:
 		return
-	var language: String = languages[language_index]
+	var language := "ar"
 	var mission: Dictionary = missions[mission_index]
-	language_button.text = language_names[language_index]
-	mission_button.text = "المهمة التالية" if language == "ar" else ("Sonraki Görev" if language == "tr" else "Next Mission")
+	mission_button.text = "المهمة التالية"
 	var is_rtl := language == "ar"
 	hud_label.text_direction = Control.TEXT_DIRECTION_RTL if is_rtl else Control.TEXT_DIRECTION_LTR
 	subtitle_label.text_direction = Control.TEXT_DIRECTION_RTL if is_rtl else Control.TEXT_DIRECTION_LTR

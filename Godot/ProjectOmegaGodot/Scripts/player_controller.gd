@@ -228,6 +228,9 @@ func _physics_process(delta: float) -> void:
 	if is_down:
 		velocity = Vector3.ZERO
 		return
+	if is_instance_valid(active_vehicle):
+		_drive_active_vehicle(delta)
+		return
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	if Input.is_action_just_pressed("jump") and is_on_floor():
@@ -245,18 +248,46 @@ func _physics_process(delta: float) -> void:
 	direction.y = 0
 	direction = direction.normalized()
 	var sprinting := sprint_touch or Input.is_action_pressed("sprint")
-	var speed := (12.0 if sprinting else 9.0) if is_instance_valid(active_vehicle) else (sprint_speed if sprinting else walk_speed)
+	var speed := sprint_speed if sprinting else walk_speed
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	move_and_slide()
-	if is_instance_valid(active_vehicle):
-		active_vehicle.global_position = global_position + Vector3(0.0, -0.12, 0.0)
-		active_vehicle.global_rotation.y = rotation.y
 	if direction.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 9.0)
 		_play_clip("Run" if sprinting else "Walk")
 	else:
 		_play_clip("Idle")
+
+func _drive_active_vehicle(delta: float) -> void:
+	var vehicle := active_vehicle as CharacterBody3D
+	if vehicle == null:
+		active_vehicle = null
+		return
+	var keys := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var axes := keys if keys.length() > 0.05 else move_value
+	var throttle := -axes.y
+	var forward := -vehicle.global_transform.basis.z
+	var current_speed := Vector2(vehicle.velocity.x, vehicle.velocity.z).dot(Vector2(forward.x, forward.z))
+	var target_speed := 14.0 if throttle > 0.05 else (-5.0 if throttle < -0.05 else 0.0)
+	var acceleration := 5.5 if absf(throttle) > 0.05 else 8.0
+	current_speed = move_toward(current_speed, target_speed, acceleration * delta)
+	if absf(axes.x) > 0.05 and absf(current_speed) > 0.35:
+		var steering := 1.45 * clampf(absf(current_speed) / 5.0, 0.25, 1.0)
+		vehicle.rotation.y -= axes.x * steering * signf(current_speed) * delta
+	forward = -vehicle.global_transform.basis.z
+	vehicle.velocity.x = forward.x * current_speed
+	vehicle.velocity.z = forward.z * current_speed
+	if not vehicle.is_on_floor():
+		vehicle.velocity.y -= gravity * delta
+	else:
+		vehicle.velocity.y = minf(vehicle.velocity.y, 0.0)
+	vehicle.move_and_slide()
+	for part in vehicle.get_children():
+		if part is Node3D and part.is_in_group("vehicle_wheels"):
+			part.rotate_object_local(Vector3.RIGHT, current_speed * delta / 0.42)
+	rotation.y = vehicle.rotation.y
+
+
 
 func _play_clip(clip: String) -> void:
 	if animation_player and animation_player.has_animation(clip) and animation_player.current_animation != clip:
@@ -339,21 +370,31 @@ func _respawn_after_delay() -> void:
 
 func _toggle_vehicle() -> void:
 	if is_instance_valid(active_vehicle):
+		var vehicle := active_vehicle
+		global_position = vehicle.global_position + vehicle.global_transform.basis.x * 2.5 + Vector3(0.0, 0.12, 0.0)
+		rotation.y = vehicle.global_rotation.y
+		vehicle.velocity.x *= 0.35
+		vehicle.velocity.z *= 0.35
+		camera_pivot.reparent(self, true)
+		camera_pivot.position = Vector3(0.0, 1.55, 0.0)
+		camera_pivot.rotation.y = rotation.y
 		active_vehicle = null
+		collision_layer = 1
+		collision_mask = 1
 		if model_root:
 			model_root.visible = true
-		var arm := camera_pivot.get_child(0) as SpringArm3D if camera_pivot and camera_pivot.get_child_count() > 0 else null
+		var arm := camera_pivot.get_child(0) as SpringArm3D if camera_pivot.get_child_count() > 0 else null
 		if arm:
 			arm.spring_length = 5.0
 		if vehicle_button:
 			vehicle_button.text = "قيادة"
 		return
-	var nearest: Node3D = null
+	var nearest: CharacterBody3D = null
 	var nearest_distance := 5.5
 	for candidate in get_tree().get_nodes_in_group("drivable_vehicles"):
-		if not is_instance_valid(candidate) or not (candidate is Node3D):
+		if not is_instance_valid(candidate) or not (candidate is CharacterBody3D):
 			continue
-		var vehicle := candidate as Node3D
+		var vehicle := candidate as CharacterBody3D
 		var distance := global_position.distance_to(vehicle.global_position)
 		if distance < nearest_distance:
 			nearest = vehicle
@@ -361,12 +402,17 @@ func _toggle_vehicle() -> void:
 	if nearest == null:
 		return
 	active_vehicle = nearest
+	global_position = active_vehicle.global_position
+	rotation.y = active_vehicle.global_rotation.y
+	collision_layer = 0
+	collision_mask = 0
 	if model_root:
 		model_root.visible = false
-	global_position = active_vehicle.global_position + Vector3(0.0, 0.12, 0.0)
-	rotation.y = active_vehicle.global_rotation.y
+	camera_pivot.reparent(active_vehicle, true)
+	camera_pivot.position = Vector3(0.0, 2.45, 0.0)
+	camera_pivot.rotation.y = active_vehicle.rotation.y
 	var arm := camera_pivot.get_child(0) as SpringArm3D if camera_pivot.get_child_count() > 0 else null
 	if arm:
-		arm.spring_length = 7.0
+		arm.spring_length = 7.5
 	if vehicle_button:
 		vehicle_button.text = "نزول"

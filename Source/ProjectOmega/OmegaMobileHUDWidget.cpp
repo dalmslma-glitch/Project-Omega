@@ -48,7 +48,6 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     MovementStickBase = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("MovementStickBase"));
     MovementStickBase->SetBrushColor(FLinearColor(0.02f, 0.08f, 0.07f, 0.48f));
     MovementStickBase->SetVisibility(ESlateVisibility::Collapsed);
-    MovementStickBase->SetVisibility(ESlateVisibility::HitTestInvisible);
     UCanvasPanelSlot* StickBaseSlot = Root->AddChildToCanvas(MovementStickBase);
     StickBaseSlot->SetAnchors(FAnchors(0.0f, 0.0f));
     StickBaseSlot->SetSize(FVector2D(140.0f, 140.0f));
@@ -56,7 +55,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
 
     MovementStickKnob = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("MovementStickKnob"));
     MovementStickKnob->SetBrushColor(FLinearColor(0.18f, 0.72f, 0.48f, 0.88f));
-    MovementStickKnob->SetVisibility(ESlateVisibility::HitTestInvisible);
+    MovementStickKnob->SetVisibility(ESlateVisibility::Collapsed);
     UCanvasPanelSlot* StickKnobSlot = Root->AddChildToCanvas(MovementStickKnob);
     StickKnobSlot->SetAnchors(FAnchors(0.0f, 0.0f));
     StickKnobSlot->SetSize(FVector2D(52.0f, 52.0f));
@@ -204,7 +203,20 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchStarted(const FGeometry& InGeometry, 
     {
         TopDownMovePointerIndex = InGestureEvent.GetPointerIndex();
         TopDownMoveOrigin = LocalPosition;
+        PlayerMoveTouchPosition = LocalPosition;
         PlayerMoveInput = FVector2D::ZeroVector;
+        if (MovementStickBase)
+        {
+            MovementStickBase->SetVisibility(ESlateVisibility::HitTestInvisible);
+            if (UCanvasPanelSlot* Slot = Cast<UCanvasPanelSlot>(MovementStickBase->Slot))
+                Slot->SetPosition(LocalPosition - FVector2D(70.0f, 70.0f));
+        }
+        if (MovementStickKnob)
+        {
+            MovementStickKnob->SetVisibility(ESlateVisibility::HitTestInvisible);
+            if (UCanvasPanelSlot* Slot = Cast<UCanvasPanelSlot>(MovementStickKnob->Slot))
+                Slot->SetPosition(LocalPosition - FVector2D(26.0f, 26.0f));
+        }
         return FReply::Handled();
     }
 
@@ -230,6 +242,12 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchMoved(const FGeometry& InGeometry, co
             FVector2D Input = (LocalPosition - TopDownMoveOrigin) / FMath::Max(TopDownJoystickRadius, 1.0f);
             Input = Input.GetClampedToMaxSize(1.0f);
             PlayerMoveInput = FVector2D(-Input.Y, Input.X);
+            PlayerMoveTouchPosition = TopDownMoveOrigin + Input * TopDownJoystickRadius;
+            if (MovementStickKnob)
+            {
+                if (UCanvasPanelSlot* Slot = Cast<UCanvasPanelSlot>(MovementStickKnob->Slot))
+                    Slot->SetPosition(PlayerMoveTouchPosition - FVector2D(26.0f, 26.0f));
+            }
             Player->TouchSprint(Input.SizeSquared() >= 0.64f);
             return FReply::Handled();
         }
@@ -280,6 +298,9 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchEnded(const FGeometry& InGeometry, co
         TopDownMovePointerIndex = INDEX_NONE;
         TopDownMoveOrigin = FVector2D::ZeroVector;
         PlayerMoveInput = FVector2D::ZeroVector;
+        PlayerMoveTouchPosition = FVector2D::ZeroVector;
+        if (MovementStickBase) MovementStickBase->SetVisibility(ESlateVisibility::Collapsed);
+        if (MovementStickKnob) MovementStickKnob->SetVisibility(ESlateVisibility::Collapsed);
         if (AProjectOmegaCharacter* Player = GetOmegaCharacter()) Player->TouchSprint(false);
         if (AOmegaTopDown2DPawn* Pawn = GetTopDownPawn()) Pawn->TouchMoveTopDown(0.0f, 0.0f);
         return FReply::Handled();

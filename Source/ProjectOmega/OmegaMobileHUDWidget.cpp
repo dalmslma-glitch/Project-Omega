@@ -122,6 +122,7 @@ void UOmegaMobileHUDWidget::NativeDestruct()
     {
         Player->TouchStopFire();
         Player->TouchAim(false);
+        Player->TouchSprint(false);
     }
     if (AOmegaTopDown2DPawn* Pawn = GetTopDownPawn()) Pawn->StopTopDownFire();
     if (UOmegaHealthComponent* Health = BoundHealthComponent.Get())

@@ -49,8 +49,8 @@ func _ready() -> void:
 	cards.alignment = BoxContainer.ALIGNMENT_CENTER
 	cards.add_theme_constant_override("separation", 16)
 	column.add_child(cards)
-	_add_character_card(cards, "القائد", "الشخصية الأولى")
-	_add_character_card(cards, "رفيق القائد", "الشخصية الثانية")
+	_add_character_card(cards, "الصقر", "قائد الفريق")
+	_add_character_card(cards, "البرق", "مساعد القائد")
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(spacer)
@@ -61,7 +61,7 @@ func _ready() -> void:
 	start.pressed.connect(_on_start_pressed)
 	column.add_child(start)
 	var note := Label.new()
-	note.text = "الشخصيتان ثلاثيتا الأبعاد في ساحة التدريب"
+	note.text = "الصقر والبرق — فريق أوميغا"
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.add_theme_font_size_override("font_size", 14)
 	column.add_child(note)

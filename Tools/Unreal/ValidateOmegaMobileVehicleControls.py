@@ -54,6 +54,14 @@ for marker in ("GroundVehicleButtons", "AirVehicleControlButtons",
                "Aircraft ? ESlateVisibility::Visible : ESlateVisibility::Collapsed"):
     require(marker in HUD_CPP or marker in HUD_H, f"Context visibility wiring missing: {marker}")
 
+require("SprintButton" in HUD_CPP and "SprintButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressSprint)" in HUD_CPP,
+        "Sprint button press is not wired")
+require("SprintButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseSprint)" in HUD_CPP,
+        "Sprint button release is not wired")
+require("void UOmegaMobileHUDWidget::PressSprint()" in HUD_CPP and "TouchSprint(true)" in HUD_CPP,
+        "Sprint press does not enable player sprint")
+require("void UOmegaMobileHUDWidget::ReleaseSprint()" in HUD_CPP and "TouchSprint(false)" in HUD_CPP,
+        "Sprint release does not restore player walk speed")
 require("AimReticleText" in HUD_H and "Player->IsTouchAiming()" in HUD_CPP,
         "Aim reticle is not bound to the player aiming state")
 print("PASS: aiming reticle is shown only while the 3D player aims.")

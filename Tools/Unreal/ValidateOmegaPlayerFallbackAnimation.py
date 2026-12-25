@@ -17,6 +17,8 @@ if missing:
 
 required = (
     "InitializeFallbackAnimationDriver", "SelectFallbackAnimation", "UpdateFallbackAnimation",
+    "ValidateFallbackAnimation", "PlayerMesh->GetSkeleton()", "Animation->GetSkeleton()",
+    "PlayerSkeleton != AnimationSkeleton", "Rejected fallback %s clip",
     "EAnimationMode::AnimationSingleNode", "GetMesh()->PlayAnimation(DesiredAnimation, bLooping)",
     "CombatComponent->IsReloading()", "bTouchFiring", "bTouchSprinting",
     "Movement->IsFalling()", "bIsCrouched", "ActiveFallbackAnimation.Get() == DesiredAnimation",
@@ -31,4 +33,5 @@ if "GetMesh()->SetAnimInstanceClass(PlayerAnimationBlueprintClass);" not in sour
 print("PASS: player has configurable idle/walk/run/jump/crouch/aim/fire/reload fallback clips.")
 print("PASS: fallback selects clips from movement and combat state without restarting the active clip.")
 print("PASS: configured Animation Blueprint retains priority.")
-print("NOTE: clip assets must be assigned to the character and match its Skeleton; this is static validation, not C++ compilation or animation playback QA.")
+print("PASS: fallback clips are rejected at runtime when their Skeleton differs from the player mesh.")
+print("NOTE: this is static validation, not C++ compilation or animation playback QA.")

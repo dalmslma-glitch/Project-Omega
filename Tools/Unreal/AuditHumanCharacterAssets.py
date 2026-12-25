@@ -9,7 +9,7 @@ import os
 import re
 import unreal
 
-ROOT = "/Game/Characters"
+ROOT = "/Game/Characters/Soldier/Infantry"
 REPORT_PATH = os.path.join(unreal.Paths.project_saved_dir(), "OmegaHumanAnimationAudit.json")
 CLIP_GROUPS = {
     "locomotion": {
@@ -77,7 +77,7 @@ def inspect_skeletal_mesh(mesh):
     return issues
 
 
-def inspect_animation_sequences(asset_data):
+def inspect_animation_sequences():
     registry = unreal.AssetRegistryHelpers.get_asset_registry()
     assets = registry.get_assets_by_path(ROOT, recursive=True)
     sequences = []
@@ -105,7 +105,6 @@ def inspect_animation_sequences(asset_data):
 
 
 def classify_clip_coverage(sequences):
-    names = [row["normalized_name"] for row in sequences]
     coverage = {}
     for group, clips in CLIP_GROUPS.items():
         coverage[group] = {}
@@ -137,7 +136,7 @@ def run_audit():
             "issues": inspect_skeletal_mesh(mesh),
         })
 
-    sequences = inspect_animation_sequences(assets)
+    sequences = inspect_animation_sequences()
     coverage = classify_clip_coverage(sequences)
     skeletons = sorted(set(row["skeleton"] for row in mesh_rows + sequences if row["skeleton"]))
     compatible = len(skeletons) <= 1

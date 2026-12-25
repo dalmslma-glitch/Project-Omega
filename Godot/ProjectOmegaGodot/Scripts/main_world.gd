@@ -2,6 +2,7 @@ extends Node3D
 
 const SOLDIER = preload("res://Assets/infantry-soldier.glb")
 const ENEMY_SOLDIER = preload("res://Assets/desert-soldier.glb")
+const SQUAD_PARTNER = preload("res://Assets/field-officer.glb")
 
 func _ready() -> void:
 	var env := WorldEnvironment.new()
@@ -104,6 +105,29 @@ func _ready() -> void:
 	mission_director.set_script(load("res://Scripts/mission_director.gd"))
 	add_child(mission_director)
 	mission_director.call_deferred("setup", self)
+
+
+func _spawn_squad_companion(player: CharacterBody3D) -> void:
+	var companion := CharacterBody3D.new()
+	companion.name = "SquadPartnerAvatar"
+	companion.set_script(load("res://Scripts/squad_companion.gd"))
+	var hitbox := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.40
+	capsule.height = 1.85
+	hitbox.shape = capsule
+	hitbox.position.y = 0.92
+	companion.add_child(hitbox)
+	var visual := Node3D.new()
+	visual.name = "SquadPartnerVisual"
+	var model := SQUAD_PARTNER.instantiate()
+	model.scale = Vector3.ONE * 0.96
+	visual.add_child(model)
+	companion.add_child(visual)
+	companion.set("visual_root", visual)
+	companion.set("follow_target", player)
+	companion.position = player.position + Vector3(1.25, 0.15, 2.0)
+	add_child(companion)
 
 
 

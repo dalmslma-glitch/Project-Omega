@@ -81,16 +81,18 @@ func _create_touch_hud() -> void:
 	joystick_knob.add_theme_stylebox_override("panel", _panel_style(Color(0.72, 0.82, 0.76, 0.72), 27))
 	joystick_base.add_child(joystick_knob)
 
-	_add_hud_button(root, "JUMP", Vector2(-112, -112), Vector2(88, 72), "jump")
-	_add_hud_button(root, "SPRINT", Vector2(-220, -100), Vector2(92, 62), "sprint")
-	_add_hud_button(root, "AIM", Vector2(-112, -202), Vector2(88, 62), "aim")
-	_add_hud_button(root, "FIRE", Vector2(-222, -205), Vector2(96, 78), "fire")
-	_add_hud_button(root, "RELOAD", Vector2(-222, -292), Vector2(96, 62), "reload")
+	_add_hud_button(root, "قفز", Vector2(-112, -112), Vector2(88, 72), "jump")
+	_add_hud_button(root, "ركض", Vector2(-220, -100), Vector2(92, 62), "sprint")
+	_add_hud_button(root, "تصويب", Vector2(-112, -202), Vector2(88, 62), "aim")
+	_add_hud_button(root, "إطلاق", Vector2(-222, -205), Vector2(96, 78), "fire")
+	_add_hud_button(root, "تلقيم", Vector2(-222, -292), Vector2(96, 62), "reload")
 	ammo_label = Label.new()
 	ammo_label.text = "30 / 30"
 	ammo_label.position = Vector2(-150, -365)
 	ammo_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	ammo_label.add_theme_font_size_override("font_size", 23)
+	ammo_label.text_direction = Control.TEXT_DIRECTION_RTL
+	ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	ammo_label.add_theme_color_override("font_color", Color.WHITE)
 	root.add_child(ammo_label)
 	reload_timer = Timer.new()
@@ -191,7 +193,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
 	if ammo_label:
-		ammo_label.text = "RELOADING..." if is_reloading else "%d / %d" % [ammo_in_magazine, magazine_size]
+		ammo_label.text = "جارٍ التلقيم..." if is_reloading else "%d / %d" % [ammo_in_magazine, magazine_size]
 	if joystick_knob:
 		var offset := move_value * 42.0
 		joystick_knob.position = Vector2(48, 48) + offset

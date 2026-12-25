@@ -50,10 +50,19 @@ def validate(path: Path) -> None:
         raise SystemExit(f"No glTF nodes found: {path.name}")
     if not document.get("meshes"):
         raise SystemExit(f"No glTF meshes found: {path.name}")
+    nodes = document.get("nodes", [])
+    skins = document.get("skins", [])
+    animations = document.get("animations", [])
+    node_names = [node.get("name", f"node_{index}") for index, node in enumerate(nodes)]
+    joint_counts = [len(skin.get("joints", [])) for skin in skins]
+    animation_names = [animation.get("name", f"animation_{index}") for index, animation in enumerate(animations)]
     print(
-        f"VALID {path.name}: {len(document['nodes'])} nodes, "
-        f"{len(document['meshes'])} meshes, {len(data)} bytes"
+        f"VALID {path.name}: {len(nodes)} nodes, {len(document['meshes'])} meshes, "
+        f"{len(data)} bytes"
     )
+    print("  node names: " + ", ".join(node_names[:40]))
+    print("  skins: " + (", ".join(str(count) + " joints" for count in joint_counts) if joint_counts else "NONE — skeletal rig not confirmed"))
+    print("  animations: " + (", ".join(animation_names) if animation_names else "NONE embedded"))
 
 
 def main() -> None:

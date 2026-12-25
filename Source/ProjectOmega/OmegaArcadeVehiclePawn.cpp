@@ -109,6 +109,107 @@ AOmegaArcadeVehiclePawn::AOmegaArcadeVehiclePawn()
     AutoPossessPlayer = EAutoReceiveInput::Disabled;
 }
 
+void AOmegaArcadeVehiclePawn::ApplyVehicleLayoutPreset()
+{
+    if (!IsValid(CollisionRoot) || !IsValid(DriverSeatPoint)) return;
+
+    FVector DriverLocation(72.0f, -40.0f, 48.0f);
+    FVector SeatLocations[4] = {
+        FVector(-35.0f, -38.0f, 42.0f), FVector(-35.0f, 38.0f, 42.0f),
+        FVector(-105.0f, -38.0f, 42.0f), FVector(-105.0f, 38.0f, 42.0f)
+    };
+    FVector EntryLocations[2] = { FVector(15.0f, -112.0f, 0.0f), FVector(15.0f, 112.0f, 0.0f) };
+    FVector ExitLocations[3] = { FVector(0.0f, -165.0f, 5.0f), FVector(0.0f, 165.0f, 5.0f), FVector(-205.0f, 0.0f, 5.0f) };
+    FVector DoorLocations[2] = { FVector(38.0f, -90.0f, 35.0f), FVector(38.0f, 90.0f, 35.0f) };
+    FVector RampLocation(-175.0f, 0.0f, 42.0f);
+    FVector CollisionExtent(180.0f, 95.0f, 65.0f);
+    float PresetDoorAngle = 78.0f;
+    float PresetRampAngle = 58.0f;
+
+    switch (VehicleLayout)
+    {
+    case EOmegaGroundVehicleLayout::CargoTruck:
+        CollisionExtent = FVector(310.0f, 125.0f, 135.0f);
+        DriverLocation = FVector(105.0f, -48.0f, 92.0f);
+        SeatLocations[0] = FVector(-55.0f, -48.0f, 102.0f);
+        SeatLocations[1] = FVector(-55.0f, 48.0f, 102.0f);
+        SeatLocations[2] = FVector(-145.0f, -48.0f, 102.0f);
+        SeatLocations[3] = FVector(-145.0f, 48.0f, 102.0f);
+        EntryLocations[0] = FVector(65.0f, -135.0f, 0.0f);
+        EntryLocations[1] = FVector(65.0f, 135.0f, 0.0f);
+        ExitLocations[0] = FVector(65.0f, -175.0f, 5.0f);
+        ExitLocations[1] = FVector(65.0f, 175.0f, 5.0f);
+        ExitLocations[2] = FVector(-330.0f, 0.0f, 5.0f);
+        DoorLocations[0] = FVector(75.0f, -108.0f, 65.0f);
+        DoorLocations[1] = FVector(75.0f, 108.0f, 65.0f);
+        RampLocation = FVector(-285.0f, 0.0f, 105.0f);
+        PresetDoorAngle = 88.0f;
+        PresetRampAngle = 62.0f;
+        break;
+
+    case EOmegaGroundVehicleLayout::ArmoredPersonnelCarrier:
+        CollisionExtent = FVector(270.0f, 145.0f, 120.0f);
+        DriverLocation = FVector(145.0f, -58.0f, 72.0f);
+        SeatLocations[0] = FVector(-35.0f, -65.0f, 75.0f);
+        SeatLocations[1] = FVector(-35.0f, 65.0f, 75.0f);
+        SeatLocations[2] = FVector(-125.0f, -65.0f, 75.0f);
+        SeatLocations[3] = FVector(-125.0f, 65.0f, 75.0f);
+        EntryLocations[0] = FVector(95.0f, -160.0f, 0.0f);
+        EntryLocations[1] = FVector(95.0f, 160.0f, 0.0f);
+        ExitLocations[0] = FVector(40.0f, -195.0f, 5.0f);
+        ExitLocations[1] = FVector(40.0f, 195.0f, 5.0f);
+        ExitLocations[2] = FVector(-300.0f, 0.0f, 5.0f);
+        DoorLocations[0] = FVector(85.0f, -135.0f, 62.0f);
+        DoorLocations[1] = FVector(85.0f, 135.0f, 62.0f);
+        RampLocation = FVector(-245.0f, 0.0f, 95.0f);
+        PresetDoorAngle = 95.0f;
+        PresetRampAngle = 68.0f;
+        break;
+
+    case EOmegaGroundVehicleLayout::MainBattleTank:
+        CollisionExtent = FVector(355.0f, 175.0f, 125.0f);
+        DriverLocation = FVector(-95.0f, -58.0f, 78.0f);
+        SeatLocations[0] = FVector(45.0f, 48.0f, 82.0f);
+        SeatLocations[1] = FVector(45.0f, -48.0f, 82.0f);
+        SeatLocations[2] = FVector(-155.0f, 55.0f, 75.0f);
+        SeatLocations[3] = FVector(-155.0f, -55.0f, 75.0f);
+        EntryLocations[0] = FVector(-30.0f, -205.0f, 0.0f);
+        EntryLocations[1] = FVector(-30.0f, 205.0f, 0.0f);
+        ExitLocations[0] = FVector(0.0f, -225.0f, 5.0f);
+        ExitLocations[1] = FVector(0.0f, 225.0f, 5.0f);
+        ExitLocations[2] = FVector(-380.0f, 0.0f, 5.0f);
+        DoorLocations[0] = FVector(0.0f, -150.0f, 92.0f);
+        DoorLocations[1] = FVector(0.0f, 150.0f, 92.0f);
+        RampLocation = FVector(-320.0f, 0.0f, 70.0f);
+        PresetDoorAngle = 0.0f;
+        PresetRampAngle = 0.0f;
+        break;
+
+    case EOmegaGroundVehicleLayout::Utility4x4:
+    default:
+        break;
+    }
+
+    CollisionRoot->SetBoxExtent(CollisionExtent);
+    DriverSeatPoint->SetRelativeLocation(DriverLocation);
+    for (int32 Index = 0; Index < PassengerSeatPoints.Num() && Index < UE_ARRAY_COUNT(SeatLocations); ++Index)
+        if (IsValid(PassengerSeatPoints[Index])) PassengerSeatPoints[Index]->SetRelativeLocation(SeatLocations[Index]);
+    for (int32 Index = 0; Index < EntryPoints.Num() && Index < UE_ARRAY_COUNT(EntryLocations); ++Index)
+        if (IsValid(EntryPoints[Index])) EntryPoints[Index]->SetRelativeLocation(EntryLocations[Index]);
+    for (int32 Index = 0; Index < ExitPoints.Num() && Index < UE_ARRAY_COUNT(ExitLocations); ++Index)
+        if (IsValid(ExitPoints[Index])) ExitPoints[Index]->SetRelativeLocation(ExitLocations[Index]);
+    for (int32 Index = 0; Index < DoorPivots.Num() && Index < UE_ARRAY_COUNT(DoorLocations); ++Index)
+        if (IsValid(DoorPivots[Index])) DoorPivots[Index]->SetRelativeLocation(DoorLocations[Index]);
+    if (IsValid(RearRampPivot)) RearRampPivot->SetRelativeLocation(RampLocation);
+
+    DoorOpenAngle = PresetDoorAngle;
+    RearRampOpenAngle = PresetRampAngle;
+    DoorPivotBaseRotations.Reset();
+    for (const TObjectPtr<USceneComponent>& Pivot : DoorPivots)
+        DoorPivotBaseRotations.Add(IsValid(Pivot) ? Pivot->GetRelativeRotation() : FRotator::ZeroRotator);
+    RearRampBaseRotation = IsValid(RearRampPivot) ? RearRampPivot->GetRelativeRotation() : FRotator::ZeroRotator;
+}
+
 void AOmegaArcadeVehiclePawn::BeginPlay()
 {
     Super::BeginPlay();

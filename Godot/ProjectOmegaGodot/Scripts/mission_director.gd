@@ -53,6 +53,149 @@ var missions: Array[Dictionary] = [
 		"complete": {"ar": "اكتملت المهمة: فُتح الممر واستُعيد سجل الاتصالات وتم الإخلاء.", "tr": "Görev tamamlandı: Geçit açıldı, telsiz kayıtları alındı ve tahliye tamamlandı.", "en": "Mission complete: the passage is secure, the radio log is recovered, and extraction is complete."},
 		"start": Vector3(-48, 0.15, 8),
 		"markers": [Vector3(-48, 0, -16), Vector3(-64, 0, -36), Vector3(-48, 0, 24)]
+	},
+	{
+		"id": "SYR_HOMS_01",
+		"title": {"ar": "نبض المدينة", "tr": "Şehrin Nabzı", "en": "Heartbeat of the City"},
+		"objectives": {
+			"ar": ["المهمة 1/3: ساعد الطاقم الطبي في الوصول إلى العيادة", "المهمة 2/3: استعد قائمة الإمدادات المفقودة", "المهمة 3/3: رافق فريق الإغاثة إلى نقطة الأمان"],
+			"tr": ["Görev 1/3: Sağlık ekibinin kliniğe ulaşmasına yardım et", "Görev 2/3: Kayıp yardım malzemeleri listesini al", "Görev 3/3: Yardım ekibine güvenli noktaya kadar eşlik et"],
+			"en": ["Objective 1/3: Help the medical team reach the clinic", "Objective 2/3: Recover the missing supply manifest", "Objective 3/3: Escort the relief team to the safe point"]
+		},
+		"voice": {"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة", "tr": "Ses kaydı henüz yok — altyazılar etkin", "en": "Voice not recorded yet — subtitles active"},
+		"complete": {"ar": "اكتملت المهمة: وصلت المساعدة الطبية واستُعيدت الإمدادات.", "tr": "Görev tamamlandı: Sağlık yardımı ulaştı ve malzemeler kurtarıldı.", "en": "Mission complete: medical aid arrived and supplies were recovered."},
+		"start": Vector3(-90, 0.15, -80),
+		"markers": [Vector3(-90, 0, -105), Vector3(-78, 0, -120), Vector3(-90, 0, -66)]
+	},
+	{
+		"id": "SYR_HAMA_01",
+		"title": {"ar": "على ضفاف العاصي", "tr": "Asi Kıyısında", "en": "By the Orontes"},
+		"objectives": {
+			"ar": ["المهمة 1/3: افتح ممراً آمناً قرب الجسر", "المهمة 2/3: أعد تشغيل محطة المياه", "المهمة 3/3: رافق فريق الإنقاذ إلى نقطة التجمع"],
+			"tr": ["Görev 1/3: Köprü yakınında güvenli bir geçit aç", "Görev 2/3: Su istasyonunu yeniden çalıştır", "Görev 3/3: Kurtarma ekibine toplanma noktasına kadar eşlik et"],
+			"en": ["Objective 1/3: Open a safe passage near the bridge", "Objective 2/3: Restore the water station", "Objective 3/3: Escort the rescue team to the assembly point"]
+		},
+		"voice": {"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة", "tr": "Ses kaydı henüz yok — altyazılar etkin", "en": "Voice not recorded yet — subtitles active"},
+		"complete": {"ar": "اكتملت المهمة: عاد الماء وأصبح الممر آمناً.", "tr": "Görev tamamlandı: Su yeniden sağlandı ve geçit güvenli.", "en": "Mission complete: water service is restored and the passage is safe."},
+		"start": Vector3(-30, 0.15, -80),
+		"markers": [Vector3(-30, 0, -105), Vector3(-18, 0, -120), Vector3(-30, 0, -66)]
+	},
+	{
+		"id": "SYR_LATakia_01",
+		"title": {"ar": "نداء الساحل", "tr": "Kıyı Çağrısı", "en": "Coastal Signal"},
+		"objectives": {
+			"ar": ["المهمة 1/3: اعثر على طاقم القارب العالق", "المهمة 2/3: فعّل منارة الإرشاد الساحلية", "المهمة 3/3: رافق الطاقم إلى المرفأ الآمن"],
+			"tr": ["Görev 1/3: Mahsur kalan tekne mürettebatını bul", "Görev 2/3: Kıyı yönlendirme fenerini etkinleştir", "Görev 3/3: Mürettebata güvenli limana kadar eşlik et"],
+			"en": ["Objective 1/3: Find the stranded boat crew", "Objective 2/3: Activate the coastal guidance beacon", "Objective 3/3: Escort the crew to the safe harbor"]
+		},
+		"voice": {"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة", "tr": "Ses kaydı henüz yok — altyazılar etkin", "en": "Voice not recorded yet — subtitles active"},
+		"complete": {"ar": "اكتملت المهمة: تم العثور على الطاقم ووصل إلى المرفأ.", "tr": "Görev tamamlandı: Mürettebat bulundu ve limana ulaştı.", "en": "Mission complete: the crew was found and reached the harbor."},
+		"start": Vector3(30, 0.15, -80),
+		"markers": [Vector3(30, 0, -105), Vector3(42, 0, -120), Vector3(30, 0, -66)]
+	},
+	{
+		"id": "SYR_TARTUS_01",
+		"title": {"ar": "مرفأ الأمل", "tr": "Umut Limanı", "en": "Harbor of Hope"},
+		"objectives": {
+			"ar": ["المهمة 1/3: اعثر على صناديق الإمدادات الطبية", "المهمة 2/3: أعد تشغيل اتصال المرفأ", "المهمة 3/3: رافق سفينة الإغاثة إلى الرصيف"],
+			"tr": ["Görev 1/3: Tıbbi yardım sandıklarını bul", "Görev 2/3: Liman telsizini yeniden çalıştır", "Görev 3/3: Yardım gemisine iskeleye kadar eşlik et"],
+			"en": ["Objective 1/3: Locate the medical supply crates", "Objective 2/3: Restore the harbor radio", "Objective 3/3: Guide the relief vessel to the pier"]
+		},
+		"voice": {"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة", "tr": "Ses kaydı henüz yok — altyazılar etkin", "en": "Voice not recorded yet — subtitles active"},
+		"complete": {"ar": "اكتملت المهمة: وصلت الإمدادات وعاد اتصال المرفأ.", "tr": "Görev tamamlandı: Yardım malzemeleri ulaştı ve liman iletişimi sağlandı.", "en": "Mission complete: supplies arrived and harbor communications are restored."},
+		"start": Vector3(90, 0.15, -80),
+		"markers": [Vector3(90, 0, -105), Vector3(102, 0, -120), Vector3(90, 0, -66)]
+	},
+	{
+		"id": "SYR_IDLIB_01",
+		"title": {"ar": "طريق البساتين", "tr": "Bahçeler Yolu", "en": "Orchard Route"},
+		"objectives": {
+			"ar": ["المهمة 1/3: اعثر على فريق الإغاثة المفقود", "المهمة 2/3: افتح الطريق بين البساتين", "المهمة 3/3: رافق القافلة إلى مركز المساعدة"],
+			"tr": ["Görev 1/3: Kayıp yardım ekibini bul", "Görev 2/3: Meyve bahçeleri arasındaki yolu aç", "Görev 3/3: Konvoya yardım merkezine kadar eşlik et"],
+			"en": ["Objective 1/3: Find the missing relief team", "Objective 2/3: Open the route through the orchards", "Objective 3/3: Escort the convoy to the aid center"]
+		},
+		"voice": {"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة", "tr": "Ses kaydı henüz yok — altyazılar etkin", "en": "Voice not recorded yet — subtitles active"},
+		"complete": {"ar": "اكتملت المهمة: عُثر على الفريق ووصلت القافلة.", "tr": "Görev tamamlandı: Ekip bulundu ve konvoy ulaştı.", "en": "Mission complete: the team was found and the convoy arrived."},
+		"start": Vector3(-90, 0.15, 100),
+		"markers": [Vector3(-90, 0, 75), Vector3(-78, 0, 60), Vector3(-90, 0, 114)]
+	},
+	{
+		"id": "SYR_DEIR_EZ_ZOR_01",
+		"title": {"ar": "عبور الفرات", "tr": "Fırat Geçişi", "en": "Across the Euphrates"},
+		"objectives": {
+			"ar": ["المهمة 1/3: اعثر على العائلات المنتظرة قرب النهر", "المهمة 2/3: فعّل إشارة نقطة العبور الآمنة", "المهمة 3/3: رافق العائلات إلى الضفة الآمنة"],
+			"tr": ["Görev 1/3: Nehir yakınında bekleyen aileleri bul", "Görev 2/3: Güvenli geçiş noktasının sinyalini etkinleştir", "Görev 3/3: Ailelere güvenli kıyıya kadar eşlik et"],
+			"en": ["Objective 1/3: Find the families waiting near the river", "Objective 2/3: Activate the safe-crossing signal", "Objective 3/3: Escort the families to the safe bank"]
+		},
+		"voice": {"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة", "tr": "Ses kaydı henüz yok — altyazılar etkin", "en": "Voice not recorded yet — subtitles active"},
+		"complete": {"ar": "اكتملت المهمة: وصلت العائلات إلى نقطة الأمان.", "tr": "Görev tamamlandı: Aileler güvenli noktaya ulaştı.", "en": "Mission complete: the families reached the safe point."},
+		"start": Vector3(-30, 0.15, 100),
+		"markers": [Vector3(-30, 0, 75), Vector3(-18, 0, 60), Vector3(-30, 0, 114)]
+	},
+	{
+		"id": "SYR_RAQAA_01",
+		"title": {"ar": "رسالة من النهر", "tr": "Nehirden Mesaj", "en": "Message from the River"},
+		"objectives": {
+			"ar": ["المهمة 1/3: استعد سجل محطة المياه", "المهمة 2/3: أعد تشغيل مضخة المياه", "المهمة 3/3: توجه إلى منطقة التجمع الآمنة"],
+			"tr": ["Görev 1/3: Su istasyonunun kayıtlarını al", "Görev 2/3: Su pompasını yeniden çalıştır", "Görev 3/3: Güvenli toplanma alanına git"],
+			"en": ["Objective 1/3: Recover the water station records", "Objective 2/3: Restart the water pump", "Objective 3/3: Reach the safe assembly area"]
+		},
+		"voice": {"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة", "tr": "Ses kaydı henüz yok — altyazılar etkin", "en": "Voice not recorded yet — subtitles active"},
+		"complete": {"ar": "اكتملت المهمة: عادت محطة المياه للعمل.", "tr": "Görev tamamlandı: Su istasyonu yeniden çalışıyor.", "en": "Mission complete: the water station is operational again."},
+		"start": Vector3(30, 0.15, 100),
+		"markers": [Vector3(30, 0, 75), Vector3(42, 0, 60), Vector3(30, 0, 114)]
+	},
+	{
+		"id": "SYR_HASAKAH_01",
+		"title": {"ar": "حقول الشمال", "tr": "Kuzey Tarlaları", "en": "Northern Fields"},
+		"objectives": {
+			"ar": ["المهمة 1/3: اعثر على محطة الحقول", "المهمة 2/3: أمّن صناديق الدواء", "المهمة 3/3: اتصل بفريق الإنقاذ وحدد نقطة الالتقاء"],
+			"tr": ["Görev 1/3: Tarla istasyonunu bul", "Görev 2/3: İlaç sandıklarını güvene al", "Görev 3/3: Kurtarma ekibiyle iletişim kur ve buluşma noktasını belirle"],
+			"en": ["Objective 1/3: Locate the field station", "Objective 2/3: Secure the medicine crates", "Objective 3/3: Contact the rescue team and set the rendezvous point"]
+		},
+		"voice": {"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة", "tr": "Ses kaydı henüz yok — altyazılar etkin", "en": "Voice not recorded yet — subtitles active"},
+		"complete": {"ar": "اكتملت المهمة: تم تأمين الدواء وتحديد نقطة الالتقاء.", "tr": "Görev tamamlandı: İlaçlar güvene alındı ve buluşma noktası belirlendi.", "en": "Mission complete: medicine is secured and the rendezvous point is set."},
+		"start": Vector3(90, 0.15, 100),
+		"markers": [Vector3(90, 0, 75), Vector3(102, 0, 60), Vector3(90, 0, 114)]
+	},
+	{
+		"id": "SYR_DARAA_01",
+		"title": {"ar": "بوابة الجنوب", "tr": "Güney Kapısı", "en": "Southern Gate"},
+		"objectives": {
+			"ar": ["المهمة 1/3: ساعد المدنيين في الوصول إلى العيادة", "المهمة 2/3: استعد بطارية جهاز الاتصال", "المهمة 3/3: توجه إلى نقطة الإخلاء"],
+			"tr": ["Görev 1/3: Sivillerin kliniğe ulaşmasına yardım et", "Görev 2/3: Telsiz bataryasını al", "Görev 3/3: Tahliye noktasına git"],
+			"en": ["Objective 1/3: Help civilians reach the clinic", "Objective 2/3: Recover the radio battery", "Objective 3/3: Proceed to the evacuation point"]
+		},
+		"voice": {"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة", "tr": "Ses kaydı henüz yok — altyazılar etkin", "en": "Voice not recorded yet — subtitles active"},
+		"complete": {"ar": "اكتملت المهمة: وصل المدنيون وأُعيد الاتصال.", "tr": "Görev tamamlandı: Siviller ulaştı ve iletişim yeniden kuruldu.", "en": "Mission complete: civilians arrived and communications were restored."},
+		"start": Vector3(-90, 0.15, 10),
+		"markers": [Vector3(-90, 0, -15), Vector3(-78, 0, -30), Vector3(-90, 0, 24)]
+	},
+	{
+		"id": "SYR_SUWAYDA_01",
+		"title": {"ar": "ظل الجبل", "tr": "Dağın Gölgesi", "en": "Mountain Shadow"},
+		"objectives": {
+			"ar": ["المهمة 1/3: اعثر على فريق المسح المفقود", "المهمة 2/3: فعّل محطة الاتصال الجبلية", "المهمة 3/3: عد بالفريق إلى القاعدة"],
+			"tr": ["Görev 1/3: Kayıp araştırma ekibini bul", "Görev 2/3: Dağ iletişim istasyonunu etkinleştir", "Görev 3/3: Ekiple üsse dön"],
+			"en": ["Objective 1/3: Find the missing survey team", "Objective 2/3: Activate the mountain relay", "Objective 3/3: Return to base with the team"]
+		},
+		"voice": {"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة", "tr": "Ses kaydı henüz yok — altyazılar etkin", "en": "Voice not recorded yet — subtitles active"},
+		"complete": {"ar": "اكتملت المهمة: عاد فريق المسح إلى القاعدة.", "tr": "Görev tamamlandı: Araştırma ekibi üsse döndü.", "en": "Mission complete: the survey team returned to base."},
+		"start": Vector3(30, 0.15, 10),
+		"markers": [Vector3(30, 0, -15), Vector3(42, 0, -30), Vector3(30, 0, 24)]
+	},
+	{
+		"id": "SYR_QUNEITRA_01",
+		"title": {"ar": "مرتفعات السلام", "tr": "Barış Tepeleri", "en": "Highland Signal"},
+		"objectives": {
+			"ar": ["المهمة 1/3: اعثر على فريق المراقبة", "المهمة 2/3: أصلح منارة الإشارة", "المهمة 3/3: رافق المدنيين إلى الملجأ الآمن"],
+			"tr": ["Görev 1/3: Gözetleme ekibini bul", "Görev 2/3: Sinyal işaretini onar", "Görev 3/3: Sivillere güvenli sığınağa kadar eşlik et"],
+			"en": ["Objective 1/3: Find the observation team", "Objective 2/3: Repair the signal beacon", "Objective 3/3: Escort civilians to the safe shelter"]
+		},
+		"voice": {"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة", "tr": "Ses kaydı henüz yok — altyazılar etkin", "en": "Voice not recorded yet — subtitles active"},
+		"complete": {"ar": "اكتملت المهمة: عادت الإشارة ووصل المدنيون إلى الملجأ.", "tr": "Görev tamamlandı: Sinyal geri geldi ve siviller sığınağa ulaştı.", "en": "Mission complete: the signal is restored and civilians reached shelter."},
+		"start": Vector3(90, 0.15, 10),
+		"markers": [Vector3(90, 0, -15), Vector3(102, 0, -30), Vector3(90, 0, 24)]
 	}
 ]
 

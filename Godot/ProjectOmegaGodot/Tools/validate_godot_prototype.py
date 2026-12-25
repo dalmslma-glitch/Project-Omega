@@ -57,10 +57,12 @@ checks = {
     "localized mission objectives and completion": all(x in mission_text for x in ['"objectives":', '"complete":', '"voice":']),
     "right-to-left Arabic and left-to-right Turkish English": "Control.TEXT_DIRECTION_RTL" in mission_text and "Control.TEXT_DIRECTION_LTR" in mission_text,
     "Syria includes all 14 governorates": len(registry.get("regions", [])) == 14,
-    "Damascus and Rural Damascus mission data": {"SYR_DAMASCUS_01", "SYR_RURAL_DAMASCUS_01", "SYR_ALEPPO_01"}.issubset(mission_ids),
+    "All 14 governorates have mission data": len(mission_ids) == 14 and {r.get("id") + "_01" for r in registry.get("regions", [])}.issubset(mission_ids),
     "Rural Damascus mission region registered": any(r.get("id") == "SYR_RURAL_DAMASCUS" and r.get("status") == "IN_ENGINE_PROTOTYPE" for r in registry.get("regions", [])),
     "Aleppo mission region registered": any(r.get("id") == "SYR_ALEPPO" and r.get("status") == "IN_ENGINE_PROTOTYPE" for r in registry.get("regions", [])),
     "Aleppo 3D old-market blockout": "_spawn_aleppo_old_city()" in world_text and "AleppoStoneBuilding" in world_text,
+    "Eight additional 3D governorate blockouts": "_spawn_governorate_locations()" in world_text and all(x in world_text for x in ["SYR_HOMS", "SYR_HAMA", "SYR_LATakia", "SYR_TARTUS", "SYR_IDLIB", "SYR_DEIR_EZ_ZOR", "SYR_RAQAA", "SYR_HASAKAH", "SYR_DARAA", "SYR_SUWAYDA", "SYR_QUNEITRA"]),
+    "Mission director contains all 14 governorate missions": all((r.get("id") + "_01") in mission_text for r in registry.get("regions", [])),
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
@@ -68,5 +70,5 @@ for name, ok in checks.items():
 print(f"GLB assets copied: {len(glbs)}")
 if failed:
     sys.exit(1)
-print("PASS: static Godot full-3D project and two-mission Syria prototype audit.")
+print("PASS: static Godot full-3D project and all-14-governorate Syria campaign audit.")
 print("NOTE: static source/JSON audit does not replace visual, voice, or Android device QA.")

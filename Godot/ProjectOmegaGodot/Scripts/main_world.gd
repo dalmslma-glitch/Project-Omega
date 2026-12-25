@@ -60,6 +60,7 @@ func _ready() -> void:
 
 	_spawn_rural_damascus_settlement()
 	_spawn_aleppo_old_city()
+	_spawn_governorate_locations()
 
 	var player := CharacterBody3D.new()
 	player.name = "PlayerSoldier"
@@ -271,6 +272,81 @@ func _create_convoy_vehicle(vehicle_position: Vector3, vehicle_name: String) -> 
 	vehicle.position = vehicle_position
 	add_child(vehicle)
 
+
+
+func _spawn_governorate_locations() -> void:
+	var locations := [
+		{"id": "SYR_HOMS", "center": Vector3(-90, 0, -90), "landmark": "HomsClinicMarker", "color": Color(0.52, 0.43, 0.34)},
+		{"id": "SYR_HAMA", "center": Vector3(-30, 0, -90), "landmark": "HamaWaterTower", "color": Color(0.45, 0.49, 0.37)},
+		{"id": "SYR_LATakia", "center": Vector3(30, 0, -90), "landmark": "LatakiaBeacon", "color": Color(0.25, 0.42, 0.49)},
+		{"id": "SYR_TARTUS", "center": Vector3(90, 0, -90), "landmark": "TartusHarborTower", "color": Color(0.3, 0.43, 0.49)},
+		{"id": "SYR_IDLIB", "center": Vector3(-90, 0, 90), "landmark": "IdlibOrchardSilo", "color": Color(0.4, 0.48, 0.31)},
+		{"id": "SYR_DEIR_EZ_ZOR", "center": Vector3(-30, 0, 90), "landmark": "EuphratesCrossingBeacon", "color": Color(0.48, 0.39, 0.27)},
+		{"id": "SYR_RAQAA", "center": Vector3(30, 0, 90), "landmark": "RaqqaWaterSilo", "color": Color(0.45, 0.42, 0.31)},
+		{"id": "SYR_HASAKAH", "center": Vector3(90, 0, 90), "landmark": "HasakahFieldTower", "color": Color(0.43, 0.48, 0.34)},
+		{"id": "SYR_DARAA", "center": Vector3(-90, 0, 0), "landmark": "DaraaClinicBeacon", "color": Color(0.49, 0.42, 0.34)},
+		{"id": "SYR_SUWAYDA", "center": Vector3(30, 0, 0), "landmark": "SuwaydaMountainRelay", "color": Color(0.42, 0.39, 0.34)},
+		{"id": "SYR_QUNEITRA", "center": Vector3(90, 0, 0), "landmark": "QuneitraObservationPost", "color": Color(0.39, 0.45, 0.35)}
+	]
+	for region in locations:
+		var center: Vector3 = region["center"]
+		var road := MeshInstance3D.new()
+		road.name = str(region["id"]) + "_Road"
+		var road_mesh := PlaneMesh.new()
+		road_mesh.size = Vector2(7.0, 54.0)
+		road.mesh = road_mesh
+		road.position = center + Vector3(0, 0.025, -4)
+		var road_material := StandardMaterial3D.new()
+		road_material.albedo_color = Color(0.17, 0.18, 0.17)
+		road_material.roughness = 1.0
+		road.material_override = road_material
+		add_child(road)
+
+		for i in range(4):
+			var building := StaticBody3D.new()
+			building.name = str(region["id"]) + "_Building_%02d" % i
+			var shell := MeshInstance3D.new()
+			var shell_mesh := BoxMesh.new()
+			shell_mesh.size = Vector3(7.0, 5.0 + float(i % 2), 8.0)
+			shell.mesh = shell_mesh
+			var wall_material := StandardMaterial3D.new()
+			wall_material.albedo_color = region["color"]
+			wall_material.roughness = 0.96
+			shell.material_override = wall_material
+			building.add_child(shell)
+			var collision := CollisionShape3D.new()
+			var shape := BoxShape3D.new()
+			shape.size = shell_mesh.size
+			collision.shape = shape
+			building.add_child(collision)
+			var offset_x := -11.0 if i % 2 == 0 else 11.0
+			var offset_z := -18.0 if i < 2 else 10.0
+			building.position = center + Vector3(offset_x, shell_mesh.size.y * 0.5, offset_z)
+			add_child(building)
+
+		var landmark := MeshInstance3D.new()
+		landmark.name = str(region["landmark"])
+		var landmark_mesh := CylinderMesh.new()
+		landmark_mesh.top_radius = 0.35
+		landmark_mesh.bottom_radius = 0.8
+		landmark_mesh.height = 7.0
+		landmark.mesh = landmark_mesh
+		landmark.position = center + Vector3(0, 3.5, -30)
+		var landmark_material := StandardMaterial3D.new()
+		landmark_material.albedo_color = region["color"]
+		landmark_material.emission_enabled = true
+		landmark_material.emission = region["color"]
+		landmark_material.emission_energy_multiplier = 0.25
+		landmark.material_override = landmark_material
+		add_child(landmark)
+
+		var sign := Label3D.new()
+		sign.name = str(region["id"]) + "_RegionSign"
+		sign.text = str(region["id"]).replace("SYR_", "").replace("_", " ")
+		sign.position = center + Vector3(0, 5.5, -30)
+		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sign.font_size = 32
+		add_child(sign)
 
 func _spawn_training_targets() -> void:
 	var target_script := load("res://Scripts/target_dummy.gd")

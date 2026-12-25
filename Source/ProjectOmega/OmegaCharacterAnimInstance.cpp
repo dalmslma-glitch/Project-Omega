@@ -1,5 +1,7 @@
 #include "OmegaCharacterAnimInstance.h"
 #include "OmegaSquadCharacter.h"
+#include "ProjectOmegaCharacter.h"
+#include "OmegaCombatComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "KismetAnimationLibrary.h"
@@ -33,6 +35,7 @@ void UOmegaCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
         bIsWeaponAiming = false;
         bIsWeaponFiring = false;
         bIsWeaponReloading = false;
+        bIsFirstPerson = false;
         return;
     }
 
@@ -46,6 +49,23 @@ void UOmegaCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
     const FRotator AimDelta = (Character->GetBaseAimRotation() - Character->GetActorRotation()).GetNormalized();
     AimPitch = FMath::Clamp(AimDelta.Pitch, -89.0f, 89.0f);
     AimYaw = FMath::Clamp(AimDelta.Yaw, -90.0f, 90.0f);
+
+    if (const AProjectOmegaCharacter* PlayerCharacter = Cast<AProjectOmegaCharacter>(Character))
+    {
+        bIsSprinting = PlayerCharacter->IsTouchSprinting() && bIsMoving;
+        bWantsRun = PlayerCharacter->IsTouchSprinting();
+        bIsWeaponAiming = PlayerCharacter->IsTouchAiming();
+        bIsWeaponFiring = PlayerCharacter->IsTouchFiring();
+        bIsFirstPerson = PlayerCharacter->IsFirstPerson();
+        if (const UOmegaCombatComponent* Combat = PlayerCharacter->FindComponentByClass<UOmegaCombatComponent>())
+        {
+            bIsWeaponReloading = Combat->IsReloading();
+        }
+    }
+    else
+    {
+        bIsFirstPerson = false;
+    }
 
     if (const AOmegaSquadCharacter* SquadCharacter = Cast<AOmegaSquadCharacter>(Character))
     {
@@ -78,7 +98,14 @@ void UOmegaCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
         bIsWeaponReloading = false;
     }
 
-    bIsSprinting = bWantsRun && bIsMoving && !bSquadCrouchMode && !bSquadProneMode;
+    if (bIsSquadCharacter)
+    {
+        bIsSprinting = bWantsRun && bIsMoving && !bSquadCrouchMode && !bSquadProneMode;
+    }
+    else if (!Cast<AProjectOmegaCharacter>(Character))
+    {
+        bIsSprinting = false;
+    }
 
     if (const UCharacterMovementComponent* Movement = Character->GetCharacterMovement())
     {

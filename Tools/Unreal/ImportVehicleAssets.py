@@ -1,40 +1,36 @@
-# Run inside Unreal Editor with the Python Editor Script Plugin enabled.
-#
-# Expected source layout:
-#   ProjectOmega/AssetsSource/Vehicles/<VehicleId>/*.fbx
-#
-# Each FBX is imported as a Static Mesh into:
-#   /Game/Vehicles/<VehicleId>
-#
-# Use descriptive file names, for example:
-#   Body.fbx, Turret.fbx, Wheel_FL.fbx, Wheel_FR.fbx, Rotor_Main.fbx
-#
-# This is an asset-ingestion helper only. It does not create vehicle physics,
-# skeletal rigs, seats, animation blueprints, gameplay Pawns, or Android builds.
-# Only import assets whose license permits use in this project.
-
+# Run inside Unreal Editor 5.6 with the Python Editor Script Plugin enabled.
+# Imports manifest-approved FBX parts as Static Meshes under /Game/Vehicles/<vehicle_id>.
+# This does not create vehicle Blueprints, physics, animation, or an Android build.
+import json
 import os
 import re
 import unreal
 
 PROJECT_DIR = unreal.Paths.project_dir()
 SOURCE_ROOT = os.path.join(PROJECT_DIR, "AssetsSource", "Vehicles")
+MANIFEST_PATH = os.path.join(PROJECT_DIR, "Config", "VehicleAssetManifest.json")
 DESTINATION_ROOT = "/Game/Vehicles"
 VALID_ID = re.compile(r"^[A-Za-z0-9_]+$")
 
 
-def import_static_mesh(filename, vehicle_id):
-    destination = DESTINATION_ROOT + "/" + vehicle_id
-    asset_name = os.path.splitext(os.path.basename(filename))[0]
+def load_manifest():
+    if not os.path.isfile(MANIFEST_PATH):
+        raise RuntimeError("Vehicle manifest not found: " + MANIFEST_PATH)
+    with open(MANIFEST_PATH, "r", encoding="utf-8") as handle:
+        manifest = json.load(handle)
+    if manifest.get("schema_version") != 1 or not manifest.get("vehicles"):
+        raise RuntimeError("Invalid or empty vehicle asset manifest")
+    return manifest["vehicles"]
 
+
+def import_static_mesh(filename, vehicle_id):
     task = unreal.AssetImportTask()
     task.filename = filename
-    task.destination_path = destination
-    task.destination_name = asset_name
+    task.destination_path = DESTINATION_ROOT + "/" + vehicle_id
+    task.destination_name = os.path.splitext(os.path.basename(filename))[0]
     task.automated = True
     task.replace_existing = True
     task.save = True
-
     options = unreal.FbxImportUI()
     options.import_mesh = True
     options.import_as_skeletal = False
@@ -43,66 +39,63 @@ def import_static_mesh(filename, vehicle_id):
     options.import_textures = True
     options.mesh_type_to_import = unreal.FBXImportType.FBXIT_STATIC_MESH
     task.options = options
-
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     imported = list(task.imported_object_paths)
     if not imported:
-        unreal.log_error("Vehicle FBX import produced no asset: " + filename)
+        unreal.log_error("FBX import produced no asset: " + filename)
         return False
-
-    unreal.log("Imported vehicle asset(s): " + ", ".join(imported))
+    unreal.log("Imported vehicle part(s): " + ", ".join(imported))
     return True
 
 
 def main():
+    vehicles = load_manifest()
     if not os.path.isdir(SOURCE_ROOT):
-        unreal.log_warning(
-            "No vehicle source folder found. Add licensed FBX files under: "
-            + SOURCE_ROOT
-        )
+        unreal.log_warning("No vehicle source folder found: " + SOURCE_ROOT)
         return
-
     imported_count = 0
     failed_count = 0
-
-    for vehicle_id in sorted(os.listdir(SOURCE_ROOT)):
-        vehicle_folder = os.path.join(SOURCE_ROOT, vehicle_id)
-        if not os.path.isdir(vehicle_folder):
-            continue
+    pending_count = 0
+    for vehicle in vehicles:
+        vehicle_id = vehicle.get("id", "")
         if not VALID_ID.match(vehicle_id):
-            unreal.log_warning("Skipping invalid vehicle folder name: " + vehicle_id)
+            unreal.log_error("Invalid vehicle ID in manifest: " + str(vehicle_id))
+            failed_count += 1
             continue
-
-        fbx_files = [
-            os.path.join(vehicle_folder, name)
-            for name in sorted(os.listdir(vehicle_folder))
-            if name.lower().endswith(".fbx")
-        ]
-        if not fbx_files:
-            unreal.log_warning("No FBX files found for vehicle: " + vehicle_id)
+        folder = os.path.join(SOURCE_ROOT, vehicle_id)
+        if not os.path.isdir(folder):
+            unreal.log_warning("PENDING licensed source assets: " + vehicle_id)
+            pending_count += 1
             continue
-
-        unreal.EditorAssetLibrary.make_directory(
-            DESTINATION_ROOT + "/" + vehicle_id
-        )
-        for filename in fbx_files:
+        fbx_by_stem = {}
+        for name in sorted(os.listdir(folder)):
+            if name.lower().endswith(".fbx"):
+                fbx_by_stem[os.path.splitext(name)[0]] = os.path.join(folder, name)
+        missing = sorted(set(vehicle.get("required_parts", [])) - set(fbx_by_stem))
+        if missing:
+            unreal.log_error("Incomplete kit " + vehicle_id + "; missing: " + ", ".join(missing))
+            failed_count += 1
+            continue
+        if not fbx_by_stem:
+            unreal.log_warning("No FBX files found for " + vehicle_id)
+            pending_count += 1
+            continue
+        unreal.EditorAssetLibrary.make_directory(DESTINATION_ROOT + "/" + vehicle_id)
+        for filename in fbx_by_stem.values():
             if import_static_mesh(filename, vehicle_id):
                 imported_count += 1
             else:
                 failed_count += 1
-
         unreal.EditorAssetLibrary.save_directory(
             DESTINATION_ROOT + "/" + vehicle_id,
             only_if_is_dirty=False,
             recursive=True
         )
-
     unreal.log(
-        "Vehicle asset import finished. Imported files: "
-        + str(imported_count)
-        + "; failed files: "
-        + str(failed_count)
-        + ". Review scale, pivots, collision, materials, LODs and mobile cost."
+        "Vehicle import summary — imported parts: " + str(imported_count) +
+        "; failed kits/parts: " + str(failed_count) +
+        "; pending licensed kits: " + str(pending_count) +
+        ". Verify pivots, scale, collision, materials, LODs and mobile performance."
     )
 
 

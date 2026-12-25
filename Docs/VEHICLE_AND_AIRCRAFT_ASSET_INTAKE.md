@@ -40,7 +40,7 @@ For a helicopter, keep the fuselage, main rotor, tail rotor and landing gear as 
 
 ## Import path
 
-Run `Tools/Unreal/ImportVehicleAssets.py` inside Unreal Editor 5.6 with the Python Editor Script Plugin enabled. The helper imports each FBX as a Static Mesh under `/Game/Vehicles/<vehicle_id>/`.
+Run `Tools/Unreal/ImportVehicleAssets.py` inside Unreal Editor 5.6 with the Python Editor Script Plugin enabled. The importer reads the manifest, checks that every required FBX part exists for each supplied kit, skips incomplete kits, and imports the available parts as Static Meshes under `/Game/Vehicles/<vehicle_id>/`. Optional FBX parts in a kit folder are imported too.
 
 The current helper is an ingestion utility only. After import, a vehicle Blueprint must assign the meshes to the existing ground/air vehicle Pawn component slots and configure model-specific pivots, collision, seats, cameras and controls. Tank tracks require a proper left/right tread presentation and tracked movement implementation; rotating a whole track mesh is not final tread animation. Helicopters require flight tuning and rotor/landing-gear pivots. Fixed-wing aircraft require their own flight model and touch-control QA.
 

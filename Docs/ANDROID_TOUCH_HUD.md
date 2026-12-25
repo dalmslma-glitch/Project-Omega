@@ -24,3 +24,7 @@ The repository contains a native `UOmegaMobileHUDWidget` created by `AOmegaMobil
 - A dedicated right-side look gesture pad if the stock virtual joystick is replaced.
 - Weapon-specific ADS animations, reticle/zeroing, and interaction controls remain unimplemented; the current Aim button is camera-FOV zoom only.
 - Full device testing and performance tuning.
+
+## Aircraft and drone HUD additions
+
+When the possessed pawn is `AOmegaAirVehiclePawn`, the HUD displays battery percentage, signal percentage, altitude in meters, altitude-hold state, and return-home state. The `ALT HOLD`, `RETURN`, `GEAR`, and `DOOR` buttons call the aircraft Blueprint-callable controls. A drag in the open right-side touch region aims the remote camera gimbal while piloting an air vehicle; on foot, the same gesture continues to control character look. These controls are source-level integration only and require Unreal compile, Blueprint setup, and Android multi-touch testing. The gear/door buttons maintain their local toggle state for the current HUD instance; initialize their state to match the aircraft Blueprint defaults when configuring a vehicle.

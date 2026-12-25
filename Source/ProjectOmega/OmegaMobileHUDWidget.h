@@ -66,6 +66,10 @@ private:
     UPROPERTY() TObjectPtr<UTextBlock> SquadText;
     UPROPERTY() TObjectPtr<UTextBlock> SpecialistText;
     UPROPERTY() TObjectPtr<UTextBlock> AirVehicleText;
+    UPROPERTY() TObjectPtr<UButton> AltitudeHoldButton;
+    UPROPERTY() TObjectPtr<UButton> ReturnHomeButton;
+    UPROPERTY() TObjectPtr<UButton> AircraftGearButton;
+    UPROPERTY() TObjectPtr<UButton> AircraftDoorButton;
     bool bHUDLandingGearDeployed = true;
     bool bHUDAirDoorOpen = false;
     UPROPERTY() TObjectPtr<UProgressBar> HealthBar;

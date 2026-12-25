@@ -105,7 +105,12 @@ func _add_hud_button(root: Control, caption: String, offset: Vector2, dimensions
 	root.add_child(button)
 
 func _set_touch_action(action: String, pressed: bool) -> void:
-	if action == "sprint":
+	if action == "jump":
+		if pressed:
+			Input.action_press("jump")
+		else:
+			Input.action_release("jump")
+	elif action == "sprint":
 		sprint_touch = pressed
 	elif action == "aim":
 		aim_touch = pressed

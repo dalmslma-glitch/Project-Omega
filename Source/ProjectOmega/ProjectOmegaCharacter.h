@@ -28,7 +28,7 @@ public:
     void TouchMove(float Forward, float Right);
 
     UFUNCTION(BlueprintCallable, Category = "Mobile Input")
-    void TouchSprint(bool bSprinting);
+    void TouchSprint(bool bSprinting);\n\n    UFUNCTION(BlueprintPure, Category = "Mobile Input")\n    bool IsTouchSprinting() const { return bTouchSprinting; }\n\n    UFUNCTION(BlueprintPure, Category = "Mobile Input")\n    bool IsTouchAiming() const { return bTouchAiming; }
 
     UFUNCTION(BlueprintCallable, Category = "Mobile Input")
     void TouchLook(float YawDelta, float PitchDelta);

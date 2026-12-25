@@ -63,6 +63,17 @@ private:
     UFUNCTION() void PressRole();
     UFUNCTION() void PressInteract();
     UFUNCTION() void PressVehicle();
+    UFUNCTION() void PressAirThrottleUp();
+    UFUNCTION() void PressAirThrottleDown();
+    UFUNCTION() void ReleaseAirThrottle();
+    UFUNCTION() void PressAirYawLeft();
+    UFUNCTION() void PressAirYawRight();
+    UFUNCTION() void ReleaseAirYaw();
+    UFUNCTION() void PressAirPitchUp();
+    UFUNCTION() void PressAirPitchDown();
+    UFUNCTION() void ReleaseAirPitch();
+    UFUNCTION() void PressAirBrake();
+    UFUNCTION() void ReleaseAirBrake();
     UFUNCTION() void PressVehicleAccelerate();
     UFUNCTION() void ReleaseVehicleAccelerate();
     UFUNCTION() void PressVehicleReverse();
@@ -89,6 +100,7 @@ private:
     UPROPERTY() TObjectPtr<UButton> AircraftDoorButton;
     UPROPERTY() TArray<TObjectPtr<UButton>> SquadCommandButtons;
     UPROPERTY() TArray<TObjectPtr<UButton>> GroundVehicleButtons;
+    UPROPERTY() TArray<TObjectPtr<UButton>> AirVehicleControlButtons;
     bool bSquadMenuOpen = false;
     bool bHUDLandingGearDeployed = true;
     bool bHUDAirDoorOpen = false;

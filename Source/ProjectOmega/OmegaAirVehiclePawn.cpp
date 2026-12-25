@@ -5,6 +5,8 @@
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/FloatingPawnMovement.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/Controller.h"
 #include "GameFramework/SpringArmComponent.h"
 AOmegaAirVehiclePawn::AOmegaAirVehiclePawn()
 {
@@ -86,7 +88,68 @@ void AOmegaAirVehiclePawn::SetupPlayerInputComponent(UInputComponent* Input)
  Input->BindAxis(TEXT("AirYaw"),this,&AOmegaAirVehiclePawn::HandleYawAxis);
  Input->BindAxis(TEXT("AirPitch"),this,&AOmegaAirVehiclePawn::HandlePitchAxis);
  Input->BindAxis(TEXT("AirRoll"),this,&AOmegaAirVehiclePawn::HandleRollAxis);
+ Input->BindAction(TEXT("VehicleExit"),IE_Pressed,this,&AOmegaAirVehiclePawn::TouchExitVehicle);
 }
+
+bool AOmegaAirVehiclePawn::CanEnterVehicle() const
+{
+ return !OccupantCharacter && !Controller;
+}
+bool AOmegaAirVehiclePawn::EnterVehicle(ACharacter* Character)
+{
+ if(!IsValid(Character)||!CanEnterVehicle())return false;
+ AController* CharacterController=Character->GetController();
+ if(!CharacterController)return false;
+ OccupantCharacter=Character;
+ Character->SetActorHiddenInGame(true);
+ Character->SetActorEnableCollision(false);
+ CharacterController->Possess(this);
+ if(Controller!=CharacterController)
+ {
+  Character->SetActorHiddenInGame(false);
+  Character->SetActorEnableCollision(true);
+  OccupantCharacter=nullptr;
+  return false;
+ }
+ ThrottleInput=YawInput=PitchInput=RollInput=0.0f;
+ bBrakePressed=false;
+ return true;
+}
+bool AOmegaAirVehiclePawn::ExitVehicle()
+{
+ if(!IsValid(OccupantCharacter)||!Controller)return false;
+ ACharacter* Character=OccupantCharacter;
+ AController* DriverController=Controller;
+ const FVector Right=GetActorRightVector();
+ const FVector Forward=GetActorForwardVector();
+ const FVector Candidates[]={GetActorLocation()-Right*ExitDistance-Forward*100.0f,GetActorLocation()+Right*ExitDistance-Forward*100.0f};
+ Character->SetActorHiddenInGame(false);
+ Character->SetActorEnableCollision(true);
+ bool bPlaced=false;
+ for(const FVector& Candidate:Candidates)
+ {
+  if(Character->TeleportTo(Candidate,GetActorRotation(),false,false)){bPlaced=true;break;}
+ }
+ if(!bPlaced)
+ {
+  Character->SetActorHiddenInGame(true);
+  Character->SetActorEnableCollision(false);
+  return false;
+ }
+ DriverController->Possess(Character);
+ if(Character->GetController()!=DriverController)
+ {
+  Character->SetActorHiddenInGame(true);
+  Character->SetActorEnableCollision(false);
+  return false;
+ }
+ OccupantCharacter=nullptr;
+ ThrottleInput=YawInput=PitchInput=RollInput=0.0f;
+ bBrakePressed=false;
+ return true;
+}
+void AOmegaAirVehiclePawn::TouchExitVehicle(){ExitVehicle();}
+
 void AOmegaAirVehiclePawn::TouchThrottle(float V){ThrottleInput=FMath::Clamp(V,-1.0f,1.0f);}
 void AOmegaAirVehiclePawn::TouchYaw(float V){YawInput=FMath::Clamp(V,-1.0f,1.0f);}
 void AOmegaAirVehiclePawn::TouchPitch(float V){PitchInput=FMath::Clamp(V,-1.0f,1.0f);}

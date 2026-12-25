@@ -3,6 +3,7 @@
 #include "OmegaCombatComponent.h"
 #include "OmegaCitadelStation.h"
 #include "OmegaArcadeVehiclePawn.h"
+#include "OmegaAirVehiclePawn.h"
 #include "OmegaHealthComponent.h"
 #include "OmegaSquadAIController.h"
 #include "OmegaSurvivalGameMode.h"
@@ -239,6 +240,10 @@ bool AProjectOmegaCharacter::TouchEnterVehicle()
         return false;
     }
 
+    if (AOmegaAirVehiclePawn* Aircraft = Cast<AOmegaAirVehiclePawn>(Hit.GetActor()))
+    {
+        return Aircraft->EnterVehicle(this);
+    }
     AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(Hit.GetActor());
     return Vehicle && Vehicle->EnterVehicle(this);
 }

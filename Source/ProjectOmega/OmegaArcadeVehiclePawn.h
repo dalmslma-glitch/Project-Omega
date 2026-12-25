@@ -37,6 +37,15 @@ public:
     UFUNCTION(BlueprintCallable, Category="Omega|Vehicle")
     bool ExitVehicle();
 
+    UFUNCTION(BlueprintCallable, Category="Omega|Vehicle|Passengers")
+    bool BoardPassenger(ACharacter* Character);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Vehicle|Passengers")
+    int32 DisembarkAllPassengers();
+
+    UFUNCTION(BlueprintPure, Category="Omega|Vehicle|Passengers")
+    int32 GetPassengerCount() const;
+
     UFUNCTION(BlueprintCallable, Category="Omega|Vehicle|Mobile")
     void TouchDrive(float Value);
 
@@ -83,6 +92,9 @@ protected:
     UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Vehicle|Moving Parts")
     TObjectPtr<USceneComponent> BarrelPitchPivot;
 
+    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Vehicle|Passengers")
+    TArray<TObjectPtr<USceneComponent>> PassengerSeatPoints;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Camera")
     TObjectPtr<USpringArmComponent> CameraBoom;
 
@@ -128,6 +140,9 @@ protected:
 private:
     UPROPERTY(Transient)
     TObjectPtr<ACharacter> OccupantCharacter;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<ACharacter>> PassengerOccupants;
 
     float ThrottleInput = 0.0f;
     float SteeringInput = 0.0f;

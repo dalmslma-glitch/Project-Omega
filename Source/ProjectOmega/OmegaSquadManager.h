@@ -4,6 +4,8 @@
 #include "GameFramework/Actor.h"
 #include "TimerManager.h"
 #include "OmegaSquadAIController.h"
+
+class AOmegaArcadeVehiclePawn;
 #include "OmegaSquadCharacter.h"
 #include "OmegaSquadManager.generated.h"
 
@@ -50,6 +52,12 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Vehicles")
     int32 DisembarkSquadFromAircraft(AOmegaAirVehiclePawn* Aircraft);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Vehicles")
+    int32 BoardSquadIntoGroundVehicle(AOmegaArcadeVehiclePawn* Vehicle);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Vehicles")
+    int32 DisembarkSquadFromGroundVehicle(AOmegaArcadeVehiclePawn* Vehicle);
 
     UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Movement")
     int32 MoveSquadToLocation(FVector Destination);

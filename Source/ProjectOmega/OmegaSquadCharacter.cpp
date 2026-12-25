@@ -81,6 +81,44 @@ bool AOmegaSquadCharacter::ApplyDefaultSquadAnimationProfile()
     return ApplySquadAnimationProfile(DefaultSquadAnimationProfile);
 }
 
+void AOmegaSquadCharacter::SetSquadWeaponAiming(bool bAiming)
+{
+    bSquadWeaponAiming = bAiming && !bSquadWeaponReloading;
+}
+
+void AOmegaSquadCharacter::SetSquadWeaponFiring(bool bFiring)
+{
+    bSquadWeaponFiring = bFiring && !bSquadWeaponReloading;
+}
+
+void AOmegaSquadCharacter::SetSquadWeaponReloading(bool bReloading)
+{
+    bSquadWeaponReloading = bReloading;
+    if (bReloading)
+    {
+        bSquadWeaponAiming = false;
+        bSquadWeaponFiring = false;
+    }
+}
+
+void AOmegaSquadCharacter::SetSquadSniperAiming(bool bAiming)
+{
+    bSquadSniperAiming = bAiming;
+    SetSquadWeaponAiming(bAiming);
+}
+
+void AOmegaSquadCharacter::SetSquadSniperFiring(bool bFiring)
+{
+    bSquadSniperFiring = bFiring;
+    SetSquadWeaponFiring(bFiring);
+}
+
+void AOmegaSquadCharacter::SetSquadSniperReloading(bool bReloading)
+{
+    bSquadSniperReloading = bReloading;
+    SetSquadWeaponReloading(bReloading);
+}
+
 void AOmegaSquadCharacter::SetSquadRole(EOmegaSquadRole NewRole)
 {
     SquadRoleType = NewRole;

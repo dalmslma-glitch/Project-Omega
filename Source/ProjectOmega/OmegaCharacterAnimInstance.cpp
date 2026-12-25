@@ -58,9 +58,9 @@ void UOmegaCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
         bSquadSniperAiming = SquadCharacter->bSquadSniperAiming;
         bSquadSniperFiring = SquadCharacter->bSquadSniperFiring;
         bSquadSniperReloading = SquadCharacter->bSquadSniperReloading;
-        bIsWeaponAiming = bSquadSniperAiming;
-        bIsWeaponFiring = bSquadSniperFiring;
-        bIsWeaponReloading = bSquadSniperReloading;
+        bIsWeaponAiming = SquadCharacter->bSquadWeaponAiming;
+        bIsWeaponFiring = SquadCharacter->bSquadWeaponFiring;
+        bIsWeaponReloading = SquadCharacter->bSquadWeaponReloading;
     }
     else
     {

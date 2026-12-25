@@ -92,7 +92,7 @@ protected:
     UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Vehicle|Moving Parts")
     TObjectPtr<USceneComponent> BarrelPitchPivot;
 
-    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Omega|Vehicle|Passengers")
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Passengers")
     TArray<TObjectPtr<USceneComponent>> PassengerSeatPoints;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Camera")

@@ -26,6 +26,30 @@ AOmegaArcadeVehiclePawn::AOmegaArcadeVehiclePawn()
     VehicleVisual->SetupAttachment(CollisionRoot);
     VehicleVisual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
+    // Default passenger anchors are inherited by every ground-vehicle Blueprint.
+    // Their transforms can be adjusted per vehicle Blueprint to match its cabin/cargo bed.
+    const TCHAR* SeatNames[] =
+    {
+        TEXT("PassengerSeat_RearLeft"),
+        TEXT("PassengerSeat_RearRight"),
+        TEXT("PassengerSeat_CargoLeft"),
+        TEXT("PassengerSeat_CargoRight")
+    };
+    const FVector SeatLocations[] =
+    {
+        FVector(-35.0f, -38.0f, 42.0f),
+        FVector(-35.0f,  38.0f, 42.0f),
+        FVector(-105.0f, -38.0f, 42.0f),
+        FVector(-105.0f,  38.0f, 42.0f)
+    };
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(SeatNames); ++Index)
+    {
+        USceneComponent* Seat = CreateDefaultSubobject<USceneComponent>(SeatNames[Index]);
+        Seat->SetupAttachment(CollisionRoot);
+        Seat->SetRelativeLocation(SeatLocations[Index]);
+        PassengerSeatPoints.Add(Seat);
+    }
+
     ArcadeMovement = CreateDefaultSubobject<UFloatingPawnMovement>(TEXT("ArcadeMovement"));
     ArcadeMovement->UpdatedComponent = CollisionRoot;
     ArcadeMovement->MaxSpeed = ArcadeTopSpeed;

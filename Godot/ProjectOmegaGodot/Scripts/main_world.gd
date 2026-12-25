@@ -289,139 +289,39 @@ func _create_drivable_helicopter(helicopter_position: Vector3) -> void:
 	helicopter.set_meta("is_helicopter", true)
 	helicopter.collision_layer = 1
 	helicopter.collision_mask = 1
+
+	# Keep a stable arcade-flight collider independent from the imported visual.
 	var collision := CollisionShape3D.new()
 	var collision_shape := BoxShape3D.new()
-	collision_shape.size = Vector3(3.2, 2.1, 7.2)
+	collision_shape.size = Vector3(3.4, 2.4, 7.8)
 	collision.shape = collision_shape
-	collision.position.y = 1.15
+	collision.position.y = 1.25
 	helicopter.add_child(collision)
+
 	var visual := Node3D.new()
 	visual.name = "HelicopterVisual"
 	helicopter.add_child(visual)
-	var armor := StandardMaterial3D.new()
-	armor.albedo_color = Color(0.20, 0.25, 0.20)
-	armor.metallic = 0.42
-	armor.roughness = 0.68
-	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.08, 0.20, 0.25, 0.78)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.metallic = 0.28
-	glass.roughness = 0.18
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.055, 0.065, 0.06)
-	dark.metallic = 0.3
-	var cabin := MeshInstance3D.new()
-	cabin.name = "ArmoredFuselage"
-	var cabin_mesh := SphereMesh.new()
-	cabin_mesh.radius = 1.0
-	cabin_mesh.height = 2.15
-	cabin.mesh = cabin_mesh
-	cabin.scale = Vector3(1.15, 0.82, 2.45)
-	cabin.position.y = 1.25
-	cabin.material_override = armor
-	visual.add_child(cabin)
-	var cockpit := MeshInstance3D.new()
-	cockpit.name = "CockpitGlass"
-	var cockpit_mesh := SphereMesh.new()
-	cockpit_mesh.radius = 0.78
-	cockpit_mesh.height = 1.45
-	cockpit.mesh = cockpit_mesh
-	cockpit.scale = Vector3(1.12, 0.72, 1.05)
-	cockpit.position = Vector3(0, 1.48, -1.42)
-	cockpit.material_override = glass
-	visual.add_child(cockpit)
-	var tail := MeshInstance3D.new()
-	var tail_mesh := CylinderMesh.new()
-	tail_mesh.top_radius = 0.16
-	tail_mesh.bottom_radius = 0.27
-	tail_mesh.height = 4.0
-	tail.mesh = tail_mesh
-	tail.rotation_degrees.x = 90
-	tail.position = Vector3(0, 1.35, 3.05)
-	tail.material_override = armor
-	visual.add_child(tail)
-	var tail_fin := MeshInstance3D.new()
-	var fin_mesh := BoxMesh.new()
-	fin_mesh.size = Vector3(0.12, 1.25, 0.72)
-	tail_fin.mesh = fin_mesh
-	tail_fin.position = Vector3(0, 1.65, 4.72)
-	tail_fin.material_override = armor
-	visual.add_child(tail_fin)
-	var main_rotor := Node3D.new()
-	main_rotor.name = "MainRotorPivot"
-	main_rotor.position = Vector3(0, 2.48, 0.0)
-	visual.add_child(main_rotor)
-	for blade_index in range(4):
-		var blade := MeshInstance3D.new()
-		var blade_mesh := BoxMesh.new()
-		blade_mesh.size = Vector3(0.28, 0.055, 5.4)
-		blade.mesh = blade_mesh
-		blade.rotation.y = TAU * float(blade_index) / 4.0
-		blade.material_override = dark
-		main_rotor.add_child(blade)
-	var rotor_hub := MeshInstance3D.new()
-	var hub_mesh := CylinderMesh.new()
-	hub_mesh.top_radius = 0.22
-	hub_mesh.bottom_radius = 0.28
-	hub_mesh.height = 0.32
-	rotor_hub.mesh = hub_mesh
-	rotor_hub.material_override = dark
-	main_rotor.add_child(rotor_hub)
-	var tail_rotor := Node3D.new()
-	tail_rotor.name = "TailRotorPivot"
-	tail_rotor.position = Vector3(0.0, 1.72, 4.8)
-	visual.add_child(tail_rotor)
-	for blade_index in range(4):
-		var blade := MeshInstance3D.new()
-		var blade_mesh := BoxMesh.new()
-		blade_mesh.size = Vector3(0.12, 1.45, 0.09)
-		blade.mesh = blade_mesh
-		blade.rotation.z = TAU * float(blade_index) / 4.0
-		blade.material_override = dark
-		tail_rotor.add_child(blade)
-	for side in [-1.0, 1.0]:
-		var skid := MeshInstance3D.new()
-		var skid_mesh := CylinderMesh.new()
-		skid_mesh.top_radius = 0.075
-		skid_mesh.bottom_radius = 0.075
-		skid_mesh.height = 5.0
-		skid.mesh = skid_mesh
-		skid.rotation_degrees.x = 90
-		skid.position = Vector3(side * 1.15, 0.28, 0.25)
-		skid.material_override = dark
-		visual.add_child(skid)
-		var strut := MeshInstance3D.new()
-		var strut_mesh := CylinderMesh.new()
-		strut_mesh.top_radius = 0.055
-		strut_mesh.bottom_radius = 0.055
-		strut_mesh.height = 1.0
-		strut.mesh = strut_mesh
-		strut.position = Vector3(side * 0.82, 0.55, 0.15)
-		strut.material_override = dark
-		visual.add_child(strut)
-	for side in [-1.0, 1.0]:
-		var rocket_pod := MeshInstance3D.new()
-		rocket_pod.name = "HelicopterRocketPod"
-		var pod_mesh := CylinderMesh.new()
-		pod_mesh.top_radius = 0.18
-		pod_mesh.bottom_radius = 0.22
-		pod_mesh.height = 2.0
-		rocket_pod.mesh = pod_mesh
-		rocket_pod.rotation_degrees.x = 90
-		rocket_pod.position = Vector3(side * 1.22, 0.78, -1.0)
-		rocket_pod.material_override = dark
-		visual.add_child(rocket_pod)
-	var beacon := MeshInstance3D.new()
-	var beacon_mesh := SphereMesh.new()
-	beacon_mesh.radius = 0.12
-	beacon.mesh = beacon_mesh
-	beacon.position = Vector3(0, 2.72, 0.0)
-	var beacon_material := StandardMaterial3D.new()
-	beacon_material.albedo_color = Color(0.95, 0.25, 0.12)
-	beacon_material.emission_enabled = true
-	beacon_material.emission = Color(0.95, 0.12, 0.06)
-	beacon.material_override = beacon_material
-	visual.add_child(beacon)
+	var helicopter_scene := load("res://Assets/attack-helicopter.glb") as PackedScene
+	if helicopter_scene != null:
+		var model := helicopter_scene.instantiate() as Node3D
+		model.name = "AttackHelicopterModel"
+		# The imported asset faces +Z; the game vehicle controls use forward -Z.
+		model.rotation.y = PI
+		model.scale = Vector3.ONE * 0.55
+		visual.add_child(model)
+		if model.find_child("Main_Rotor", true, false) == null:
+			push_warning("Attack helicopter model has no Main_Rotor node; rotor animation is unavailable.")
+		if model.find_child("Tail_Rotor", true, false) == null:
+			push_warning("Attack helicopter model has no Tail_Rotor node; tail rotor animation is unavailable.")
+	else:
+		push_warning("Attack helicopter GLB could not be loaded; using a visible fallback.")
+		var fallback := MeshInstance3D.new()
+		var fallback_mesh := BoxMesh.new()
+		fallback_mesh.size = Vector3(2.2, 1.5, 6.0)
+		fallback.mesh = fallback_mesh
+		fallback.position.y = 1.25
+		visual.add_child(fallback)
+
 	helicopter.position = helicopter_position
 	add_child(helicopter)
 

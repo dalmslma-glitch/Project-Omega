@@ -20,6 +20,12 @@ func _ready() -> void:
 	commander_voice.stream = load("res://Audio/omega_commander_ar.mp3")
 	commander_voice.volume_db = -3.0
 	add_child(commander_voice)
+	var radio_voice := AudioStreamPlayer.new()
+	radio_voice.name = "OmegaRadioOperationsArabicVoice"
+	radio_voice.stream = load("res://Audio/omega_radio_ops_ar.mp3")
+	radio_voice.volume_db = -2.0
+	add_child(radio_voice)
+	commander_voice.finished.connect(radio_voice.play)
 	commander_voice.play()
 
 	var sun := DirectionalLight3D.new()

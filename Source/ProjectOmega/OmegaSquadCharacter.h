@@ -87,6 +87,15 @@ public:
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Sniper")
     bool bSquadSniperReloading = false;
 
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Weapon")
+    bool bSquadWeaponAiming = false;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Weapon")
+    bool bSquadWeaponFiring = false;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Weapon")
+    bool bSquadWeaponReloading = false;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Appearance")
     TObjectPtr<UOmegaCharacterAppearanceComponent> AppearanceComponent = nullptr;
 
@@ -141,14 +150,26 @@ public:
     UFUNCTION(BlueprintPure, Category="Omega|Animation|Stance")
     bool IsSquadProneMode() const { return bSquadProneMode; }
 
-    UFUNCTION(BlueprintCallable, Category="Omega|Animation|Sniper")
-    void SetSquadSniperAiming(bool bAiming) { bSquadSniperAiming = bAiming; }
+    UFUNCTION(BlueprintCallable, Category="Omega|Animation|Weapon")
+    void SetSquadWeaponAiming(bool bAiming);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Animation|Weapon")
+    void SetSquadWeaponFiring(bool bFiring);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Animation|Weapon")
+    void SetSquadWeaponReloading(bool bReloading);
+
+    UFUNCTION(BlueprintPure, Category="Omega|Animation|Weapon")
+    bool IsSquadWeaponBusy() const { return bSquadWeaponReloading; }
 
     UFUNCTION(BlueprintCallable, Category="Omega|Animation|Sniper")
-    void SetSquadSniperFiring(bool bFiring) { bSquadSniperFiring = bFiring; }
+    void SetSquadSniperAiming(bool bAiming);
 
     UFUNCTION(BlueprintCallable, Category="Omega|Animation|Sniper")
-    void SetSquadSniperReloading(bool bReloading) { bSquadSniperReloading = bReloading; }
+    void SetSquadSniperFiring(bool bFiring);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Animation|Sniper")
+    void SetSquadSniperReloading(bool bReloading);
 
     UFUNCTION(BlueprintPure, Category="Omega|Squad")
     int32 GetFormationSlotIndex() const { return FMath::Max(0, FormationSlotIndex); }

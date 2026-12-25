@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import re
 import sys
 
@@ -9,9 +10,11 @@ world = root / "Scripts" / "main_world.gd"
 controller = root / "Scripts" / "player_controller.gd"
 target_dummy = root / "Scripts" / "target_dummy.gd"
 enemy_ai = root / "Scripts" / "enemy_ai.gd"
+mission_director = root / "Scripts" / "mission_director.gd"
+campaign_registry = root / "Data" / "syria_campaign.json"
 assets = root / "Assets"
 
-required = [project, scene, world, controller, target_dummy, enemy_ai]
+required = [project, scene, world, controller, target_dummy, enemy_ai, mission_director, campaign_registry]
 missing = [str(p.relative_to(root)) for p in required if not p.is_file()]
 if missing:
     print("FAIL missing project files:", ", ".join(missing))
@@ -26,6 +29,8 @@ world_text = world.read_text(encoding="utf-8")
 controller_text = controller.read_text(encoding="utf-8")
 target_text = target_dummy.read_text(encoding="utf-8")
 enemy_text = enemy_ai.read_text(encoding="utf-8")
+mission_text = mission_director.read_text(encoding="utf-8")
+registry = json.loads(campaign_registry.read_text(encoding="utf-8"))
 checks = {
     "3D scene root": '[node name="OmegaWorld" type="Node3D"]' in scene.read_text(encoding="utf-8"),
     "3D terrain and solid collision": "StaticBody3D" in world_text and "CollisionShape3D" in world_text,
@@ -45,6 +50,11 @@ checks = {
     "five training targets spawned": "range(5)" in world_text and "_spawn_training_targets()" in world_text,
     "enemy patrol and awareness AI": "detection_range" in enemy_text and "wander_direction" in enemy_text and "move_and_slide()" in enemy_text,
     "three 3D enemies spawned": "range(3)" in world_text and "_spawn_enemies()" in world_text and "desert-soldier.glb" in world_text,
+    "Damascus mission director wired": 'res://Scripts/mission_director.gd' in world_text and 'mission_director.call_deferred("setup", self)' in world_text,
+    "three ordered mission objectives": all(x in mission_text for x in ["_on_civilians_rescued", "_on_evidence_found", "_on_extracted"]),
+    "mission HUD and extraction completion": "MissionHUD" in mission_text and "completed = true" in mission_text,
+    "Syria includes all 14 governorates": len(registry.get("regions", [])) == 14,
+    "Damascus mission has three language text slots": all(k in registry["missions"][0] for k in ["title_ar", "title_tr", "title_en", "objectives_ar", "objectives_tr", "objectives_en"]),
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
@@ -52,5 +62,5 @@ for name, ok in checks.items():
 print(f"GLB assets copied: {len(glbs)}")
 if failed:
     sys.exit(1)
-print("PASS: static Godot full-3D project structure audit.")
-print("NOTE: this does not replace a Godot editor import, runtime test, or Android APK build.")
+print("PASS: static Godot full-3D project and Damascus mission structure audit.")
+print("NOTE: this is a static source/JSON audit; it does not replace Godot runtime, visual, voice, or Android device QA.")

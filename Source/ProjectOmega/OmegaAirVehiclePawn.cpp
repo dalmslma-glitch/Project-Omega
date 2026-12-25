@@ -154,7 +154,7 @@ void AOmegaAirVehiclePawn::TouchExitVehicle(){ExitVehicle();}
 
 bool AOmegaAirVehiclePawn::BoardPassenger(AOmegaSquadCharacter* Soldier)
 {
- if(!IsValid(Soldier)||PassengerSeatPoints.IsEmpty()||PassengerOccupants.Contains(Soldier))return false;
+ if(!IsValid(Soldier)||!IsValid(Soldier->GetController())||PassengerSeatPoints.IsEmpty()||PassengerOccupants.Contains(Soldier))return false;
  if(FVector::DistSquared(Soldier->GetActorLocation(),GetActorLocation())>FMath::Square(1800.0f))return false;
  int32 SeatIndex=INDEX_NONE;
  for(int32 Index=0;Index<PassengerSeatPoints.Num();++Index)

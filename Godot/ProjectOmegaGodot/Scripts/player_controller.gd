@@ -459,18 +459,18 @@ func _fire_helicopter_rocket() -> void:
 		return
 	if not is_instance_valid(active_vehicle):
 		return
+	var projectile_script := load("res://Scripts/rocket_projectile.gd")
+	if projectile_script == null:
+		return
+	var forward := -active_vehicle.global_transform.basis.z
+	var rocket := Node3D.new()
+	rocket.name = "HelicopterRocketProjectile"
+	rocket.set_script(projectile_script)
+	get_tree().current_scene.add_child(rocket)
+	rocket.global_position = active_vehicle.global_position + Vector3.UP * 1.45 + forward * 3.0
+	rocket.call("configure", forward, active_vehicle, 80.0)
 	heli_rocket_ammo -= 1
 	fire_cooldown = 0.85
-	var forward := -active_vehicle.global_transform.basis.z
-	var origin := active_vehicle.global_position + Vector3.UP * 1.45 + forward * 3.0
-	var endpoint := origin + forward * 170.0
-	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
-	query.exclude = [self, active_vehicle]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if not hit.is_empty():
-		var impact := hit.get("collider") as Object
-		if impact and impact.has_method("apply_damage"):
-			impact.apply_damage(80.0)
 
 func _start_reload() -> void:
 	if is_reloading:

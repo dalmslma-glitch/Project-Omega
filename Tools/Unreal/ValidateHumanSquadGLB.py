@@ -9,7 +9,7 @@ import struct
 import sys
 from pathlib import Path
 
-path = Path(sys.argv[1] if len(sys.argv) > 1 else "AssetsSource/HumanSquad/Military_Male_01 (1).glb")
+path = Path(sys.argv[1] if len(sys.argv) > 1 else "infantry-soldier.glb")
 data = path.read_bytes()
 if len(data) < 20:
     raise SystemExit(f"FAIL: GLB is too small: {len(data)} bytes")

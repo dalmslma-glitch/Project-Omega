@@ -23,7 +23,9 @@ The player character exposes `TouchEnterVehicle()`, which traces the view and at
 2. Assign a licensed vehicle mesh to `VehicleVisual` and tune the collision box to match its body.
 3. Configure its Pawn class in the vehicle catalog entry.
 4. Ensure the vehicle collision blocks Visibility so the player's entry trace can find it.
-5. Position driver/passenger seats, entry/exit markers, door pivots and ramp pivot for the actual mesh. Attach door and ramp mesh components as children of their pivots.\n6. Add touch UI bindings and tune the camera and arcade values per vehicle.\n7. Call `SetDoorsOpen(true/false)` and `SetRearRampOpen(true/false)` from Blueprint interaction events.
+5. Position driver/passenger seats, entry/exit markers, door pivots and ramp pivot for the actual mesh. Attach door and ramp mesh components as children of their pivots.
+6. Add touch UI bindings and tune the camera and arcade values per vehicle.
+7. Call `SetDoorsOpen(true/false)` and `SetRearRampOpen(true/false)` from Blueprint interaction events.
 
 ## Limitations
 - No Chaos Vehicle plugin, wheel suspension, engine/gearbox simulation, true tracked movement, water movement, turret firing, damage, or vehicle audio. Door/ramp mesh assets and Blueprint child attachments are still required.

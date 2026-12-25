@@ -123,6 +123,7 @@ void UOmegaMobileHUDWidget::NativeDestruct()
         Player->TouchStopFire();
         Player->TouchAim(false);
     }
+    if (AOmegaTopDown2DPawn* Pawn = GetTopDownPawn()) Pawn->StopTopDownFire();
     if (UOmegaHealthComponent* Health = BoundHealthComponent.Get())
     {
         Health->OnHealthChanged.RemoveDynamic(this, &UOmegaMobileHUDWidget::HandleHealthChanged);
@@ -338,7 +339,9 @@ void UOmegaMobileHUDWidget::UpdateAirVehicleStatus()
 void UOmegaMobileHUDWidget::TryBindPlayerHealth()
 {
     AProjectOmegaCharacter* Player = GetOmegaCharacter();
-    UOmegaHealthComponent* Health = Player ? Player->FindComponentByClass<UOmegaHealthComponent>() : nullptr;
+    AOmegaTopDown2DPawn* TopDownPawn = GetTopDownPawn();
+    UOmegaHealthComponent* Health = Player ? Player->FindComponentByClass<UOmegaHealthComponent>()
+        : (TopDownPawn ? TopDownPawn->GetTopDownHealth() : nullptr);
     if (Health && BoundHealthComponent.Get() != Health)
     {
         if (UOmegaHealthComponent* PreviousHealth = BoundHealthComponent.Get())
@@ -354,7 +357,9 @@ void UOmegaMobileHUDWidget::TryBindPlayerHealth()
 void UOmegaMobileHUDWidget::TryBindPlayerCombat()
 {
     AProjectOmegaCharacter* Player = GetOmegaCharacter();
-    UOmegaCombatComponent* Combat = Player ? Player->FindComponentByClass<UOmegaCombatComponent>() : nullptr;
+    AOmegaTopDown2DPawn* TopDownPawn = GetTopDownPawn();
+    UOmegaCombatComponent* Combat = Player ? Player->FindComponentByClass<UOmegaCombatComponent>()
+        : (TopDownPawn ? TopDownPawn->GetTopDownCombat() : nullptr);
     if (Combat && BoundCombatComponent.Get() != Combat)
     {
         if (UOmegaCombatComponent* PreviousCombat = BoundCombatComponent.Get())
@@ -404,11 +409,31 @@ void UOmegaMobileHUDWidget::HandleHealthChanged(float CurrentHealth, float MaxHe
         ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 }
 
-void UOmegaMobileHUDWidget::PressFire() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchFire(); }
-void UOmegaMobileHUDWidget::ReleaseFire() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchStopFire(); }
-void UOmegaMobileHUDWidget::PressAim() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchAim(true); }
-void UOmegaMobileHUDWidget::ReleaseAim() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchAim(false); }
-void UOmegaMobileHUDWidget::PressReload() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchReload(); }
+void UOmegaMobileHUDWidget::PressFire()
+{
+    if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchFire();
+    else if (AOmegaTopDown2DPawn* P = GetTopDownPawn()) P->StartTopDownFire();
+}
+void UOmegaMobileHUDWidget::ReleaseFire()
+{
+    if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchStopFire();
+    else if (AOmegaTopDown2DPawn* P = GetTopDownPawn()) P->StopTopDownFire();
+}
+void UOmegaMobileHUDWidget::PressAim()
+{
+    if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchAim(true);
+    else if (AOmegaTopDown2DPawn* P = GetTopDownPawn()) P->SetTopDownAiming(true);
+}
+void UOmegaMobileHUDWidget::ReleaseAim()
+{
+    if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchAim(false);
+    else if (AOmegaTopDown2DPawn* P = GetTopDownPawn()) P->SetTopDownAiming(false);
+}
+void UOmegaMobileHUDWidget::PressReload()
+{
+    if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchReload();
+    else if (AOmegaTopDown2DPawn* P = GetTopDownPawn()) P->ReloadTopDownWeapon();
+}
 void UOmegaMobileHUDWidget::PressJump() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchJump(); }
 void UOmegaMobileHUDWidget::PressCrouch() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchCrouch(); }
 void UOmegaMobileHUDWidget::PressCamera() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->ToggleCameraPerspective(); }

@@ -1,0 +1,75 @@
+# Run this single script inside Unreal Editor 5.6.
+# Requires the Python Editor Script Plugin and Interchange framework/plugin.
+# Imports the ten mapped vehicle/aircraft GLBs plus tank crewman and military pilot.
+# It does not create vehicle Blueprints, configure physics, or certify gameplay readiness.
+import json
+import os
+import unreal
+
+PROJECT_DIR = unreal.Paths.project_dir()
+MANIFEST = os.path.join(PROJECT_DIR, "Config", "VehicleAssetManifest.json")
+VEHICLE_IMPORTER = os.path.join(PROJECT_DIR, "Tools", "Unreal", "ImportVehicleAssets.py")
+CREW_IMPORTER = os.path.join(PROJECT_DIR, "Tools", "Unreal", "ImportOmegaCrewAssets.py")
+CREW_FILES = ("tank-crewman.glb", "military-pilot.glb")
+
+
+def preflight():
+    required = [MANIFEST, VEHICLE_IMPORTER, CREW_IMPORTER]
+    required.extend(os.path.join(PROJECT_DIR, name) for name in CREW_FILES)
+    missing = [path for path in required if not os.path.isfile(path)]
+    if missing:
+        for path in missing:
+            unreal.log_error("[OMEGA Batch Import] Missing required file: " + path)
+        return False
+
+    with open(MANIFEST, "r", encoding="utf-8") as handle:
+        manifest = json.load(handle)
+    mapped = [
+        vehicle["source_file"]
+        for vehicle in manifest.get("vehicles", [])
+        if vehicle.get("source_file")
+    ]
+    missing_models = [
+        name for name in mapped
+        if not os.path.isfile(os.path.join(PROJECT_DIR, name))
+    ]
+    if missing_models:
+        for name in missing_models:
+            unreal.log_error("[OMEGA Batch Import] Missing mapped model: " + name)
+        return False
+
+    if not hasattr(unreal, "InterchangeManager"):
+        unreal.log_error("[OMEGA Batch Import] Interchange Python API is unavailable.")
+        return False
+    unreal.log("[OMEGA Batch Import] Preflight passed: " +
+               str(len(mapped) + len(CREW_FILES)) + " mapped GLB sources found.")
+    return True
+
+
+def run_importer(path, label):
+    unreal.log("[OMEGA Batch Import] Starting " + label)
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            source = handle.read()
+        exec(compile(source, path, "exec"), {"__file__": path, "__name__": "__omega_import__"})
+        unreal.log("[OMEGA Batch Import] Finished " + label +
+                   "; review the detailed importer summary above.")
+        return True
+    except Exception as exc:
+        unreal.log_error("[OMEGA Batch Import] " + label + " raised: " + str(exc))
+        return False
+
+
+def main():
+    if not preflight():
+        unreal.log_error("[OMEGA Batch Import] Aborted before import; fix missing files/API first.")
+        return
+    vehicle_ok = run_importer(VEHICLE_IMPORTER, "vehicles and aircraft")
+    crew_ok = run_importer(CREW_IMPORTER, "tank crew and pilot")
+    if vehicle_ok and crew_ok:
+        unreal.log("[OMEGA Batch Import] Both importer scripts completed. This is not proof that every source imported; inspect their per-file summaries and the Content Browser.")
+    else:
+        unreal.log_error("[OMEGA Batch Import] One or more importer scripts failed. Review Output Log.")
+
+
+main()

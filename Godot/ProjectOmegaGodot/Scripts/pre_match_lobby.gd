@@ -40,11 +40,12 @@ func _ready() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 22)
 	column.add_child(subtitle)
-	var flag := Label.new()
-	flag.text = "🇸🇾  العلم السوري الجديد"
-	flag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	flag.add_theme_font_size_override("font_size", 18)
-	column.add_child(flag)
+	var flag_title := Label.new()
+	flag_title.text = "علم سورية الجديد"
+	flag_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	flag_title.add_theme_font_size_override("font_size", 16)
+	column.add_child(flag_title)
+	_add_flag_widget(column, 150, 30)
 	var cards := HBoxContainer.new()
 	cards.alignment = BoxContainer.ALIGNMENT_CENTER
 	cards.add_theme_constant_override("separation", 16)
@@ -88,8 +89,9 @@ func _add_character_card(parent: HBoxContainer, title_text: String, detail: Stri
 	content.add_theme_constant_override("separation", 8)
 	card.add_child(content)
 	var avatar := Label.new()
-	avatar.text = "★"
+	avatar.text = "ص" if title_text == "الصقر" else "ب"
 	avatar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	avatar.add_theme_color_override("font_color", Color(0.90, 0.76, 0.38))
 	avatar.add_theme_font_size_override("font_size", 42)
 	content.add_child(avatar)
 	var name := Label.new()
@@ -102,11 +104,40 @@ func _add_character_card(parent: HBoxContainer, title_text: String, detail: Stri
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	desc.add_theme_font_size_override("font_size", 14)
 	content.add_child(desc)
-	var flag := Label.new()
-	flag.text = "🇸🇾"
-	flag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	flag.add_theme_font_size_override("font_size", 26)
-	content.add_child(flag)
+	var ready_label := Label.new()
+	ready_label.text = "● جاهز للمهمة"
+	ready_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ready_label.add_theme_color_override("font_color", Color(0.42, 0.88, 0.58))
+	ready_label.add_theme_font_size_override("font_size", 13)
+	content.add_child(ready_label)
+	_add_flag_widget(content, 78, 22)
+
+func _add_flag_widget(parent: Node, flag_width: float, stripe_height: float) -> void:
+	var flag := VBoxContainer.new()
+	flag.custom_minimum_size = Vector2(flag_width, stripe_height)
+	flag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	flag.add_theme_constant_override("separation", 0)
+	parent.add_child(flag)
+	var green := ColorRect.new()
+	green.color = Color(0.0, 0.48, 0.24)
+	green.custom_minimum_size.y = stripe_height / 3.0
+	flag.add_child(green)
+	var white_band := ColorRect.new()
+	white_band.color = Color(0.96, 0.96, 0.92)
+	white_band.custom_minimum_size.y = stripe_height / 3.0
+	flag.add_child(white_band)
+	var stars := Label.new()
+	stars.text = "★  ★  ★"
+	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stars.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	stars.add_theme_color_override("font_color", Color(0.82, 0.12, 0.15))
+	stars.add_theme_font_size_override("font_size", max(9, int(stripe_height * 0.42)))
+	stars.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	white_band.add_child(stars)
+	var black := ColorRect.new()
+	black.color = Color(0.08, 0.08, 0.08)
+	black.custom_minimum_size.y = stripe_height / 3.0
+	flag.add_child(black)
 
 func _on_start_pressed() -> void:
 	match_started.emit()

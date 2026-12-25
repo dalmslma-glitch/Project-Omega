@@ -186,7 +186,7 @@ def inspect(path):
 
         if re.search(r"(glass|canopy|windshield|window)", lower) and alpha_mode == "OPAQUE":
             findings.append({"severity": "warning", "material": name, "code": "glass_name_but_opaque", "detail": "Name suggests glazing, but alphaMode is OPAQUE; verify intended Unreal glass/reflection setup. OPAQUE may be intentional for armored dark glass."})
-        if re.search(r"(lamp|light|beacon|glow|screen)", lower) and max(emissive or [0, 0, 0]) <= 0:
+        if re.search(r"(^|[^a-z0-9])(lamp|light|beacon|glow|screen)([^a-z0-9]|$)", lower) and max(emissive or [0, 0, 0]) <= 0:
             findings.append({"severity": "warning", "material": name, "code": "light_name_without_emissive", "detail": "Light-like material has zero emissiveFactor; verify whether it should glow or is intentionally unlit."})
         if re.search(r"(glass|canopy|windshield|window|lens)", lower) and isinstance(metallic, (int, float)) and metallic > 0.4:
             findings.append({"severity": "review", "material": name, "code": "glazing_high_metallic", "detail": "Glazing/lens-like name has metallicFactor above 0.4; inspect appearance and intended material type."})

@@ -2,7 +2,7 @@
 """Static guard for the repository GLB source visual inventory."""
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 source = (ROOT / "Tools/ValidateOmegaGLBVisualSources.py").read_text(encoding="utf-8")
 for marker in ("pbrMetallicRoughness", "normalTexture", "MSFT_lod", "OmegaGLBSourceVisualAudit.json", "Android profiling"):
     if marker not in source:

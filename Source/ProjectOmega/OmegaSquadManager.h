@@ -45,6 +45,12 @@ public:
     UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Sniper")
     int32 SendSnipersToOverwatch(float SearchRadius = 7000.0f);
 
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Vehicles")
+    int32 BoardSquadIntoAircraft(AOmegaAirVehiclePawn* Aircraft);
+
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Vehicles")
+    int32 DisembarkSquadFromAircraft(AOmegaAirVehiclePawn* Aircraft);
+
     UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Movement")
     int32 MoveSquadToLocation(FVector Destination);
 

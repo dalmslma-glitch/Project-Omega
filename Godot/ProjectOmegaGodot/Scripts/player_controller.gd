@@ -5,6 +5,9 @@ extends CharacterBody3D
 @export var jump_velocity := 4.5
 @export var look_sensitivity := 0.0035
 @export var aim_fov := 48.0
+@export var magazine_size := 30
+@export var fire_interval := 0.12
+@export var reload_duration := 1.8
 
 var model_root: Node3D
 var camera_pivot: Node3D
@@ -17,6 +20,11 @@ var move_value := Vector2.ZERO
 var last_look := Vector2.ZERO
 var sprint_touch := false
 var aim_touch := false
+var ammo_in_magazine := 30
+var is_reloading := false
+var fire_cooldown := 0.0
+var ammo_label: Label
+var reload_timer: Timer
 var hud_layer: CanvasLayer
 var joystick_knob: Panel
 var joystick_base: Panel
@@ -29,7 +37,7 @@ func _ready() -> void:
 	_find_animation_player()
 
 func _add_keyboard_actions() -> void:
-	var keys := {"move_left": KEY_A, "move_right": KEY_D, "move_forward": KEY_W, "move_back": KEY_S, "jump": KEY_SPACE, "sprint": KEY_SHIFT, "aim": KEY_CTRL}
+	var keys := {"move_left": KEY_A, "move_right": KEY_D, "move_forward": KEY_W, "move_back": KEY_S, "jump": KEY_SPACE, "sprint": KEY_SHIFT, "aim": KEY_CTRL, "fire": KEY_F, "reload": KEY_R}
 	for action in keys:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
@@ -48,6 +56,7 @@ func _create_camera() -> void:
 	camera.current = true
 	camera.fov = 76
 	arm.add_child(camera)
+	_create_training_weapon()
 
 func _create_touch_hud() -> void:
 	hud_layer = CanvasLayer.new()
@@ -75,6 +84,20 @@ func _create_touch_hud() -> void:
 	_add_hud_button(root, "JUMP", Vector2(-112, -112), Vector2(88, 72), "jump")
 	_add_hud_button(root, "SPRINT", Vector2(-220, -100), Vector2(92, 62), "sprint")
 	_add_hud_button(root, "AIM", Vector2(-112, -202), Vector2(88, 62), "aim")
+	_add_hud_button(root, "FIRE", Vector2(-222, -205), Vector2(96, 78), "fire")
+	_add_hud_button(root, "RELOAD", Vector2(-222, -292), Vector2(96, 62), "reload")
+	ammo_label = Label.new()
+	ammo_label.text = "30 / 30"
+	ammo_label.position = Vector2(-150, -365)
+	ammo_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	ammo_label.add_theme_font_size_override("font_size", 23)
+	ammo_label.add_theme_color_override("font_color", Color.WHITE)
+	root.add_child(ammo_label)
+	reload_timer = Timer.new()
+	reload_timer.one_shot = true
+	reload_timer.wait_time = reload_duration
+	reload_timer.timeout.connect(_finish_reload)
+	add_child(reload_timer)
 
 func _panel_style(color: Color, radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -105,7 +128,13 @@ func _add_hud_button(root: Control, caption: String, offset: Vector2, dimensions
 	root.add_child(button)
 
 func _set_touch_action(action: String, pressed: bool) -> void:
-	if action == "jump":
+	if action == "fire":
+		if pressed:
+			_fire_weapon()
+	elif action == "reload":
+		if pressed:
+			_start_reload()
+	elif action == "jump":
 		if pressed:
 			Input.action_press("jump")
 		else:
@@ -159,7 +188,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera_pivot.rotation.y -= event.relative.x * look_sensitivity
 		camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * look_sensitivity, -0.85, 0.35)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	fire_cooldown = maxf(0.0, fire_cooldown - delta)
+	if ammo_label:
+		ammo_label.text = "RELOADING..." if is_reloading else "%d / %d" % [ammo_in_magazine, magazine_size]
 	if joystick_knob:
 		var offset := move_value * 42.0
 		joystick_knob.position = Vector2(48, 48) + offset
@@ -172,6 +204,10 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = jump_velocity
+	if Input.is_action_just_pressed("fire"):
+		_fire_weapon()
+	if Input.is_action_just_pressed("reload"):
+		_start_reload()
 	var keys := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var axes := keys if keys.length() > 0.05 else move_value
 	var b := camera_pivot.global_transform.basis
@@ -192,3 +228,60 @@ func _physics_process(delta: float) -> void:
 func _play_clip(clip: String) -> void:
 	if animation_player and animation_player.has_animation(clip) and animation_player.current_animation != clip:
 		animation_player.play(clip)
+
+
+func _create_training_weapon() -> void:
+	# Temporary 3D weapon silhouette; replace with detailed weapon art later.
+	var weapon := Node3D.new()
+	weapon.name = "Temporary3DWeapon"
+	weapon.position = Vector3(0.34, -0.28, -0.62)
+	camera.add_child(weapon)
+	var receiver := MeshInstance3D.new()
+	var receiver_mesh := BoxMesh.new()
+	receiver_mesh.size = Vector3(0.13, 0.16, 0.52)
+	receiver.mesh = receiver_mesh
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.12, 0.15, 0.13)
+	metal.metallic = 0.72
+	metal.roughness = 0.38
+	receiver.material_override = metal
+	weapon.add_child(receiver)
+	var barrel := MeshInstance3D.new()
+	var barrel_mesh := CylinderMesh.new()
+	barrel_mesh.top_radius = 0.025
+	barrel_mesh.bottom_radius = 0.025
+	barrel_mesh.height = 0.48
+	barrel.mesh = barrel_mesh
+	barrel.rotation_degrees.x = 90
+	barrel.position.z = -0.43
+	barrel.material_override = metal
+	weapon.add_child(barrel)
+
+func _fire_weapon() -> void:
+	if is_reloading or fire_cooldown > 0.0:
+		return
+	if ammo_in_magazine <= 0:
+		_start_reload()
+		return
+	ammo_in_magazine -= 1
+	fire_cooldown = fire_interval
+	var origin := camera.global_position
+	var endpoint := origin - camera.global_transform.basis.z * 250.0
+	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
+	query.exclude = [self]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		var target: Object = hit.get("collider")
+		if target and target.has_method("apply_damage"):
+			target.apply_damage(25.0)
+
+func _start_reload() -> void:
+	if is_reloading or ammo_in_magazine >= magazine_size:
+		return
+	is_reloading = true
+	if reload_timer:
+		reload_timer.start()
+
+func _finish_reload() -> void:
+	ammo_in_magazine = magazine_size
+	is_reloading = false

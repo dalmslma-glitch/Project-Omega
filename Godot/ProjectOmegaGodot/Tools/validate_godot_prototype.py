@@ -55,8 +55,10 @@ checks = {
     "localized mission objectives and completion": all(x in mission_text for x in ['"objectives":', '"complete":', '"voice":']),
     "right-to-left Arabic and left-to-right Turkish English": "Control.TEXT_DIRECTION_RTL" in mission_text and "Control.TEXT_DIRECTION_LTR" in mission_text,
     "Syria includes all 14 governorates": len(registry.get("regions", [])) == 14,
-    "Damascus and Rural Damascus mission data": {"SYR_DAMASCUS_01", "SYR_RURAL_DAMASCUS_01"}.issubset(mission_ids),
+    "Damascus and Rural Damascus mission data": {"SYR_DAMASCUS_01", "SYR_RURAL_DAMASCUS_01", "SYR_ALEPPO_01"}.issubset(mission_ids),
     "Rural Damascus mission region registered": any(r.get("id") == "SYR_RURAL_DAMASCUS" and r.get("status") == "IN_ENGINE_PROTOTYPE" for r in registry.get("regions", [])),
+    "Aleppo mission region registered": any(r.get("id") == "SYR_ALEPPO" and r.get("status") == "IN_ENGINE_PROTOTYPE" for r in registry.get("regions", [])),
+    "Aleppo 3D old-market blockout": "_spawn_aleppo_old_city()" in world_text and "AleppoStoneBuilding" in world_text,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():

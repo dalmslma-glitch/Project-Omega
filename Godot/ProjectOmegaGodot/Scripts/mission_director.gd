@@ -2,13 +2,31 @@ extends Node
 
 var world: Node3D
 var hud_label: Label
+var subtitle_label: Label
+var language_button: Button
 var objective_index := 0
-var objectives := [
-	"المهمة 1/3: توجه إلى نقطة المدنيين وأنقذهم",
-	"المهمة 2/3: اعثر على ملف الفريق المفقود",
-	"المهمة 3/3: عد إلى نقطة الإخلاء"
-]
+var language_index := 0
+var languages := ["ar", "tr", "en"]
+var language_names := ["العربية", "Türkçe", "English"]
 var completed := false
+
+var objectives := {
+	"ar": ["المهمة 1/3: توجه إلى نقطة المدنيين وأنقذهم", "المهمة 2/3: اعثر على ملف الفريق المفقود", "المهمة 3/3: عد إلى نقطة الإخلاء"],
+	"tr": ["Görev 1/3: Sivillere ulaş ve onları kurtar", "Görev 2/3: Kayıp ekibin dosyasını bul", "Görev 3/3: Tahliye noktasına dön"],
+	"en": ["Objective 1/3: Reach and rescue the civilians", "Objective 2/3: Find the missing team's dossier", "Objective 3/3: Return to the extraction point"]
+}
+
+var mission_titles := {
+	"ar": "نداء من دمشق",
+	"tr": "Şam'dan Çağrı",
+	"en": "A Call from Damascus"
+}
+
+var voice_status_lines := {\n\t"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة",\n\t"tr": "Ses kaydı henüz yok — altyazılar etkin",\n\t"en": "Voice not recorded yet — subtitles active"\n}\n\nvar completion_lines :=
+	"ar": "اكتملت المهمة. تم إنقاذ المدنيين واستعادة الملف والوصول إلى الإخلاء.",
+	"tr": "Görev tamamlandı. Siviller kurtarıldı, dosya alındı ve tahliye noktasına ulaşıldı.",
+	"en": "Mission complete. Civilians rescued, dossier recovered, and extraction reached."
+}
 
 func setup(target_world: Node3D) -> void:
 	world = target_world
@@ -24,14 +42,36 @@ func _create_hud() -> void:
 	world.add_child(layer)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(18, 18)
-	panel.custom_minimum_size = Vector2(440, 88)
+	panel.custom_minimum_size = Vector2(470, 118)
 	layer.add_child(panel)
+	var column := VBoxContainer.new()
+	panel.add_child(column)
+	var header := HBoxContainer.new()
+	column.add_child(header)
+	var title := Label.new()
+	title.text = "PROJECT OMEGA"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	language_button = Button.new()
+	language_button.custom_minimum_size = Vector2(130, 42)
+	language_button.pressed.connect(_cycle_language)
+	header.add_child(language_button)
 	hud_label = Label.new()
 	hud_label.name = "MissionObjective"
 	hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hud_label.add_theme_font_size_override("font_size", 22)
+	hud_label.add_theme_font_size_override("font_size", 20)
 	hud_label.add_theme_color_override("font_color", Color(0.95, 0.98, 0.92))
-	panel.add_child(hud_label)
+	column.add_child(hud_label)
+	subtitle_label = Label.new()
+	subtitle_label.name = "MissionSubtitle"
+	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	subtitle_label.add_theme_font_size_override("font_size", 16)
+	subtitle_label.add_theme_color_override("font_color", Color(0.95, 0.82, 0.48))
+	column.add_child(subtitle_label)
+
+func _cycle_language() -> void:
+	language_index = (language_index + 1) % languages.size()
+	_update_hud()
 
 func _create_marker(marker_name: String, marker_position: Vector3, marker_color: Color, radius: float, callback: Callable) -> void:
 	var area := Area3D.new()
@@ -83,7 +123,16 @@ func _on_extracted(body: Node3D) -> void:
 func _update_hud() -> void:
 	if hud_label == null:
 		return
+	var language: String = languages[language_index]
+	language_button.text = language_names[language_index]
+	var is_rtl := language == "ar"
+	hud_label.text_direction = Control.TEXT_DIRECTION_RTL if is_rtl else Control.TEXT_DIRECTION_LTR
+	subtitle_label.text_direction = Control.TEXT_DIRECTION_RTL if is_rtl else Control.TEXT_DIRECTION_LTR
+	hud_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if is_rtl else HORIZONTAL_ALIGNMENT_LEFT
+	subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if is_rtl else HORIZONTAL_ALIGNMENT_LEFT
 	if completed:
-		hud_label.text = "اكتملت المهمة: نداء من دمشق\nتم إنقاذ المدنيين واستعادة الملف والوصول إلى الإخلاء."
+		hud_label.text = mission_titles[language]
+		subtitle_label.text = completion_lines[language]
 	else:
-		hud_label.text = "PROJECT OMEGA — نداء من دمشق\n" + objectives[objective_index]
+		hud_label.text = mission_titles[language] + "\n" + objectives[language][objective_index]
+		subtitle_label.text = voice_status_lines[language]

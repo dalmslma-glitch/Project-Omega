@@ -53,6 +53,9 @@ checks = {
     "Damascus mission director wired": 'res://Scripts/mission_director.gd' in world_text and 'mission_director.call_deferred("setup", self)' in world_text,
     "three ordered mission objectives": all(x in mission_text for x in ["_on_civilians_rescued", "_on_evidence_found", "_on_extracted"]),
     "mission HUD and extraction completion": "MissionHUD" in mission_text and "completed = true" in mission_text,
+    "in-game Arabic Turkish English language selector": all(x in mission_text for x in ['"ar"', '"tr"', '"en"', "_cycle_language", "language_button.pressed.connect"]),
+    "localized mission objectives and completion": all(x in mission_text for x in ["objectives := {", "completion_lines :=", "voice_status_lines :="]),
+    "right-to-left Arabic and left-to-right Turkish English": "Control.TEXT_DIRECTION_RTL" in mission_text and "Control.TEXT_DIRECTION_LTR" in mission_text,
     "Syria includes all 14 governorates": len(registry.get("regions", [])) == 14,
     "Damascus mission has three language text slots": all(k in registry["missions"][0] for k in ["title_ar", "title_tr", "title_en", "objectives_ar", "objectives_tr", "objectives_en"]),
 }

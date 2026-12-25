@@ -50,9 +50,10 @@ void UOmegaCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
     AimPitch = FMath::Clamp(AimDelta.Pitch, -89.0f, 89.0f);
     AimYaw = FMath::Clamp(AimDelta.Yaw, -90.0f, 90.0f);
 
+    bIsWeaponReloading = false;
     if (const AProjectOmegaCharacter* PlayerCharacter = Cast<AProjectOmegaCharacter>(Character))
     {
-        bIsSprinting = PlayerCharacter->IsTouchSprinting() && bIsMoving;
+        bIsSprinting = PlayerCharacter->IsTouchSprinting() && bIsMoving && !Character->bIsCrouched;
         bWantsRun = PlayerCharacter->IsTouchSprinting();
         bIsWeaponAiming = PlayerCharacter->IsTouchAiming();
         bIsWeaponFiring = PlayerCharacter->IsTouchFiring();
@@ -86,16 +87,19 @@ void UOmegaCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
     {
         bIsSquadCharacter = false;
         SquadRole = 0;
-        bWantsRun = false;
         bSquadCrouchMode = false;
         bSquadProneMode = false;
         bIsProne = false;
         bSquadSniperAiming = false;
         bSquadSniperFiring = false;
         bSquadSniperReloading = false;
-        bIsWeaponAiming = false;
-        bIsWeaponFiring = false;
-        bIsWeaponReloading = false;
+        if (!Cast<AProjectOmegaCharacter>(Character))
+        {
+            bWantsRun = false;
+            bIsWeaponAiming = false;
+            bIsWeaponFiring = false;
+            bIsWeaponReloading = false;
+        }
     }
 
     if (bIsSquadCharacter)

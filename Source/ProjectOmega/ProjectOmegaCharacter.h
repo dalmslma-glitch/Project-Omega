@@ -28,6 +28,9 @@ public:
     void TouchMove(float Forward, float Right);
 
     UFUNCTION(BlueprintCallable, Category = "Mobile Input")
+    void TouchSprint(bool bSprinting);
+
+    UFUNCTION(BlueprintCallable, Category = "Mobile Input")
     void TouchLook(float YawDelta, float PitchDelta);
 
     UFUNCTION(BlueprintCallable, Category = "Mobile Input")
@@ -98,6 +101,13 @@ protected:
 
 private:
     bool bTouchCrouched = false;
+    bool bTouchSprinting = false;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Movement", meta = (ClampMin = "100.0", ClampMax = "1000.0"))
+    float WalkSpeed = 420.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Movement", meta = (ClampMin = "100.0", ClampMax = "1400.0"))
+    float SprintSpeed = 650.0f;
     bool bTouchAiming = false;
 
     UPROPERTY(EditAnywhere, Category = "Camera", meta = (ClampMin = "40.0", ClampMax = "85.0"))

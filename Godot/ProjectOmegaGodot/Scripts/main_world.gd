@@ -94,6 +94,7 @@ func _ready() -> void:
 	visual.name = "SoldierVisual"
 	visual.add_child(SOLDIER.instantiate())
 	player.add_child(visual)
+	_add_squad_nameplate(player, "الصقر", "قائد الفريق", Color(0.96, 0.78, 0.34))
 	player.set("model_root", visual)
 	add_child(player)
 	player.position = Vector3(0, 0.15, 8)
@@ -127,6 +128,7 @@ func _spawn_squad_companion(player: CharacterBody3D) -> void:
 	model.scale = Vector3.ONE * 0.96
 	visual.add_child(model)
 	companion.add_child(visual)
+	_add_squad_nameplate(companion, "البرق", "مساعد القائد", Color(0.48, 0.82, 0.96))
 	companion.set("visual_root", visual)
 	companion.set("follow_target", player)
 	companion.position = player.position + Vector3(1.25, 0.15, 2.0)
@@ -598,3 +600,20 @@ func _spawn_enemies() -> void:
 		enemy.add_child(visual)
 		enemy.position = Vector3(float(i - 1) * 10.0, 0.15, -48.0)
 		add_child(enemy)
+
+
+func _add_squad_nameplate(member: Node3D, member_name: String, member_role: String, accent: Color) -> void:
+	member.add_to_group("omega_squad")
+	member.set_meta("squad_name", member_name)
+	member.set_meta("squad_role", member_role)
+	var plate := Label3D.new()
+	plate.name = "SquadNameplate"
+	plate.text = member_name + "  •  " + member_role
+	plate.position = Vector3(0.0, 2.65, 0.0)
+	plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	plate.font_size = 48
+	plate.pixel_size = 0.004
+	plate.outline_size = 8
+	plate.modulate = accent
+	plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	member.add_child(plate)

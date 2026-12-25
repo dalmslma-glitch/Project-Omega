@@ -399,6 +399,18 @@ func _create_drivable_helicopter(helicopter_position: Vector3) -> void:
 		strut.position = Vector3(side * 0.82, 0.55, 0.15)
 		strut.material_override = dark
 		visual.add_child(strut)
+	for side in [-1.0, 1.0]:
+		var rocket_pod := MeshInstance3D.new()
+		rocket_pod.name = "HelicopterRocketPod"
+		var pod_mesh := CylinderMesh.new()
+		pod_mesh.top_radius = 0.18
+		pod_mesh.bottom_radius = 0.22
+		pod_mesh.height = 2.0
+		rocket_pod.mesh = pod_mesh
+		rocket_pod.rotation_degrees.x = 90
+		rocket_pod.position = Vector3(side * 1.22, 0.78, -1.0)
+		rocket_pod.material_override = dark
+		visual.add_child(rocket_pod)
 	var beacon := MeshInstance3D.new()
 	var beacon_mesh := SphereMesh.new()
 	beacon_mesh.radius = 0.12

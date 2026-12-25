@@ -105,6 +105,9 @@ func _ready() -> void:
 	mission_director.set_script(load("res://Scripts/mission_director.gd"))
 	add_child(mission_director)
 	mission_director.call_deferred("setup", self)
+	var lobby := CanvasLayer.new()
+	lobby.set_script(load("res://Scripts/pre_match_lobby.gd"))
+	add_child(lobby)
 
 
 func _spawn_squad_companion(player: CharacterBody3D) -> void:

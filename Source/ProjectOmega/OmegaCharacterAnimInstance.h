@@ -27,6 +27,18 @@ public:
     bool bIsAccelerating = false;
 
     UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Movement")
+    bool bIsSprinting = false;
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Movement")
+    float VerticalSpeed = 0.0f;
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Movement")
+    float AimPitch = 0.0f;
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Movement")
+    float AimYaw = 0.0f;
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Movement")
     bool bIsMoving = false;
 
     UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Squad")
@@ -44,6 +56,9 @@ public:
     UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Stance")
     bool bSquadProneMode = false;
 
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Stance")
+    bool bIsProne = false;
+
     UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Sniper")
     bool bSquadSniperAiming = false;
 
@@ -52,4 +67,13 @@ public:
 
     UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Sniper")
     bool bSquadSniperReloading = false;
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Weapon")
+    bool bIsWeaponAiming = false;
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Weapon")
+    bool bIsWeaponFiring = false;
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Weapon")
+    bool bIsWeaponReloading = false;
 };

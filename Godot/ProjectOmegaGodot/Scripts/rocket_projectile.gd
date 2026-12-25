@@ -117,7 +117,7 @@ func _detonate(point: Vector3, direct_target: Object) -> void:
 			if enemy.has_method("apply_damage"):
 				enemy.apply_damage(damage * 0.65)
 	_create_blast_visual()
-	var timer := get_tree().create_timer(0.42)
+	var timer := get_tree().create_timer(0.85)
 	timer.timeout.connect(queue_free)
 
 func _create_blast_visual() -> void:

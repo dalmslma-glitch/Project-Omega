@@ -19,6 +19,8 @@ jobs:
         run: python3 Tools/Unreal/ValidateHumanSquadGLB.py
       - name: Validate safe FBX source animation importer
         run: python3 Tools/Unreal/ValidateHumanAnimationImporter.py
+      - name: Validate vehicle asset source manifest
+        run: python3 Tools/Unreal/ValidateVehicleAssetSources.py
       - name: Validate Unreal project descriptor and required source files
         shell: bash
         run: |

@@ -1,7 +1,8 @@
 # Run inside Unreal Editor with Python Editor Script Plugin enabled.
 #
 # Accepted source layout:
-#   ProjectOmega/AssetsSource/HumanSquad/Soldier.glb   (preferred)
+#   ProjectOmega/infantry-soldier.glb (uploaded project asset; preferred)
+#   ProjectOmega/AssetsSource/HumanSquad/Soldier.glb
 #   ProjectOmega/AssetsSource/HumanSquad/Military_Male_01 (1).glb (accepted)
 #   ProjectOmega/AssetsSource/HumanSquad/Soldier.fbx   (fallback)
 #   ProjectOmega/AssetsSource/HumanSquad/Animations/*.(glb|gltf|fbx)
@@ -16,13 +17,14 @@ import unreal
 
 PROJECT_DIR = unreal.Paths.project_dir()
 SOURCE_ROOT = os.path.join(PROJECT_DIR, "AssetsSource", "HumanSquad")
+ROOT_INFANTRY_GLB_FILE = os.path.join(PROJECT_DIR, "infantry-soldier.glb")
 GLB_FILE = os.path.join(SOURCE_ROOT, "Soldier.glb")
 UPLOADED_GLB_FILE = os.path.join(SOURCE_ROOT, "Military_Male_01 (1).glb")
 FBX_FILE = os.path.join(SOURCE_ROOT, "Soldier.fbx")
 ANIMATION_DIR = os.path.join(SOURCE_ROOT, "Animations")
-DESTINATION = "/Game/Characters/HumanSquad"
+DESTINATION = "/Game/Characters/Soldier/Infantry"
 ANIMATION_DESTINATION = DESTINATION + "/SourceAnimations"
-MESH_ASSET_NAME = "SK_HumanSoldier"
+MESH_ASSET_NAME = "SK_InfantrySoldier"
 MIN_SOURCE_BYTES = 1024
 SUPPORTED_ANIMATION_EXTENSIONS = (".glb", ".gltf", ".fbx")
 
@@ -96,14 +98,16 @@ def make_fbx_animation_options():
 
 
 def main():
-    if os.path.isfile(GLB_FILE):
+    if os.path.isfile(ROOT_INFANTRY_GLB_FILE):
+        source_file = ROOT_INFANTRY_GLB_FILE
+    elif os.path.isfile(GLB_FILE):
         source_file = GLB_FILE
     elif os.path.isfile(UPLOADED_GLB_FILE):
         source_file = UPLOADED_GLB_FILE
     else:
         source_file = FBX_FILE
     if not os.path.isfile(source_file):
-        fail("Missing Soldier.glb, Military_Male_01 (1).glb, or Soldier.fbx in " + SOURCE_ROOT)
+        fail("Missing infantry-soldier.glb in project root or Soldier.glb, Military_Male_01 (1).glb, Soldier.fbx in " + SOURCE_ROOT)
         return
 
     source_size = os.path.getsize(source_file)

@@ -80,6 +80,15 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* VehicleBrakeButton = AddActionButton(TEXT("VehicleBrakeButton"), FText::FromString(TEXT("BRAKE")), FVector2D(-424.0f, 180.0f));
     GroundVehicleButtons = { DriveForwardButton, DriveReverseButton, SteerLeftButton, SteerRightButton, VehicleBrakeButton };
     for (UButton* Control : GroundVehicleButtons) if (Control) Control->SetVisibility(ESlateVisibility::Collapsed);
+    UButton* AirThrottleUpButton = AddActionButton(TEXT("AirThrottleUpButton"), FText::FromString(TEXT("THROTTLE +")), FVector2D(-424.0f, 24.0f));
+    UButton* AirThrottleDownButton = AddActionButton(TEXT("AirThrottleDownButton"), FText::FromString(TEXT("THROTTLE -")), FVector2D(-424.0f, 102.0f));
+    UButton* AirYawLeftButton = AddActionButton(TEXT("AirYawLeftButton"), FText::FromString(TEXT("YAW LEFT")), FVector2D(-524.0f, 24.0f));
+    UButton* AirYawRightButton = AddActionButton(TEXT("AirYawRightButton"), FText::FromString(TEXT("YAW RIGHT")), FVector2D(-524.0f, 102.0f));
+    UButton* AirPitchUpButton = AddActionButton(TEXT("AirPitchUpButton"), FText::FromString(TEXT("PITCH UP")), FVector2D(-424.0f, 180.0f));
+    UButton* AirPitchDownButton = AddActionButton(TEXT("AirPitchDownButton"), FText::FromString(TEXT("PITCH DOWN")), FVector2D(-424.0f, 258.0f));
+    UButton* AirBrakeButton = AddActionButton(TEXT("AirBrakeButton"), FText::FromString(TEXT("AIR BRAKE")), FVector2D(-524.0f, 180.0f));
+    AirVehicleControlButtons = { AirThrottleUpButton, AirThrottleDownButton, AirYawLeftButton, AirYawRightButton, AirPitchUpButton, AirPitchDownButton, AirBrakeButton };
+    for (UButton* Control : AirVehicleControlButtons) if (Control) Control->SetVisibility(ESlateVisibility::Collapsed);
     UButton* FormationButton = AddActionButton(TEXT("FormationButton"), FText::FromString(TEXT("FORM")), FVector2D(-24.0f, 258.0f));
     UButton* CoverButton = AddActionButton(TEXT("CoverButton"), FText::FromString(TEXT("COVER")), FVector2D(-124.0f, 258.0f));
     UButton* MoveButton = AddActionButton(TEXT("MoveButton"), FText::FromString(TEXT("MOVE")), FVector2D(-224.0f, 258.0f));
@@ -125,6 +134,13 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (SteerLeftButton) { SteerLeftButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleSteerLeft); SteerLeftButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleSteering); }
     if (SteerRightButton) { SteerRightButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleSteerRight); SteerRightButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleSteering); }
     if (VehicleBrakeButton) { VehicleBrakeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleBrake); VehicleBrakeButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleBrake); }
+    if (AirThrottleUpButton) { AirThrottleUpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirThrottleUp); AirThrottleUpButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAirThrottle); }
+    if (AirThrottleDownButton) { AirThrottleDownButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirThrottleDown); AirThrottleDownButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAirThrottle); }
+    if (AirYawLeftButton) { AirYawLeftButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirYawLeft); AirYawLeftButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAirYaw); }
+    if (AirYawRightButton) { AirYawRightButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirYawRight); AirYawRightButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAirYaw); }
+    if (AirPitchUpButton) { AirPitchUpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirPitchUp); AirPitchUpButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAirPitch); }
+    if (AirPitchDownButton) { AirPitchDownButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirPitchDown); AirPitchDownButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAirPitch); }
+    if (AirBrakeButton) { AirBrakeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirBrake); AirBrakeButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAirBrake); }
     if (Reload) Reload->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressReload);
     if (JumpButton) JumpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressJump);
     if (CrouchButton) CrouchButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCrouch);
@@ -439,6 +455,7 @@ void UOmegaMobileHUDWidget::UpdateAirVehicleStatus()
     AOmegaAirVehiclePawn* Aircraft = GetAirVehicle();
     const bool bInGroundVehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn()) != nullptr;
     for (UButton* Control : GroundVehicleButtons) if (Control) Control->SetVisibility(bInGroundVehicle ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+    for (UButton* Control : AirVehicleControlButtons) if (Control) Control->SetVisibility(Aircraft ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
     if (!AirVehicleText) return;
     const ESlateVisibility AirVisibility = Aircraft ? ESlateVisibility::Visible : ESlateVisibility::Collapsed;
     AirVehicleText->SetVisibility(AirVisibility);
@@ -630,6 +647,51 @@ void UOmegaMobileHUDWidget::PressMove()
 {
     bAwaitingMoveDestination = true;
     if (SquadText) SquadText->SetText(FText::FromString(TEXT("TAP MAP TO MOVE SQUAD")));
+}
+
+void UOmegaMobileHUDWidget::PressAirThrottleUp()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->TouchThrottle(1.0f);
+}
+void UOmegaMobileHUDWidget::PressAirThrottleDown()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->TouchThrottle(-1.0f);
+}
+void UOmegaMobileHUDWidget::ReleaseAirThrottle()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->TouchThrottle(0.0f);
+}
+void UOmegaMobileHUDWidget::PressAirYawLeft()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->TouchYaw(-1.0f);
+}
+void UOmegaMobileHUDWidget::PressAirYawRight()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->TouchYaw(1.0f);
+}
+void UOmegaMobileHUDWidget::ReleaseAirYaw()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->TouchYaw(0.0f);
+}
+void UOmegaMobileHUDWidget::PressAirPitchUp()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->TouchPitch(1.0f);
+}
+void UOmegaMobileHUDWidget::PressAirPitchDown()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->TouchPitch(-1.0f);
+}
+void UOmegaMobileHUDWidget::ReleaseAirPitch()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->TouchPitch(0.0f);
+}
+void UOmegaMobileHUDWidget::PressAirBrake()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->TouchBrake(true);
+}
+void UOmegaMobileHUDWidget::ReleaseAirBrake()
+{
+    if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) Aircraft->TouchBrake(false);
 }
 
 void UOmegaMobileHUDWidget::PressVehicleAccelerate()

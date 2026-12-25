@@ -94,6 +94,7 @@ private:
     UPROPERTY() TObjectPtr<UTextBlock> SquadText;
     UPROPERTY() TObjectPtr<UTextBlock> SpecialistText;
     UPROPERTY() TObjectPtr<UTextBlock> AirVehicleText;
+    UPROPERTY() TObjectPtr<UTextBlock> AimReticleText;
     UPROPERTY() TObjectPtr<UButton> AltitudeHoldButton;
     UPROPERTY() TObjectPtr<UButton> ReturnHomeButton;
     UPROPERTY() TObjectPtr<UButton> AircraftGearButton;

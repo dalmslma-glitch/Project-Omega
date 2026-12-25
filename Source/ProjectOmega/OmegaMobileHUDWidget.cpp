@@ -27,6 +27,21 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UCanvasPanel* Root = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("OmegaTouchRoot"));
     WidgetTree->RootWidget = Root;
 
+    AimReticleText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("AimReticleText"));
+    AimReticleText->SetText(FText::FromString(TEXT("+")));
+    AimReticleText->SetColorAndOpacity(FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.95f)));
+    AimReticleText->SetShadowColorAndOpacity(FLinearColor(0.0f, 0.0f, 0.0f, 0.9f));
+    AimReticleText->SetJustification(ETextJustify::Center);
+    FSlateFontInfo ReticleFont = AimReticleText->GetFont();
+    ReticleFont.Size = 26;
+    AimReticleText->SetFont(ReticleFont);
+    UCanvasPanelSlot* ReticleSlot = Root->AddChildToCanvas(AimReticleText);
+    ReticleSlot->SetAnchors(FAnchors(0.5f, 0.5f));
+    ReticleSlot->SetAlignment(FVector2D(0.5f, 0.5f));
+    ReticleSlot->SetPosition(FVector2D::ZeroVector);
+    ReticleSlot->SetSize(FVector2D(36.0f, 36.0f));
+    AimReticleText->SetVisibility(ESlateVisibility::Collapsed);
+
     WaveText = AddStatusText(TEXT("WaveText"), FText::FromString(TEXT("WAVE 1")), FVector2D(24.0f, 20.0f));
     EnemyText = AddStatusText(TEXT("EnemyText"), FText::FromString(TEXT("ENEMIES 0")), FVector2D(24.0f, 54.0f));
     EliminationsText = AddStatusText(TEXT("EliminationsText"), FText::FromString(TEXT("ELIMINATIONS 0")), FVector2D(24.0f, 222.0f));
@@ -385,6 +400,12 @@ void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
     Super::NativeTick(MyGeometry, InDeltaTime);
     TryBindPlayerHealth();
     TryBindPlayerCombat();
+    if (AimReticleText)
+    {
+        const AProjectOmegaCharacter* Player = GetOmegaCharacter();
+        AimReticleText->SetVisibility(Player && Player->IsTouchAiming()
+            ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+    }
     // Reapply joystick input every frame so the soldier keeps moving while
     // the player's thumb is held still inside the virtual stick radius.
     if (AProjectOmegaCharacter* Player = GetOmegaCharacter())

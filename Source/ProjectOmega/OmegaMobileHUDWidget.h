@@ -96,6 +96,9 @@ private:
     FVector2D PlayerMoveTouchPosition = FVector2D::ZeroVector;
     FVector2D TopDownAimOrigin = FVector2D::ZeroVector;
     float TopDownJoystickRadius = 90.0f;
+    UPROPERTY(EditDefaultsOnly, Category = "Mobile Controls", meta = (ClampMin = "0.0", ClampMax = "0.5"))
+    float TouchMoveDeadZone = 0.10f;
+
     UPROPERTY(EditDefaultsOnly, Category = "Mobile Controls", meta = (ClampMin = "0.01", ClampMax = "1.0"))
     float TouchLookSensitivity = 0.12f;
 };

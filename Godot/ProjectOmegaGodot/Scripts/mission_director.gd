@@ -22,7 +22,7 @@ var mission_titles := {
 	"en": "A Call from Damascus"
 }
 
-var completion_lines := {
+var voice_status_lines := {\n\t"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة",\n\t"tr": "Ses kaydı henüz yok — altyazılar etkin",\n\t"en": "Voice not recorded yet — subtitles active"\n}\n\nvar completion_lines :=
 	"ar": "اكتملت المهمة. تم إنقاذ المدنيين واستعادة الملف والوصول إلى الإخلاء.",
 	"tr": "Görev tamamlandı. Siviller kurtarıldı, dosya alındı ve tahliye noktasına ulaşıldı.",
 	"en": "Mission complete. Civilians rescued, dossier recovered, and extraction reached."
@@ -135,4 +135,4 @@ func _update_hud() -> void:
 		subtitle_label.text = completion_lines[language]
 	else:
 		hud_label.text = mission_titles[language] + "\n" + objectives[language][objective_index]
-		subtitle_label.text = "VOICE: NOT RECORDED — SUBTITLES ACTIVE"
+		subtitle_label.text = voice_status_lines[language]

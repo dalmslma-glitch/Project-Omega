@@ -7,9 +7,10 @@ project = root / "project.godot"
 scene = root / "Main.tscn"
 world = root / "Scripts" / "main_world.gd"
 controller = root / "Scripts" / "player_controller.gd"
+target_dummy = root / "Scripts" / "target_dummy.gd"
 assets = root / "Assets"
 
-required = [project, scene, world, controller]
+required = [project, scene, world, controller, target_dummy]
 missing = [str(p.relative_to(root)) for p in required if not p.is_file()]
 if missing:
     print("FAIL missing project files:", ", ".join(missing))
@@ -22,6 +23,7 @@ if len(glbs) < 20:
 
 world_text = world.read_text(encoding="utf-8")
 controller_text = controller.read_text(encoding="utf-8")
+target_text = target_dummy.read_text(encoding="utf-8")
 checks = {
     "3D scene root": '[node name="OmegaWorld" type="Node3D"]' in scene.read_text(encoding="utf-8"),
     "3D terrain and solid collision": "StaticBody3D" in world_text and "CollisionShape3D" in world_text,
@@ -37,6 +39,8 @@ checks = {
     "weapon firing raycast": "PhysicsRayQueryParameters3D.create" in controller_text and "_fire_weapon()" in controller_text,
     "reload and magazine": "magazine_size" in controller_text and "_finish_reload()" in controller_text,
     "fire and reload HUD controls": '"FIRE"' in controller_text and '"RELOAD"' in controller_text,
+    "damageable 3D target dummy": "func apply_damage" in target_text and "queue_free()" in target_text,
+    "five training targets spawned": "range(5)" in world_text and "_spawn_training_targets()" in world_text,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():

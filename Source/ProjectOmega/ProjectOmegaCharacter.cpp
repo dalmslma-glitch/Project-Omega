@@ -26,7 +26,7 @@ AProjectOmegaCharacter::AProjectOmegaCharacter()
 
     GetCharacterMovement()->bOrientRotationToMovement = true;
     GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
-    GetCharacterMovement()->MaxWalkSpeed = 420.0f;
+    GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 
     CombatComponent = CreateDefaultSubobject<UOmegaCombatComponent>(TEXT("CombatComponent"));
     HealthComponent = CreateDefaultSubobject<UOmegaHealthComponent>(TEXT("HealthComponent"));
@@ -121,6 +121,15 @@ void AProjectOmegaCharacter::TouchMove(float Forward, float Right)
 {
     MoveForward(FMath::Clamp(Forward, -1.0f, 1.0f));
     MoveRight(FMath::Clamp(Right, -1.0f, 1.0f));
+}
+
+void AProjectOmegaCharacter::TouchSprint(bool bSprinting)
+{
+    bTouchSprinting = bSprinting;
+    if (GetCharacterMovement())
+    {
+        GetCharacterMovement()->MaxWalkSpeed = bTouchSprinting ? SprintSpeed : WalkSpeed;
+    }
 }
 
 void AProjectOmegaCharacter::TouchLook(float YawDelta, float PitchDelta)

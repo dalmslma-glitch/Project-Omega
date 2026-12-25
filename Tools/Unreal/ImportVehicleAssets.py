@@ -1,17 +1,12 @@
 # Run inside Unreal Editor 5.6 with the Python Editor Script Plugin enabled.
-# Imports manifest-approved FBX parts as Static Meshes under /Game/Vehicles/<vehicle_id>.
-# This does not create vehicle Blueprints, physics, animation, or an Android build.
-import json
-import os
-import re
-import unreal
-
+# Supports GLB/glTF through Interchange and legacy FBX part kits.
+# This imports source assets only; it does not assemble playable vehicle Blueprints.
+import json, os, re, unreal
 PROJECT_DIR = unreal.Paths.project_dir()
 SOURCE_ROOT = os.path.join(PROJECT_DIR, "AssetsSource", "Vehicles")
 MANIFEST_PATH = os.path.join(PROJECT_DIR, "Config", "VehicleAssetManifest.json")
 DESTINATION_ROOT = "/Game/Vehicles"
 VALID_ID = re.compile(r"^[A-Za-z0-9_]+$")
-
 
 def load_manifest():
     if not os.path.isfile(MANIFEST_PATH):
@@ -22,8 +17,7 @@ def load_manifest():
         raise RuntimeError("Invalid or empty vehicle asset manifest")
     return manifest["vehicles"]
 
-
-def import_static_mesh(filename, vehicle_id):
+def import_fbx(filename, vehicle_id):
     task = unreal.AssetImportTask()
     task.filename = filename
     task.destination_path = DESTINATION_ROOT + "/" + vehicle_id
@@ -44,22 +38,29 @@ def import_static_mesh(filename, vehicle_id):
     if not imported:
         unreal.log_error("FBX import produced no asset: " + filename)
         return False
-    unreal.log("Imported vehicle part(s): " + ", ".join(imported))
+    unreal.log("Imported FBX part(s): " + ", ".join(imported))
     return True
 
+def import_gltf(filename, vehicle_id):
+    manager = unreal.InterchangeManager.get_interchange_manager_scripted()
+    source_data = unreal.InterchangeManager.create_source_data(filename)
+    params = unreal.ImportAssetParameters()
+    params.is_automated = True
+    params.replace_existing = True
+    imported = manager.import_asset(DESTINATION_ROOT + "/" + vehicle_id, source_data, params)
+    if not imported:
+        unreal.log_error("Interchange GLB/glTF import failed: " + filename)
+        return False
+    names = [asset.get_path_name() for asset in imported if asset]
+    unreal.log("Imported GLB/glTF objects: " + ", ".join(names))
+    return bool(names)
 
 def main():
-    vehicles = load_manifest()
-    if not os.path.isdir(SOURCE_ROOT):
-        unreal.log_warning("No vehicle source folder found: " + SOURCE_ROOT)
-        return
-    imported_count = 0
-    failed_count = 0
-    pending_count = 0
-    for vehicle in vehicles:
+    imported_count = failed_count = pending_count = 0
+    for vehicle in load_manifest():
         vehicle_id = vehicle.get("id", "")
         if not VALID_ID.match(vehicle_id):
-            unreal.log_error("Invalid vehicle ID in manifest: " + str(vehicle_id))
+            unreal.log_error("Invalid vehicle ID: " + str(vehicle_id))
             failed_count += 1
             continue
         folder = os.path.join(SOURCE_ROOT, vehicle_id)
@@ -67,36 +68,28 @@ def main():
             unreal.log_warning("PENDING licensed source assets: " + vehicle_id)
             pending_count += 1
             continue
-        fbx_by_stem = {}
-        for name in sorted(os.listdir(folder)):
-            if name.lower().endswith(".fbx"):
-                fbx_by_stem[os.path.splitext(name)[0]] = os.path.join(folder, name)
-        missing = sorted(set(vehicle.get("required_parts", [])) - set(fbx_by_stem))
-        if missing:
-            unreal.log_error("Incomplete kit " + vehicle_id + "; missing: " + ", ".join(missing))
-            failed_count += 1
-            continue
-        if not fbx_by_stem:
-            unreal.log_warning("No FBX files found for " + vehicle_id)
-            pending_count += 1
-            continue
-        unreal.EditorAssetLibrary.make_directory(DESTINATION_ROOT + "/" + vehicle_id)
-        for filename in fbx_by_stem.values():
-            if import_static_mesh(filename, vehicle_id):
-                imported_count += 1
-            else:
+        names = sorted(os.listdir(folder))
+        gltf_files = [os.path.join(folder, n) for n in names if n.lower().endswith((".glb", ".gltf"))]
+        fbx_by_stem = {os.path.splitext(n)[0]: os.path.join(folder, n) for n in names if n.lower().endswith(".fbx")}
+        if gltf_files:
+            unreal.EditorAssetLibrary.make_directory(DESTINATION_ROOT + "/" + vehicle_id)
+            for filename in gltf_files:
+                if import_gltf(filename, vehicle_id): imported_count += 1
+                else: failed_count += 1
+        if fbx_by_stem:
+            missing = sorted(set(vehicle.get("required_parts", [])) - set(fbx_by_stem))
+            if missing:
+                unreal.log_error("Incomplete FBX kit " + vehicle_id + "; missing: " + ", ".join(missing))
                 failed_count += 1
-        unreal.EditorAssetLibrary.save_directory(
-            DESTINATION_ROOT + "/" + vehicle_id,
-            only_if_is_dirty=False,
-            recursive=True
-        )
-    unreal.log(
-        "Vehicle import summary — imported parts: " + str(imported_count) +
-        "; failed kits/parts: " + str(failed_count) +
-        "; pending licensed kits: " + str(pending_count) +
-        ". Verify pivots, scale, collision, materials, LODs and mobile performance."
-    )
-
+            else:
+                unreal.EditorAssetLibrary.make_directory(DESTINATION_ROOT + "/" + vehicle_id)
+                for filename in fbx_by_stem.values():
+                    if import_fbx(filename, vehicle_id): imported_count += 1
+                    else: failed_count += 1
+        if not gltf_files and not fbx_by_stem:
+            unreal.log_warning("No GLB/glTF/FBX source files found for " + vehicle_id)
+            pending_count += 1
+        unreal.EditorAssetLibrary.save_directory(DESTINATION_ROOT + "/" + vehicle_id, only_if_is_dirty=False, recursive=True)
+    unreal.log("Vehicle import summary — imported source files: " + str(imported_count) + "; failed imports/kits: " + str(failed_count) + "; pending kits: " + str(pending_count) + ". Inspect node hierarchy, pivots, scale, collision, materials, LODs and mobile performance.")
 
 main()

@@ -3,60 +3,24 @@
 **Target:** Unreal Engine 5.6, Android ARM64, offline single-player, realistic third-person 3D presentation.
 
 ## Planned vehicle families
+The authoritative starter list is `Config/VehicleAssetManifest.json`: utility 4x4, cargo truck, APC, IFV, main battle tank, armored recovery vehicle, transport/scout helicopters and fixed-wing transport aircraft.
 
-The authoritative starter list is `Config/VehicleAssetManifest.json`. It defines stable IDs, expected FBX part names and components intended to move independently.
+## Accepted formats and source layout
+Place original or properly licensed files under `AssetsSource/Vehicles/<vehicle_id>/`. Accepted formats: **GLB, glTF 2.0 and FBX**.
 
-- Utility 4x4 and tactical jeep.
-- Cargo / troop transport truck.
-- Armored personnel carrier (APC).
-- Infantry fighting vehicle (IFV).
-- Main battle tank.
-- Armored recovery vehicle.
-- Transport and scout helicopters.
-- Fixed-wing transport aircraft.
+For a GLB vehicle, place its complete `.glb` file in the matching vehicle folder. The validator checks the GLB container and reports named glTF nodes. A valid GLB does not prove that turret, wheels, rotors or doors are separate, correctly pivoted or independently animatable. Preserve the source hierarchy; do not merge meshes before import.
 
-Additional mission vehicles can be added to the manifest as their asset kits are approved.
+For FBX kits, use separately named parts matching the manifest, e.g. Hull.fbx, Turret.fbx, Barrel.fbx and Track_Left.fbx.
 
-## Required source layout
+## Unreal Engine 5.6 import
+Run `Tools/Unreal/ImportVehicleAssets.py` inside Unreal Editor 5.6 with the Python Editor Script Plugin and Interchange plugins enabled. GLB/glTF uses `InterchangeManager.import_asset`; FBX kits use the FBX import task. Destination: `/Game/Vehicles/<vehicle_id>/`.
 
-Place only original or properly licensed FBX files under:
+This is an editor-side ingestion tool, not runtime importing. Actual import behavior must be verified in Unreal for every model. A single merged mesh cannot provide independently animated parts without splitting it in a 3D authoring tool.
 
-```
-AssetsSource/Vehicles/<vehicle_id>/
-```
+## CI scope
+`Tools/Unreal/ValidateVehicleAssetSources.py` checks GLB v2 container structure and JSON nodes, glTF 2.0 metadata, and FBX kit filenames. It does not run Unreal, inspect geometry/pivots/materials, build vehicle Blueprints or prove gameplay.
 
-Use the exact part names in the manifest, for example:
+## Completion gates
+Verify license/attribution; inspect hierarchy, pivots, scale, axes, materials and collision in Unreal; create mobile LODs/textures; connect moving components to vehicle Pawns; implement seats, entry/exit, controls, damage and audio; package Android ARM64 and test on a physical phone.
 
-```
-AssetsSource/Vehicles/omega_main_battle_tank/
-  Hull.fbx
-  Turret.fbx
-  Barrel.fbx
-  Track_Left.fbx
-  Track_Right.fbx
-```
-
-For a helicopter, keep the fuselage, main rotor, tail rotor and landing gear as separate meshes. A single merged mesh cannot provide independently animated parts.
-
-## Import path
-
-Run `Tools/Unreal/ImportVehicleAssets.py` inside Unreal Editor 5.6 with the Python Editor Script Plugin enabled. The importer reads the manifest, checks that every required FBX part exists for each supplied kit, skips incomplete kits, and imports the available parts as Static Meshes under `/Game/Vehicles/<vehicle_id>/`. Optional FBX parts in a kit folder are imported too.
-
-The current helper is an ingestion utility only. After import, a vehicle Blueprint must assign the meshes to the existing ground/air vehicle Pawn component slots and configure model-specific pivots, collision, seats, cameras and controls. Tank tracks require a proper left/right tread presentation and tracked movement implementation; rotating a whole track mesh is not final tread animation. Helicopters require flight tuning and rotor/landing-gear pivots. Fixed-wing aircraft require their own flight model and touch-control QA.
-
-## CI source-layout check
-
-`Tools/Unreal/ValidateVehicleAssetSources.py` checks the manifest and any source folders that have been supplied. Missing folders are reported as pending licensed assets, not falsely treated as completed vehicles. If a folder is present but required part files are missing, CI fails.
-
-## Quality and release gates
-
-For each vehicle, before calling it complete:
-1. Verify asset license and record attribution.
-2. Inspect scale, forward/up axes, pivots, normals, materials and collision in Unreal.
-3. Create appropriate LODs and Android texture/material budgets.
-4. Assign independent wheel/track/turret/barrel/rotor/door/ramp components.
-5. Configure the correct movement model, enter/exit, driver/passenger seats and squad boarding.
-6. Test camera, touch HUD, audio, damage, save/load and mission interactions in PIE.
-7. Package Android ARM64, install on a physical device, and measure frame time, memory and thermals.
-
-**Current verified state:** the repository already has generic ground/air vehicle Pawn code, passenger hooks, moving-component hooks, an FBX importer and earlier vehicle design documents. At this intake pass, no vehicle source meshes exist under `AssetsSource/Vehicles/`; therefore no truck, APC, tank, helicopter or aircraft mesh has been imported or visually verified. This change adds a structured asset manifest and CI source-layout validation, not finished 3D vehicle assets or a playable vehicle build.
+**Verified status:** this change adds a GLB/glTF intake route and file-level validation. No downloaded vehicle binaries have yet been added to the repository, imported into Unreal, assembled into playable vehicles, or tested in an Android APK.

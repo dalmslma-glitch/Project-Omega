@@ -31,10 +31,12 @@ jobs:
         run: python3 Tools/Unreal/ValidateOmegaMobileVehicleControls.py
       - name: Validate player animation state bridge
         run: python3 Tools/Unreal/ValidateOmegaPlayerAnimationBridge.py
+      - name: Validate player fallback animation driver
+        run: python3 Tools/Unreal/ValidateOmegaPlayerFallbackAnimation.py
       - name: Validate human animation coverage audit
         run: python3 Tools/Unreal/ValidateHumanAnimationCoverageAudit.py
       - name: Check Unreal Python tool syntax
-        run: python3 -m py_compile Tools/Unreal/ImportVehicleAssets.py Tools/Unreal/ValidateVehicleAssetSources.py Tools/Unreal/ImportOmegaCrewAssets.py Tools/Unreal/ImportAllOmegaGLBAssets.py Tools/Unreal/AuditOmegaImportedAssets.py Tools/Unreal/ImportHumanSquadAssets.py Tools/Unreal/ImportOmegaSquadCharacters.py Tools/Unreal/ValidateOmegaSquadCharactersGLB.py Tools/Unreal/ValidateOmegaImportBatch.py Tools/Unreal/ValidateOmegaMobileVehicleControls.py Tools/Unreal/ValidateOmegaPlayerAnimationBridge.py Tools/Unreal/ValidateHumanAnimationCoverageAudit.py
+        run: python3 -m py_compile Tools/Unreal/ImportVehicleAssets.py Tools/Unreal/ValidateVehicleAssetSources.py Tools/Unreal/ImportOmegaCrewAssets.py Tools/Unreal/ImportAllOmegaGLBAssets.py Tools/Unreal/AuditOmegaImportedAssets.py Tools/Unreal/ImportHumanSquadAssets.py Tools/Unreal/ImportOmegaSquadCharacters.py Tools/Unreal/ValidateOmegaSquadCharactersGLB.py Tools/Unreal/ValidateOmegaImportBatch.py Tools/Unreal/ValidateOmegaMobileVehicleControls.py Tools/Unreal/ValidateOmegaPlayerAnimationBridge.py Tools/Unreal/ValidateOmegaPlayerFallbackAnimation.py Tools/Unreal/ValidateHumanAnimationCoverageAudit.py
       - name: Validate Unreal project descriptor and required source files
         shell: bash
         run: |

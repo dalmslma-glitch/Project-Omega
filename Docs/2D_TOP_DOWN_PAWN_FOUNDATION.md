@@ -29,3 +29,13 @@ Before making this the default player:
 7. Rebuild the mobile HUD for dual-stick movement/aim and validate on Android.
 
 No Unreal compile, editor test, Android package or physical-device test is claimed by this change.
+
+
+## Mobile dual-touch input update
+The existing mobile HUD now detects the dedicated top-down pawn and routes two independent touch pointers:
+- Left screen zone: virtual movement stick, normalized and clamped to unit length.
+- Right screen zone: aim-direction stick, updating the pawn's eight-way facing state.
+- Releasing the movement pointer sends a zero movement input.
+- Existing third-person character and aircraft touch-look paths remain as fallback paths.
+
+This is input plumbing only. The current fire/reload/action buttons still target the legacy character and have not been ported to the 2D pawn. The HUD's existing status panels still do not display the 2D pawn's health/ammo state. Multi-touch behavior, touch ownership around overlapping action buttons, and real-device ergonomics must be validated in Unreal on Android before release.

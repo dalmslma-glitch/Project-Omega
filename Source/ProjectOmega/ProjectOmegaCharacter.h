@@ -83,6 +83,7 @@ protected:
     void Turn(float Value);
     void LookUp(float Value);
     void ApplyCameraMode();
+    UAnimSequence* ValidateFallbackAnimation(UAnimSequence* Animation, const TCHAR* ClipName) const;
     void InitializeFallbackAnimationDriver();
     void UpdateFallbackAnimation();
     UAnimSequence* SelectFallbackAnimation() const;

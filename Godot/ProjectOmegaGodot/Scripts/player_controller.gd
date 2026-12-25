@@ -466,9 +466,9 @@ func _fire_helicopter_rocket() -> void:
 	var rocket := Node3D.new()
 	rocket.name = "HelicopterRocketProjectile"
 	rocket.set_script(projectile_script)
+	rocket.call("configure", forward, active_vehicle, 80.0)
 	get_tree().current_scene.add_child(rocket)
 	rocket.global_position = active_vehicle.global_position + Vector3.UP * 1.45 + forward * 3.0
-	rocket.call("configure", forward, active_vehicle, 80.0)
 	heli_rocket_ammo -= 1
 	fire_cooldown = 0.85
 

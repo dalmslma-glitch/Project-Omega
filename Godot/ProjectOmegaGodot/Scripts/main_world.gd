@@ -1,6 +1,7 @@
 extends Node3D
 
 const SOLDIER = preload("res://Assets/infantry-soldier.glb")
+const ENEMY_SOLDIER = preload("res://Assets/desert-soldier.glb")
 
 func _ready() -> void:
 	var env := WorldEnvironment.new()
@@ -59,6 +60,7 @@ func _ready() -> void:
 
 	var player := CharacterBody3D.new()
 	player.name = "PlayerSoldier"
+	player.add_to_group("player")
 	player.set_script(load("res://Scripts/player_controller.gd"))
 	var hitbox := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -75,6 +77,7 @@ func _ready() -> void:
 	add_child(player)
 	player.position = Vector3(0, 0.15, 8)
 	_spawn_training_targets()
+	_spawn_enemies()
 
 
 func _spawn_training_targets() -> void:
@@ -112,3 +115,23 @@ func _spawn_training_targets() -> void:
 		target.add_child(collision)
 		target.position = Vector3(float(i - 2) * 3.0, 0.0, -24.0 - float(i % 2) * 5.0)
 		add_child(target)
+
+
+func _spawn_enemies() -> void:
+	var enemy_script := load("res://Scripts/enemy_ai.gd")
+	for i in range(3):
+		var enemy := CharacterBody3D.new()
+		enemy.name = "EnemySoldier_%02d" % i
+		enemy.set_script(enemy_script)
+		var hitbox := CollisionShape3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = 0.42
+		capsule.height = 1.9
+		hitbox.shape = capsule
+		hitbox.position.y = 0.95
+		enemy.add_child(hitbox)
+		var visual := ENEMY_SOLDIER.instantiate()
+		visual.scale = Vector3.ONE * 0.95
+		enemy.add_child(visual)
+		enemy.position = Vector3(float(i - 1) * 10.0, 0.15, -48.0)
+		add_child(enemy)

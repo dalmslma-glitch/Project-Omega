@@ -16,9 +16,8 @@ def require(condition, message):
     if not condition:
         raise SystemExit("FAIL: " + message)
 
-# Every reflected HUD action declared in the header must have an implementation.
-declared = set(re.findall(r"UFUNCTION\\(\\)\\s+void\\s+(\\w+)\\s*\\(", HUD_H))
-defined = set(re.findall(r"void\\s+UOmegaMobileHUDWidget::(\\w+)\\s*\\(", HUD_CPP))
+declared = set(re.findall(r"UFUNCTION\(\)\s+void\s+(\w+)\s*\(", HUD_H))
+defined = set(re.findall(r"void\s+UOmegaMobileHUDWidget::(\w+)\s*\(", HUD_CPP))
 missing = sorted(declared - defined)
 require(not missing, "HUD UFUNCTIONs lack definitions: " + ", ".join(missing))
 
@@ -39,8 +38,7 @@ air_controls = {
     "AirBrakeButton": ("PressAirBrake", "ReleaseAirBrake"),
 }
 for button, (pressed, released) in {**ground_controls, **air_controls}.items():
-    require(re.search(r"\\b" + button + r"\\s*=\\s*AddActionButton", HUD_CPP) is not None,
-            f"{button} is not created")
+    require(f"UButton* {button} = AddActionButton" in HUD_CPP, f"{button} is not created")
     require(f"{button}->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::{pressed})" in HUD_CPP,
             f"{button} press event is not wired to {pressed}")
     require(f"{button}->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::{released})" in HUD_CPP,

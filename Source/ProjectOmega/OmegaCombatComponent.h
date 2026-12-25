@@ -71,6 +71,8 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Combat")
     void Reload();
+    UFUNCTION(BlueprintCallable, Category="Combat|Aim")
+    void SetFiringDirectionOverride(FVector Direction);
 
     UFUNCTION(BlueprintCallable, Category="Combat|Weapons")
     bool SwitchWeapon(int32 WeaponIndex);
@@ -121,6 +123,8 @@ private:
     TArray<int32> ReserveAmmoByWeapon;
     int32 ActiveWeaponIndex = 0;
     bool bIsReloading = false;
+    FVector FiringDirectionOverride = FVector::ZeroVector;
+    bool bHasFiringDirectionOverride = false;
     float LastFireTime = -1000.0f;
     FTimerHandle ReloadTimer;
     FTimerHandle FireTimer;

@@ -28,11 +28,11 @@ Other supplied files include sitting, talking, sword and zombie-themed motions. 
 ## Required Unreal 5.6 retarget procedure
 
 1. Import the character first and confirm that a Skeletal Mesh and Skeleton exist under `/Game/Characters/HumanSquad`.
-2. Import each FBX animation to a temporary source-animation folder without assuming that assigning the character Skeleton makes the bone hierarchies compatible.
+2. Run `Tools/Unreal/ImportHumanSquadAssets.py`. It imports FBX clips into `/Game/Characters/HumanSquad/SourceAnimations` while retaining each FBX source skeleton; it deliberately does not force the Military Male 01 Skeleton onto unrelated clips.
 3. Inspect the source Skeleton hierarchy, root bone, pelvis, spine, neck, head, arms, hands, legs, feet, and reference pose. Compare them with the target character Skeleton.
 4. If skeletons differ, create an IK Rig for the source and target, define matching retarget chains, and create an IK Retargeter. Set retarget root carefully; preview the retargeted clips before saving production assets.
 5. Check scale, facing direction, foot sliding, root motion, hand positions, weapon grip, shoulder deformation, and clipping. Fix retarget pose offsets where necessary.
-6. Save approved retargeted sequences to a dedicated target folder. Do not overwrite the original FBX imports.
+6. Save approved retargeted sequences to `/Game/Characters/HumanSquad/Animations`. Keep original source imports in `SourceAnimations` unchanged.
 7. Assign only approved target-skeleton clips to `UOmegaSquadAnimationProfile` / its Data Asset. The current C++ profile requires Idle, Walk, Run, TurnLeft, TurnRight and an Animation Blueprint class for its required-locomotion check.
 8. Create or configure the Animation Blueprint state machine and test transitions for standing, walking, sprinting, crouching, prone, hit, death, weapon aiming, firing, and reload. A Data Asset alone does not create the state machine.
 9. Run `Tools/Unreal/AuditSquadAnimationProfiles.py` and manually preview every approved animation in a test map.
@@ -51,6 +51,6 @@ Other supplied files include sitting, talking, sword and zombie-themed motions. 
 
 ## Important limitations
 
-This repository inventory is based on filenames only. It cannot establish clip duration, skeleton identity, root-motion settings, frame rate, license provenance, or visual quality. The FBX files have not been imported or previewed in Unreal in this workflow. Do not mark animation integration complete until the acceptance gates above pass.
+This repository inventory is based on filenames only. It cannot establish clip duration, skeleton identity, root-motion settings, frame rate, license provenance, or visual quality. The FBX files have not been imported or previewed in Unreal in this workflow. The importer now separates source clips from approved target-skeleton animations to avoid silently assuming skeleton compatibility. Do not mark animation integration complete until the acceptance gates above pass.
 
 The source character and animation assets also need their original license/attribution records retained. Verify the source archive's license terms before redistribution or commercial shipping.

@@ -21,7 +21,7 @@ UPLOADED_GLB_FILE = os.path.join(SOURCE_ROOT, "Military_Male_01 (1).glb")
 FBX_FILE = os.path.join(SOURCE_ROOT, "Soldier.fbx")
 ANIMATION_DIR = os.path.join(SOURCE_ROOT, "Animations")
 DESTINATION = "/Game/Characters/HumanSquad"
-ANIMATION_DESTINATION = DESTINATION + "/Animations"
+ANIMATION_DESTINATION = DESTINATION + "/SourceAnimations"
 MESH_ASSET_NAME = "SK_HumanSoldier"
 MIN_SOURCE_BYTES = 1024
 SUPPORTED_ANIMATION_EXTENSIONS = (".glb", ".gltf", ".fbx")
@@ -83,14 +83,15 @@ def make_fbx_mesh_options():
     return options
 
 
-def make_fbx_animation_options(skeleton):
+def make_fbx_animation_options():
     options = unreal.FbxImportUI()
     options.import_mesh = False
     options.import_as_skeletal = True
     options.import_animations = True
     options.import_materials = False
     options.import_textures = False
-    options.skeleton = skeleton
+    # Preserve the FBX source skeleton; do not force an unverified target rig.
+    options.skeleton = None
     return options
 
 
@@ -169,7 +170,7 @@ def main():
             animation_failure_count += 1
             continue
         options = (
-            make_fbx_animation_options(skeleton)
+            make_fbx_animation_options()
             if extension == ".fbx" else None
         )
         try:
@@ -202,7 +203,7 @@ def main():
     log("Animation assets returned: %s" % animation_asset_count)
     log("Next: inspect the imported mesh, materials, skeleton and clips, then run "
         "AuditHumanCharacterAssets.py and AuditSquadAnimationProfiles.py.")
-    log("IMPORTANT: assigning the target Skeleton in FBX import settings does not prove bone compatibility.")
+    log("FBX clips retain their source skeleton in SourceAnimations; use IK Rig/IK Retargeter after hierarchy review.")
     log("Verify bone hierarchy, reference pose, root motion, and animation playback in Unreal.")
     log("No AnimBP, retargeting, face rig, LODs, physics asset, or visual-quality "
         "certification is created by this importer.")

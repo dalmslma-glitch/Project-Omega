@@ -53,6 +53,7 @@ private:
     UFUNCTION() void PressFormation();
     UFUNCTION() void PressCover();
     UFUNCTION() void PressOverwatch();
+    UFUNCTION() void ToggleSquadMenu();
     UFUNCTION() void ToggleAltitudeHold();
     UFUNCTION() void ToggleReturnHome();
     UFUNCTION() void ToggleLandingGear();
@@ -73,6 +74,8 @@ private:
     UPROPERTY() TObjectPtr<UButton> ReturnHomeButton;
     UPROPERTY() TObjectPtr<UButton> AircraftGearButton;
     UPROPERTY() TObjectPtr<UButton> AircraftDoorButton;
+    UPROPERTY() TArray<TObjectPtr<UButton>> SquadCommandButtons;
+    bool bSquadMenuOpen = false;
     bool bHUDLandingGearDeployed = true;
     bool bHUDAirDoorOpen = false;
     UPROPERTY() TObjectPtr<UProgressBar> HealthBar;

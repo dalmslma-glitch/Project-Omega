@@ -22,7 +22,7 @@ jobs:
       - name: Validate vehicle asset source manifest
         run: python3 Tools/Unreal/ValidateVehicleAssetSources.py
       - name: Check Unreal Python tool syntax
-        run: python3 -m py_compile Tools/Unreal/ImportVehicleAssets.py Tools/Unreal/ValidateVehicleAssetSources.py
+        run: python3 -m py_compile Tools/Unreal/ImportVehicleAssets.py Tools/Unreal/ValidateVehicleAssetSources.py Tools/Unreal/ImportOmegaCrewAssets.py
       - name: Validate Unreal project descriptor and required source files
         shell: bash
         run: |

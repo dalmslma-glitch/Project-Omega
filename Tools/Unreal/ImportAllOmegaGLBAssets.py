@@ -10,12 +10,14 @@ PROJECT_DIR = unreal.Paths.project_dir()
 MANIFEST = os.path.join(PROJECT_DIR, "Config", "VehicleAssetManifest.json")
 VEHICLE_IMPORTER = os.path.join(PROJECT_DIR, "Tools", "Unreal", "ImportVehicleAssets.py")
 CREW_IMPORTER = os.path.join(PROJECT_DIR, "Tools", "Unreal", "ImportOmegaCrewAssets.py")
+HUMAN_IMPORTER = os.path.join(PROJECT_DIR, "Tools", "Unreal", "ImportHumanSquadAssets.py")
 AUDIT_SCRIPT = os.path.join(PROJECT_DIR, "Tools", "Unreal", "AuditOmegaImportedAssets.py")
 CREW_FILES = ("tank-crewman.glb", "military-pilot.glb")
 
 
 def preflight():
-    required = [MANIFEST, VEHICLE_IMPORTER, CREW_IMPORTER, AUDIT_SCRIPT]
+    required = [MANIFEST, VEHICLE_IMPORTER, CREW_IMPORTER, HUMAN_IMPORTER, AUDIT_SCRIPT]
+    required.append(os.path.join(PROJECT_DIR, "infantry-soldier.glb"))
     required.extend(os.path.join(PROJECT_DIR, name) for name in CREW_FILES)
     missing = [path for path in required if not os.path.isfile(path)]
     if missing:
@@ -66,12 +68,13 @@ def main():
         unreal.log_error("[OMEGA Batch Import] Aborted before import; fix missing files/API first.")
         return
     vehicle_ok = run_importer(VEHICLE_IMPORTER, "vehicles and aircraft")
+    infantry_ok = run_importer(HUMAN_IMPORTER, "playable infantry soldier")
     crew_ok = run_importer(CREW_IMPORTER, "tank crew and pilot")
-    audit_ok = run_importer(AUDIT_SCRIPT, "post-import asset audit") if vehicle_ok and crew_ok else False
-    if vehicle_ok and crew_ok and audit_ok:
+    audit_ok = run_importer(AUDIT_SCRIPT, "post-import asset audit") if vehicle_ok and infantry_ok and crew_ok else False
+    if vehicle_ok and infantry_ok and crew_ok and audit_ok:
         unreal.log("[OMEGA Batch Import] Import scripts and post-import inventory audit completed. Review OmegaImportAudit.json and inspect rigs, pivots, materials, physics, and gameplay in the editor.")
     else:
-        unreal.log_error("[OMEGA Batch Import] Import or post-import audit reported a failure. Review Output Log and Saved/OmegaImportAudit.json.")
+        unreal.log_error("[OMEGA Batch Import] Vehicle, infantry, crew import or post-import audit reported a failure. Review Output Log and Saved/OmegaImportAudit.json.")
 
 
 main()

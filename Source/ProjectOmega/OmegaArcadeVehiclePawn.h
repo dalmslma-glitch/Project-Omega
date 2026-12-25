@@ -12,6 +12,15 @@ class USpringArmComponent;
 class UStaticMeshComponent;
 class USceneComponent;
 
+UENUM(BlueprintType)
+enum class EOmegaGroundVehicleLayout : uint8
+{
+    Utility4x4 UMETA(DisplayName="Utility 4x4"),
+    CargoTruck UMETA(DisplayName="Cargo Truck"),
+    ArmoredPersonnelCarrier UMETA(DisplayName="Armored Personnel Carrier"),
+    MainBattleTank UMETA(DisplayName="Main Battle Tank")
+};
+
 /**
  * Lightweight arcade vehicle prototype for mobile gameplay wiring.
  * This is not a Chaos/WheeledVehicle physics implementation.
@@ -30,6 +39,9 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Omega|Vehicle")
     bool CanEnterVehicle() const;
+
+    UFUNCTION(BlueprintCallable, CallInEditor, Category="Omega|Vehicle|Setup")
+    void ApplyVehicleLayoutPreset();
 
     UFUNCTION(BlueprintCallable, Category="Omega|Vehicle")
     bool EnterVehicle(ACharacter* Character);
@@ -127,6 +139,9 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Camera")
     TObjectPtr<UCameraComponent> VehicleCamera;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Setup")
+    EOmegaGroundVehicleLayout VehicleLayout = EOmegaGroundVehicleLayout::Utility4x4;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Tuning", meta=(ClampMin="100.0"))
     float ArcadeTopSpeed = 1800.0f;

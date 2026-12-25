@@ -159,7 +159,7 @@ bool AOmegaAirVehiclePawn::BoardPassenger(AOmegaSquadCharacter* Soldier)
  int32 SeatIndex=INDEX_NONE;
  for(int32 Index=0;Index<PassengerSeatPoints.Num();++Index)
  {
-  if(IsValid(PassengerSeatPoints[Index])&&!PassengerOccupants.IsValidIndex(Index)){SeatIndex=Index;break;}
+  if(IsValid(PassengerSeatPoints[Index])&&(!PassengerOccupants.IsValidIndex(Index)||!IsValid(PassengerOccupants[Index]))){SeatIndex=Index;break;}
  }
  if(SeatIndex==INDEX_NONE)return false;
  if(PassengerOccupants.Num()<PassengerSeatPoints.Num())PassengerOccupants.SetNum(PassengerSeatPoints.Num());

@@ -121,7 +121,7 @@ def main():
                "; crew rig warnings=" + str(len(rig_warnings)))
 
     if hard_failures:
-        raise RuntimeError("Some imported asset folders are empty or lack a StaticMesh. See " + REPORT_PATH)
+        raise RuntimeError("Imported asset audit found missing StaticMesh, SkeletalMesh, Skeleton, or AnimSequence assets. See " + REPORT_PATH)
 
 
 main()

@@ -238,6 +238,8 @@ func _process(delta: float) -> void:
 	if heli_down_button:
 		heli_down_button.visible = flying
 	if flying:
+		if vehicle_button:
+			vehicle_button.text = "هبط للخروج" if active_vehicle.global_position.y > 2.5 else "نزول المروحية"
 		var rotor := active_vehicle.get_node_or_null("HelicopterVisual/MainRotorPivot") as Node3D
 		if rotor:
 			rotor.rotate_y(delta * 30.0)
@@ -338,7 +340,11 @@ func _drive_helicopter(vehicle: CharacterBody3D, axes: Vector2, delta: float) ->
 	var desired_horizontal := horizontal_input * desired_speed
 	vehicle.velocity.x = move_toward(vehicle.velocity.x, desired_horizontal.x, 7.0 * delta)
 	vehicle.velocity.z = move_toward(vehicle.velocity.z, desired_horizontal.z, 7.0 * delta)
-	var vertical_input := float(heli_up_touch or Input.is_action_pressed("jump")) - float(heli_down_touch or Input.is_action_pressed("aim"))
+	var vertical_input := 0.0
+	if heli_up_touch or Input.is_action_pressed("jump"):
+		vertical_input += 1.0
+	if heli_down_touch or Input.is_action_pressed("aim"):
+		vertical_input -= 1.0
 	var desired_vertical := vertical_input * 5.0
 	vehicle.velocity.y = move_toward(vehicle.velocity.y, desired_vertical, 8.5 * delta)
 	if absf(axes.x) > 0.08:
@@ -466,6 +472,8 @@ func _respawn_after_delay() -> void:
 func _toggle_vehicle() -> void:
 	if is_instance_valid(active_vehicle):
 		var vehicle := active_vehicle
+		if bool(vehicle.get_meta("is_helicopter", false)) and vehicle.global_position.y > 2.5:
+			return
 		global_position = vehicle.global_position + vehicle.global_transform.basis.x * 2.5 + Vector3(0.0, 0.12, 0.0)
 		rotation.y = vehicle.global_rotation.y
 		vehicle.velocity.x *= 0.35

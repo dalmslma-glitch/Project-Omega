@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "source_format": "FBX",
+  "source_root": "AssetsSource/Vehicles",
+  "destination_root": "/Game/Vehicles",
+  "vehicles": [
+    {
+      "id": "omega_utility_4x4",
+      "family": "utility_4x4",
+      "required_parts": ["Body", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"],
+      "moving_parts": ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR", "Steering_FL", "Steering_FR"]
+    },
+    {
+      "id": "omega_cargo_truck",
+      "family": "cargo_truck",
+      "required_parts": ["Cab", "Chassis", "CargoBed", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"],
+      "moving_parts": ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
+    },
+    {
+      "id": "omega_armored_personnel_carrier",
+      "family": "armored_personnel_carrier",
+      "required_parts": ["Hull", "Turret", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"],
+      "moving_parts": ["Turret", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR", "RearRamp"]
+    },
+    {
+      "id": "omega_infantry_fighting_vehicle",
+      "family": "infantry_fighting_vehicle",
+      "required_parts": ["Hull", "Turret", "Barrel", "Track_Left", "Track_Right"],
+      "moving_parts": ["Turret", "Barrel", "Track_Left", "Track_Right", "RearRamp"]
+    },
+    {
+      "id": "omega_main_battle_tank",
+      "family": "main_battle_tank",
+      "required_parts": ["Hull", "Turret", "Barrel", "Track_Left", "Track_Right"],
+      "moving_parts": ["Turret", "Barrel", "Track_Left", "Track_Right"]
+    },
+    {
+      "id": "omega_armored_recovery",
+      "family": "armored_recovery",
+      "required_parts": ["Hull", "Crane", "Track_Left", "Track_Right"],
+      "moving_parts": ["Crane", "Track_Left", "Track_Right"]
+    },
+    {
+      "id": "omega_transport_helicopter",
+      "family": "transport_helicopter",
+      "required_parts": ["Fuselage", "Rotor_Main", "Rotor_Tail", "LandingGear"],
+      "moving_parts": ["Rotor_Main", "Rotor_Tail", "LandingGear", "Door_Left", "Door_Right"]
+    },
+    {
+      "id": "omega_scout_helicopter",
+      "family": "scout_helicopter",
+      "required_parts": ["Fuselage", "Rotor_Main", "Rotor_Tail", "LandingGear"],
+      "moving_parts": ["Rotor_Main", "Rotor_Tail", "LandingGear"]
+    },
+    {
+      "id": "omega_transport_aircraft",
+      "family": "fixed_wing_transport",
+      "required_parts": ["Fuselage", "Wing_Left", "Wing_Right", "Tail", "LandingGear"],
+      "moving_parts": ["LandingGear", "Door_Ramp"]
+    }
+  ]
+}

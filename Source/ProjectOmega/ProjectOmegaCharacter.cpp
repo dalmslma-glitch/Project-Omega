@@ -23,7 +23,9 @@ AProjectOmegaCharacter::AProjectOmegaCharacter()
     PrimaryActorTick.bStartWithTickEnabled = false;
 
     bUseControllerRotationPitch = false;
-    bUseControllerRotationYaw = true;
+    // In third-person exploration the soldier faces movement direction; while aiming,
+    // TouchAim switches yaw control to the camera so the weapon can track the view.
+    bUseControllerRotationYaw = false;
     bUseControllerRotationRoll = false;
 
     GetCharacterMovement()->bOrientRotationToMovement = true;
@@ -179,6 +181,15 @@ void AProjectOmegaCharacter::TouchStopFire()
 void AProjectOmegaCharacter::TouchAim(bool bAiming)
 {
     bTouchAiming = bAiming;
+
+    // PUBG-style rotation policy: free movement turns toward travel direction;
+    // aiming locks the soldier's yaw to the controller/camera direction.
+    bUseControllerRotationYaw = bAiming;
+    if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+    {
+        Movement->bOrientRotationToMovement = !bAiming;
+    }
+
     SetActorTickEnabled(true);
 }
 

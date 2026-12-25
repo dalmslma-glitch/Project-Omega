@@ -30,6 +30,11 @@ var joystick_knob: Panel
 var joystick_base: Panel
 var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 
+var max_player_health := 100.0
+var player_health := 100.0
+var health_label: Label
+var is_down := false
+
 func _ready() -> void:
 	_add_keyboard_actions()
 	_create_camera()
@@ -86,6 +91,14 @@ func _create_touch_hud() -> void:
 	_add_hud_button(root, "تصويب", Vector2(-112, -202), Vector2(88, 62), "aim")
 	_add_hud_button(root, "إطلاق", Vector2(-222, -205), Vector2(96, 78), "fire")
 	_add_hud_button(root, "تلقيم", Vector2(-222, -292), Vector2(96, 62), "reload")
+	health_label = Label.new()
+	health_label.name = "PlayerHealth"
+	health_label.text = "الصحة: 100 / 100"
+	health_label.position = Vector2(18, 184)
+	health_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	health_label.add_theme_font_size_override("font_size", 21)
+	health_label.add_theme_color_override("font_color", Color(0.45, 1.0, 0.62))
+	root.add_child(health_label)
 	ammo_label = Label.new()
 	ammo_label.text = "30 / 30"
 	ammo_label.position = Vector2(-150, -365)
@@ -191,6 +204,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * look_sensitivity, -0.85, 0.35)
 
 func _process(delta: float) -> void:
+	if health_label:
+		health_label.text = "الصحة: %d / %d" % [int(player_health), int(max_player_health)]
+		health_label.add_theme_color_override("font_color", Color(1.0, 0.38, 0.32) if player_health <= 30.0 else Color(0.45, 1.0, 0.62))
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
 	if ammo_label:
 		ammo_label.text = "جارٍ التلقيم..." if is_reloading else "%d / %d" % [ammo_in_magazine, magazine_size]
@@ -202,6 +218,9 @@ func _process(delta: float) -> void:
 		camera.fov = lerpf(camera.fov, target_fov, 0.18)
 
 func _physics_process(delta: float) -> void:
+	if is_down:
+		velocity = Vector3.ZERO
+		return
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	if Input.is_action_just_pressed("jump") and is_on_floor():
@@ -287,3 +306,21 @@ func _start_reload() -> void:
 func _finish_reload() -> void:
 	ammo_in_magazine = magazine_size
 	is_reloading = false
+
+func take_damage(amount: float) -> void:
+	if is_down or amount <= 0.0:
+		return
+	player_health = maxf(0.0, player_health - amount)
+	if player_health <= 0.0:
+		is_down = true
+		velocity = Vector3.ZERO
+		_respawn_after_delay()
+
+func _respawn_after_delay() -> void:
+	await get_tree().create_timer(3.0).timeout
+	if not is_inside_tree():
+		return
+	global_position = Vector3(0.0, 0.15, 8.0)
+	velocity = Vector3.ZERO
+	player_health = max_player_health
+	is_down = false

@@ -40,7 +40,7 @@ def read_glb_json(path):
         chunk = data[offset:end]
         offset = end
         if chunk_type == JSON_CHUNK:
-            return json.loads(chunk.decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+            return json.loads(chunk.decode("utf-8").rstrip(" \t\r\n\0"))
     raise ValueError("JSON chunk is missing")
 
 
@@ -72,7 +72,7 @@ def main():
         except Exception as exc:
             failures.append(f"{filename}: {exc}")
     if failures:
-        raise SystemExit("FAIL: character locomotion source validation\\n- " + "\\n- ".join(failures))
+        raise SystemExit("FAIL: character locomotion source validation\n- " + "\n- ".join(failures))
     print("PASS: all 12 human GLB sources contain usable Idle, Walk, and Run animation channels.")
     print("NOTE: source GLB validation does not prove Unreal Interchange import, Skeleton compatibility, or in-game playback.")
 

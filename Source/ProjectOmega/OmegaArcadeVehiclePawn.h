@@ -10,6 +10,7 @@ class UCameraComponent;
 class UFloatingPawnMovement;
 class USpringArmComponent;
 class UStaticMeshComponent;
+class UStaticMesh;
 class USceneComponent;
 
 UENUM(BlueprintType)
@@ -94,6 +95,9 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle")
     TObjectPtr<UStaticMeshComponent> VehicleVisual;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Asset")
+    TSoftObjectPtr<UStaticMesh> VehicleMeshAsset;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle")
     TObjectPtr<UFloatingPawnMovement> ArcadeMovement;

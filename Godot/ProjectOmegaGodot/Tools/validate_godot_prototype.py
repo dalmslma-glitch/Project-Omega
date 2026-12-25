@@ -1,0 +1,41 @@
+from pathlib import Path
+import re
+import sys
+
+root = Path(__file__).resolve().parents[1]
+project = root / "project.godot"
+scene = root / "Main.tscn"
+world = root / "Scripts" / "main_world.gd"
+controller = root / "Scripts" / "player_controller.gd"
+assets = root / "Assets"
+
+required = [project, scene, world, controller]
+missing = [str(p.relative_to(root)) for p in required if not p.is_file()]
+if missing:
+    print("FAIL missing project files:", ", ".join(missing))
+    sys.exit(1)
+
+glbs = sorted(assets.glob("*.glb"))
+if len(glbs) < 20:
+    print(f"FAIL expected at least 20 copied GLB assets, found {len(glbs)}")
+    sys.exit(1)
+
+world_text = world.read_text(encoding="utf-8")
+controller_text = controller.read_text(encoding="utf-8")
+checks = {
+    "3D scene root": '[node name="OmegaWorld" type="Node3D"]' in scene.read_text(encoding="utf-8"),
+    "3D terrain and solid collision": "StaticBody3D" in world_text and "CollisionShape3D" in world_text,
+    "existing infantry GLB instantiation": 'res://Assets/infantry-soldier.glb' in world_text,
+    "third-person camera": "SpringArm3D" in controller_text and "Camera3D" in controller_text,
+    "touch movement and camera": "InputEventScreenDrag" in controller_text and "left_finger" in controller_text and "right_finger" in controller_text,
+    "3D character physics": "CharacterBody3D" in controller_text and "move_and_slide()" in controller_text,
+    "locomotion animation hooks": all(x in controller_text for x in ['"Idle"', '"Walk"', '"Run"']),
+}
+failed = [name for name, ok in checks.items() if not ok]
+for name, ok in checks.items():
+    print(("PASS " if ok else "FAIL ") + name)
+print(f"GLB assets copied: {len(glbs)}")
+if failed:
+    sys.exit(1)
+print("PASS: static Godot full-3D project structure audit.")
+print("NOTE: this does not replace a Godot editor import, runtime test, or Android APK build.")

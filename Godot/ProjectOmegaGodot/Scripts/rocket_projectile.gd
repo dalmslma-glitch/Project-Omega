@@ -54,6 +54,34 @@ func _ready() -> void:
 	exhaust.position.z = 0.58
 	exhaust.material_override = glow
 	add_child(exhaust)
+
+	var smoke := CPUParticles3D.new()
+	smoke.name = "RocketSmokeTrail"
+	smoke.position.z = 0.62
+	smoke.amount = 28
+	smoke.lifetime = 0.55
+	smoke.emitting = true
+	smoke.direction = Vector3(0.0, 0.0, 1.0)
+	smoke.spread = 16.0
+	smoke.initial_velocity_min = 0.8
+	smoke.initial_velocity_max = 2.2
+	smoke.gravity = Vector3(0.0, 0.35, 0.0)
+	smoke.scale_amount_min = 0.08
+	smoke.scale_amount_max = 0.2
+	smoke.color = Color(0.34, 0.34, 0.31, 0.58)
+	var smoke_mesh := SphereMesh.new()
+	smoke_mesh.radius = 0.12
+	smoke_mesh.height = 0.24
+	smoke.mesh = smoke_mesh
+	var smoke_material := StandardMaterial3D.new()
+	smoke_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smoke_material.albedo_color = Color(0.34, 0.34, 0.31, 0.58)
+	smoke_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	smoke_material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	smoke_material.roughness = 1.0
+	smoke_mesh.material = smoke_material
+	add_child(smoke)
+
 	if travel_direction.length() > 0.01:
 		look_at(global_position + travel_direction, Vector3.UP)
 
@@ -108,6 +136,45 @@ func _create_blast_visual() -> void:
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	blast.material_override = material
 	add_child(blast)
+	var sparks := CPUParticles3D.new()
+	sparks.name = "BlastSparks"
+	sparks.amount = 34
+	sparks.one_shot = true
+	sparks.explosiveness = 1.0
+	sparks.lifetime = 0.62
+	sparks.direction = Vector3.UP
+	sparks.spread = 180.0
+	sparks.initial_velocity_min = 2.5
+	sparks.initial_velocity_max = 8.0
+	sparks.gravity = Vector3(0.0, -7.5, 0.0)
+	sparks.scale_amount_min = 0.04
+	sparks.scale_amount_max = 0.14
+	sparks.color = Color(1.0, 0.48, 0.12, 0.95)
+	var spark_mesh := SphereMesh.new()
+	spark_mesh.radius = 0.07
+	spark_mesh.height = 0.14
+	sparks.mesh = spark_mesh
+	var spark_material := StandardMaterial3D.new()
+	spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark_material.albedo_color = Color(1.0, 0.42, 0.08)
+	spark_material.emission_enabled = true
+	spark_material.emission = Color(1.0, 0.22, 0.02)
+	spark_material.emission_energy_multiplier = 2.0
+	spark_mesh.material = spark_material
+	add_child(sparks)
+	sparks.finished.connect(sparks.queue_free)
+
+	var flash := OmniLight3D.new()
+	flash.name = "BlastFlash"
+	flash.light_color = Color(1.0, 0.36, 0.08)
+	flash.light_energy = 3.5
+	flash.omni_range = 10.0
+	add_child(flash)
+	var light_tween := create_tween()
+	light_tween.tween_property(flash, "light_energy", 0.0, 0.28)
+	light_tween.parallel().tween_property(flash, "omni_range", 2.0, 0.28)
+	light_tween.finished.connect(flash.queue_free)
+
 	var tween := create_tween()
 	tween.tween_property(blast, "scale", Vector3.ONE * 5.0, 0.32)
 	tween.parallel().tween_property(material, "albedo_color:a", 0.0, 0.32)

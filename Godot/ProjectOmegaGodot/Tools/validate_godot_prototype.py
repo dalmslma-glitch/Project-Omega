@@ -9,11 +9,12 @@ world = root / "Scripts" / "main_world.gd"
 controller = root / "Scripts" / "player_controller.gd"
 target_dummy = root / "Scripts" / "target_dummy.gd"
 enemy_ai = root / "Scripts" / "enemy_ai.gd"
+radio_audio = root / "Audio" / "omega_radio_ops_ar.mp3"
 mission_director = root / "Scripts" / "mission_director.gd"
 campaign_registry = root / "Data" / "syria_campaign.json"
 assets = root / "Assets"
 
-required = [project, scene, world, controller, target_dummy, enemy_ai, mission_director, campaign_registry]
+required = [project, scene, world, controller, target_dummy, enemy_ai, mission_director, campaign_registry, radio_audio]
 missing = [str(p.relative_to(root)) for p in required if not p.is_file()]
 if missing:
     print("FAIL missing project files:", ", ".join(missing))
@@ -63,6 +64,8 @@ checks = {
     "Aleppo 3D old-market blockout": "_spawn_aleppo_old_city()" in world_text and "AleppoStoneBuilding" in world_text,
     "Eight additional 3D governorate blockouts": "_spawn_governorate_locations()" in world_text and all(x in world_text for x in ["SYR_HOMS", "SYR_HAMA", "SYR_LATakia", "SYR_TARTUS", "SYR_IDLIB", "SYR_DEIR_EZ_ZOR", "SYR_RAQAA", "SYR_HASAKAH", "SYR_DARAA", "SYR_SUWAYDA", "SYR_QUNEITRA"]),
     "Mission director contains all 14 governorate missions": all((r.get("id") + "_01") in mission_text for r in registry.get("regions", [])),
+    "Arabic radio operations voice is sequenced after commander briefing": "omega_radio_ops_ar.mp3" in world_text and "commander_voice.finished.connect(radio_voice.play)" in world_text,
+    "Mission HUD title is Arabic": 'title.text = "مشروع أوميغا"' in mission_text,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():

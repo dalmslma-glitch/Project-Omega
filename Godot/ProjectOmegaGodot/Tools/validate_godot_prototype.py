@@ -24,6 +24,7 @@ if len(glbs) < 20:
     print(f"FAIL expected at least 20 copied GLB assets, found {len(glbs)}")
     sys.exit(1)
 
+project_text = project.read_text(encoding="utf-8")
 world_text = world.read_text(encoding="utf-8")
 controller_text = controller.read_text(encoding="utf-8")
 target_text = target_dummy.read_text(encoding="utf-8")
@@ -32,6 +33,7 @@ mission_text = mission_director.read_text(encoding="utf-8")
 registry = json.loads(campaign_registry.read_text(encoding="utf-8"))
 mission_ids = {item.get("id") for item in registry.get("missions", [])}
 checks = {
+    "Android ETC2/ASTC texture import enabled": "textures/vram_compression/import_etc2_astc=true" in project_text,
     "3D scene root": '[node name="OmegaWorld" type="Node3D"]' in scene.read_text(encoding="utf-8"),
     "3D terrain and solid collision": "StaticBody3D" in world_text and "CollisionShape3D" in world_text,
     "existing infantry GLB instantiation": 'res://Assets/infantry-soldier.glb' in world_text,
@@ -55,8 +57,10 @@ checks = {
     "localized mission objectives and completion": all(x in mission_text for x in ['"objectives":', '"complete":', '"voice":']),
     "right-to-left Arabic and left-to-right Turkish English": "Control.TEXT_DIRECTION_RTL" in mission_text and "Control.TEXT_DIRECTION_LTR" in mission_text,
     "Syria includes all 14 governorates": len(registry.get("regions", [])) == 14,
-    "Damascus and Rural Damascus mission data": {"SYR_DAMASCUS_01", "SYR_RURAL_DAMASCUS_01"}.issubset(mission_ids),
+    "Damascus and Rural Damascus mission data": {"SYR_DAMASCUS_01", "SYR_RURAL_DAMASCUS_01", "SYR_ALEPPO_01"}.issubset(mission_ids),
     "Rural Damascus mission region registered": any(r.get("id") == "SYR_RURAL_DAMASCUS" and r.get("status") == "IN_ENGINE_PROTOTYPE" for r in registry.get("regions", [])),
+    "Aleppo mission region registered": any(r.get("id") == "SYR_ALEPPO" and r.get("status") == "IN_ENGINE_PROTOTYPE" for r in registry.get("regions", [])),
+    "Aleppo 3D old-market blockout": "_spawn_aleppo_old_city()" in world_text and "AleppoStoneBuilding" in world_text,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():

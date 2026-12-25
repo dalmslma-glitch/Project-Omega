@@ -59,6 +59,7 @@ func _ready() -> void:
 		add_child(building)
 
 	_spawn_rural_damascus_settlement()
+	_spawn_aleppo_old_city()
 
 	var player := CharacterBody3D.new()
 	player.name = "PlayerSoldier"
@@ -86,6 +87,73 @@ func _ready() -> void:
 	add_child(mission_director)
 	mission_director.call_deferred("setup", self)
 
+
+
+func _spawn_aleppo_old_city() -> void:
+	var street := MeshInstance3D.new()
+	street.name = "AleppoOldMarketStreet"
+	var street_mesh := PlaneMesh.new()
+	street_mesh.size = Vector2(7.0, 92.0)
+	street.mesh = street_mesh
+	street.position = Vector3(-48, 0.03, -12)
+	var street_material := StandardMaterial3D.new()
+	street_material.albedo_color = Color(0.22, 0.20, 0.17)
+	street_material.roughness = 1.0
+	street.material_override = street_material
+	add_child(street)
+
+	var building_positions := [
+		Vector3(-59, 2.4, -28), Vector3(-37, 2.4, -28),
+		Vector3(-59, 2.4, -5), Vector3(-37, 2.4, -5),
+		Vector3(-59, 2.4, 18), Vector3(-37, 2.4, 18)
+	]
+	for i in range(building_positions.size()):
+		var building := StaticBody3D.new()
+		building.name = "AleppoStoneBuilding_%02d" % i
+		var shell := MeshInstance3D.new()
+		var shell_mesh := BoxMesh.new()
+		shell_mesh.size = Vector3(7.0, 4.8, 8.0)
+		shell.mesh = shell_mesh
+		var stone := StandardMaterial3D.new()
+		stone.albedo_color = Color(0.52, 0.46, 0.36) if i % 2 == 0 else Color(0.43, 0.40, 0.34)
+		stone.roughness = 0.98
+		shell.material_override = stone
+		building.add_child(shell)
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = shell_mesh.size
+		collision.shape = shape
+		building.add_child(collision)
+		building.position = building_positions[i]
+		add_child(building)
+
+	# Broken wall segments create a readable ruined-market silhouette.
+	for i in range(4):
+		var rubble_wall := MeshInstance3D.new()
+		rubble_wall.name = "AleppoRubbleWall_%02d" % i
+		var wall_mesh := BoxMesh.new()
+		wall_mesh.size = Vector3(4.0, 1.2 + float(i % 2) * 0.8, 0.55)
+		rubble_wall.mesh = wall_mesh
+		rubble_wall.position = Vector3(-54 + float(i) * 4.0, 0.7, -43)
+		var rubble_material := StandardMaterial3D.new()
+		rubble_material.albedo_color = Color(0.38, 0.34, 0.29)
+		rubble_material.roughness = 1.0
+		rubble_wall.material_override = rubble_material
+		add_child(rubble_wall)
+
+	# Command-post mast at the second objective.
+	var command_mast := MeshInstance3D.new()
+	command_mast.name = "AleppoCommandMast"
+	var mast_mesh := CylinderMesh.new()
+	mast_mesh.top_radius = 0.07
+	mast_mesh.bottom_radius = 0.13
+	mast_mesh.height = 7.0
+	command_mast.mesh = mast_mesh
+	command_mast.position = Vector3(-64, 3.5, -36)
+	var mast_material := StandardMaterial3D.new()
+	mast_material.albedo_color = Color(0.18, 0.20, 0.18)
+	command_mast.material_override = mast_material
+	add_child(command_mast)
 
 func _spawn_rural_damascus_settlement() -> void:
 	var road := MeshInstance3D.new()

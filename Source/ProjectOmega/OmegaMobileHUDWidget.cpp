@@ -179,7 +179,11 @@ FReply UOmegaMobileHUDWidget::NativeOnTouchMoved(const FGeometry& InGeometry, co
 
         if (AProjectOmegaCharacter* Player = GetOmegaCharacter())
         {
-            Player->TouchLook(Delta.X * TouchLookSensitivity, -Delta.Y * TouchLookSensitivity);\n        }\n        else if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle())\n        {\n            Aircraft->SetRemoteCameraInput(Delta.X * TouchLookSensitivity, -Delta.Y * TouchLookSensitivity);
+            Player->TouchLook(Delta.X * TouchLookSensitivity, -Delta.Y * TouchLookSensitivity);
+        }
+        else if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle())
+        {
+            Aircraft->SetRemoteCameraInput(Delta.X * TouchLookSensitivity, -Delta.Y * TouchLookSensitivity);
         }
         return FReply::Handled();
     }
@@ -205,7 +209,8 @@ void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
     TryBindPlayerHealth();
     TryBindPlayerCombat();
     SquadStatusRefreshTimer += InDeltaTime;
-    UpdateAirVehicleStatus();\n    if (SquadStatusRefreshTimer >= 0.5f)
+    UpdateAirVehicleStatus();
+    if (SquadStatusRefreshTimer >= 0.5f)
     {
         SquadStatusRefreshTimer = 0.0f;
         if (!bAwaitingMoveDestination) UpdateSquadStatus();

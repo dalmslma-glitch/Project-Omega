@@ -7,6 +7,7 @@
 #include "OmegaHealthComponent.h"
 #include "OmegaCombatComponent.h"
 #include "OmegaAirVehiclePawn.h"
+#include "OmegaArcadeVehiclePawn.h"
 #include "TimerManager.h"
 
 AOmegaSquadManager::AOmegaSquadManager()
@@ -260,6 +261,29 @@ int32 AOmegaSquadManager::BoardSquadIntoAircraft(AOmegaAirVehiclePawn* Aircraft)
 int32 AOmegaSquadManager::DisembarkSquadFromAircraft(AOmegaAirVehiclePawn* Aircraft)
 {
     return IsValid(Aircraft)?Aircraft->DisembarkAllPassengers():0;
+}
+
+
+int32 AOmegaSquadManager::BoardSquadIntoGroundVehicle(AOmegaArcadeVehiclePawn* Vehicle)
+{
+    if (!IsValid(Vehicle)) return 0;
+    int32 Boarded = 0;
+    for (AOmegaSquadAIController* Controller : RegisteredControllers)
+    {
+        AOmegaSquadCharacter* Soldier = IsValid(Controller)
+            ? Cast<AOmegaSquadCharacter>(Controller->GetPawn()) : nullptr;
+        if (IsValid(Soldier) && Vehicle->BoardPassenger(Soldier))
+        {
+            Controller->StopMovement();
+            ++Boarded;
+        }
+    }
+    return Boarded;
+}
+
+int32 AOmegaSquadManager::DisembarkSquadFromGroundVehicle(AOmegaArcadeVehiclePawn* Vehicle)
+{
+    return IsValid(Vehicle) ? Vehicle->DisembarkAllPassengers() : 0;
 }
 
 int32 AOmegaSquadManager::MoveSquadToLocation(FVector Destination)

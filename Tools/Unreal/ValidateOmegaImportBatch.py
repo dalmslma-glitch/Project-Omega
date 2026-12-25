@@ -34,7 +34,7 @@ def main():
             "audit must be skipped when any importer fails")
     require(batch, "except Exception as exc:", "batch exception handling")
     require(audit, 'counts.get("AnimSequence", 0) == 0', "character animation asset audit")
-    require(audit, 'raise RuntimeError("Some imported asset folders', "audit hard-failure propagation")
+    require(audit, 'raise RuntimeError("Imported asset audit found missing StaticMesh', "audit hard-failure propagation")
 
     print("PASS: vehicle, crew, squad, and audit failures propagate through the batch runner.")
     print("NOTE: this is a static source check; Unreal Editor import and Android build remain untested.")

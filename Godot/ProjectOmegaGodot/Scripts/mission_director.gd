@@ -217,7 +217,7 @@ func _create_hud() -> void:
 	var header := HBoxContainer.new()
 	column.add_child(header)
 	var title := Label.new()
-	title.text = "PROJECT OMEGA"
+	title.text = "مشروع أوميغا"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	mission_button = Button.new()

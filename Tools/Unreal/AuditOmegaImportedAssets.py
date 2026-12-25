@@ -44,8 +44,12 @@ def inspect_folder(label, source_file, destination, expected_kind):
         status = "NO_IMPORTED_ASSETS"
     elif expected_kind == "vehicle" and counts.get("StaticMesh", 0) == 0:
         status = "STATIC_MESH_NOT_CONFIRMED"
-    elif expected_kind == "crew" and counts.get("SkeletalMesh", 0) == 0:
-        status = "SKELETAL_RIG_NOT_CONFIRMED"
+    elif expected_kind == "character" and counts.get("SkeletalMesh", 0) == 0:
+        status = "SKELETAL_MESH_NOT_CONFIRMED"
+    elif expected_kind == "character" and counts.get("Skeleton", 0) == 0:
+        status = "SKELETON_ASSET_NOT_CONFIRMED"
+    elif expected_kind == "character" and counts.get("AnimSequence", 0) == 0:
+        status = "ANIMATION_CLIPS_NOT_CONFIRMED"
     else:
         status = "ASSETS_FOUND"
 
@@ -78,16 +82,16 @@ def main():
 
     for source_file, destination in CREW_TARGETS.items():
         results.append(inspect_folder(
-            source_file, source_file, destination, "crew"
+            source_file, source_file, destination, "character"
         ))
 
     hard_failures = [
         row for row in results
-        if row["status"] in ("NO_IMPORTED_ASSETS", "STATIC_MESH_NOT_CONFIRMED")
+        if row["status"] in ("NO_IMPORTED_ASSETS", "STATIC_MESH_NOT_CONFIRMED", "SKELETAL_MESH_NOT_CONFIRMED", "SKELETON_ASSET_NOT_CONFIRMED", "ANIMATION_CLIPS_NOT_CONFIRMED")
     ]
     rig_warnings = [
         row["label"] for row in results
-        if row["status"] == "SKELETAL_RIG_NOT_CONFIRMED"
+        if row["status"] in ("SKELETAL_MESH_NOT_CONFIRMED", "SKELETON_ASSET_NOT_CONFIRMED", "ANIMATION_CLIPS_NOT_CONFIRMED")
     ]
 
     report = {

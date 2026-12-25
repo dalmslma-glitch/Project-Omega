@@ -77,6 +77,22 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* MedicButton = AddActionButton(TEXT("MedicButton"), FText::FromString(TEXT("MEDIC")), FVector2D(-124.0f, 414.0f));
     UButton* SupplyButton = AddActionButton(TEXT("SupplyButton"), FText::FromString(TEXT("SUPPLY")), FVector2D(-24.0f, 414.0f));
     UButton* OverwatchButton = AddActionButton(TEXT("OverwatchButton"), FText::FromString(TEXT("OVERWATCH")), FVector2D(-124.0f, 492.0f));
+    UButton* TeamMenuButton = AddActionButton(TEXT("TeamMenuButton"), FText::FromString(TEXT("TEAM")), FVector2D(-24.0f, 336.0f));
+    SquadCommandButtons = { FollowButton, HoldButton, RegroupButton, FormationButton, CoverButton, MoveButton, RoleButton, MedicButton, SupplyButton, OverwatchButton };
+    for (int32 Index = 0; Index < SquadCommandButtons.Num(); ++Index)
+    {
+        UButton* SquadButton = SquadCommandButtons[Index];
+        if (!SquadButton) continue;
+        SquadButton->SetVisibility(ESlateVisibility::Collapsed);
+        if (UCanvasPanelSlot* SquadSlot = Cast<UCanvasPanelSlot>(SquadButton->Slot))
+        {
+            const int32 Column = Index % 3;
+            const int32 Row = Index / 3;
+            SquadSlot->SetAnchors(FAnchors(1.0f, 1.0f));
+            SquadSlot->SetAlignment(FVector2D(1.0f, 1.0f));
+            SquadSlot->SetPosition(FVector2D(-24.0f - Column * 100.0f, -24.0f - Row * 72.0f));
+        }
+    }
     AltitudeHoldButton = AddActionButton(TEXT("AltitudeHoldButton"), FText::FromString(TEXT("ALT HOLD")), FVector2D(-324.0f, 24.0f));
     ReturnHomeButton = AddActionButton(TEXT("ReturnHomeButton"), FText::FromString(TEXT("RETURN")), FVector2D(-324.0f, 102.0f));
     AircraftGearButton = AddActionButton(TEXT("AircraftGearButton"), FText::FromString(TEXT("GEAR")), FVector2D(-324.0f, 180.0f));
@@ -106,6 +122,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (MedicButton) MedicButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressMedic);
     if (SupplyButton) SupplyButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressSupply);
     if (OverwatchButton) OverwatchButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressOverwatch);
+    if (TeamMenuButton) TeamMenuButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleSquadMenu);
     if (AltitudeHoldButton) AltitudeHoldButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleAltitudeHold);
     if (ReturnHomeButton) ReturnHomeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleReturnHome);
     if (AircraftGearButton) AircraftGearButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleLandingGear);
@@ -650,6 +667,16 @@ void UOmegaMobileHUDWidget::PressSupply()
         ? TEXT("SUPPORT: RESUPPLIED (UP TO 30)") : TEXT("SUPPLY UNAVAILABLE: NEED SUPPORT / AMMO SPACE / COOLDOWN")));
 }
 
+
+void UOmegaMobileHUDWidget::ToggleSquadMenu()
+{
+    bSquadMenuOpen = !bSquadMenuOpen;
+    const ESlateVisibility Visibility = bSquadMenuOpen ? ESlateVisibility::Visible : ESlateVisibility::Collapsed;
+    for (UButton* SquadButton : SquadCommandButtons)
+    {
+        if (SquadButton) SquadButton->SetVisibility(Visibility);
+    }
+}
 
 void UOmegaMobileHUDWidget::PressOverwatch()
 {

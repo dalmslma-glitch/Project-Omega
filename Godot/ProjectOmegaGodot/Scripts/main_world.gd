@@ -74,3 +74,41 @@ func _ready() -> void:
 	player.set("model_root", visual)
 	add_child(player)
 	player.position = Vector3(0, 0.15, 8)
+	_spawn_training_targets()
+
+
+func _spawn_training_targets() -> void:
+	var target_script := load("res://Scripts/target_dummy.gd")
+	for i in range(5):
+		var target := StaticBody3D.new()
+		target.name = "TrainingTarget_%02d" % i
+		target.set_script(target_script)
+		var body := MeshInstance3D.new()
+		body.name = "BodyMesh"
+		var capsule_mesh := CapsuleMesh.new()
+		capsule_mesh.radius = 0.42
+		capsule_mesh.height = 1.8
+		body.mesh = capsule_mesh
+		body.position.y = 1.0
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.55, 0.48, 0.32)
+		material.roughness = 0.9
+		body.material_override = material
+		target.add_child(body)
+		var head := MeshInstance3D.new()
+		var head_mesh := SphereMesh.new()
+		head_mesh.radius = 0.25
+		head_mesh.height = 0.5
+		head.mesh = head_mesh
+		head.position.y = 2.05
+		head.material_override = material
+		target.add_child(head)
+		var collision := CollisionShape3D.new()
+		var shape := CapsuleShape3D.new()
+		shape.radius = 0.48
+		shape.height = 2.1
+		collision.shape = shape
+		collision.position.y = 1.05
+		target.add_child(collision)
+		target.position = Vector3(float(i - 2) * 3.0, 0.0, -24.0 - float(i % 2) * 5.0)
+		add_child(target)

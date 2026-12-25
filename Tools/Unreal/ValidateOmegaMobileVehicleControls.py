@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Static guard for mobile ground and air vehicle HUD controls.
+
+This validates source wiring only. It does not compile Unreal C++ or simulate input.
+"""
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[2]
+HUD_CPP = (ROOT / "Source/ProjectOmega/OmegaMobileHUDWidget.cpp").read_text(encoding="utf-8")
+HUD_H = (ROOT / "Source/ProjectOmega/OmegaMobileHUDWidget.h").read_text(encoding="utf-8")
+GROUND_CPP = (ROOT / "Source/ProjectOmega/OmegaArcadeVehiclePawn.cpp").read_text(encoding="utf-8")
+AIR_CPP = (ROOT / "Source/ProjectOmega/OmegaAirVehiclePawn.cpp").read_text(encoding="utf-8")
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit("FAIL: " + message)
+
+# Every reflected HUD action declared in the header must have an implementation.
+declared = set(re.findall(r"UFUNCTION\\(\\)\\s+void\\s+(\\w+)\\s*\\(", HUD_H))
+defined = set(re.findall(r"void\\s+UOmegaMobileHUDWidget::(\\w+)\\s*\\(", HUD_CPP))
+missing = sorted(declared - defined)
+require(not missing, "HUD UFUNCTIONs lack definitions: " + ", ".join(missing))
+
+ground_controls = {
+    "DriveForwardButton": ("PressVehicleAccelerate", "ReleaseVehicleAccelerate"),
+    "DriveReverseButton": ("PressVehicleReverse", "ReleaseVehicleReverse"),
+    "SteerLeftButton": ("PressVehicleSteerLeft", "ReleaseVehicleSteering"),
+    "SteerRightButton": ("PressVehicleSteerRight", "ReleaseVehicleSteering"),
+    "VehicleBrakeButton": ("PressVehicleBrake", "ReleaseVehicleBrake"),
+}
+air_controls = {
+    "AirThrottleUpButton": ("PressAirThrottleUp", "ReleaseAirThrottle"),
+    "AirThrottleDownButton": ("PressAirThrottleDown", "ReleaseAirThrottle"),
+    "AirYawLeftButton": ("PressAirYawLeft", "ReleaseAirYaw"),
+    "AirYawRightButton": ("PressAirYawRight", "ReleaseAirYaw"),
+    "AirPitchUpButton": ("PressAirPitchUp", "ReleaseAirPitch"),
+    "AirPitchDownButton": ("PressAirPitchDown", "ReleaseAirPitch"),
+    "AirBrakeButton": ("PressAirBrake", "ReleaseAirBrake"),
+}
+for button, (pressed, released) in {**ground_controls, **air_controls}.items():
+    require(re.search(r"\\b" + button + r"\\s*=\\s*AddActionButton", HUD_CPP) is not None,
+            f"{button} is not created")
+    require(f"{button}->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::{pressed})" in HUD_CPP,
+            f"{button} press event is not wired to {pressed}")
+    require(f"{button}->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::{released})" in HUD_CPP,
+            f"{button} release event is not wired to {released}")
+
+for method in ("TouchDrive", "TouchSteer", "TouchBrake"):
+    require(f"AOmegaArcadeVehiclePawn::{method}" in GROUND_CPP, f"Ground pawn missing {method}")
+for method in ("TouchThrottle", "TouchYaw", "TouchPitch", "TouchBrake"):
+    require(f"AOmegaAirVehiclePawn::{method}" in AIR_CPP, f"Air pawn missing {method}")
+
+for marker in ("GroundVehicleButtons", "AirVehicleControlButtons",
+               "bInGroundVehicle ? ESlateVisibility::Visible : ESlateVisibility::Collapsed",
+               "Aircraft ? ESlateVisibility::Visible : ESlateVisibility::Collapsed"):
+    require(marker in HUD_CPP or marker in HUD_H, f"Context visibility wiring missing: {marker}")
+
+print(f"PASS: {len(ground_controls)} ground and {len(air_controls)} aircraft touch controls are wired.")
+print(f"PASS: all {len(declared)} reflected HUD action handlers have source definitions.")
+print("NOTE: static source check only; Unreal compilation and Android touch QA remain required.")

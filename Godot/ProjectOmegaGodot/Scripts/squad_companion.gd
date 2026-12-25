@@ -6,6 +6,10 @@ extends CharacterBody3D
 @export var sprint_speed := 5.8
 @export var stop_distance := 1.55
 @export var idle_breath_amount := 0.018
+@export var assist_range := 22.0
+@export var assist_damage := 12.0
+@export var assist_interval := 0.9
+var assist_timer := 0.0
 
 var follow_target: Node3D
 var visual_root: Node3D
@@ -20,6 +24,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	idle_phase += delta
+	assist_timer = maxf(0.0, assist_timer - delta)
+	if assist_timer <= 0.0:
+		_assist_nearby_enemies()
+		assist_timer = assist_interval
 	# Keep the companion grounded even when its leader is temporarily unavailable.
 	if not is_on_floor():
 		velocity.y -= 9.8 * delta
@@ -85,3 +93,27 @@ func _apply_idle_motion() -> void:
 		return
 	if animation_player == null or animation_player.current_animation.is_empty():
 		visual_root.position = base_visual_position + Vector3(0.0, sin(idle_phase * 2.0) * idle_breath_amount, 0.0)
+
+func _assist_nearby_enemies() -> void:
+	if not is_inside_tree():
+		return
+	var enemies := get_tree().get_nodes_in_group("enemies")
+	var nearest: Node3D = null
+	var nearest_distance := assist_range
+	for candidate in enemies:
+		if not is_instance_valid(candidate) or not (candidate is Node3D):
+			continue
+		var enemy := candidate as Node3D
+		var distance := global_position.distance_to(enemy.global_position)
+		if distance < nearest_distance and enemy.has_method("apply_damage"):
+			nearest = enemy
+			nearest_distance = distance
+	if nearest == null:
+		return
+	var origin := global_position + Vector3(0.0, 1.45, 0.0)
+	var target_point := nearest.global_position + Vector3(0.0, 1.0, 0.0)
+	var query := PhysicsRayQueryParameters3D.create(origin, target_point)
+	query.exclude = [self]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty() and hit.get("collider") == nearest:
+		nearest.call("apply_damage", assist_damage)

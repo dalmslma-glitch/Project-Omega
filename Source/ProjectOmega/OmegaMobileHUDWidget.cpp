@@ -58,10 +58,10 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* MedicButton = AddActionButton(TEXT("MedicButton"), FText::FromString(TEXT("MEDIC")), FVector2D(-124.0f, 414.0f));
     UButton* SupplyButton = AddActionButton(TEXT("SupplyButton"), FText::FromString(TEXT("SUPPLY")), FVector2D(-24.0f, 414.0f));
     UButton* OverwatchButton = AddActionButton(TEXT("OverwatchButton"), FText::FromString(TEXT("OVERWATCH")), FVector2D(-124.0f, 492.0f));
-    UButton* AltitudeButton = AddActionButton(TEXT("AltitudeHoldButton"), FText::FromString(TEXT("ALT HOLD")), FVector2D(-324.0f, 24.0f));
-    UButton* ReturnHomeButton = AddActionButton(TEXT("ReturnHomeButton"), FText::FromString(TEXT("RETURN")), FVector2D(-324.0f, 102.0f));
-    UButton* GearButton = AddActionButton(TEXT("AircraftGearButton"), FText::FromString(TEXT("GEAR")), FVector2D(-324.0f, 180.0f));
-    UButton* AirDoorButton = AddActionButton(TEXT("AircraftDoorButton"), FText::FromString(TEXT("DOOR")), FVector2D(-324.0f, 258.0f));
+    AltitudeHoldButton = AddActionButton(TEXT("AltitudeHoldButton"), FText::FromString(TEXT("ALT HOLD")), FVector2D(-324.0f, 24.0f));
+    ReturnHomeButton = AddActionButton(TEXT("ReturnHomeButton"), FText::FromString(TEXT("RETURN")), FVector2D(-324.0f, 102.0f));
+    AircraftGearButton = AddActionButton(TEXT("AircraftGearButton"), FText::FromString(TEXT("GEAR")), FVector2D(-324.0f, 180.0f));
+    AircraftDoorButton = AddActionButton(TEXT("AircraftDoorButton"), FText::FromString(TEXT("DOOR")), FVector2D(-324.0f, 258.0f));
 
     if (Fire)
     {
@@ -87,10 +87,10 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (MedicButton) MedicButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressMedic);
     if (SupplyButton) SupplyButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressSupply);
     if (OverwatchButton) OverwatchButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressOverwatch);
-    if (AltitudeButton) AltitudeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleAltitudeHold);
+    if (AltitudeHoldButton) AltitudeHoldButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleAltitudeHold);
     if (ReturnHomeButton) ReturnHomeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleReturnHome);
-    if (GearButton) GearButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleLandingGear);
-    if (AirDoorButton) AirDoorButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleAirDoor);
+    if (AircraftGearButton) AircraftGearButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleLandingGear);
+    if (AircraftDoorButton) AircraftDoorButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleAirDoor);
     UpdateSquadStatus();
 
     if (AOmegaSurvivalGameMode* Mode = GetWorld() ? GetWorld()->GetAuthGameMode<AOmegaSurvivalGameMode>() : nullptr)
@@ -266,7 +266,12 @@ void UOmegaMobileHUDWidget::UpdateAirVehicleStatus()
 {
     AOmegaAirVehiclePawn* Aircraft = GetAirVehicle();
     if (!AirVehicleText) return;
-    AirVehicleText->SetVisibility(Aircraft ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+    const ESlateVisibility AirVisibility = Aircraft ? ESlateVisibility::Visible : ESlateVisibility::Collapsed;
+    AirVehicleText->SetVisibility(AirVisibility);
+    if (AltitudeHoldButton) AltitudeHoldButton->SetVisibility(AirVisibility);
+    if (ReturnHomeButton) ReturnHomeButton->SetVisibility(AirVisibility);
+    if (AircraftGearButton) AircraftGearButton->SetVisibility(AirVisibility);
+    if (AircraftDoorButton) AircraftDoorButton->SetVisibility(AirVisibility);
     if (!Aircraft) return;
     AirVehicleText->SetText(FText::FromString(FString::Printf(TEXT("BATTERY %.0f%%  SIGNAL %.0f%%  ALT %.0f  %s%s"),
         Aircraft->GetBatteryPercent(), Aircraft->GetSignalPercent(), Aircraft->GetActorLocation().Z / 100.0f,

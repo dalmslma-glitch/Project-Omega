@@ -23,8 +23,10 @@ jobs:
         run: python3 Tools/Unreal/ValidateVehicleAssetSources.py
       - name: Validate uploaded tank crew and pilot GLBs
         run: python3 Tools/Unreal/ValidateOmegaCrewGLB.py
+      - name: Validate nine additional squad character GLBs
+        run: python3 Tools/Unreal/ValidateOmegaSquadCharactersGLB.py
       - name: Check Unreal Python tool syntax
-        run: python3 -m py_compile Tools/Unreal/ImportVehicleAssets.py Tools/Unreal/ValidateVehicleAssetSources.py Tools/Unreal/ImportOmegaCrewAssets.py Tools/Unreal/ImportAllOmegaGLBAssets.py Tools/Unreal/AuditOmegaImportedAssets.py Tools/Unreal/ImportHumanSquadAssets.py Tools/Unreal/ImportOmegaSquadCharacters.py
+        run: python3 -m py_compile Tools/Unreal/ImportVehicleAssets.py Tools/Unreal/ValidateVehicleAssetSources.py Tools/Unreal/ImportOmegaCrewAssets.py Tools/Unreal/ImportAllOmegaGLBAssets.py Tools/Unreal/AuditOmegaImportedAssets.py Tools/Unreal/ImportHumanSquadAssets.py Tools/Unreal/ImportOmegaSquadCharacters.py Tools/Unreal/ValidateOmegaSquadCharactersGLB.py
       - name: Validate Unreal project descriptor and required source files
         shell: bash
         run: |

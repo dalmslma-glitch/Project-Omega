@@ -16,15 +16,23 @@ void UOmegaCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
         bIsInAir = false;
         bIsCrouched = false;
         bIsAccelerating = false;
+        bIsSprinting = false;
+        VerticalSpeed = 0.0f;
+        AimPitch = 0.0f;
+        AimYaw = 0.0f;
         bIsMoving = false;
         bIsSquadCharacter = false;
         SquadRole = 0;
         bWantsRun = false;
         bSquadCrouchMode = false;
         bSquadProneMode = false;
+        bIsProne = false;
         bSquadSniperAiming = false;
         bSquadSniperFiring = false;
         bSquadSniperReloading = false;
+        bIsWeaponAiming = false;
+        bIsWeaponFiring = false;
+        bIsWeaponReloading = false;
         return;
     }
 
@@ -32,7 +40,12 @@ void UOmegaCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
     const FVector HorizontalVelocity(Velocity.X, Velocity.Y, 0.0f);
     GroundSpeed = HorizontalVelocity.Size();
     bIsMoving = GroundSpeed > 3.0f;
+    VerticalSpeed = Velocity.Z;
     Direction = UKismetAnimationLibrary::CalculateDirection(Velocity, Character->GetActorRotation());
+
+    const FRotator AimDelta = (Character->GetBaseAimRotation() - Character->GetActorRotation()).GetNormalized();
+    AimPitch = FMath::Clamp(AimDelta.Pitch, -89.0f, 89.0f);
+    AimYaw = FMath::Clamp(AimDelta.Yaw, -90.0f, 90.0f);
 
     if (const AOmegaSquadCharacter* SquadCharacter = Cast<AOmegaSquadCharacter>(Character))
     {
@@ -41,9 +54,13 @@ void UOmegaCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
         bWantsRun = SquadCharacter->IsSquadRunMode();
         bSquadCrouchMode = SquadCharacter->IsSquadCrouchMode();
         bSquadProneMode = SquadCharacter->IsSquadProneMode();
+        bIsProne = bSquadProneMode;
         bSquadSniperAiming = SquadCharacter->bSquadSniperAiming;
         bSquadSniperFiring = SquadCharacter->bSquadSniperFiring;
         bSquadSniperReloading = SquadCharacter->bSquadSniperReloading;
+        bIsWeaponAiming = bSquadSniperAiming;
+        bIsWeaponFiring = bSquadSniperFiring;
+        bIsWeaponReloading = bSquadSniperReloading;
     }
     else
     {
@@ -52,10 +69,16 @@ void UOmegaCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
         bWantsRun = false;
         bSquadCrouchMode = false;
         bSquadProneMode = false;
+        bIsProne = false;
         bSquadSniperAiming = false;
         bSquadSniperFiring = false;
         bSquadSniperReloading = false;
+        bIsWeaponAiming = false;
+        bIsWeaponFiring = false;
+        bIsWeaponReloading = false;
     }
+
+    bIsSprinting = bWantsRun && bIsMoving && !bSquadCrouchMode && !bSquadProneMode;
 
     if (const UCharacterMovementComponent* Movement = Character->GetCharacterMovement())
     {

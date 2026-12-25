@@ -9,6 +9,8 @@ class UCameraComponent;
 class UOmegaCombatComponent;
 class UOmegaHealthComponent;
 class USpringArmComponent;
+class USkeletalMesh;
+class UAnimInstance;
 
 UCLASS()
 class PROJECTOMEGA_API AProjectOmegaCharacter : public ACharacter
@@ -95,6 +97,14 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
     TObjectPtr<UCameraComponent> FirstPersonCamera;
+
+    /** Optional imported player mesh. Defaults to the infantry GLB import destination. */
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Omega|Character")
+    TSoftObjectPtr<USkeletalMesh> PlayerSoldierMeshAsset;
+
+    /** Assign a compatible Animation Blueprint after the imported rig and clips are validated. */
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Omega|Character")
+    TSubclassOf<UAnimInstance> PlayerAnimationBlueprintClass;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera", meta = (ClampMin = "100.0", ClampMax = "600.0"))
     float ThirdPersonDistance = 320.0f;

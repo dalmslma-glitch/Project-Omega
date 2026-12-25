@@ -4,7 +4,7 @@
 import json, os, re, unreal
 PROJECT_DIR = unreal.Paths.project_dir()
 SOURCE_ROOT = os.path.join(PROJECT_DIR, "AssetsSource", "Vehicles")
-REPOSITORY_ROOT = os.path.abspath(os.path.join(PROJECT_DIR, ".."))
+REPOSITORY_ROOT = os.path.abspath(PROJECT_DIR)
 MANIFEST_PATH = os.path.join(PROJECT_DIR, "Config", "VehicleAssetManifest.json")
 DESTINATION_ROOT = "/Game/Vehicles"
 VALID_ID = re.compile(r"^[A-Za-z0-9_]+$")

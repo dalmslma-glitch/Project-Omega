@@ -162,6 +162,28 @@ def main():
         fail("Could not load imported Skeleton: " + skeleton_path)
         raise RuntimeError("Imported Skeleton could not be loaded.")
 
+    # Count animation sequences produced by the main GLB import and verify
+    # which ones reference the exact Skeleton assigned to the player mesh.
+    player_mesh = unreal.EditorAssetLibrary.load_asset(skeletal_mesh_paths[0])
+    player_skeleton = player_mesh.get_editor_property("skeleton") if player_mesh else None
+    player_skeleton_path = player_skeleton.get_path_name() if player_skeleton else ""
+    embedded_sequence_count = 0
+    compatible_sequence_count = 0
+    incompatible_sequence_paths = []
+    for asset_path in all_paths:
+        asset = unreal.EditorAssetLibrary.load_asset(asset_path)
+        if not asset or asset.get_class().get_name() != "AnimSequence":
+            continue
+        embedded_sequence_count += 1
+        sequence_skeleton = asset.get_editor_property("skeleton")
+        sequence_skeleton_path = sequence_skeleton.get_path_name() if sequence_skeleton else ""
+        if player_skeleton_path and sequence_skeleton_path == player_skeleton_path:
+            compatible_sequence_count += 1
+            log("Player-compatible embedded clip: " + asset_path)
+        else:
+            incompatible_sequence_paths.append(asset_path)
+            log("Clip uses a different source Skeleton; retarget review required: " + asset_path)
+
     animation_files = []
     if os.path.isdir(ANIMATION_DIR):
         animation_files = [
@@ -210,6 +232,11 @@ def main():
     log("Source format: " + source_ext)
     log("Skeleton: " + skeleton_path)
     log("Skeletal-mesh-like returned paths: %s" % len(skeletal_mesh_paths))
+    log("Embedded/imported AnimSequence assets found: %s" % embedded_sequence_count)
+    log("Embedded clips compatible with player Skeleton: %s" % compatible_sequence_count)
+    log("Embedded clips requiring skeleton review/retarget: %s" % len(incompatible_sequence_paths))
+    if embedded_sequence_count and compatible_sequence_count == 0:
+        log("ANIMATION STATUS: NOT READY - no imported embedded clip references the player's Skeleton.")
     log("Animation source files discovered: %s" % len(animation_files))
     log("Animation files imported with returned assets: %s" % animation_success_count)
     log("Animation files that failed or returned no assets: %s" % animation_failure_count)

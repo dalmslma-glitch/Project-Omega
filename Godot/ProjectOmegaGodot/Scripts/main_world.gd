@@ -98,6 +98,7 @@ func _ready() -> void:
 	player.position = Vector3(0, 0.15, 8)
 	_spawn_training_targets()
 	_spawn_enemies()
+	_spawn_squad_companion(player)
 	var mission_director := Node.new()
 	mission_director.name = "SyriaMissionDirector"
 	mission_director.set_script(load("res://Scripts/mission_director.gd"))

@@ -1,0 +1,80 @@
+extends CharacterBody3D
+## Temporary squad partner controller.
+## Uses a separate GLB character and available imported clips; procedural idle is a fallback.
+@export var follow_distance := 2.4
+@export var follow_speed := 3.8
+@export var sprint_speed := 5.8
+@export var stop_distance := 1.55
+@export var idle_breath_amount := 0.018
+
+var follow_target: Node3D
+var visual_root: Node3D
+var animation_player: AnimationPlayer
+var clips := {}
+var idle_phase := 0.0
+var base_visual_position := Vector3.ZERO
+
+func _ready() -> void:
+	_find_animation_player()
+	_play_best_clip(["idle", "stand", "breath"])
+
+func _physics_process(delta: float) -> void:
+	idle_phase += delta
+	if not is_instance_valid(follow_target):
+		velocity = Vector3.ZERO
+		_play_best_clip(["idle", "stand", "breath"])
+		_apply_idle_motion()
+		return
+	var offset := global_position - follow_target.global_position
+	offset.y = 0.0
+	var distance := offset.length()
+	if distance > follow_distance:
+		var desired := follow_target.global_position + follow_target.global_transform.basis.x * 1.25 + follow_target.global_transform.basis.z * 1.9
+		var direction := desired - global_position
+		direction.y = 0.0
+		if direction.length() > stop_distance:
+			direction = direction.normalized()
+			velocity.x = direction.x * (sprint_speed if distance > 6.0 else follow_speed)
+			velocity.z = direction.z * (sprint_speed if distance > 6.0 else follow_speed)
+			rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 6.0)
+			_play_best_clip(["run", "jog"] if distance > 6.0 else ["walk", "move"])
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, follow_speed * delta * 2.0)
+			velocity.z = move_toward(velocity.z, 0.0, follow_speed * delta * 2.0)
+			_play_best_clip(["idle", "stand", "breath"])
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, follow_speed * delta * 2.0)
+		velocity.z = move_toward(velocity.z, 0.0, follow_speed * delta * 2.0)
+		_play_best_clip(["idle", "stand", "breath"])
+	_apply_idle_motion()
+	move_and_slide()
+
+func _find_animation_player() -> void:
+	if visual_root == null:
+		return
+	var pending: Array[Node] = [visual_root]
+	while not pending.is_empty():
+		var node: Node = pending.pop_back()
+		if node is AnimationPlayer and animation_player == null:
+			animation_player = node
+			for clip_name in animation_player.get_animation_list():
+				clips[str(clip_name).to_lower()] = str(clip_name)
+		for child in node.get_children():
+			pending.append(child)
+
+func _play_best_clip(keywords: Array) -> void:
+	if animation_player == null:
+		return
+	for keyword in keywords:
+		for key in clips.keys():
+			if str(key).contains(str(keyword)):
+				var clip_name: String = clips[key]
+				if animation_player.current_animation != clip_name:
+					animation_player.play(clip_name)
+				return
+
+func _apply_idle_motion() -> void:
+	if visual_root == null:
+		return
+	if animation_player == null or animation_player.current_animation.is_empty():
+		visual_root.position = base_visual_position + Vector3(0.0, sin(idle_phase * 2.0) * idle_breath_amount, 0.0)

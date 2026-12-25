@@ -9,6 +9,8 @@
 #include "OmegaSurvivalGameMode.h"
 
 #include "Camera/CameraComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Animation/AnimInstance.h"
 #include "Components/InputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -49,12 +51,38 @@ AProjectOmegaCharacter::AProjectOmegaCharacter()
     FirstPersonCamera->bUsePawnControlRotation = true;
 
     ApplyCameraMode();
+
+    PlayerSoldierMeshAsset = TSoftObjectPtr<USkeletalMesh>(
+        FSoftObjectPath(TEXT("/Game/Characters/Soldier/Infantry/SK_InfantrySoldier.SK_InfantrySoldier")));
 }
 
 void AProjectOmegaCharacter::BeginPlay()
 {
     Super::BeginPlay();
     ApplyCameraMode();
+
+    if (GetMesh() && !PlayerSoldierMeshAsset.IsNull())
+    {
+        USkeletalMesh* ImportedSoldierMesh = PlayerSoldierMeshAsset.LoadSynchronous();
+        if (ImportedSoldierMesh)
+        {
+            GetMesh()->SetSkeletalMesh(ImportedSoldierMesh);
+            UE_LOG(LogTemp, Log, TEXT("PROJECT OMEGA: Imported infantry soldier mesh assigned to player character."));
+            if (PlayerAnimationBlueprintClass)
+            {
+                GetMesh()->SetAnimInstanceClass(PlayerAnimationBlueprintClass);
+            }
+            else
+            {
+                UE_LOG(LogTemp, Warning, TEXT("PROJECT OMEGA: Soldier mesh is assigned, but no validated Animation Blueprint is configured yet."));
+            }
+        }
+        else
+        {
+            UE_LOG(LogTemp, Warning, TEXT("PROJECT OMEGA: Infantry mesh asset was not found at the configured path. Import the GLB first or set PlayerSoldierMeshAsset in the character Blueprint."));
+        }
+    }
+
     if (ThirdPersonCamera) ThirdPersonCamera->SetFieldOfView(BaseFieldOfView);
     if (FirstPersonCamera) FirstPersonCamera->SetFieldOfView(BaseFieldOfView);
 

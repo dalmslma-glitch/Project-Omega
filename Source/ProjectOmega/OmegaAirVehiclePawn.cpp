@@ -36,10 +36,9 @@ void AOmegaAirVehiclePawn::Tick(float DeltaSeconds)
  Super::Tick(DeltaSeconds);
  const float EffectiveThrottle=bBrakePressed?0.0f:ThrottleInput;
  if(!FMath::IsNearlyZero(EffectiveThrottle))
- {
-  AddMovementInput(GetActorForwardVector(),EffectiveThrottle);
   AddMovementInput(FVector::UpVector,EffectiveThrottle);
- }
+ if(!FMath::IsNearlyZero(PitchInput))
+  AddMovementInput(GetActorForwardVector(),PitchInput);
  const float Pitch=FMath::Clamp(PitchInput,-1.0f,1.0f)*MaximumPitchDegrees;
  const float Roll=FMath::Clamp(RollInput,-1.0f,1.0f)*MaximumRollDegrees;
  AddActorLocalRotation(FRotator(Pitch*DeltaSeconds,YawInput*65.0f*DeltaSeconds,Roll*DeltaSeconds));

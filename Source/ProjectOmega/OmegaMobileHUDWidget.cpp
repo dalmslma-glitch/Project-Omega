@@ -1,5 +1,6 @@
 #include "OmegaMobileHUDWidget.h"
 #include "OmegaAirVehiclePawn.h"
+#include "OmegaArcadeVehiclePawn.h"
 #include "ProjectOmegaCharacter.h"
 #include "OmegaTopDown2DPawn.h"
 #include "OmegaHealthComponent.h"
@@ -70,6 +71,8 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* HoldButton = AddActionButton(TEXT("HoldButton"), FText::FromString(TEXT("HOLD")), FVector2D(-124.0f, 180.0f));
     UButton* RegroupButton = AddActionButton(TEXT("RegroupButton"), FText::FromString(TEXT("REGROUP")), FVector2D(-224.0f, 102.0f));
     UButton* AimButton = AddActionButton(TEXT("AimButton"), FText::FromString(TEXT("AIM")), FVector2D(-224.0f, 180.0f));
+    UButton* InteractButton = AddActionButton(TEXT("InteractButton"), FText::FromString(TEXT("USE")), FVector2D(-24.0f, 180.0f));
+    UButton* VehicleButton = AddActionButton(TEXT("VehicleButton"), FText::FromString(TEXT("VEHICLE")), FVector2D(-124.0f, 180.0f));
     UButton* FormationButton = AddActionButton(TEXT("FormationButton"), FText::FromString(TEXT("FORM")), FVector2D(-24.0f, 258.0f));
     UButton* CoverButton = AddActionButton(TEXT("CoverButton"), FText::FromString(TEXT("COVER")), FVector2D(-124.0f, 258.0f));
     UButton* MoveButton = AddActionButton(TEXT("MoveButton"), FText::FromString(TEXT("MOVE")), FVector2D(-224.0f, 258.0f));
@@ -108,6 +111,8 @@ void UOmegaMobileHUDWidget::NativeConstruct()
         AimButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAim);
         AimButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAim);
     }
+    if (InteractButton) InteractButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressInteract);
+    if (VehicleButton) VehicleButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicle);
     if (Reload) Reload->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressReload);
     if (JumpButton) JumpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressJump);
     if (CrouchButton) CrouchButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCrouch);
@@ -611,6 +616,27 @@ void UOmegaMobileHUDWidget::PressMove()
 {
     bAwaitingMoveDestination = true;
     if (SquadText) SquadText->SetText(FText::FromString(TEXT("TAP MAP TO MOVE SQUAD")));
+}
+
+void UOmegaMobileHUDWidget::PressInteract()
+{
+    if (AProjectOmegaCharacter* Player = GetOmegaCharacter()) Player->TouchInteract();
+}
+
+void UOmegaMobileHUDWidget::PressVehicle()
+{
+    APawn* CurrentPawn = GetOwningPlayerPawn();
+    if (AOmegaAirVehiclePawn* Aircraft = Cast<AOmegaAirVehiclePawn>(CurrentPawn))
+    {
+        Aircraft->ExitVehicle();
+        return;
+    }
+    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(CurrentPawn))
+    {
+        Vehicle->ExitVehicle();
+        return;
+    }
+    if (AProjectOmegaCharacter* Player = GetOmegaCharacter()) Player->TouchEnterVehicle();
 }
 
 void UOmegaMobileHUDWidget::PressRole()

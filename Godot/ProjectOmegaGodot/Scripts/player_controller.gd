@@ -377,7 +377,8 @@ func _toggle_vehicle() -> void:
 		vehicle.velocity.z *= 0.35
 		camera_pivot.reparent(self, true)
 		camera_pivot.position = Vector3(0.0, 1.55, 0.0)
-		camera_pivot.rotation.y = rotation.y
+		# The pivot is parented to the player again; keep its local yaw neutral.
+		camera_pivot.rotation.y = 0.0
 		active_vehicle = null
 		collision_layer = 1
 		collision_mask = 1
@@ -410,7 +411,9 @@ func _toggle_vehicle() -> void:
 		model_root.visible = false
 	camera_pivot.reparent(active_vehicle, true)
 	camera_pivot.position = Vector3(0.0, 2.45, 0.0)
-	camera_pivot.rotation.y = active_vehicle.rotation.y
+	# The vehicle already supplies the world heading to this child camera.
+	# A second copy of the vehicle yaw would rotate the view twice.
+	camera_pivot.rotation.y = 0.0
 	var arm := camera_pivot.get_child(0) as SpringArm3D if camera_pivot.get_child_count() > 0 else null
 	if arm:
 		arm.spring_length = 7.5

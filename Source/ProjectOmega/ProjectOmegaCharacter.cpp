@@ -233,18 +233,37 @@ void AProjectOmegaCharacter::Tick(float DeltaSeconds)
 }
 
 
+UAnimSequence* AProjectOmegaCharacter::ValidateFallbackAnimation(UAnimSequence* Animation, const TCHAR* ClipName) const
+{
+    if (!Animation) return nullptr;
+
+    const USkeletalMesh* PlayerMesh = GetMesh() ? GetMesh()->GetSkeletalMeshAsset() : nullptr;
+    const USkeleton* PlayerSkeleton = PlayerMesh ? PlayerMesh->GetSkeleton() : nullptr;
+    const USkeleton* AnimationSkeleton = Animation->GetSkeleton();
+
+    if (!PlayerSkeleton || !AnimationSkeleton || PlayerSkeleton != AnimationSkeleton)
+    {
+        UE_LOG(LogTemp, Error,
+            TEXT("PROJECT OMEGA: Rejected fallback %s clip '%s' because its Skeleton does not match the player mesh."),
+            ClipName, *Animation->GetName());
+        return nullptr;
+    }
+
+    return Animation;
+}
+
 void AProjectOmegaCharacter::InitializeFallbackAnimationDriver()
 {
     if (!GetMesh()) return;
-    CachedIdleAnimation = FallbackIdleAnimation.LoadSynchronous();
-    CachedWalkAnimation = FallbackWalkAnimation.LoadSynchronous();
-    CachedRunAnimation = FallbackRunAnimation.LoadSynchronous();
-    CachedJumpAnimation = FallbackJumpAnimation.LoadSynchronous();
-    CachedCrouchIdleAnimation = FallbackCrouchIdleAnimation.LoadSynchronous();
-    CachedCrouchWalkAnimation = FallbackCrouchWalkAnimation.LoadSynchronous();
-    CachedAimAnimation = FallbackAimAnimation.LoadSynchronous();
-    CachedFireAnimation = FallbackFireAnimation.LoadSynchronous();
-    CachedReloadAnimation = FallbackReloadAnimation.LoadSynchronous();
+    CachedIdleAnimation = ValidateFallbackAnimation(FallbackIdleAnimation.LoadSynchronous(), TEXT("Idle"));
+    CachedWalkAnimation = ValidateFallbackAnimation(FallbackWalkAnimation.LoadSynchronous(), TEXT("Walk"));
+    CachedRunAnimation = ValidateFallbackAnimation(FallbackRunAnimation.LoadSynchronous(), TEXT("Run"));
+    CachedJumpAnimation = ValidateFallbackAnimation(FallbackJumpAnimation.LoadSynchronous(), TEXT("Jump"));
+    CachedCrouchIdleAnimation = ValidateFallbackAnimation(FallbackCrouchIdleAnimation.LoadSynchronous(), TEXT("CrouchIdle"));
+    CachedCrouchWalkAnimation = ValidateFallbackAnimation(FallbackCrouchWalkAnimation.LoadSynchronous(), TEXT("CrouchWalk"));
+    CachedAimAnimation = ValidateFallbackAnimation(FallbackAimAnimation.LoadSynchronous(), TEXT("Aim"));
+    CachedFireAnimation = ValidateFallbackAnimation(FallbackFireAnimation.LoadSynchronous(), TEXT("Fire"));
+    CachedReloadAnimation = ValidateFallbackAnimation(FallbackReloadAnimation.LoadSynchronous(), TEXT("Reload"));
     bFallbackAnimationDriverActive = CachedIdleAnimation || CachedWalkAnimation || CachedRunAnimation ||
         CachedJumpAnimation || CachedCrouchIdleAnimation || CachedCrouchWalkAnimation ||
         CachedAimAnimation || CachedFireAnimation || CachedReloadAnimation;

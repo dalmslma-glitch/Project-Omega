@@ -1,0 +1,35 @@
+name: Godot Headless Import and Runtime
+
+on:
+  pull_request:
+    paths:
+      - "Godot/ProjectOmegaGodot/**"
+      - ".github/workflows/godot-headless.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Godot/ProjectOmegaGodot/**"
+      - ".github/workflows/godot-headless.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  godot-headless:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot 4.4
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.4-stable/Godot_v4.4-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.4-stable_linux.x86_64"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Static full-3D project audit
+        run: python3 Godot/ProjectOmegaGodot/Tools/validate_godot_prototype.py
+      - name: Import GLB assets and parse project in headless editor
+        run: Godot_v4.4-stable_linux.x86_64 --headless --editor --path Godot/ProjectOmegaGodot --quit
+      - name: Run project briefly in headless mode
+        run: Godot_v4.4-stable_linux.x86_64 --headless --path Godot/ProjectOmegaGodot --quit-after 5

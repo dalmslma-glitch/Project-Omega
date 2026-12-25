@@ -1,35 +1,68 @@
-# PROJECT OMEGA — Godot Full-3D Prototype
+# PROJECT OMEGA
 
-This is the new Android-oriented Godot 4 project created to support a free, phone-only development path.
+**لعبة أكشن عسكرية سينمائية للهواتف — تصميم إنتاجي**
 
-## Non-negotiable visual/gameplay direction
-- Fully three-dimensional world, terrain, buildings, characters and vehicles.
-- Third-person camera; right-side touch drag rotates the camera.
-- Left-side touch drag controls soldier movement.
-- Existing GLB assets are copied into `Assets/` and remain source assets.
-- No sprites, 2D map, top-down gameplay, or flat character substitutes.
+Project Omega مشروع لعبة هاتف بطابع عسكري سينمائي خيالي. هذا المستودع هو نقطة البداية لتنظيم التصميم والوثائق والكود والأصول وخطة الإنتاج.
 
-## Current prototype contents
-- Godot 4 project configuration using the mobile-friendly Compatibility renderer.
-- A 3D test arena with collision, lighting, ground and solid 3D blockout buildings.
-- A CharacterBody3D player controller.
-- The existing infantry GLB is instantiated as the player visual.
-- Idle/Walk/Run animation playback is attempted when those clips are present in the imported GLB.
+## الحالة الحالية
 
-The blockout geometry is temporary greybox only. It is not final environment art. The prototype has not yet been opened in the Godot editor, run on Android, or exported as an APK.
+- المستودع: تأسيسي.
+- الفرع الأساسي: `main`.
+- وثيقة التصميم الرئيسية: الإصدار 1.0 قيد الإعداد للرفع.
+- أُضيف هيكل مشروع Unreal Engine 5.6 وشفرة C++ أولية لحركة اللاعب والتبديل بين منظور ثالث وأول.
+- لم يُفتح المشروع بعد داخل محرر Unreal، ولم يُنفّذ Compile أو Package أو اختبار على هاتف؛ لذلك لا يوجد APK قابل للتثبيت حتى الآن.
 
-## Source asset inventory
-The project contains copies of all 23 GLB source files already present in the repository, including soldiers, vehicles, helicopters, aircraft and the additional squad source.
+## الرؤية الأولية
 
-## Free build approach
-The intended path is Godot's free/open-source editor and command-line Android export, automated through public-repository CI where the available free quota permits. No paid build service, paid engine license, subscription, or credit card is part of the plan.
+- المنصة المستهدفة أولاً: Android.
+- المحرك المقترح: Unreal Engine 5، بعد التحقق من توافقه وأدائه على الأجهزة المستهدفة.
+- أسلوب اللعب: منظور ثالث افتراضي مع إمكانية التبديل إلى منظور أول أثناء اللعب.
+- الإصدار المستهدف: حملة فردية كاملة تعمل دون اتصال بالإنترنت بعد التثبيت، مع عمليات PvE قابلة لإعادة اللعب.
+- اللغات المستهدفة: العربية والتركية والإنجليزية.
+- مركز القيادة داخل العالم: The Citadel.
 
-## Release gates
-Do not call the game playable or the APK complete until:
-1. Godot imports the GLB assets without errors.
-2. The 3D scene opens and runs.
-3. Player movement, collision, camera and touch controls are tested.
-4. Android ARM64 export succeeds.
-5. The APK installs and runs on a real phone.
+هذه مواصفات مستهدفة وليست وصفاً لميزات منفذة حالياً. ما زال إنشاء مشروع Unreal Engine الفعلي وبناء APK واختباره عملاً مطلوباً.
 
-Unreal files and history remain in the repository as legacy/reference material until the Godot path is validated.
+## تنظيم المستودع
+
+```text
+Project-Omega/
+├── README.md
+├── Docs/
+│   ├── MASTER_DESIGN.md
+│   └── CHANGELOG.md
+├── Game/
+│   └── (ملفات مشروع Unreal Engine عند بدء التنفيذ)
+├── Art/
+│   ├── Characters/
+│   ├── Environments/
+│   ├── Vehicles/
+│   └── UI/
+└── Planning/
+    ├── Milestones.md
+    └── Backlog.md
+```
+
+## مبادئ الإنتاج
+
+1. بناء نموذج أولي صغير قابل للتشغيل قبل توسيع العالم والمحتوى.
+2. اختبار الأداء والحرارة والذاكرة والبطارية على أجهزة Android فعلية.
+3. اعتماد مستويات Smooth وBalanced وHD وHDR وUltra HD، مع إظهار المستويات المتوافقة مع الهاتف فقط.
+4. فصل الأنظمة المخطط لها عن الأنظمة المنفذة وتوثيق كل تغيير.
+5. استخدام شخصيات وفصائل وسيناريوهات خيالية، واحترام حقوق الأصول والأصوات.
+
+## مراحل العمل المقترحة
+
+1. تثبيت وثيقة التصميم ونطاق النسخة الأولى.
+2. إعداد مشروع Unreal Engine واختبار قالب Android على جهاز مستهدف.
+3. بناء حركة اللاعب بمنظور ثالث، والتبديل إلى منظور أول، والتحكم اللمسي.
+4. إنشاء منطقة اختبار ومهمة تعليمية قصيرة.
+5. إضافة واجهة The Citadel ونظام الفريق والتقدم.
+6. اختبار الأداء ثم اتخاذ قرار توسيع المحتوى والأنماط.
+
+## المساهمة والتغييرات
+
+تُسجل القرارات المهمة في `Docs/CHANGELOG.md`. لا تُعتبر أي ميزة مكتملة إلا بعد وجود تنفيذ قابل للفحص واختبار موثق.
+
+---
+**Project Omega — Design first, prototype next.**

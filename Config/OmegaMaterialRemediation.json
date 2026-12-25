@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "target": "Unreal Engine 5.6 / Android ARM64",
+  "policy": "review_guidance_only_no_source_glb_mutation",
+  "global": {
+    "preserve_base_color_and_normal_textures": true,
+    "never_force_all_glazing_translucent": true,
+    "never_require_emissive_for_every_lamp": true,
+    "create_material_instances_or_parent_materials_in_unreal_after_visual_review": true,
+    "verify_imported_material_slot_names_and_primitive_assignments": true
+  },
+  "classes": {
+    "armored_glazing": {
+      "match": [
+        "Glass_Armor"
+      ],
+      "blend_mode": "Opaque by default for dark armored glazing; test translucent only if geometry and art direction require see-through glass.",
+      "metallic_guidance": "Do not inherit high metallic blindly; use dielectric-like response for non-metal glass, then tune roughness/reflection from visual reference.",
+      "unreal_notes": [
+        "Use a dedicated glazing parent/material instance.",
+        "Tune base color tint and roughness; use reflection captures or supported reflection method.",
+        "Keep opacity 1 for opaque ballistic glass; do not enable translucency solely from the name."
+      ]
+    },
+    "aircraft_glazing": {
+      "match": [
+        "Glass",
+        "Canopy",
+        "Windshield",
+        "Window"
+      ],
+      "blend_mode": "Opaque tinted glass is acceptable when intended; translucent only after checking sorting, overdraw and cockpit visibility.",
+      "metallic_guidance": "Review high metallic values; ordinary glass is generally dielectric, while coated/reflective glass needs art-directed response.",
+      "unreal_notes": [
+        "Use separate material instances for cockpit canopy and cabin windows where needed.",
+        "Validate inside/outside visibility and reflection under daylight and night lighting.",
+        "For translucent mobile glass, measure overdraw and sorting on target devices."
+      ]
+    },
+    "lights": {
+      "match": [
+        "Lamp",
+        "Lamp_Red",
+        "Lamp_Amber",
+        "Beacon",
+        "Light"
+      ],
+      "blend_mode": "Usually opaque lens geometry with emissive enabled only for active/glowing states.",
+      "metallic_guidance": "Keep lens surface non-metallic unless the source asset intentionally represents a metal housing.",
+      "unreal_notes": [
+        "Separate lens material from metal lamp housing if slots permit.",
+        "Drive emissive intensity with gameplay state or a material parameter collection.",
+        "Add a small light component only for important lamps; limit dynamic lights on Android."
+      ]
+    },
+    "lenses": {
+      "match": [
+        "Lens",
+        "Lens_Dark"
+      ],
+      "blend_mode": "Opaque unless actual transparent optics are required.",
+      "metallic_guidance": "Review metallic above 0.4 and roughness below 0.15; use dielectric response for glass optics unless a coated mirror is intended.",
+      "unreal_notes": [
+        "Check highlights at grazing angles and avoid excessive mirror-like response.",
+        "Keep camera optics distinct from emissive lamp lenses."
+      ]
+    },
+    "fabric_and_uniform": {
+      "match": [
+        "Camo",
+        "Olive",
+        "Flight",
+        "Leather",
+        "Canvas",
+        "Strap"
+      ],
+      "blend_mode": "Opaque.",
+      "metallic_guidance": "Fabric and leather should generally remain non-metallic; leather may be smoother than woven fabric.",
+      "unreal_notes": [
+        "Preserve existing base-color and normal maps.",
+        "Tune roughness by material type; avoid a single shared roughness across fabric, leather and rubber."
+      ]
+    }
+  },
+  "mobile": {
+    "prefer_opaque_materials_when_visually_valid": true,
+    "limit_translucent_surfaces": true,
+    "emissive_does_not_equal_scene_illumination": true,
+    "use_dynamic_light_components_sparingly": true,
+    "test_day_night_and_grazing_angles": true
+  },
+  "release_gates": [
+    "Unreal import and material-slot inspection",
+    "Visual review of all glazing from inside and outside",
+    "Headlamp/brake/beacon emissive state test",
+    "LOD material consistency review",
+    "Android GPU overdraw and thermal profiling",
+    "Real-device visual approval"
+  ]
+}

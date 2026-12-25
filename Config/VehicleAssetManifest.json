@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "source_formats": [
+    "GLB",
+    "glTF",
+    "FBX"
+  ],
+  "source_root": "AssetsSource/Vehicles",
+  "root_level_intake": "repository root (temporary; mapped by source_file)",
+  "destination_root": "/Game/Vehicles",
+  "vehicles": [
+    {
+      "id": "omega_utility_4x4",
+      "family": "utility_4x4",
+      "required_parts": [
+        "Body",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "moving_parts": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR",
+        "Steering_FL",
+        "Steering_FR"
+      ]
+    },
+    {
+      "id": "omega_cargo_truck",
+      "family": "cargo_truck",
+      "source_file": "cargo-truck-6x6.glb",
+      "required_parts": [
+        "Truck",
+        "Wheel_BL",
+        "Wheel_BR",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_ML",
+        "Wheel_MR"
+      ],
+      "moving_parts": [
+        "Wheel_BL",
+        "Wheel_BR",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_ML",
+        "Wheel_MR"
+      ]
+    },
+    {
+      "id": "omega_mrap_4x4",
+      "family": "mrap",
+      "source_file": "mrap-4x4.glb",
+      "required_parts": [
+        "Gun",
+        "Hull",
+        "Turret",
+        "Wheel_BL",
+        "Wheel_BR",
+        "Wheel_FL",
+        "Wheel_FR"
+      ],
+      "moving_parts": [
+        "Turret",
+        "Gun",
+        "Wheel_BL",
+        "Wheel_BR",
+        "Wheel_FL",
+        "Wheel_FR"
+      ]
+    },
+    {
+      "id": "omega_armored_personnel_carrier",
+      "family": "armored_personnel_carrier",
+      "source_file": "apc-8x8.glb",
+      "required_parts": [
+        "Gun",
+        "Hull",
+        "Turret",
+        "Wheel_1L",
+        "Wheel_1R",
+        "Wheel_2L",
+        "Wheel_2R",
+        "Wheel_3L",
+        "Wheel_3R",
+        "Wheel_4L",
+        "Wheel_4R"
+      ],
+      "moving_parts": [
+        "Turret",
+        "Gun",
+        "Wheel_1L",
+        "Wheel_1R",
+        "Wheel_2L",
+        "Wheel_2R",
+        "Wheel_3L",
+        "Wheel_3R",
+        "Wheel_4L",
+        "Wheel_4R"
+      ]
+    },
+    {
+      "id": "omega_infantry_fighting_vehicle",
+      "family": "infantry_fighting_vehicle",
+      "required_parts": [
+        "Hull",
+        "Turret",
+        "Barrel",
+        "Track_Left",
+        "Track_Right",
+        "RearRamp"
+      ],
+      "moving_parts": [
+        "Turret",
+        "Barrel",
+        "Track_Left",
+        "Track_Right",
+        "RearRamp"
+      ]
+    },
+    {
+      "id": "omega_main_battle_tank",
+      "family": "main_battle_tank",
+      "source_file": "battle-tank.glb",
+      "required_parts": [
+        "Gun",
+        "Hull",
+        "Turret"
+      ],
+      "moving_parts": [
+        "Turret",
+        "Gun"
+      ]
+    },
+    {
+      "id": "omega_armored_recovery",
+      "family": "armored_recovery",
+      "required_parts": [
+        "Hull",
+        "Crane",
+        "Track_Left",
+        "Track_Right"
+      ],
+      "moving_parts": [
+        "Crane",
+        "Track_Left",
+        "Track_Right"
+      ]
+    },
+    {
+      "id": "omega_transport_helicopter",
+      "family": "transport_helicopter",
+      "source_file": "utility-helicopter.glb",
+      "required_parts": [
+        "Utility_Helicopter",
+        "Main_Rotor",
+        "Tail_Rotor"
+      ],
+      "moving_parts": [
+        "Main_Rotor",
+        "Tail_Rotor"
+      ]
+    },
+    {
+      "id": "omega_scout_helicopter",
+      "family": "scout_helicopter",
+      "required_parts": [
+        "Fuselage",
+        "Rotor_Main",
+        "Rotor_Tail",
+        "LandingGear"
+      ],
+      "moving_parts": [
+        "Rotor_Main",
+        "Rotor_Tail",
+        "LandingGear"
+      ]
+    },
+    {
+      "id": "omega_attack_helicopter",
+      "family": "attack_helicopter",
+      "source_file": "attack-helicopter.glb",
+      "required_parts": [
+        "Attack_Helicopter",
+        "Main_Rotor",
+        "Tail_Rotor"
+      ],
+      "moving_parts": [
+        "Main_Rotor",
+        "Tail_Rotor"
+      ]
+    },
+    {
+      "id": "omega_tandem_rotor_helicopter",
+      "family": "tandem_rotor_helicopter",
+      "source_file": "tandem-rotor-helicopter.glb",
+      "required_parts": [
+        "Tandem_Rotor_Helicopter",
+        "Front_Rotor",
+        "Rear_Rotor"
+      ],
+      "moving_parts": [
+        "Front_Rotor",
+        "Rear_Rotor"
+      ]
+    },
+    {
+      "id": "omega_transport_aircraft",
+      "family": "fixed_wing_transport",
+      "required_parts": [
+        "Fuselage",
+        "Wing_Left",
+        "Wing_Right",
+        "Tail",
+        "LandingGear",
+        "Door_Ramp"
+      ],
+      "moving_parts": [
+        "LandingGear",
+        "Door_Ramp"
+      ]
+    },
+    {
+      "id": "omega_jet_fighter",
+      "family": "jet_fighter",
+      "source_file": "jet-fighter.glb",
+      "required_parts": [
+        "Jet_Fighter",
+        "Canopy",
+        "Gear_L",
+        "Gear_Nose",
+        "Gear_R",
+        "Stab_L",
+        "Stab_R",
+        "Wheel_L",
+        "Wheel_Nose",
+        "Wheel_R"
+      ],
+      "moving_parts": [
+        "Canopy",
+        "Gear_L",
+        "Gear_Nose",
+        "Gear_R",
+        "Stab_L",
+        "Stab_R",
+        "Wheel_L",
+        "Wheel_Nose",
+        "Wheel_R"
+      ]
+    },
+    {
+      "id": "omega_quadcopter_drone",
+      "family": "quadcopter_drone",
+      "source_file": "quadcopter-drone.glb",
+      "required_parts": [
+        "Drone",
+        "Gimbal",
+        "Rotor_FL",
+        "Rotor_FR",
+        "Rotor_RL",
+        "Rotor_RR"
+      ],
+      "moving_parts": [
+        "Gimbal",
+        "Rotor_FL",
+        "Rotor_FR",
+        "Rotor_RL",
+        "Rotor_RR"
+      ]
+    },
+    {
+      "id": "omega_executive_helicopter",
+      "family": "executive_helicopter",
+      "source_file": "executive-helicopter.glb",
+      "required_parts": [
+        "Executive_Helicopter",
+        "Main_Rotor",
+        "Tail_Rotor"
+      ],
+      "moving_parts": [
+        "Main_Rotor",
+        "Tail_Rotor"
+      ]
+    }
+  ]
+}

@@ -11,6 +11,7 @@
 #include "Camera/CameraComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Animation/AnimInstance.h"
+#include "Animation/AnimSequence.h"
 #include "Components/InputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -76,7 +77,11 @@ void AProjectOmegaCharacter::BeginPlay()
             }
             else
             {
-                UE_LOG(LogTemp, Warning, TEXT("PROJECT OMEGA: Soldier mesh is assigned, but no validated Animation Blueprint is configured yet."));
+                InitializeFallbackAnimationDriver();
+                if (!bFallbackAnimationDriverActive)
+                {
+                    UE_LOG(LogTemp, Warning, TEXT("PROJECT OMEGA: Soldier mesh is assigned, but no Animation Blueprint or verified fallback clips are configured."));
+                }
             }
         }
         else
@@ -199,6 +204,8 @@ void AProjectOmegaCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
 
+    if (bFallbackAnimationDriverActive) UpdateFallbackAnimation();
+
     const float TargetFOV = bTouchAiming
         ? FMath::Clamp(AimFieldOfView, 40.0f, 85.0f)
         : FMath::Clamp(BaseFieldOfView, 60.0f, 110.0f);
@@ -219,10 +226,64 @@ void AProjectOmegaCharacter::Tick(float DeltaSeconds)
         bTransitioning |= !FMath::IsNearlyEqual(NewFOV, TargetFOV, 0.1f);
     }
 
-    if (!bTransitioning)
+    if (!bTransitioning && !bFallbackAnimationDriverActive)
     {
         SetActorTickEnabled(false);
     }
+}
+
+
+void AProjectOmegaCharacter::InitializeFallbackAnimationDriver()
+{
+    if (!GetMesh()) return;
+    CachedIdleAnimation = FallbackIdleAnimation.LoadSynchronous();
+    CachedWalkAnimation = FallbackWalkAnimation.LoadSynchronous();
+    CachedRunAnimation = FallbackRunAnimation.LoadSynchronous();
+    CachedJumpAnimation = FallbackJumpAnimation.LoadSynchronous();
+    CachedCrouchIdleAnimation = FallbackCrouchIdleAnimation.LoadSynchronous();
+    CachedCrouchWalkAnimation = FallbackCrouchWalkAnimation.LoadSynchronous();
+    CachedAimAnimation = FallbackAimAnimation.LoadSynchronous();
+    CachedFireAnimation = FallbackFireAnimation.LoadSynchronous();
+    CachedReloadAnimation = FallbackReloadAnimation.LoadSynchronous();
+    bFallbackAnimationDriverActive = CachedIdleAnimation || CachedWalkAnimation || CachedRunAnimation ||
+        CachedJumpAnimation || CachedCrouchIdleAnimation || CachedCrouchWalkAnimation ||
+        CachedAimAnimation || CachedFireAnimation || CachedReloadAnimation;
+    if (bFallbackAnimationDriverActive)
+    {
+        GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+        SetActorTickEnabled(true);
+        UpdateFallbackAnimation();
+        UE_LOG(LogTemp, Log, TEXT("PROJECT OMEGA: Configured single-node fallback soldier animation driver."));
+    }
+}
+
+UAnimSequence* AProjectOmegaCharacter::SelectFallbackAnimation() const
+{
+    const UCharacterMovementComponent* Movement = GetCharacterMovement();
+    const float HorizontalSpeed = GetVelocity().Size2D();
+    const bool bMoving = HorizontalSpeed > 3.0f;
+    if (CombatComponent && CombatComponent->IsReloading() && CachedReloadAnimation) return CachedReloadAnimation;
+    if (bTouchFiring && CachedFireAnimation) return CachedFireAnimation;
+    if (Movement && Movement->IsFalling() && CachedJumpAnimation) return CachedJumpAnimation;
+    if (bIsCrouched)
+    {
+        if (bMoving && CachedCrouchWalkAnimation) return CachedCrouchWalkAnimation;
+        if (CachedCrouchIdleAnimation) return CachedCrouchIdleAnimation;
+    }
+    if (bMoving && bTouchSprinting && CachedRunAnimation) return CachedRunAnimation;
+    if (bMoving && CachedWalkAnimation) return CachedWalkAnimation;
+    if (bTouchAiming && CachedAimAnimation) return CachedAimAnimation;
+    return CachedIdleAnimation;
+}
+
+void AProjectOmegaCharacter::UpdateFallbackAnimation()
+{
+    if (!GetMesh() || !bFallbackAnimationDriverActive) return;
+    UAnimSequence* DesiredAnimation = SelectFallbackAnimation();
+    if (!DesiredAnimation || ActiveFallbackAnimation.Get() == DesiredAnimation) return;
+    const bool bLooping = DesiredAnimation != CachedJumpAnimation && DesiredAnimation != CachedReloadAnimation;
+    GetMesh()->PlayAnimation(DesiredAnimation, bLooping);
+    ActiveFallbackAnimation = DesiredAnimation;
 }
 
 void AProjectOmegaCharacter::TouchReload()

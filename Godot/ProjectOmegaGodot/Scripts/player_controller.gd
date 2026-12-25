@@ -36,6 +36,10 @@ var health_label: Label
 var is_down := false
 var active_vehicle: Node3D
 var vehicle_button: Button
+var heli_up_button: Button
+var heli_down_button: Button
+var heli_up_touch := false
+var heli_down_touch := false
 
 func _ready() -> void:
 	_add_keyboard_actions()
@@ -94,6 +98,10 @@ func _create_touch_hud() -> void:
 	_add_hud_button(root, "إطلاق", Vector2(-222, -205), Vector2(96, 78), "fire")
 	_add_hud_button(root, "تلقيم", Vector2(-222, -292), Vector2(96, 62), "reload")
 	vehicle_button = _add_hud_button(root, "قيادة", Vector2(-112, -292), Vector2(96, 62), "vehicle")
+	heli_up_button = _add_hud_button(root, "ارتفاع ▲", Vector2(-330, -205), Vector2(98, 62), "heli_up")
+	heli_down_button = _add_hud_button(root, "هبوط ▼", Vector2(-330, -132), Vector2(98, 62), "heli_down")
+	heli_up_button.visible = false
+	heli_down_button.visible = false
 	health_label = Label.new()
 	health_label.name = "PlayerHealth"
 	health_label.text = "الصحة: 100 / 100"
@@ -165,6 +173,10 @@ func _set_touch_action(action: String, pressed: bool) -> void:
 		sprint_touch = pressed
 	elif action == "aim":
 		aim_touch = pressed
+	elif action == "heli_up":
+		heli_up_touch = pressed
+	elif action == "heli_down":
+		heli_down_touch = pressed
 
 func _find_animation_player() -> void:
 	model_root = get_node_or_null("SoldierVisual") as Node3D
@@ -220,6 +232,18 @@ func _process(delta: float) -> void:
 	if joystick_knob:
 		var offset := move_value * 42.0
 		joystick_knob.position = Vector2(48, 48) + offset
+	var flying := is_instance_valid(active_vehicle) and bool(active_vehicle.get_meta("is_helicopter", false))
+	if heli_up_button:
+		heli_up_button.visible = flying
+	if heli_down_button:
+		heli_down_button.visible = flying
+	if flying:
+		var rotor := active_vehicle.get_node_or_null("MainRotorPivot") as Node3D
+		if rotor:
+			rotor.rotate_y(delta * 30.0)
+		var tail_rotor := active_vehicle.get_node_or_null("TailRotorPivot") as Node3D
+		if tail_rotor:
+			tail_rotor.rotate_z(delta * 42.0)
 	if camera:
 		var target_fov := aim_fov if (aim_touch or Input.is_action_pressed("aim")) else 76.0
 		camera.fov = lerpf(camera.fov, target_fov, 0.18)
@@ -266,6 +290,10 @@ func _drive_active_vehicle(delta: float) -> void:
 	var keys := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var axes := keys if keys.length() > 0.05 else move_value
 	var is_tank := bool(vehicle.get_meta("is_tank", false))
+	var is_helicopter := bool(vehicle.get_meta("is_helicopter", false))
+	if is_helicopter:
+		_drive_helicopter(vehicle, axes, delta)
+		return
 	var throttle := -axes.y
 	var forward := -vehicle.global_transform.basis.z
 	var current_speed := Vector2(vehicle.velocity.x, vehicle.velocity.z).dot(Vector2(forward.x, forward.z))
@@ -295,6 +323,33 @@ func _drive_active_vehicle(delta: float) -> void:
 			part.rotate_object_local(Vector3.RIGHT, current_speed * delta / 0.42)
 	if is_tank:
 		_update_tank_turret(vehicle, delta)
+	rotation.y = vehicle.rotation.y
+
+
+func _drive_helicopter(vehicle: CharacterBody3D, axes: Vector2, delta: float) -> void:
+	# Arcade flight model: responsive mobile controls with a stable hover.
+	var forward := -vehicle.global_transform.basis.z
+	var right := vehicle.global_transform.basis.x
+	var horizontal_input := forward * (-axes.y) + right * axes.x
+	horizontal_input.y = 0.0
+	if horizontal_input.length() > 1.0:
+		horizontal_input = horizontal_input.normalized()
+	var desired_speed := 10.5
+	var desired_horizontal := horizontal_input * desired_speed
+	vehicle.velocity.x = move_toward(vehicle.velocity.x, desired_horizontal.x, 7.0 * delta)
+	vehicle.velocity.z = move_toward(vehicle.velocity.z, desired_horizontal.z, 7.0 * delta)
+	var vertical_input := float(heli_up_touch or Input.is_action_pressed("jump")) - float(heli_down_touch or Input.is_action_pressed("aim"))
+	var desired_vertical := vertical_input * 5.0
+	vehicle.velocity.y = move_toward(vehicle.velocity.y, desired_vertical, 8.5 * delta)
+	if absf(axes.x) > 0.08:
+		vehicle.rotation.y -= axes.x * 0.9 * delta
+	var body := vehicle.get_node_or_null("HelicopterVisual") as Node3D
+	if body:
+		var bank := clampf(-axes.x * 0.16, -0.2, 0.2)
+		var nose := clampf(axes.y * 0.12, -0.16, 0.16)
+		body.rotation.z = lerpf(body.rotation.z, bank, minf(1.0, delta * 3.5))
+		body.rotation.x = lerpf(body.rotation.x, nose, minf(1.0, delta * 3.5))
+	vehicle.move_and_slide()
 	rotation.y = vehicle.rotation.y
 
 func _update_tank_turret(vehicle: CharacterBody3D, delta: float) -> void:
@@ -429,6 +484,8 @@ func _toggle_vehicle() -> void:
 			arm.spring_length = 5.0
 		if vehicle_button:
 			vehicle_button.text = "قيادة"
+		heli_up_touch = false
+		heli_down_touch = false
 		return
 	var nearest: CharacterBody3D = null
 	var nearest_distance := 5.5
@@ -458,4 +515,9 @@ func _toggle_vehicle() -> void:
 	if arm:
 		arm.spring_length = 7.5
 	if vehicle_button:
-		vehicle_button.text = "نزول الدبابة" if bool(active_vehicle.get_meta("is_tank", false)) else "نزول"
+		if bool(active_vehicle.get_meta("is_helicopter", false)):
+			vehicle_button.text = "نزول المروحية"
+		elif bool(active_vehicle.get_meta("is_tank", false)):
+			vehicle_button.text = "نزول الدبابة"
+		else:
+			vehicle_button.text = "نزول"

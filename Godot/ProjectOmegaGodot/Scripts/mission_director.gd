@@ -40,6 +40,19 @@ var missions: Array[Dictionary] = [
 		"complete": {"ar": "اكتملت المهمة: أُمّنت القافلة وأُرسل نداء الاستغاثة ووصلت إلى الإخلاء.", "tr": "Görev tamamlandı: Konvoy güvene alındı, yardım çağrısı gönderildi ve tahliye tamamlandı.", "en": "Mission complete: the convoy is secure, the distress call is sent, and extraction is complete."},
 		"start": Vector3(32, 0.15, 8),
 		"markers": [Vector3(32, 0, -18), Vector3(48, 0, -36), Vector3(32, 0, 22)]
+	},
+	{
+		"id": "SYR_ALEPPO_01",
+		"title": {"ar": "أصداء حلب", "tr": "Halep'in Yankıları", "en": "Echoes of Aleppo"},
+		"objectives": {
+			"ar": ["المهمة 1/3: أمّن ممر السوق القديم", "المهمة 2/3: استعد سجل الاتصالات من مركز القيادة", "المهمة 3/3: توجه إلى منطقة الإخلاء الآمنة"],
+			"tr": ["Görev 1/3: Eski çarşı geçidini güvene al", "Görev 2/3: Komuta merkezinden telsiz kayıtlarını al", "Görev 3/3: Güvenli tahliye bölgesine ulaş"],
+			"en": ["Objective 1/3: Secure the Old Market passage", "Objective 2/3: Recover the radio log from the command post", "Objective 3/3: Reach the safe extraction zone"]
+		},
+		"voice": {"ar": "الصوت غير مسجل بعد — الترجمة مفعّلة", "tr": "Ses kaydı henüz yok — altyazılar etkin", "en": "Voice not recorded yet — subtitles active"},
+		"complete": {"ar": "اكتملت المهمة: فُتح الممر واستُعيد سجل الاتصالات وتم الإخلاء.", "tr": "Görev tamamlandı: Geçit açıldı, telsiz kayıtları alındı ve tahliye tamamlandı.", "en": "Mission complete: the passage is secure, the radio log is recovered, and extraction is complete."},
+		"start": Vector3(-48, 0.15, 8),
+		"markers": [Vector3(-48, 0, -16), Vector3(-64, 0, -36), Vector3(-48, 0, 24)]
 	}
 ]
 

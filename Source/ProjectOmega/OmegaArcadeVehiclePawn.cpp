@@ -50,6 +50,44 @@ AOmegaArcadeVehiclePawn::AOmegaArcadeVehiclePawn()
         PassengerSeatPoints.Add(Seat);
     }
 
+
+    DriverSeatPoint = CreateDefaultSubobject<USceneComponent>(TEXT("DriverSeatPoint"));
+    DriverSeatPoint->SetupAttachment(CollisionRoot);
+    DriverSeatPoint->SetRelativeLocation(FVector(72.0f, 0.0f, 48.0f));
+
+    const TCHAR* EntryNames[] = { TEXT("EntryPoint_Left"), TEXT("EntryPoint_Right") };
+    const FVector EntryLocations[] = { FVector(15.0f, -112.0f, 0.0f), FVector(15.0f, 112.0f, 0.0f) };
+    const TCHAR* ExitNames[] = { TEXT("ExitPoint_Left"), TEXT("ExitPoint_Right"), TEXT("ExitPoint_Rear") };
+    const FVector ExitLocations[] = { FVector(0.0f, -165.0f, 5.0f), FVector(0.0f, 165.0f, 5.0f), FVector(-205.0f, 0.0f, 5.0f) };
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(EntryNames); ++Index)
+    {
+        USceneComponent* Point = CreateDefaultSubobject<USceneComponent>(EntryNames[Index]);
+        Point->SetupAttachment(CollisionRoot);
+        Point->SetRelativeLocation(EntryLocations[Index]);
+        EntryPoints.Add(Point);
+    }
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(ExitNames); ++Index)
+    {
+        USceneComponent* Point = CreateDefaultSubobject<USceneComponent>(ExitNames[Index]);
+        Point->SetupAttachment(CollisionRoot);
+        Point->SetRelativeLocation(ExitLocations[Index]);
+        ExitPoints.Add(Point);
+    }
+
+    const TCHAR* DoorNames[] = { TEXT("DoorPivot_Left"), TEXT("DoorPivot_Right") };
+    const FVector DoorLocations[] = { FVector(38.0f, -90.0f, 35.0f), FVector(38.0f, 90.0f, 35.0f) };
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(DoorNames); ++Index)
+    {
+        USceneComponent* Pivot = CreateDefaultSubobject<USceneComponent>(DoorNames[Index]);
+        Pivot->SetupAttachment(CollisionRoot);
+        Pivot->SetRelativeLocation(DoorLocations[Index]);
+        DoorPivots.Add(Pivot);
+    }
+
+    RearRampPivot = CreateDefaultSubobject<USceneComponent>(TEXT("RearRampPivot"));
+    RearRampPivot->SetupAttachment(CollisionRoot);
+    RearRampPivot->SetRelativeLocation(FVector(-175.0f, 0.0f, 42.0f));
+
     ArcadeMovement = CreateDefaultSubobject<UFloatingPawnMovement>(TEXT("ArcadeMovement"));
     ArcadeMovement->UpdatedComponent = CollisionRoot;
     ArcadeMovement->MaxSpeed = ArcadeTopSpeed;
@@ -78,11 +116,29 @@ void AOmegaArcadeVehiclePawn::BeginPlay()
     for (const TObjectPtr<UStaticMeshComponent>& Pivot : SteeringWheelPivots)
         SteeringPivotBaseRotations.Add(IsValid(Pivot) ? Pivot->GetRelativeRotation() : FRotator::ZeroRotator);
     PassengerOccupants.SetNum(PassengerSeatPoints.Num());
+    DoorPivotBaseRotations.Reset();
+    for (const TObjectPtr<USceneComponent>& Pivot : DoorPivots)
+        DoorPivotBaseRotations.Add(IsValid(Pivot) ? Pivot->GetRelativeRotation() : FRotator::ZeroRotator);
+    RearRampBaseRotation = IsValid(RearRampPivot) ? RearRampPivot->GetRelativeRotation() : FRotator::ZeroRotator;
 }
 
 void AOmegaArcadeVehiclePawn::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+
+    for (int32 Index = 0; Index < DoorPivots.Num(); ++Index)
+    {
+        if (!IsValid(DoorPivots[Index])) continue;
+        const FRotator Base = DoorPivotBaseRotations.IsValidIndex(Index) ? DoorPivotBaseRotations[Index] : FRotator::ZeroRotator;
+        const float SideSign = Index == 0 ? -1.0f : 1.0f;
+        const FRotator Target = Base + FRotator(0.0f, bDoorsOpen ? SideSign * DoorOpenAngle : 0.0f, 0.0f);
+        DoorPivots[Index]->SetRelativeRotation(FMath::RInterpTo(DoorPivots[Index]->GetRelativeRotation(), Target, DeltaSeconds, AccessAnimationSpeed));
+    }
+    if (IsValid(RearRampPivot))
+    {
+        const FRotator Target = RearRampBaseRotation + FRotator(bRearRampOpen ? -RearRampOpenAngle : 0.0f, 0.0f, 0.0f);
+        RearRampPivot->SetRelativeRotation(FMath::RInterpTo(RearRampPivot->GetRelativeRotation(), Target, DeltaSeconds, AccessAnimationSpeed));
+    }
 
     if (!Controller)
     {
@@ -149,20 +205,26 @@ bool AOmegaArcadeVehiclePawn::CanEnterVehicle() const
 
 bool AOmegaArcadeVehiclePawn::EnterVehicle(ACharacter* Character)
 {
-    if (!IsValid(Character) || !CanEnterVehicle()) return false;
+    if (!IsValid(Character) || !CanEnterVehicle() || !IsValid(DriverSeatPoint)) return false;
 
     AController* CharacterController = Character->GetController();
-    if (!CharacterController) return false;
+    UCharacterMovementComponent* Movement = Character->GetCharacterMovement();
+    if (!CharacterController || !IsValid(Movement)) return false;
 
-    OccupantCharacter = Character;
+    Character->AttachToComponent(DriverSeatPoint, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+    Movement->StopMovementImmediately();
+    Movement->DisableMovement();
     Character->SetActorHiddenInGame(true);
     Character->SetActorEnableCollision(false);
+    OccupantCharacter = Character;
     CharacterController->Possess(this);
 
     if (Controller != CharacterController)
     {
+        Character->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
         Character->SetActorHiddenInGame(false);
         Character->SetActorEnableCollision(true);
+        Movement->SetMovementMode(MOVE_Walking);
         OccupantCharacter = nullptr;
         return false;
     }
@@ -179,16 +241,20 @@ bool AOmegaArcadeVehiclePawn::ExitVehicle()
 
     ACharacter* Character = OccupantCharacter;
     AController* DriverController = Controller;
-    const FVector Right = GetActorRightVector();
-    const FVector Forward = GetActorForwardVector();
-    const FVector ExitCandidates[] =
-    {
-        GetActorLocation() - Right * ExitDistance - Forward * 90.0f,
-        GetActorLocation() + Right * ExitDistance - Forward * 90.0f
-    };
-
+    Character->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
     Character->SetActorHiddenInGame(false);
     Character->SetActorEnableCollision(true);
+
+    TArray<FVector> ExitCandidates;
+    for (const TObjectPtr<USceneComponent>& ExitPoint : ExitPoints)
+        if (IsValid(ExitPoint)) ExitCandidates.Add(ExitPoint->GetComponentLocation());
+
+    if (ExitCandidates.IsEmpty())
+    {
+        const FVector Right = GetActorRightVector();
+        ExitCandidates.Add(GetActorLocation() - Right * ExitDistance);
+        ExitCandidates.Add(GetActorLocation() + Right * ExitDistance);
+    }
 
     bool bPlaced = false;
     for (const FVector& Candidate : ExitCandidates)
@@ -202,19 +268,39 @@ bool AOmegaArcadeVehiclePawn::ExitVehicle()
 
     if (!bPlaced)
     {
+        Character->AttachToComponent(DriverSeatPoint, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
         Character->SetActorHiddenInGame(true);
         Character->SetActorEnableCollision(false);
         return false;
     }
 
     DriverController->Possess(Character);
-    if (Controller == DriverController) return false;
+    if (Controller == DriverController)
+    {
+        Character->AttachToComponent(DriverSeatPoint, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+        Character->SetActorHiddenInGame(true);
+        Character->SetActorEnableCollision(false);
+        return false;
+    }
+
+    if (UCharacterMovementComponent* Movement = Character->GetCharacterMovement())
+        Movement->SetMovementMode(MOVE_Walking);
 
     OccupantCharacter = nullptr;
     ThrottleInput = 0.0f;
     SteeringInput = 0.0f;
     bBrakePressed = false;
     return true;
+}
+
+void AOmegaArcadeVehiclePawn::SetDoorsOpen(bool bOpen)
+{
+    bDoorsOpen = bOpen;
+}
+
+void AOmegaArcadeVehiclePawn::SetRearRampOpen(bool bOpen)
+{
+    bRearRampOpen = bOpen;
 }
 
 

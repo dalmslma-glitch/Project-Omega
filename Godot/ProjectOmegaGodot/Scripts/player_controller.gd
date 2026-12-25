@@ -180,7 +180,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.index == left_finger:
 			move_value = ((event.position - move_origin) / 90.0).limit_length(1.0)
 		elif event.index == right_finger:
-			var d := event.position - last_look
+			var d: Vector2 = event.position - last_look
 			camera_pivot.rotation.y -= d.x * look_sensitivity
 			camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - d.y * look_sensitivity, -0.85, 0.35)
 			last_look = event.position

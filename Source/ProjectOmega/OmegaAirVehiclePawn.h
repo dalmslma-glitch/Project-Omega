@@ -10,6 +10,7 @@ class UFloatingPawnMovement;
 class USceneComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
+class UStaticMesh;
 UCLASS()
 class PROJECTOMEGA_API AOmegaAirVehiclePawn : public APawn
 {
@@ -44,6 +45,7 @@ public:
 protected:
  UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Air Vehicle") TObjectPtr<UBoxComponent> CollisionRoot;
  UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Air Vehicle") TObjectPtr<UStaticMeshComponent> VehicleVisual;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Asset") TSoftObjectPtr<UStaticMesh> VehicleMeshAsset;
  UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Air Vehicle") TObjectPtr<UFloatingPawnMovement> FlightMovement;
  UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Air Vehicle|Camera") TObjectPtr<USpringArmComponent> CameraBoom;
  UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Air Vehicle|Camera") TObjectPtr<UCameraComponent> FollowCamera;

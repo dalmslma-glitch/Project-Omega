@@ -352,7 +352,13 @@ func _spawn_governorate_locations() -> void:
 
 		var sign := Label3D.new()
 		sign.name = str(region["id"]) + "_RegionSign"
-		sign.text = str(region["id"]).replace("SYR_", "").replace("_", " ")
+		var arabic_region_names := {
+			"SYR_HOMS": "حمص", "SYR_HAMA": "حماة", "SYR_LATakia": "اللاذقية",
+			"SYR_TARTUS": "طرطوس", "SYR_IDLIB": "إدلب", "SYR_DEIR_EZ_ZOR": "دير الزور",
+			"SYR_RAQAA": "الرقة", "SYR_HASAKAH": "الحسكة", "SYR_DARAA": "درعا",
+			"SYR_SUWAYDA": "السويداء", "SYR_QUNEITRA": "القنيطرة"
+		}
+		sign.text = arabic_region_names.get(str(region["id"]), "سورية")
 		sign.position = center + Vector3(0, 5.5, -30)
 		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		sign.font_size = 32

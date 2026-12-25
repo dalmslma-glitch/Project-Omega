@@ -38,6 +38,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "Mobile Input")
     bool IsTouchAiming() const { return bTouchAiming; }
 
+    UFUNCTION(BlueprintPure, Category = "Mobile Input")
+    bool IsTouchFiring() const { return bTouchFiring; }
+
     UFUNCTION(BlueprintCallable, Category = "Mobile Input")
     void TouchLook(float YawDelta, float PitchDelta);
 
@@ -125,6 +128,7 @@ private:
     UPROPERTY(EditDefaultsOnly, Category = "Movement", meta = (ClampMin = "100.0", ClampMax = "1400.0"))
     float SprintSpeed = 650.0f;
     bool bTouchAiming = false;
+    bool bTouchFiring = false;
 
     UPROPERTY(EditAnywhere, Category = "Camera", meta = (ClampMin = "40.0", ClampMax = "85.0"))
     float AimFieldOfView = 65.0f;

@@ -76,4 +76,7 @@ public:
 
     UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Weapon")
     bool bIsWeaponReloading = false;
+
+    UPROPERTY(BlueprintReadOnly, Category="Omega|Animation|Weapon")
+    bool bIsFirstPerson = false;
 };

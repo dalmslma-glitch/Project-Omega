@@ -1,6 +1,6 @@
 # Ground vehicle squad passenger seats
 
-Every `AOmegaArcadeVehiclePawn` now creates four passenger seat anchor components in C++.
+Every `AOmegaArcadeVehiclePawn` now creates four passenger seat anchors plus a driver anchor, two entry points, three exit points, two door pivots, and a rear-ramp pivot in C++.
 Because they are default subobjects, all vehicle Blueprints derived from this class inherit
 them automatically; no manual component creation or array assignment is required.
 
@@ -16,6 +16,17 @@ vehicle Blueprint, select the seat component in the Components tree, and adjust 
 relative transform to match the actual cabin, troop compartment, or cargo bed. The
 anchors are transform points, not visible seat meshes; the vehicle model must provide
 the visible seating geometry.
+
+## Access and crew components
+
+- `DriverSeatPoint`: attachment location for the hidden player driver.
+- `EntryPoint_Left` / `EntryPoint_Right`: approach markers for future enter animations and prompts.
+- `ExitPoint_Left` / `ExitPoint_Right` / `ExitPoint_Rear`: candidate driver exit locations.
+- `DoorPivot_Left` / `DoorPivot_Right`: pivots for door meshes attached in the vehicle Blueprint.
+- `RearRampPivot`: pivot for a rear cargo ramp mesh.
+- `SetDoorsOpen(bool)` and `SetRearRampOpen(bool)`: animate configured pivots toward open/closed rotations.
+
+These are anchor/pivot components, not visible doors, steps, or ramp meshes. Attach the vehicle-specific mesh parts as children of the matching pivots and adjust transforms in each Blueprint.
 
 ## Runtime API
 

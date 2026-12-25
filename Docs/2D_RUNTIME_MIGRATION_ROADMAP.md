@@ -18,9 +18,9 @@ This means changing a few mesh references is not a real 2D conversion. Character
 
 ## 2. Recommended target architecture
 
-Use a 2D gameplay plane with a high-angle oblique / isometric presentation as the initial design target, while keeping the world coordinates and simulation separated from rendered sprite art. This is a proposed engineering default, not a completed camera implementation.
+Use a strict direct top-down view (camera looking vertically down the Z axis) over the world XY gameplay plane, with an orthographic camera. This is the user's confirmed camera decision and supersedes earlier oblique/isometric suggestions. Keep simulation coordinates separate from sprite presentation.
 
-- Rendering: Paper2D sprites and flipbooks (or a custom sprite renderer if Paper2D is unavailable in the target UE 5.6 installation).
+- Rendering: Paper2D sprites and flipbooks (or a custom sprite renderer if Paper2D is unavailable in the target UE 5.6 installation). The repository currently has no Paper2D module dependency and does not enable the plugin; verify the actual UE 5.6 installation before selecting/enabling the runtime.
 - Character visuals: directional sprite sets with consistent camera angle, frame size, pivot and lighting. Separate animation states for idle, walk, run, crouch, prone, aim, fire, reload, hit and fall.
 - Vehicle visuals: layered sprites for hull, turret, barrel, wheels/tracks, doors and ramps. Animate pivots or swap flipbook sequences; do not use a single static image to simulate all motion.
 - Simulation: retain health, ammo, damage, mission, save, dialogue and squad-order logic where they are presentation-independent.
@@ -38,10 +38,11 @@ Use a 2D gameplay plane with a high-angle oblique / isometric presentation as th
 
 ### Phase B — Character vertical slice
 1. Add a new 2D soldier presentation component/actor without deleting the existing 3D class.
-2. Add a sprite animation profile asset with directional idle/walk/run/crouch/prone/aim/fire/reload/hit/death flipbook references.
-3. Connect movement speed and stance state to the sprite animation selection.
-4. Validate pivot alignment, frame timing, facing direction, hitbox dimensions and Android texture memory.
-5. Only after this works, adapt player and squad character controllers.
+2. Produce and validate a strict top-down eight-direction sprite set. Each animation state must have consistent cell dimensions, pivot, camera angle, scale and lighting.
+3. Add a sprite animation profile asset with directional idle/walk/run/crouch/prone/aim/fire/reload/hit/death flipbook references.
+4. Connect UOmega2DAnimationStateComponent to the sprite renderer and select the correct state/facing sequence.
+5. Validate pivot alignment, frame timing, facing direction, hitbox dimensions and Android texture memory.
+6. Only after this works, adapt player and squad character controllers.
 
 ### Phase C — Combat and squad
 1. Replace 3D camera traces with 2D screen-to-world aiming and 2D hit tests.

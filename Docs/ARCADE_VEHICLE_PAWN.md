@@ -27,6 +27,6 @@ The player character exposes `TouchEnterVehicle()`, which traces the view and at
 
 ## Limitations
 - No Chaos Vehicle plugin, wheel suspension, engine/gearbox simulation, true tracked movement, water movement, turret firing, damage, or vehicle audio. Door/ramp mesh assets and Blueprint child attachments are still required.
-- Only one driver character is supported; passengers are not implemented.
+- One player driver plus configurable squad passenger seats are supported by the prototype; passenger seating animations and role-specific crew stations are not implemented.
 - The visual mesh is optional and the source contains no third-party vehicle mesh.
 - Compile with Unreal 5.6, test possession/exit collision cases, and profile on Android before treating this as playable.

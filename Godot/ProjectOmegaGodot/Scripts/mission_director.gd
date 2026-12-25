@@ -205,8 +205,12 @@ func _create_hud() -> void:
 	layer.name = "MissionHUD"
 	world.add_child(layer)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(18, 18)
-	panel.custom_minimum_size = Vector2(520, 158)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	panel.offset_left = 12
+	panel.offset_top = 12
+	panel.offset_right = -12
+	panel.offset_bottom = 172
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layer.add_child(panel)
 	var column := VBoxContainer.new()
 	panel.add_child(column)
@@ -224,13 +228,17 @@ func _create_hud() -> void:
 	hud_label = Label.new()
 	hud_label.name = "MissionObjective"
 	hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hud_label.add_theme_font_size_override("font_size", 19)
+	hud_label.add_theme_font_size_override("font_size", 18)
+	hud_label.text_direction = Control.TEXT_DIRECTION_RTL
+	hud_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hud_label.add_theme_color_override("font_color", Color(0.95, 0.98, 0.92))
 	column.add_child(hud_label)
 	subtitle_label = Label.new()
 	subtitle_label.name = "MissionSubtitle"
 	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	subtitle_label.add_theme_font_size_override("font_size", 15)
+	subtitle_label.text_direction = Control.TEXT_DIRECTION_RTL
+	subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	subtitle_label.add_theme_color_override("font_color", Color(0.95, 0.82, 0.48))
 	column.add_child(subtitle_label)
 

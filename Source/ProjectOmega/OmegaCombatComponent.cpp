@@ -159,6 +159,12 @@ int32 UOmegaCombatComponent::AddReserveAmmo(int32 Amount)
     return AddedAmmo;
 }
 
+void UOmegaCombatComponent::SetFiringDirectionOverride(FVector Direction)
+{
+    FiringDirectionOverride = Direction.GetSafeNormal();
+    bHasFiringDirectionOverride = !FiringDirectionOverride.IsNearlyZero();
+}
+
 void UOmegaCombatComponent::StartFiring()
 {
     const FOmegaWeaponSlotDefinition* Weapon = GetActiveWeaponDefinition();
@@ -195,14 +201,25 @@ void UOmegaCombatComponent::Fire()
     OnAmmoChanged.Broadcast(GetAmmoInMagazine(), GetReserveAmmo(), bIsReloading);
 
     FVector ViewLocation;
-    FRotator ViewRotation;
-    if (AController* OwnerController = OwnerPawn->GetController())
+    FVector ShotDirection;
+    if (bHasFiringDirectionOverride)
     {
-        OwnerController->GetPlayerViewPoint(ViewLocation, ViewRotation);
+        // Top-down shots travel on the XY gameplay plane, not along the overhead camera's -Z view.
+        ViewLocation = OwnerPawn->GetActorLocation() + FVector(0.0f, 0.0f, 45.0f);
+        ShotDirection = FiringDirectionOverride;
     }
     else
     {
-        OwnerPawn->GetActorEyesViewPoint(ViewLocation, ViewRotation);
+        FRotator ViewRotation;
+        if (AController* OwnerController = OwnerPawn->GetController())
+        {
+            OwnerController->GetPlayerViewPoint(ViewLocation, ViewRotation);
+        }
+        else
+        {
+            OwnerPawn->GetActorEyesViewPoint(ViewLocation, ViewRotation);
+        }
+        ShotDirection = ViewRotation.Vector();
     }
 
     if (Weapon->FireSound)
@@ -213,11 +230,11 @@ void UOmegaCombatComponent::Fire()
     FHitResult Hit;
     FCollisionQueryParams Params(SCENE_QUERY_STAT(OmegaWeaponTrace), true, OwnerPawn);
     Params.AddIgnoredActor(GetOwner());
-    const FVector End = ViewLocation + ViewRotation.Vector() * FMath::Max(100.0f, Weapon->Range);
+    const FVector End = ViewLocation + ShotDirection * FMath::Max(100.0f, Weapon->Range);
     if (GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_Visibility, Params) && Hit.GetActor())
     {
         UGameplayStatics::ApplyPointDamage(
-            Hit.GetActor(), Weapon->Damage, ViewRotation.Vector(), Hit,
+            Hit.GetActor(), Weapon->Damage, ShotDirection, Hit,
             OwnerPawn->GetController(), GetOwner(), nullptr);
     }
 }

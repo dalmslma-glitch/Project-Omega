@@ -8,6 +8,8 @@ class USphereComponent;
 class UFloatingPawnMovement;
 class UOmega2DAnimationStateComponent;
 class UOmega2DTopDownCameraComponent;
+class UOmegaCombatComponent;
+class UOmegaHealthComponent;
 
 /**
  * Isolated playable-pawn foundation for the realistic 2D direct top-down mode.
@@ -34,6 +36,12 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Omega|2D|Camera")
     bool ActivateTopDownCamera();
+    UFUNCTION(BlueprintCallable, Category="Omega|2D|Combat") void StartTopDownFire();
+    UFUNCTION(BlueprintCallable, Category="Omega|2D|Combat") void StopTopDownFire();
+    UFUNCTION(BlueprintCallable, Category="Omega|2D|Combat") void ReloadTopDownWeapon();
+    UFUNCTION(BlueprintCallable, Category="Omega|2D|Combat") void SetTopDownAiming(bool bAiming);
+    UFUNCTION(BlueprintPure, Category="Omega|2D|Combat") UOmegaCombatComponent* GetTopDownCombat() const { return CombatComponent; }
+    UFUNCTION(BlueprintPure, Category="Omega|2D|Health") UOmegaHealthComponent* GetTopDownHealth() const { return HealthComponent; }
 
     UFUNCTION(BlueprintPure, Category="Omega|2D")
     UOmega2DAnimationStateComponent* Get2DAnimationState() const { return AnimationState; }
@@ -50,6 +58,8 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|2D")
     TObjectPtr<UOmega2DTopDownCameraComponent> TopDownCamera;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|2D|Combat") TObjectPtr<UOmegaCombatComponent> CombatComponent;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|2D|Health") TObjectPtr<UOmegaHealthComponent> HealthComponent;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|2D|Movement", meta=(ClampMin="1.0"))
     float TopDownMaxSpeed = 520.0f;
@@ -57,6 +67,7 @@ protected:
 private:
     void MoveForward(float Value);
     void MoveRight(float Value);
+    UFUNCTION() void HandleTopDownAmmoChanged(int32 MagazineAmmo, int32 ReserveAmmo, bool bReloading);
 
     FVector2D LastMoveInput = FVector2D::ZeroVector;
     bool bHasAimDirection = false;

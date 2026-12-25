@@ -170,11 +170,13 @@ void AProjectOmegaCharacter::TouchLook(float YawDelta, float PitchDelta)
 
 void AProjectOmegaCharacter::TouchFire()
 {
+    bTouchFiring = true;
     if (CombatComponent) CombatComponent->StartFiring();
 }
 
 void AProjectOmegaCharacter::TouchStopFire()
 {
+    bTouchFiring = false;
     if (CombatComponent) CombatComponent->StopFiring();
 }
 

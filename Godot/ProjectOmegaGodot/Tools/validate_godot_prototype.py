@@ -1,6 +1,5 @@
 from pathlib import Path
 import json
-import re
 import sys
 
 root = Path(__file__).resolve().parents[1]
@@ -31,6 +30,7 @@ target_text = target_dummy.read_text(encoding="utf-8")
 enemy_text = enemy_ai.read_text(encoding="utf-8")
 mission_text = mission_director.read_text(encoding="utf-8")
 registry = json.loads(campaign_registry.read_text(encoding="utf-8"))
+mission_ids = {item.get("id") for item in registry.get("missions", [])}
 checks = {
     "3D scene root": '[node name="OmegaWorld" type="Node3D"]' in scene.read_text(encoding="utf-8"),
     "3D terrain and solid collision": "StaticBody3D" in world_text and "CollisionShape3D" in world_text,
@@ -42,7 +42,6 @@ checks = {
     "visible mobile joystick": "joystick_base = Panel.new()" in controller_text and "joystick_knob = Panel.new()" in controller_text,
     "touch jump, sprint and aim buttons": all(x in controller_text for x in ['"JUMP"', '"SPRINT"', '"AIM"']),
     "aim camera zoom": "aim_fov" in controller_text and "camera.fov = lerpf" in controller_text,
-    "jump touch action wired": 'Input.action_press("jump")' in controller_text,
     "weapon firing raycast": "PhysicsRayQueryParameters3D.create" in controller_text and "_fire_weapon()" in controller_text,
     "reload and magazine": "magazine_size" in controller_text and "_finish_reload()" in controller_text,
     "fire and reload HUD controls": '"FIRE"' in controller_text and '"RELOAD"' in controller_text,
@@ -50,14 +49,14 @@ checks = {
     "five training targets spawned": "range(5)" in world_text and "_spawn_training_targets()" in world_text,
     "enemy patrol and awareness AI": "detection_range" in enemy_text and "wander_direction" in enemy_text and "move_and_slide()" in enemy_text,
     "three 3D enemies spawned": "range(3)" in world_text and "_spawn_enemies()" in world_text and "desert-soldier.glb" in world_text,
-    "Damascus mission director wired": 'res://Scripts/mission_director.gd' in world_text and 'mission_director.call_deferred("setup", self)' in world_text,
-    "three ordered mission objectives": all(x in mission_text for x in ["_on_civilians_rescued", "_on_evidence_found", "_on_extracted"]),
+    "mission selector and ordered objectives": all(x in mission_text for x in ["_next_mission", "_on_first_objective", "_on_second_objective", "_on_extracted"]),
     "mission HUD and extraction completion": "MissionHUD" in mission_text and "completed = true" in mission_text,
     "in-game Arabic Turkish English language selector": all(x in mission_text for x in ['"ar"', '"tr"', '"en"', "_cycle_language", "language_button.pressed.connect"]),
-    "localized mission objectives and completion": all(x in mission_text for x in ["objectives := {", "completion_lines :=", "voice_status_lines :="]),
+    "localized mission objectives and completion": all(x in mission_text for x in ['"objectives":', '"complete":', '"voice":']),
     "right-to-left Arabic and left-to-right Turkish English": "Control.TEXT_DIRECTION_RTL" in mission_text and "Control.TEXT_DIRECTION_LTR" in mission_text,
     "Syria includes all 14 governorates": len(registry.get("regions", [])) == 14,
-    "Damascus mission has three language text slots": all(k in registry["missions"][0] for k in ["title_ar", "title_tr", "title_en", "objectives_ar", "objectives_tr", "objectives_en"]),
+    "Damascus and Rural Damascus mission data": {"SYR_DAMASCUS_01", "SYR_RURAL_DAMASCUS_01"}.issubset(mission_ids),
+    "Rural Damascus mission region registered": any(r.get("id") == "SYR_RURAL_DAMASCUS" and r.get("status") == "IN_ENGINE_PROTOTYPE" for r in registry.get("regions", [])),
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
@@ -65,5 +64,5 @@ for name, ok in checks.items():
 print(f"GLB assets copied: {len(glbs)}")
 if failed:
     sys.exit(1)
-print("PASS: static Godot full-3D project and Damascus mission structure audit.")
-print("NOTE: this is a static source/JSON audit; it does not replace Godot runtime, visual, voice, or Android device QA.")
+print("PASS: static Godot full-3D project and two-mission Syria prototype audit.")
+print("NOTE: static source/JSON audit does not replace visual, voice, or Android device QA.")

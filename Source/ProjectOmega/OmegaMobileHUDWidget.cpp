@@ -82,6 +82,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* JumpButton = AddActionButton(TEXT("JumpButton"), FText::FromString(TEXT("JUMP")), FVector2D(-24.0f, 102.0f));
     UButton* CrouchButton = AddActionButton(TEXT("CrouchButton"), FText::FromString(TEXT("CROUCH")), FVector2D(-124.0f, 102.0f));
     UButton* CameraButton = AddActionButton(TEXT("CameraButton"), FText::FromString(TEXT("CAM")), FVector2D(-224.0f, 24.0f));
+    UButton* SprintButton = AddActionButton(TEXT("SprintButton"), FText::FromString(TEXT("SPRINT")), FVector2D(-324.0f, 336.0f));
     UButton* FollowButton = AddActionButton(TEXT("FollowButton"), FText::FromString(TEXT("FOLLOW")), FVector2D(-24.0f, 180.0f));
     UButton* HoldButton = AddActionButton(TEXT("HoldButton"), FText::FromString(TEXT("HOLD")), FVector2D(-124.0f, 180.0f));
     UButton* RegroupButton = AddActionButton(TEXT("RegroupButton"), FText::FromString(TEXT("REGROUP")), FVector2D(-224.0f, 102.0f));
@@ -158,6 +159,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (AirBrakeButton) { AirBrakeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirBrake); AirBrakeButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAirBrake); }
     if (Reload) Reload->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressReload);
     if (JumpButton) JumpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressJump);
+    if (SprintButton) { SprintButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressSprint); SprintButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseSprint); }
     if (CrouchButton) CrouchButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCrouch);
     if (CameraButton) CameraButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCamera);
     if (FollowButton) FollowButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressFollow);
@@ -590,6 +592,8 @@ void UOmegaMobileHUDWidget::PressReload()
     else if (AOmegaTopDown2DPawn* P = GetTopDownPawn()) P->ReloadTopDownWeapon();
 }
 void UOmegaMobileHUDWidget::PressJump() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchJump(); }
+void UOmegaMobileHUDWidget::PressSprint() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchSprint(true); }
+void UOmegaMobileHUDWidget::ReleaseSprint() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchSprint(false); }
 void UOmegaMobileHUDWidget::PressCrouch() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->TouchCrouch(); }
 void UOmegaMobileHUDWidget::PressCamera() { if (AProjectOmegaCharacter* P = GetOmegaCharacter()) P->ToggleCameraPerspective(); }
 void UOmegaMobileHUDWidget::PressFollow()

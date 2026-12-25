@@ -46,6 +46,8 @@ private:
     UFUNCTION() void ReleaseAim();
     UFUNCTION() void PressReload();
     UFUNCTION() void PressJump();
+    UFUNCTION() void PressSprint();
+    UFUNCTION() void ReleaseSprint();
     UFUNCTION() void PressCrouch();
     UFUNCTION() void PressCamera();
     UFUNCTION() void PressFollow();

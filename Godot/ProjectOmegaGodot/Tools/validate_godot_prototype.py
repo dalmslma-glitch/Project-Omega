@@ -30,6 +30,10 @@ checks = {
     "touch movement and camera": "InputEventScreenDrag" in controller_text and "left_finger" in controller_text and "right_finger" in controller_text,
     "3D character physics": "CharacterBody3D" in controller_text and "move_and_slide()" in controller_text,
     "locomotion animation hooks": all(x in controller_text for x in ['"Idle"', '"Walk"', '"Run"']),
+    "visible mobile joystick": "joystick_base = Panel.new()" in controller_text and "joystick_knob = Panel.new()" in controller_text,
+    "touch jump, sprint and aim buttons": all(x in controller_text for x in ['"JUMP"', '"SPRINT"', '"AIM"']),
+    "aim camera zoom": "aim_fov" in controller_text and "camera.fov = lerpf" in controller_text,
+    "jump touch action wired": 'Input.action_press("jump")' in controller_text,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():

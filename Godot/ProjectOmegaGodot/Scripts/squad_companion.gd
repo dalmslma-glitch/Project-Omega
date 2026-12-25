@@ -20,10 +20,17 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	idle_phase += delta
+	# Keep the companion grounded even when its leader is temporarily unavailable.
+	if not is_on_floor():
+		velocity.y -= 9.8 * delta
+	else:
+		velocity.y = 0.0
 	if not is_instance_valid(follow_target):
-		velocity = Vector3.ZERO
+		velocity.x = move_toward(velocity.x, 0.0, follow_speed * delta * 2.0)
+		velocity.z = move_toward(velocity.z, 0.0, follow_speed * delta * 2.0)
 		_play_best_clip(["idle", "stand", "breath"])
 		_apply_idle_motion()
+		move_and_slide()
 		return
 	var offset := global_position - follow_target.global_position
 	offset.y = 0.0

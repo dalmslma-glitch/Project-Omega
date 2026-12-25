@@ -90,7 +90,11 @@ Target source textures may be authored at 2K–4K where justified, but Android r
 5. Recon drone: remote camera, finite battery, return and recovery.
 6. Expand to support, amphibious and mission-specific vehicles after the vertical slice passes QA.
 
-## 6. Required QA before a vehicle is called complete
+## 6. Ground vehicle layout presets
+
+`AOmegaArcadeVehiclePawn` exposes `VehicleLayout` with four starting layouts: Utility 4x4, Cargo Truck, Armored Personnel Carrier, and Main Battle Tank. In a vehicle Blueprint, choose the layout and run **Apply Vehicle Layout Preset** from the Details panel to set the collision box, driver/passenger anchors, entry/exit markers, door pivots, and rear-ramp pivot. Treat these as approximate centimeter-space starting points only: each imported model has its own origin, scale, cabin geometry, door hinge and ramp construction. Inspect and adjust every anchor against the actual mesh before use. The tank preset disables generic door/ramp opening angles; it does not create hatches or animate tank-specific crew exits.
+
+## 7. Required QA before a vehicle is called complete
 
 - FBX import log has no failed assets; scale and pivots are checked in Unreal.
 - Meshes, materials, collisions, LODs and moving parts are visually inspected.
@@ -100,4 +104,4 @@ Target source textures may be authored at 2K–4K where justified, but Android r
 - Android ARM64 package installs and runs on a physical phone.
 - Frame time, memory, thermal behavior and control usability are recorded.
 
-**Current truth:** This pass adds an Unreal Editor static-mesh import helper and richer catalog asset references. It does not include imported vehicle binaries, playable vehicle Pawns, finished physics, or a tested Android build.
+**Current truth:** The repository contains no vehicle mesh binaries under `AssetsSource/Vehicles/`. The import helper and layout presets prepare the pipeline, but no actual truck/APC/tank mesh has been imported or attached to these pivots. No playable production vehicle, finished physics, Unreal Editor verification, or tested Android build is claimed.

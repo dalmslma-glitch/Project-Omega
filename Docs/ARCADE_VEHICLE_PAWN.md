@@ -9,6 +9,10 @@
 - Spring-arm follow camera.
 - Driver possession and safe two-side exit attempts.
 
+## Per-vehicle layout presets
+
+Set `VehicleLayout` to Utility 4x4, Cargo Truck, Armored Personnel Carrier, or Main Battle Tank in the vehicle Blueprint. Run **Apply Vehicle Layout Preset** in the Details panel to apply a starting collision size and approximate seat/entry/exit/door/ramp anchor positions. These are centimeter-space templates, not mesh-aware automatic fitting. After importing a specific vehicle, compare each anchor against its body/interior and manually fine-tune its transform. The tank template uses no generic opening angle for doors or rear ramp; add model-specific hatch components and logic separately.
+
 ## Mobile controls
 Blueprint touch UI can call:
 - `TouchDrive(-1..1)`

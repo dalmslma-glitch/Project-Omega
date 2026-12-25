@@ -106,6 +106,19 @@ float AOmegaAirVehiclePawn::GetBatteryPercent() const
 {
  return BatteryCapacitySeconds>0.0f?100.0f*FMath::Clamp(BatteryRemainingSeconds/BatteryCapacitySeconds,0.0f,1.0f):0.0f;
 }
+void AOmegaAirVehiclePawn::SetRemoteCameraInput(float Yaw,float Pitch)
+{
+ if(bSignalLost||!GetWorld())return;
+ const float DeltaSeconds=GetWorld()->GetDeltaSeconds();
+ RemoteCameraYaw=FMath::UnwindDegrees(RemoteCameraYaw+Yaw*CameraDegreesPerInputSecond*DeltaSeconds);
+ RemoteCameraPitch=FMath::Clamp(RemoteCameraPitch+Pitch*CameraDegreesPerInputSecond*DeltaSeconds,-CameraPitchLimit,CameraPitchLimit);
+}
+float AOmegaAirVehiclePawn::GetSignalPercent() const
+{
+ if(RemoteControlRange<=0.0f)return 0.0f;
+ const float Distance=FVector::Dist2D(GetActorLocation(),HomeLocation);
+ return 100.0f*FMath::Clamp(1.0f-Distance/RemoteControlRange,0.0f,1.0f);
+}
 void AOmegaAirVehiclePawn::SetLandingGearDeployed(bool V){bLandingGearDeployed=V;}
 void AOmegaAirVehiclePawn::SetDoorOpen(bool V){bDoorOpen=V;}
 void AOmegaAirVehiclePawn::UpdateMovingParts(float DeltaSeconds)

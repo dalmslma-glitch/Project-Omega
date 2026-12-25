@@ -169,6 +169,7 @@ def main():
     player_skeleton_path = player_skeleton.get_path_name() if player_skeleton else ""
     embedded_sequence_count = 0
     compatible_sequence_count = 0
+    compatible_sequence_names = set()
     incompatible_sequence_paths = []
     for asset_path in all_paths:
         asset = unreal.EditorAssetLibrary.load_asset(asset_path)
@@ -179,6 +180,7 @@ def main():
         sequence_skeleton_path = sequence_skeleton.get_path_name() if sequence_skeleton else ""
         if player_skeleton_path and sequence_skeleton_path == player_skeleton_path:
             compatible_sequence_count += 1
+            compatible_sequence_names.add(asset.get_name())
             log("Player-compatible embedded clip: " + asset_path)
         else:
             incompatible_sequence_paths.append(asset_path)
@@ -205,8 +207,9 @@ def main():
     if source_ext == ".glb" and missing_embedded:
         fail("Required embedded locomotion clips were not imported: " + ", ".join(missing_embedded))
         raise RuntimeError("Infantry GLB import is missing required Idle/Walk/Run AnimSequence assets.")
-    if source_ext == ".glb" and compatible_sequence_count < len(required_locomotion):
-        fail("Not enough embedded locomotion clips use the player's exact Skeleton.")
+    missing_compatible = sorted(required_locomotion - compatible_sequence_names)
+    if source_ext == ".glb" and missing_compatible:
+        fail("Required locomotion clips do not use the player's exact Skeleton: " + ", ".join(missing_compatible))
         raise RuntimeError("Infantry locomotion clips are not all compatible with the player Skeleton.")
     for filename in animation_files:
         animation_file = os.path.join(ANIMATION_DIR, filename)

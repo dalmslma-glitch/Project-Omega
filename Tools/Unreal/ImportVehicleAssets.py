@@ -48,13 +48,27 @@ def import_gltf(filename, vehicle_id):
     params = unreal.ImportAssetParameters()
     params.is_automated = True
     params.replace_existing = True
-    imported = manager.import_asset(DESTINATION_ROOT + "/" + vehicle_id, source_data, params)
-    if not imported:
+    result = manager.import_asset(DESTINATION_ROOT + "/" + vehicle_id, source_data, params)
+    # Depending on the reflected overload, Python may return bool or (bool, objects).
+    if isinstance(result, tuple):
+        succeeded = bool(result[0]) if result else False
+        imported_objects = result[1] if len(result) > 1 else []
+    else:
+        succeeded = bool(result)
+        imported_objects = []
+    if not succeeded:
         unreal.log_error("Interchange GLB/glTF import failed: " + filename)
         return False
-    names = [asset.get_path_name() for asset in imported if asset]
-    unreal.log("Imported GLB/glTF objects: " + ", ".join(names))
-    return bool(names)
+    names = [asset.get_path_name() for asset in imported_objects if asset]
+    if not names:
+        names = unreal.EditorAssetLibrary.list_assets(
+            DESTINATION_ROOT + "/" + vehicle_id, recursive=True, include_folder=False
+        )
+    if not names:
+        unreal.log_error("Interchange reported success but no assets were found in " + vehicle_id)
+        return False
+    unreal.log("Imported/updated GLB/glTF assets: " + ", ".join(names))
+    return True
 
 def import_vehicle_file(filename, vehicle_id):
     unreal.EditorAssetLibrary.make_directory(DESTINATION_ROOT + "/" + vehicle_id)

@@ -5,7 +5,7 @@
   "note": "The registry is a production plan. Only missions explicitly marked PLAYABLE and validated in-engine may be presented as playable.",
   "regions": [
     {"id":"SYR_DAMASCUS","name_ar":"دمشق","status":"VERTICAL_SLICE"},
-    {"id":"SYR_RURAL_DAMASCUS","name_ar":"ريف دمشق","status":"PLANNED"},
+    {"id":"SYR_RURAL_DAMASCUS","name_ar":"ريف دمشق","status":"IN_ENGINE_PROTOTYPE"},
     {"id":"SYR_ALEPPO","name_ar":"حلب","status":"PLANNED"},
     {"id":"SYR_HOMS","name_ar":"حمص","status":"PLANNED"},
     {"id":"SYR_HAMA","name_ar":"حماة","status":"PLANNED"},
@@ -31,7 +31,20 @@
       "objectives_tr":["Sivillerin bulunduğu noktaya ulaş ve onları kurtar","Kayıp ekibin dosyasını bul","Tahliye noktasına dön"],
       "objectives_en":["Reach the civilian point and rescue them","Find the missing team's dossier","Return to the extraction point"],
       "voice_status":"NOT_RECORDED",
-      "qa_status":"PENDING_GODOT_RUNTIME_AND_DEVICE_QA"
+      "qa_status":"PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id":"SYR_RURAL_DAMASCUS_01",
+      "region_id":"SYR_RURAL_DAMASCUS",
+      "title_ar":"طريق الإغاثة",
+      "title_tr":"Yardım Yolu",
+      "title_en":"The Relief Route",
+      "status":"IN_ENGINE_PROTOTYPE",
+      "objectives_ar":["تأمين قافلة الإغاثة عند مدخل البلدة","تفعيل جهاز الاتصال فوق التلة","مرافقة القافلة إلى نقطة الإخلاء"],
+      "objectives_tr":["Kasaba girişindeki yardım konvoyunu güvene al","Tepedeki telsizi etkinleştir","Konvoyu tahliye noktasına götür"],
+      "objectives_en":["Secure the relief convoy at the town entrance","Activate the radio on the hill","Escort the convoy to extraction"],
+      "voice_status":"NOT_RECORDED",
+      "qa_status":"PENDING_VISUAL_AND_DEVICE_QA"
     }
   ]
 }

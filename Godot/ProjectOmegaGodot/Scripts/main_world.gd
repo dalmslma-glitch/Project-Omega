@@ -58,6 +58,8 @@ func _ready() -> void:
 		building.position = Vector3(float((i % 4) - 2) * 24, 3, -35 - float(i / 4) * 42)
 		add_child(building)
 
+	_spawn_rural_damascus_settlement()
+
 	var player := CharacterBody3D.new()
 	player.name = "PlayerSoldier"
 	player.add_to_group("player")
@@ -79,10 +81,127 @@ func _ready() -> void:
 	_spawn_training_targets()
 	_spawn_enemies()
 	var mission_director := Node.new()
-	mission_director.name = "SyriaDamascusMission"
+	mission_director.name = "SyriaMissionDirector"
 	mission_director.set_script(load("res://Scripts/mission_director.gd"))
 	add_child(mission_director)
 	mission_director.call_deferred("setup", self)
+
+
+func _spawn_rural_damascus_settlement() -> void:
+	var road := MeshInstance3D.new()
+	road.name = "RuralReliefRoad"
+	var road_mesh := PlaneMesh.new()
+	road_mesh.size = Vector2(7.0, 92.0)
+	road.mesh = road_mesh
+	road.position = Vector3(32, 0.025, -13)
+	var road_material := StandardMaterial3D.new()
+	road_material.albedo_color = Color(0.16, 0.17, 0.16)
+	road_material.roughness = 1.0
+	road.material_override = road_material
+	add_child(road)
+
+	var house_positions := [
+		Vector3(23, 2.0, -27), Vector3(42, 2.0, -25),
+		Vector3(22, 2.0, -5), Vector3(43, 2.0, -3),
+		Vector3(22, 2.0, 15), Vector3(43, 2.0, 17)
+	]
+	for i in range(house_positions.size()):
+		var house := StaticBody3D.new()
+		house.name = "RuralHouse_%02d" % i
+		var house_mesh := MeshInstance3D.new()
+		var house_box := BoxMesh.new()
+		house_box.size = Vector3(7.0, 4.0, 7.0)
+		house_mesh.mesh = house_box
+		var house_material := StandardMaterial3D.new()
+		house_material.albedo_color = Color(0.48, 0.40, 0.30) if i % 2 == 0 else Color(0.40, 0.39, 0.34)
+		house_material.roughness = 0.98
+		house_mesh.material_override = house_material
+		house.add_child(house_mesh)
+		var roof := MeshInstance3D.new()
+		var roof_mesh := BoxMesh.new()
+		roof_mesh.size = Vector3(7.5, 0.45, 7.5)
+		roof.mesh = roof_mesh
+		roof.position.y = 2.15
+		roof.material_override = house_material
+		house.add_child(roof)
+		var house_collision := CollisionShape3D.new()
+		var house_shape := BoxShape3D.new()
+		house_shape.size = house_box.size
+		house_collision.shape = house_shape
+		house.add_child(house_collision)
+		house.position = house_positions[i]
+		add_child(house)
+
+	# A simple 3D radio mast marks the second objective on the ridge.
+	var hill := MeshInstance3D.new()
+	hill.name = "RadioRidge"
+	var hill_mesh := SphereMesh.new()
+	hill_mesh.radius = 1.0
+	hill_mesh.height = 2.0
+	hill.mesh = hill_mesh
+	hill.scale = Vector3(11, 3.0, 8)
+	hill.position = Vector3(48, 1.0, -36)
+	var hill_material := StandardMaterial3D.new()
+	hill_material.albedo_color = Color(0.30, 0.34, 0.25)
+	hill_material.roughness = 1.0
+	hill.material_override = hill_material
+	add_child(hill)
+
+	var mast := MeshInstance3D.new()
+	mast.name = "RadioMast"
+	var mast_mesh := CylinderMesh.new()
+	mast_mesh.top_radius = 0.08
+	mast_mesh.bottom_radius = 0.16
+	mast_mesh.height = 8.0
+	mast.mesh = mast_mesh
+	mast.position = Vector3(48, 5.0, -36)
+	var mast_material := StandardMaterial3D.new()
+	mast_material.albedo_color = Color(0.20, 0.22, 0.20)
+	mast.material_override = mast_material
+	add_child(mast)
+
+	# Low-detail convoy vehicle blockout, kept lightweight for Android.
+	_create_convoy_vehicle(Vector3(29, 0.0, -18), "ReliefTruck")
+	_create_convoy_vehicle(Vector3(35, 0.0, -22), "EscortTruck")
+
+
+func _create_convoy_vehicle(vehicle_position: Vector3, vehicle_name: String) -> void:
+	var vehicle := Node3D.new()
+	vehicle.name = vehicle_name
+	var chassis := MeshInstance3D.new()
+	var chassis_mesh := BoxMesh.new()
+	chassis_mesh.size = Vector3(2.4, 1.0, 4.4)
+	chassis.mesh = chassis_mesh
+	chassis.position.y = 1.0
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color(0.42, 0.40, 0.30)
+	paint.roughness = 0.85
+	chassis.material_override = paint
+	vehicle.add_child(chassis)
+	var cabin := MeshInstance3D.new()
+	var cabin_mesh := BoxMesh.new()
+	cabin_mesh.size = Vector3(2.2, 1.1, 1.8)
+	cabin.mesh = cabin_mesh
+	cabin.position = Vector3(0, 2.0, 1.0)
+	cabin.material_override = paint
+	vehicle.add_child(cabin)
+	for x in [-1.15, 1.15]:
+		for z in [-1.35, 1.35]:
+			var wheel := MeshInstance3D.new()
+			var wheel_mesh := CylinderMesh.new()
+			wheel_mesh.top_radius = 0.42
+			wheel_mesh.bottom_radius = 0.42
+			wheel_mesh.height = 0.28
+			wheel.mesh = wheel_mesh
+			wheel.rotation_degrees.z = 90
+			wheel.position = Vector3(x, 0.55, z)
+			var rubber := StandardMaterial3D.new()
+			rubber.albedo_color = Color(0.06, 0.06, 0.055)
+			rubber.roughness = 1.0
+			wheel.material_override = rubber
+			vehicle.add_child(wheel)
+	vehicle.position = vehicle_position
+	add_child(vehicle)
 
 
 func _spawn_training_targets() -> void:

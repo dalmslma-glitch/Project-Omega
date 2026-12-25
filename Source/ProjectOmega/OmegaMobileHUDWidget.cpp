@@ -77,7 +77,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* MedicButton = AddActionButton(TEXT("MedicButton"), FText::FromString(TEXT("MEDIC")), FVector2D(-124.0f, 414.0f));
     UButton* SupplyButton = AddActionButton(TEXT("SupplyButton"), FText::FromString(TEXT("SUPPLY")), FVector2D(-24.0f, 414.0f));
     UButton* OverwatchButton = AddActionButton(TEXT("OverwatchButton"), FText::FromString(TEXT("OVERWATCH")), FVector2D(-124.0f, 492.0f));
-    UButton* TeamMenuButton = AddActionButton(TEXT("TeamMenuButton"), FText::FromString(TEXT("TEAM")), FVector2D(-24.0f, 336.0f));
+    UButton* TeamMenuButton = AddActionButton(TEXT("TeamMenuButton"), FText::FromString(TEXT("TEAM")), FVector2D(-24.0f, 258.0f));
     SquadCommandButtons = { FollowButton, HoldButton, RegroupButton, FormationButton, CoverButton, MoveButton, RoleButton, MedicButton, SupplyButton, OverwatchButton };
     for (int32 Index = 0; Index < SquadCommandButtons.Num(); ++Index)
     {

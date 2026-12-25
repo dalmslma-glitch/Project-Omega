@@ -37,6 +37,33 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Animation|Locomotion")
     TObjectPtr<UAnimSequenceBase> TurnRight;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Animation|Air")
+    TObjectPtr<UAnimSequenceBase> JumpStart;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Animation|Air")
+    TObjectPtr<UAnimSequenceBase> JumpLoop;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Animation|Air")
+    TObjectPtr<UAnimSequenceBase> JumpLand;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Animation|Transitions")
+    TObjectPtr<UAnimSequenceBase> GetUp;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Animation|Combat")
+    TObjectPtr<UAnimSequenceBase> HitReact;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Animation|Combat")
+    TObjectPtr<UAnimSequenceBase> Death;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Animation|Weapon")
+    TObjectPtr<UAnimSequenceBase> WeaponAim;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Animation|Weapon")
+    TObjectPtr<UAnimSequenceBase> WeaponFire;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Animation|Weapon")
+    TObjectPtr<UAnimSequenceBase> WeaponReload;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Omega|Animation|Crouch")
     TObjectPtr<UAnimSequenceBase> CrouchIdle;
 
@@ -64,6 +91,18 @@ public:
         return AnimationBlueprintClass != nullptr &&
             Idle != nullptr && Walk != nullptr && Run != nullptr &&
             TurnLeft != nullptr && TurnRight != nullptr;
+    }
+
+    UFUNCTION(BlueprintPure, Category="Omega|Animation|Validation")
+    bool HasJumpClips() const
+    {
+        return JumpStart != nullptr && JumpLoop != nullptr && JumpLand != nullptr;
+    }
+
+    UFUNCTION(BlueprintPure, Category="Omega|Animation|Validation")
+    bool HasBasicWeaponClips() const
+    {
+        return WeaponAim != nullptr && WeaponFire != nullptr && WeaponReload != nullptr;
     }
 
     UFUNCTION(BlueprintPure, Category="Omega|Animation|Validation")

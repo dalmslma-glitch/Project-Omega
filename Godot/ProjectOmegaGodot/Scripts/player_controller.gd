@@ -238,10 +238,10 @@ func _process(delta: float) -> void:
 	if heli_down_button:
 		heli_down_button.visible = flying
 	if flying:
-		var rotor := active_vehicle.get_node_or_null("MainRotorPivot") as Node3D
+		var rotor := active_vehicle.get_node_or_null("HelicopterVisual/MainRotorPivot") as Node3D
 		if rotor:
 			rotor.rotate_y(delta * 30.0)
-		var tail_rotor := active_vehicle.get_node_or_null("TailRotorPivot") as Node3D
+		var tail_rotor := active_vehicle.get_node_or_null("HelicopterVisual/TailRotorPivot") as Node3D
 		if tail_rotor:
 			tail_rotor.rotate_z(delta * 42.0)
 	if camera:

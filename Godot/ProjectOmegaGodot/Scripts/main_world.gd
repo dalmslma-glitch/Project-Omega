@@ -38,7 +38,7 @@ func _ready() -> void:
 	floor.add_child(floor_collision)
 	add_child(floor)
 
-	# Temporary solid 3D blockout buildings, not final art.
+	# Temporary Damascus 3D blockout buildings; replace with detailed city assets later.
 	for i in range(8):
 		var building := StaticBody3D.new()
 		var mesh := MeshInstance3D.new()
@@ -78,6 +78,11 @@ func _ready() -> void:
 	player.position = Vector3(0, 0.15, 8)
 	_spawn_training_targets()
 	_spawn_enemies()
+	var mission_director := Node.new()
+	mission_director.name = "SyriaDamascusMission"
+	mission_director.set_script(load("res://Scripts/mission_director.gd"))
+	add_child(mission_director)
+	mission_director.call_deferred("setup", self)
 
 
 func _spawn_training_targets() -> void:

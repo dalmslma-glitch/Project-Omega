@@ -54,6 +54,9 @@ for marker in ("GroundVehicleButtons", "AirVehicleControlButtons",
                "Aircraft ? ESlateVisibility::Visible : ESlateVisibility::Collapsed"):
     require(marker in HUD_CPP or marker in HUD_H, f"Context visibility wiring missing: {marker}")
 
+require("AimReticleText" in HUD_H and "Player->IsTouchAiming()" in HUD_CPP,
+        "Aim reticle is not bound to the player aiming state")
+print("PASS: aiming reticle is shown only while the 3D player aims.")
 print(f"PASS: {len(ground_controls)} ground and {len(air_controls)} aircraft touch controls are wired.")
 print(f"PASS: all {len(declared)} reflected HUD action handlers have source definitions.")
 print("NOTE: static source check only; Unreal compilation and Android touch QA remain required.")

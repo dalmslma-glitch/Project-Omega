@@ -1,0 +1,17 @@
+config_version=5
+
+[application]
+config/name="PROJECT OMEGA"
+run/main_scene="res://Main.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+config/description="Fully 3D offline third-person military action prototype"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/handheld/orientation=1
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.12, 0.16, 0.18, 1)

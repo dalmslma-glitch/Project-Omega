@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 #include "OmegaAirVehiclePawn.generated.h"
+class ACharacter;
 class UBoxComponent;
 class UCameraComponent;
 class UFloatingPawnMovement;
@@ -22,6 +23,10 @@ public:
  UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Mobile") void TouchPitch(float Value);
  UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Mobile") void TouchRoll(float Value);
  UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Mobile") void TouchBrake(bool bPressed);
+ UFUNCTION(BlueprintPure, Category="Omega|Air Vehicle|Boarding") bool CanEnterVehicle() const;
+ UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Boarding") bool EnterVehicle(ACharacter* Character);
+ UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Boarding") bool ExitVehicle();
+ UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Boarding") void TouchExitVehicle();
  UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Flight Assist") void SetAltitudeHoldEnabled(bool bEnabled);
  UFUNCTION(BlueprintCallable, Category="Omega|Air Vehicle|Flight Assist") void SetReturnToHomeEnabled(bool bEnabled);
  UFUNCTION(BlueprintPure, Category="Omega|Air Vehicle|Flight Assist") float GetBatteryPercent() const;
@@ -61,6 +66,8 @@ protected:
  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Mechanics") FRotator DoorOpenRotation=FRotator(0,0,75);
  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Mechanics", meta=(ClampMin="0.1")) float MovingPartInterpSpeed=5.0f;
 private:
+ UPROPERTY(Transient) TObjectPtr<ACharacter> OccupantCharacter;
+ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Air Vehicle|Boarding", meta=(AllowPrivateAccess="true", ClampMin="100.0")) float ExitDistance=260.0f;
  float ThrottleInput=0.0f, YawInput=0.0f, PitchInput=0.0f, RollInput=0.0f;
  float BatteryRemainingSeconds=1800.0f, AltitudeHoldTargetZ=0.0f;
  float RemoteCameraYaw=0.0f, RemoteCameraPitch=0.0f;

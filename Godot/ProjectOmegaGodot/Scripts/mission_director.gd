@@ -321,6 +321,7 @@ func _update_hud() -> void:
 	var language := "ar"
 	var mission: Dictionary = missions[mission_index]
 	mission_button.text = "المهمة التالية"
+	mission_button.disabled = not completed
 	var is_rtl := language == "ar"
 	hud_label.text_direction = Control.TEXT_DIRECTION_RTL if is_rtl else Control.TEXT_DIRECTION_LTR
 	subtitle_label.text_direction = Control.TEXT_DIRECTION_RTL if is_rtl else Control.TEXT_DIRECTION_LTR

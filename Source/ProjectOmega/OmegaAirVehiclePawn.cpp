@@ -20,32 +20,59 @@ AOmegaAirVehiclePawn::AOmegaAirVehiclePawn()
  FlightMovement->UpdatedComponent=CollisionRoot;
  FlightMovement->MaxSpeed=MaximumSpeed;
  FlightMovement->Acceleration=Acceleration;
- FlightMovement->Deceleration=500;
+ FlightMovement->Deceleration=500.0f;
  CameraBoom=CreateDefaultSubobject<USpringArmComponent>(TEXT("AirVehicleCameraBoom"));
  CameraBoom->SetupAttachment(CollisionRoot);
- CameraBoom->TargetArmLength=900;
+ CameraBoom->TargetArmLength=900.0f;
  CameraBoom->SetRelativeLocation(FVector(0,0,220));
  CameraBoom->bEnableCameraLag=true;
- CameraBoom->CameraLagSpeed=4;
+ CameraBoom->CameraLagSpeed=4.0f;
  FollowCamera=CreateDefaultSubobject<UCameraComponent>(TEXT("AirVehicleCamera"));
  FollowCamera->SetupAttachment(CameraBoom,USpringArmComponent::SocketName);
  AutoPossessPlayer=EAutoReceiveInput::Disabled;
 }
+void AOmegaAirVehiclePawn::BeginPlay()
+{
+ Super::BeginPlay();
+ HomeLocation=GetActorLocation();
+ AltitudeHoldTargetZ=HomeLocation.Z;
+ BatteryRemainingSeconds=FMath::Max(0.0f,BatteryCapacitySeconds);
+}
 void AOmegaAirVehiclePawn::Tick(float DeltaSeconds)
 {
  Super::Tick(DeltaSeconds);
- const float EffectiveThrottle=bBrakePressed?0.0f:ThrottleInput;
- if(!FMath::IsNearlyZero(EffectiveThrottle))
-  AddMovementInput(FVector::UpVector,EffectiveThrottle);
- if(!FMath::IsNearlyZero(PitchInput))
-  AddMovementInput(GetActorForwardVector(),PitchInput);
- const float Pitch=FMath::Clamp(PitchInput,-1.0f,1.0f)*MaximumPitchDegrees;
- const float Roll=FMath::Clamp(RollInput,-1.0f,1.0f)*MaximumRollDegrees;
+ if(DeltaSeconds<=0.0f)return;
+ const float BatteryRatio=BatteryCapacitySeconds>0.0f?BatteryRemainingSeconds/BatteryCapacitySeconds:0.0f;
+ const float BatterySpeedScale=BatteryRatio<=0.0f?0.25f:(BatteryRatio<0.15f?0.45f:1.0f);
+ const float EffectiveThrottle=(bBrakePressed||BatteryRatio<=0.0f)?0.0f:ThrottleInput;
+ if(bReturnToHome)
+ {
+  FVector ToHome=HomeLocation-GetActorLocation();
+  ToHome.Z=0.0f;
+  if(ToHome.SizeSquared2D()>FMath::Square(ReturnHomeArrivalRadius))
+   AddMovementInput(ToHome.GetSafeNormal2D(),1.0f);
+  else bReturnToHome=false;
+ }
+ else if(!FMath::IsNearlyZero(PitchInput)) AddMovementInput(GetActorForwardVector(),PitchInput);
+ if(bAltitudeHoldEnabled)
+ {
+  const float AltitudeError=AltitudeHoldTargetZ-GetActorLocation().Z;
+  const float HoldCorrection=FMath::Clamp(AltitudeError*AltitudeHoldGain,-0.45f,0.45f);
+  AddMovementInput(FVector::UpVector,HoldCorrection+(bReturnToHome?0.0f:EffectiveThrottle*0.35f));
+ }
+ else if(!FMath::IsNearlyZero(EffectiveThrottle)) AddMovementInput(FVector::UpVector,EffectiveThrottle);
+ const float Pitch=bReturnToHome?0.0f:FMath::Clamp(PitchInput,-1.0f,1.0f)*MaximumPitchDegrees;
+ const float Roll=bReturnToHome?0.0f:FMath::Clamp(RollInput,-1.0f,1.0f)*MaximumRollDegrees;
  AddActorLocalRotation(FRotator(Pitch*DeltaSeconds,YawInput*65.0f*DeltaSeconds,Roll*DeltaSeconds));
- FlightMovement->MaxSpeed=bBrakePressed?MaximumSpeed*0.25f:MaximumSpeed;
- const FQuat RotorDelta(RotorSpinAxis.GetSafeNormal(),FMath::DegreesToRadians(RotorDegreesPerSecond*DeltaSeconds));
+ if(FlightMovement)FlightMovement->MaxSpeed=MaximumSpeed*BatterySpeedScale*(bBrakePressed?0.25f:1.0f);
+ const float Demand=FMath::Abs(EffectiveThrottle)+FMath::Abs(PitchInput)+FMath::Abs(RollInput)+(bReturnToHome?0.5f:0.0f);
+ const float Drain=(BatteryIdleDrainPerSecond+BatteryFlightDrainPerSecond*FMath::Clamp(Demand,0.0f,2.5f))*DeltaSeconds;
+ BatteryRemainingSeconds=FMath::Max(0.0f,BatteryRemainingSeconds-Drain);
+ const float RotorScale=BatteryRatio<=0.0f?0.35f:(BatteryRatio<0.15f?0.65f:1.0f);
+ const FQuat RotorDelta(RotorSpinAxis.GetSafeNormal(),FMath::DegreesToRadians(RotorDegreesPerSecond*RotorScale*DeltaSeconds));
  for(const TObjectPtr<UStaticMeshComponent>& Rotor:RotorComponents)
-  if(IsValid(Rotor)) Rotor->AddLocalRotation(RotorDelta);
+  if(IsValid(Rotor))Rotor->AddLocalRotation(RotorDelta);
+ UpdateMovingParts(DeltaSeconds);
 }
 void AOmegaAirVehiclePawn::SetupPlayerInputComponent(UInputComponent* Input)
 {
@@ -61,17 +88,30 @@ void AOmegaAirVehiclePawn::TouchYaw(float V){YawInput=FMath::Clamp(V,-1.0f,1.0f)
 void AOmegaAirVehiclePawn::TouchPitch(float V){PitchInput=FMath::Clamp(V,-1.0f,1.0f);}
 void AOmegaAirVehiclePawn::TouchRoll(float V){RollInput=FMath::Clamp(V,-1.0f,1.0f);}
 void AOmegaAirVehiclePawn::TouchBrake(bool V){bBrakePressed=V;}
-void AOmegaAirVehiclePawn::SetLandingGearDeployed(bool V)
+void AOmegaAirVehiclePawn::SetAltitudeHoldEnabled(bool V)
 {
- bLandingGearDeployed=V;
- for(const TObjectPtr<USceneComponent>& P:LandingGearPivots)
-  if(IsValid(P))P->SetRelativeRotation(V?LandingGearDeployedRotation:LandingGearRetractedRotation);
+ bAltitudeHoldEnabled=V;
+ if(V)AltitudeHoldTargetZ=GetActorLocation().Z;
 }
-void AOmegaAirVehiclePawn::SetDoorOpen(bool V)
+void AOmegaAirVehiclePawn::SetReturnToHomeEnabled(bool V)
 {
- bDoorOpen=V;
- for(const TObjectPtr<USceneComponent>& P:DoorPivots)
-  if(IsValid(P))P->SetRelativeRotation(V?DoorOpenRotation:DoorClosedRotation);
+ bReturnToHome=V;
+ if(V)bAltitudeHoldEnabled=true;
+}
+float AOmegaAirVehiclePawn::GetBatteryPercent() const
+{
+ return BatteryCapacitySeconds>0.0f?100.0f*FMath::Clamp(BatteryRemainingSeconds/BatteryCapacitySeconds,0.0f,1.0f):0.0f;
+}
+void AOmegaAirVehiclePawn::SetLandingGearDeployed(bool V){bLandingGearDeployed=V;}
+void AOmegaAirVehiclePawn::SetDoorOpen(bool V){bDoorOpen=V;}
+void AOmegaAirVehiclePawn::UpdateMovingParts(float DeltaSeconds)
+{
+ const FRotator GearTarget=bLandingGearDeployed?LandingGearDeployedRotation:LandingGearRetractedRotation;
+ for(const TObjectPtr<USceneComponent>& Pivot:LandingGearPivots)
+  if(IsValid(Pivot))Pivot->SetRelativeRotation(FMath::RInterpTo(Pivot->GetRelativeRotation(),GearTarget,DeltaSeconds,MovingPartInterpSpeed));
+ const FRotator DoorTarget=bDoorOpen?DoorOpenRotation:DoorClosedRotation;
+ for(const TObjectPtr<USceneComponent>& Pivot:DoorPivots)
+  if(IsValid(Pivot))Pivot->SetRelativeRotation(FMath::RInterpTo(Pivot->GetRelativeRotation(),DoorTarget,DeltaSeconds,MovingPartInterpSpeed));
 }
 void AOmegaAirVehiclePawn::HandleThrottleAxis(float V){TouchThrottle(V);}
 void AOmegaAirVehiclePawn::HandleYawAxis(float V){TouchYaw(V);}

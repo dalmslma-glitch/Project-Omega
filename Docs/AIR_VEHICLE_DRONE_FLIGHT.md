@@ -3,19 +3,27 @@
 AOmegaAirVehiclePawn is a shared arcade flight-control base for helicopter and drone Blueprints.
 
 ## Mobile input
-- TouchThrottle(-1..1): forward/reverse thrust input.
+- TouchThrottle(-1..1): vertical thrust when altitude hold is off; with hold enabled it gently biases altitude.
 - TouchYaw(-1..1): heading rotation.
-- TouchPitch(-1..1): nose up/down control.
+- TouchPitch(-1..1): forward/back input and nose pitch.
 - TouchRoll(-1..1): banking control.
-- TouchBrake(true/false): reduces movement speed and cuts throttle input.
+- TouchBrake(true/false): cuts manual throttle and reduces movement speed.
+- Optional axis mappings: AirThrottle, AirYaw, AirPitch, AirRoll.
 
-Optional legacy axis mappings: AirThrottle, AirYaw, AirPitch, AirRoll.
+## Flight assistance
+- SetAltitudeHoldEnabled(true) captures current altitude and applies a bounded arcade correction.
+- SetReturnToHomeEnabled(true) steers horizontally toward the actor's BeginPlay location and enables altitude hold.
+- Return-to-home exits inside ReturnHomeArrivalRadius. It is a straight-line gameplay convenience: no obstacle avoidance, GPS navigation, or safe-landing guarantee.
+- GetBatteryPercent() exposes a 0-100 value for HUD display.
 
-## Moving parts
-Assign separate rotor mesh components to RotorComponents and tune RotorSpinAxis for the imported model. Assign scene pivots to LandingGearPivots and DoorPivots; call SetLandingGearDeployed and SetDoorOpen to switch their configured poses.
+## Battery behavior
+Battery capacity and idle/flight drain are tunable per Blueprint. Low battery reduces maximum speed; an exhausted battery limits speed and cuts manual vertical thrust without destroying the actor. This is a gameplay meter, not a real battery model.
+
+## Moving parts and camera
+Assign rotor meshes to RotorComponents and tune RotorSpinAxis. Assign scene pivots to LandingGearPivots and DoorPivots. Gear and doors now interpolate smoothly using MovingPartInterpSpeed. The follow camera can serve as a basic drone chase camera; a dedicated remote-camera feed, signal range, gimbal, and UI switching remain future work.
 
 ## Blueprint setup
-Create helicopter and drone subclasses, assign licensed separate-part meshes, set collision extents, configure rotor axes and pivots, then connect on-screen touch controls. Use a smaller collision body and closer camera for a drone; use larger tuning values for a helicopter.
+Create helicopter and drone subclasses, assign licensed separate-part meshes, set collision extents and camera offsets, configure rotor axes and pivots, then connect touch controls. Tune battery and movement values independently.
 
-## Limitations and QA
-This is an arcade prototype, not a validated aerodynamic or rotorcraft simulation. It uses generic floating-pawn movement and simple pitch/roll/yaw control. It does not implement realistic lift/hover stabilization, altitude hold, wind, rotor torque, flight damage, drone battery/remote camera/return-to-home, weapon systems, animated door interpolation, or actual aircraft meshes. No Unreal compile, editor test, or Android APK build was run for this source-only change.
+## Limitations and verification
+This remains an arcade prototype based on UFloatingPawnMovement, not validated aerodynamics. Altitude hold is a bounded proportional correction, and return-to-home travels in a straight horizontal line. No aircraft meshes or Blueprint subclasses have been imported or configured. No Unreal compile, editor test, or Android APK build has been run for this source-only change.

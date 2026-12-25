@@ -60,6 +60,8 @@ private:
     UFUNCTION() void ToggleAirDoor();
     UFUNCTION() void PressMove();
     UFUNCTION() void PressRole();
+    UFUNCTION() void PressInteract();
+    UFUNCTION() void PressVehicle();
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;
     UPROPERTY() TObjectPtr<UTextBlock> EnemyText;
     UPROPERTY() TObjectPtr<UTextBlock> EliminationsText;

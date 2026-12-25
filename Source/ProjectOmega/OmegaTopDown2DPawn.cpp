@@ -48,6 +48,10 @@ void AOmegaTopDown2DPawn::BeginPlay()
         CombatComponent->OnAmmoChanged.AddUniqueDynamic(this, &AOmegaTopDown2DPawn::HandleTopDownAmmoChanged);
         CombatComponent->SetFiringDirectionOverride(FVector(0.0f, -1.0f, 0.0f));
     }
+    if (HealthComponent)
+    {
+        HealthComponent->OnHealthDepleted.AddUniqueDynamic(this, &AOmegaTopDown2DPawn::HandleTopDownHealthDepleted);
+    }
 }
 
 void AOmegaTopDown2DPawn::PawnClientRestart()
@@ -111,7 +115,13 @@ void AOmegaTopDown2DPawn::SetTopDownAimDirection(FVector2D Direction)
     }
 
     bHasAimDirection = true;
-    if (AnimationState) AnimationState->SetFacingVector(Direction);
+    if (AnimationState)
+    {
+        AnimationState->SetFacingVector(Direction);
+        const EOmega2DAnimationState Current = AnimationState->GetAnimationState();
+        if (Current != EOmega2DAnimationState::Fire && Current != EOmega2DAnimationState::Reload)
+            AnimationState->SetCombatAction(EOmega2DCombatAction::Aiming);
+    }
     if (CombatComponent) CombatComponent->SetFiringDirectionOverride(FVector(Direction.X, Direction.Y, 0.0f));
 }
 
@@ -137,12 +147,21 @@ void AOmegaTopDown2DPawn::ReloadTopDownWeapon()
 }
 void AOmegaTopDown2DPawn::SetTopDownAiming(bool bAiming)
 {
-    if (AnimationState) AnimationState->SetCombatAction(bAiming ? EOmega2DCombatAction::Aiming : EOmega2DCombatAction::None);
+    if (!AnimationState) return;
+    const EOmega2DAnimationState Current = AnimationState->GetAnimationState();
+    if (!bAiming && (Current == EOmega2DAnimationState::Fire || Current == EOmega2DAnimationState::Reload)) return;
+    AnimationState->SetCombatAction(bAiming ? EOmega2DCombatAction::Aiming : EOmega2DCombatAction::None);
 }
 void AOmegaTopDown2DPawn::HandleTopDownAmmoChanged(int32, int32, bool bReloading)
 {
     if (AnimationState && !bReloading && AnimationState->GetAnimationState() == EOmega2DAnimationState::Reload)
         AnimationState->SetCombatAction(bHasAimDirection ? EOmega2DCombatAction::Aiming : EOmega2DCombatAction::None);
+}
+
+void AOmegaTopDown2DPawn::HandleTopDownHealthDepleted()
+{
+    if (CombatComponent) CombatComponent->StopFiring();
+    if (AnimationState) AnimationState->SetCombatAction(EOmega2DCombatAction::Dead);
 }
 
 bool AOmegaTopDown2DPawn::ActivateTopDownCamera()

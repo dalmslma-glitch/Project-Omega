@@ -49,6 +49,7 @@ func _ready() -> void:
 		mat.albedo_color = Color(0.32, 0.34, 0.32)
 		mat.roughness = 0.95
 		mesh.material_override = mat
+		building.name = "DamascusBlockBuilding_%02d" % i
 		building.add_child(mesh)
 		var collision := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
@@ -61,6 +62,7 @@ func _ready() -> void:
 	_spawn_rural_damascus_settlement()
 	_spawn_aleppo_old_city()
 	_spawn_governorate_locations()
+	_build_city_detail_pass()
 
 	var player := CharacterBody3D.new()
 	player.name = "PlayerSoldier"
@@ -347,6 +349,151 @@ func _spawn_governorate_locations() -> void:
 		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		sign.font_size = 32
 		add_child(sign)
+
+
+func _detail_box(parent: Node3D, node_name: String, size: Vector3, local_position: Vector3, color: Color) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.name = node_name
+	var shape := BoxMesh.new()
+	shape.size = size
+	part.mesh = shape
+	part.position = local_position
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.88
+	part.material_override = material
+	parent.add_child(part)
+	return part
+
+
+func _build_city_detail_pass() -> void:
+	# Procedural facade pass: window recesses, frames, doors, roof parapets and rooftop equipment.
+	var facade_material := Color(0.10, 0.17, 0.20)
+	var frame_material := Color(0.62, 0.57, 0.46)
+	var door_material := Color(0.22, 0.16, 0.11)
+	var buildings := 0
+	for child in get_children():
+		if not (child is StaticBody3D):
+			continue
+		var building_name := str(child.name)
+		if not (building_name.contains("Building") or building_name.contains("House")):
+			continue
+		var shell: MeshInstance3D = null
+		for part in child.get_children():
+			if part is MeshInstance3D and part.mesh is BoxMesh:
+				shell = part
+				break
+		if shell == null:
+			continue
+		var dimensions: Vector3 = (shell.mesh as BoxMesh).size
+		var half_x := dimensions.x * 0.5
+		var half_y := dimensions.y * 0.5
+		var half_z := dimensions.z * 0.5
+		var window_width := minf(1.15, dimensions.x * 0.19)
+		var window_height := minf(1.05, dimensions.y * 0.24)
+		for side in [-1.0, 1.0]:
+			for row in range(2):
+				var y := -half_y * 0.12 + float(row) * minf(1.8, dimensions.y * 0.34)
+				for col in [-1.0, 1.0]:
+					var x := col * half_x * 0.48
+					_detail_box(child, "FacadeWindowGlass", Vector3(window_width, window_height, 0.09), Vector3(x, y, side * (half_z + 0.055)), facade_material)
+					_detail_box(child, "FacadeWindowSill", Vector3(window_width + 0.18, 0.10, 0.16), Vector3(x, y - window_height * 0.55, side * (half_z + 0.10)), frame_material)
+		_detail_box(child, "FrontDoor", Vector3(minf(1.2, dimensions.x * 0.22), minf(2.0, dimensions.y * 0.48), 0.12), Vector3(0, -half_y + minf(1.0, dimensions.y * 0.24), half_z + 0.07), door_material)
+		var parapet_height := 0.28
+		_detail_box(child, "RoofParapetFront", Vector3(dimensions.x + 0.12, parapet_height, 0.18), Vector3(0, half_y + 0.10, half_z), frame_material)
+		_detail_box(child, "RoofParapetBack", Vector3(dimensions.x + 0.12, parapet_height, 0.18), Vector3(0, half_y + 0.10, -half_z), frame_material)
+		_detail_box(child, "RoofParapetLeft", Vector3(0.18, parapet_height, dimensions.z), Vector3(-half_x, half_y + 0.10, 0), frame_material)
+		_detail_box(child, "RoofParapetRight", Vector3(0.18, parapet_height, dimensions.z), Vector3(half_x, half_y + 0.10, 0), frame_material)
+		if buildings % 3 == 0:
+			var tank := MeshInstance3D.new()
+			tank.name = "RooftopWaterTank"
+			var tank_mesh := CylinderMesh.new()
+			tank_mesh.top_radius = 0.48
+			tank_mesh.bottom_radius = 0.48
+			tank_mesh.height = 0.9
+			tank.mesh = tank_mesh
+			tank.position = Vector3(half_x * 0.48, half_y + 0.72, -half_z * 0.35)
+			var tank_mat := StandardMaterial3D.new()
+			tank_mat.albedo_color = Color(0.34, 0.39, 0.40)
+			tank_mat.metallic = 0.38
+			tank_mat.roughness = 0.5
+			tank.material_override = tank_mat
+			child.add_child(tank)
+		buildings += 1
+
+	# Street furniture and roadside greenery give each Syrian location a distinct urban rhythm.
+	var centers := [
+		Vector3(0, 0, -35), Vector3(32, 0, -13), Vector3(-48, 0, -12),
+		Vector3(-90, 0, -90), Vector3(-30, 0, -90), Vector3(30, 0, -90),
+		Vector3(90, 0, -90), Vector3(-90, 0, 90), Vector3(-30, 0, 90),
+		Vector3(30, 0, 90), Vector3(90, 0, 90), Vector3(-90, 0, 0),
+		Vector3(30, 0, 0), Vector3(90, 0, 0)
+	]
+	for center_index in range(centers.size()):
+		var center: Vector3 = centers[center_index]
+		for side in [-1.0, 1.0]:
+			var lamp := Node3D.new()
+			lamp.name = "StreetLamp_%02d_%s" % [center_index, str(side)]
+			lamp.position = center + Vector3(side * 6.0, 0, -18.0)
+			var pole := MeshInstance3D.new()
+			var pole_mesh := CylinderMesh.new()
+			pole_mesh.top_radius = 0.055
+			pole_mesh.bottom_radius = 0.09
+			pole_mesh.height = 5.2
+			pole.mesh = pole_mesh
+			pole.position.y = 2.6
+			var metal := StandardMaterial3D.new()
+			metal.albedo_color = Color(0.16, 0.18, 0.18)
+			metal.metallic = 0.62
+			pole.material_override = metal
+			lamp.add_child(pole)
+			var arm := MeshInstance3D.new()
+			var arm_mesh := BoxMesh.new()
+			arm_mesh.size = Vector3(0.9, 0.08, 0.08)
+			arm.mesh = arm_mesh
+			arm.position = Vector3(-0.38, 5.05, 0)
+			arm.material_override = metal
+			lamp.add_child(arm)
+			var fixture := MeshInstance3D.new()
+			var fixture_mesh := BoxMesh.new()
+			fixture_mesh.size = Vector3(0.42, 0.16, 0.28)
+			fixture.mesh = fixture_mesh
+			fixture.position = Vector3(-0.78, 4.98, 0)
+			var glow := StandardMaterial3D.new()
+			glow.albedo_color = Color(0.82, 0.70, 0.42)
+			glow.emission_enabled = true
+			glow.emission = Color(0.82, 0.62, 0.30)
+			glow.emission_energy_multiplier = 0.35
+			fixture.material_override = glow
+			lamp.add_child(fixture)
+			add_child(lamp)
+		for tree_index in range(3):
+			var tree := Node3D.new()
+			tree.name = "RoadsideTree_%02d_%02d" % [center_index, tree_index]
+			tree.position = center + Vector3(-10.5 if tree_index % 2 == 0 else 10.5, 0, -8.0 + float(tree_index) * 12.0)
+			var trunk := MeshInstance3D.new()
+			var trunk_mesh := CylinderMesh.new()
+			trunk_mesh.top_radius = 0.16
+			trunk_mesh.bottom_radius = 0.22
+			trunk_mesh.height = 1.8
+			trunk.mesh = trunk_mesh
+			trunk.position.y = 0.9
+			var bark := StandardMaterial3D.new()
+			bark.albedo_color = Color(0.25, 0.18, 0.12)
+			trunk.material_override = bark
+			tree.add_child(trunk)
+			var crown := MeshInstance3D.new()
+			var crown_mesh := SphereMesh.new()
+			crown_mesh.radius = 1.05
+			crown_mesh.height = 2.0
+			crown.mesh = crown_mesh
+			crown.position.y = 2.15
+			var leaves := StandardMaterial3D.new()
+			leaves.albedo_color = Color(0.16, 0.27, 0.16) if center_index % 2 == 0 else Color(0.25, 0.31, 0.18)
+			leaves.roughness = 1.0
+			crown.material_override = leaves
+			tree.add_child(crown)
+			add_child(tree)
 
 func _spawn_training_targets() -> void:
 	var target_script := load("res://Scripts/target_dummy.gd")

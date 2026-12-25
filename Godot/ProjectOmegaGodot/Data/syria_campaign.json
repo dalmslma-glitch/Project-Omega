@@ -1,0 +1,37 @@
+{
+  "campaign_id": "SYR_CAMPAIGN",
+  "campaign_name": "Syria",
+  "status": "IN_PRODUCTION",
+  "note": "The registry is a production plan. Only missions explicitly marked PLAYABLE and validated in-engine may be presented as playable.",
+  "regions": [
+    {"id":"SYR_DAMASCUS","name_ar":"دمشق","status":"VERTICAL_SLICE"},
+    {"id":"SYR_RURAL_DAMASCUS","name_ar":"ريف دمشق","status":"PLANNED"},
+    {"id":"SYR_ALEPPO","name_ar":"حلب","status":"PLANNED"},
+    {"id":"SYR_HOMS","name_ar":"حمص","status":"PLANNED"},
+    {"id":"SYR_HAMA","name_ar":"حماة","status":"PLANNED"},
+    {"id":"SYR_LATakia","name_ar":"اللاذقية","status":"PLANNED"},
+    {"id":"SYR_TARTUS","name_ar":"طرطوس","status":"PLANNED"},
+    {"id":"SYR_IDLIB","name_ar":"إدلب","status":"PLANNED"},
+    {"id":"SYR_DEIR_EZ_ZOR","name_ar":"دير الزور","status":"PLANNED"},
+    {"id":"SYR_RAQAA","name_ar":"الرقة","status":"PLANNED"},
+    {"id":"SYR_HASAKAH","name_ar":"الحسكة","status":"PLANNED"},
+    {"id":"SYR_DARAA","name_ar":"درعا","status":"PLANNED"},
+    {"id":"SYR_SUWAYDA","name_ar":"السويداء","status":"PLANNED"},
+    {"id":"SYR_QUNEITRA","name_ar":"القنيطرة","status":"PLANNED"}
+  ],
+  "missions": [
+    {
+      "id":"SYR_DAMASCUS_01",
+      "region_id":"SYR_DAMASCUS",
+      "title_ar":"نداء من دمشق",
+      "title_tr":"Şam'dan Çağrı",
+      "title_en":"A Call from Damascus",
+      "status":"IN_ENGINE_PROTOTYPE",
+      "objectives_ar":["الوصول إلى نقطة المدنيين وإنقاذهم","العثور على ملف الفريق المفقود","العودة إلى نقطة الإخلاء"],
+      "objectives_tr":["Sivillerin bulunduğu noktaya ulaş ve onları kurtar","Kayıp ekibin dosyasını bul","Tahliye noktasına dön"],
+      "objectives_en":["Reach the civilian point and rescue them","Find the missing team's dossier","Return to the extraction point"],
+      "voice_status":"NOT_RECORDED",
+      "qa_status":"PENDING_GODOT_RUNTIME_AND_DEVICE_QA"
+    }
+  ]
+}

@@ -96,8 +96,22 @@ def main():
         fail("Could not create/load OmegaSquadAnimationProfile Data Asset.")
         return
 
+    editor_property_names = {
+        "Idle": "idle",
+        "Walk": "walk",
+        "Run": "run",
+        "TurnLeft": "turn_left",
+        "TurnRight": "turn_right",
+        "CrouchIdle": "crouch_idle",
+        "CrouchWalk": "crouch_walk",
+        "ProneIdle": "prone_idle",
+        "ProneCrawl": "prone_crawl",
+        "SniperAim": "sniper_aim",
+        "SniperFire": "sniper_fire",
+        "SniperReload": "sniper_reload",
+    }
     for property_name, sequence in chosen.items():
-        profile.set_editor_property(property_name[0].lower() + property_name[1:], sequence)
+        profile.set_editor_property(editor_property_names[property_name], sequence)
 
     if ANIMATION_BLUEPRINT_CLASS_PATH:
         anim_class = unreal.load_class(None, ANIMATION_BLUEPRINT_CLASS_PATH)
@@ -115,8 +129,7 @@ def main():
         log("MISSING %s: no matching retargeted clip found" % name)
     for name in rejected:
         log("REJECTED %s" % name)
-    log("Required locomotion readiness: %s" % profile.call_method if False else
-        "check HasRequiredLocomotionClips() in the Data Asset")
+    log("Check HasRequiredLocomotionClips() in the Data Asset; required turn clips and an AnimBP may still be missing.")
     log("This script links approved sequence references only. It does not create an Animation Blueprint state machine or perform retargeting.")
 
 

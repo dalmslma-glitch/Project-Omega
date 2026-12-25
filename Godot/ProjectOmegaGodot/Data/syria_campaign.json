@@ -4,47 +4,152 @@
   "status": "IN_PRODUCTION",
   "note": "The registry is a production plan. Only missions explicitly marked PLAYABLE and validated in-engine may be presented as playable.",
   "regions": [
-    {"id":"SYR_DAMASCUS","name_ar":"دمشق","status":"VERTICAL_SLICE"},
-    {"id":"SYR_RURAL_DAMASCUS","name_ar":"ريف دمشق","status":"IN_ENGINE_PROTOTYPE"},
-    {"id":"SYR_ALEPPO","name_ar":"حلب","status":"PLANNED"},
-    {"id":"SYR_HOMS","name_ar":"حمص","status":"PLANNED"},
-    {"id":"SYR_HAMA","name_ar":"حماة","status":"PLANNED"},
-    {"id":"SYR_LATakia","name_ar":"اللاذقية","status":"PLANNED"},
-    {"id":"SYR_TARTUS","name_ar":"طرطوس","status":"PLANNED"},
-    {"id":"SYR_IDLIB","name_ar":"إدلب","status":"PLANNED"},
-    {"id":"SYR_DEIR_EZ_ZOR","name_ar":"دير الزور","status":"PLANNED"},
-    {"id":"SYR_RAQAA","name_ar":"الرقة","status":"PLANNED"},
-    {"id":"SYR_HASAKAH","name_ar":"الحسكة","status":"PLANNED"},
-    {"id":"SYR_DARAA","name_ar":"درعا","status":"PLANNED"},
-    {"id":"SYR_SUWAYDA","name_ar":"السويداء","status":"PLANNED"},
-    {"id":"SYR_QUNEITRA","name_ar":"القنيطرة","status":"PLANNED"}
+    {
+      "id": "SYR_DAMASCUS",
+      "name_ar": "دمشق",
+      "status": "VERTICAL_SLICE"
+    },
+    {
+      "id": "SYR_RURAL_DAMASCUS",
+      "name_ar": "ريف دمشق",
+      "status": "IN_ENGINE_PROTOTYPE"
+    },
+    {
+      "id": "SYR_ALEPPO",
+      "name_ar": "حلب",
+      "status": "IN_ENGINE_PROTOTYPE"
+    },
+    {
+      "id": "SYR_HOMS",
+      "name_ar": "حمص",
+      "status": "PLANNED"
+    },
+    {
+      "id": "SYR_HAMA",
+      "name_ar": "حماة",
+      "status": "PLANNED"
+    },
+    {
+      "id": "SYR_LATakia",
+      "name_ar": "اللاذقية",
+      "status": "PLANNED"
+    },
+    {
+      "id": "SYR_TARTUS",
+      "name_ar": "طرطوس",
+      "status": "PLANNED"
+    },
+    {
+      "id": "SYR_IDLIB",
+      "name_ar": "إدلب",
+      "status": "PLANNED"
+    },
+    {
+      "id": "SYR_DEIR_EZ_ZOR",
+      "name_ar": "دير الزور",
+      "status": "PLANNED"
+    },
+    {
+      "id": "SYR_RAQAA",
+      "name_ar": "الرقة",
+      "status": "PLANNED"
+    },
+    {
+      "id": "SYR_HASAKAH",
+      "name_ar": "الحسكة",
+      "status": "PLANNED"
+    },
+    {
+      "id": "SYR_DARAA",
+      "name_ar": "درعا",
+      "status": "PLANNED"
+    },
+    {
+      "id": "SYR_SUWAYDA",
+      "name_ar": "السويداء",
+      "status": "PLANNED"
+    },
+    {
+      "id": "SYR_QUNEITRA",
+      "name_ar": "القنيطرة",
+      "status": "PLANNED"
+    }
   ],
   "missions": [
     {
-      "id":"SYR_DAMASCUS_01",
-      "region_id":"SYR_DAMASCUS",
-      "title_ar":"نداء من دمشق",
-      "title_tr":"Şam'dan Çağrı",
-      "title_en":"A Call from Damascus",
-      "status":"IN_ENGINE_PROTOTYPE",
-      "objectives_ar":["الوصول إلى نقطة المدنيين وإنقاذهم","العثور على ملف الفريق المفقود","العودة إلى نقطة الإخلاء"],
-      "objectives_tr":["Sivillerin bulunduğu noktaya ulaş ve onları kurtar","Kayıp ekibin dosyasını bul","Tahliye noktasına dön"],
-      "objectives_en":["Reach the civilian point and rescue them","Find the missing team's dossier","Return to the extraction point"],
-      "voice_status":"NOT_RECORDED",
-      "qa_status":"PENDING_VISUAL_AND_DEVICE_QA"
+      "id": "SYR_DAMASCUS_01",
+      "region_id": "SYR_DAMASCUS",
+      "title_ar": "نداء من دمشق",
+      "title_tr": "Şam'dan Çağrı",
+      "title_en": "A Call from Damascus",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "الوصول إلى نقطة المدنيين وإنقاذهم",
+        "العثور على ملف الفريق المفقود",
+        "العودة إلى نقطة الإخلاء"
+      ],
+      "objectives_tr": [
+        "Sivillerin bulunduğu noktaya ulaş ve onları kurtar",
+        "Kayıp ekibin dosyasını bul",
+        "Tahliye noktasına dön"
+      ],
+      "objectives_en": [
+        "Reach the civilian point and rescue them",
+        "Find the missing team's dossier",
+        "Return to the extraction point"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
     },
     {
-      "id":"SYR_RURAL_DAMASCUS_01",
-      "region_id":"SYR_RURAL_DAMASCUS",
-      "title_ar":"طريق الإغاثة",
-      "title_tr":"Yardım Yolu",
-      "title_en":"The Relief Route",
-      "status":"IN_ENGINE_PROTOTYPE",
-      "objectives_ar":["تأمين قافلة الإغاثة عند مدخل البلدة","تفعيل جهاز الاتصال فوق التلة","مرافقة القافلة إلى نقطة الإخلاء"],
-      "objectives_tr":["Kasaba girişindeki yardım konvoyunu güvene al","Tepedeki telsizi etkinleştir","Konvoyu tahliye noktasına götür"],
-      "objectives_en":["Secure the relief convoy at the town entrance","Activate the radio on the hill","Escort the convoy to extraction"],
-      "voice_status":"NOT_RECORDED",
-      "qa_status":"PENDING_VISUAL_AND_DEVICE_QA"
+      "id": "SYR_RURAL_DAMASCUS_01",
+      "region_id": "SYR_RURAL_DAMASCUS",
+      "title_ar": "طريق الإغاثة",
+      "title_tr": "Yardım Yolu",
+      "title_en": "The Relief Route",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "تأمين قافلة الإغاثة عند مدخل البلدة",
+        "تفعيل جهاز الاتصال فوق التلة",
+        "مرافقة القافلة إلى نقطة الإخلاء"
+      ],
+      "objectives_tr": [
+        "Kasaba girişindeki yardım konvoyunu güvene al",
+        "Tepedeki telsizi etkinleştir",
+        "Konvoyu tahliye noktasına götür"
+      ],
+      "objectives_en": [
+        "Secure the relief convoy at the town entrance",
+        "Activate the radio on the hill",
+        "Escort the convoy to extraction"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
+    },
+    {
+      "id": "SYR_ALEPPO_01",
+      "region_id": "SYR_ALEPPO",
+      "title_ar": "أصداء حلب",
+      "title_tr": "Halep'in Yankıları",
+      "title_en": "Echoes of Aleppo",
+      "status": "IN_ENGINE_PROTOTYPE",
+      "objectives_ar": [
+        "تأمين ممر السوق القديم",
+        "استعادة سجل الاتصالات من مركز القيادة",
+        "التوجه إلى منطقة الإخلاء الآمنة"
+      ],
+      "objectives_tr": [
+        "Eski çarşı geçidini güvene al",
+        "Komuta merkezinden telsiz kayıtlarını al",
+        "Güvenli tahliye bölgesine ulaş"
+      ],
+      "objectives_en": [
+        "Secure the Old Market passage",
+        "Recover the radio log from the command post",
+        "Reach the safe extraction zone"
+      ],
+      "voice_status": "NOT_RECORDED",
+      "qa_status": "PENDING_VISUAL_AND_DEVICE_QA"
     }
   ]
 }

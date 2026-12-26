@@ -18,6 +18,9 @@ public static class OmegaProjectDiagnostics
         string manifest = File.Exists(manifestPath) ? File.ReadAllText(manifestPath) : string.Empty;
 
         Report("Unity Editor", Application.unityVersion, true, ref blockers);
+        bool projectVersionFile = File.Exists("ProjectSettings/ProjectVersion.txt");
+        Report("ProjectVersion.txt", projectVersionFile ? "Present" : "Missing; open/create the project with the chosen Unity Editor first.",
+            projectVersionFile, ref blockers);
 
         bool gltfPackage = manifest.Contains("com.unity.cloud.gltfast") ||
                            manifest.Contains("com.atteneder.gltfast");

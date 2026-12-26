@@ -294,6 +294,8 @@ public static class OmegaSceneFactory
         video.renderMode = VideoRenderMode.CameraNearPlane;
         video.targetCamera = Camera.main;
         var controller = player.AddComponent<OmegaIntroVideoController>();
+        // Keep a visible skip path for mobile users once a real trailer clip is assigned.
+        CreateButton(titleCanvas, "تخطي المقدمة", new Vector2(0f, -390f), controller.SkipIntro);
         // No video clip is bundled yet. Controller safely falls through to MainMenu.
         Save("Intro");
     }

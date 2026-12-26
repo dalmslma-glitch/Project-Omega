@@ -669,8 +669,7 @@ func _respawn_after_delay() -> void:
 func _toggle_vehicle() -> void:
 	if is_instance_valid(active_vehicle):
 		var vehicle := active_vehicle
-		var disabled_helicopter := vehicle.has_method("is_vehicle_disabled") and bool(vehicle.call("is_vehicle_disabled"))
-		if bool(vehicle.get_meta("is_helicopter", false)) and vehicle.global_position.y > 2.5 and not disabled_helicopter:
+		if bool(vehicle.get_meta("is_helicopter", false)) and vehicle.global_position.y > 2.5:
 			return
 		global_position = vehicle.global_position + vehicle.global_transform.basis.x * 2.5 + Vector3(0.0, 0.12, 0.0)
 		rotation.y = vehicle.global_rotation.y

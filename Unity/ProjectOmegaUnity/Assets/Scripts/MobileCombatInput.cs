@@ -3,6 +3,7 @@ using ProjectOmega;
 
 public class MobileCombatInput : MonoBehaviour
 {
+    private bool fireHeld;
     [Header("Connected systems")]
     public PlayerMovement playerMovement;
     public WeaponController weaponController;
@@ -40,6 +41,19 @@ public class MobileCombatInput : MonoBehaviour
     {
         if (weaponController != null) weaponController.Fire();
     }
+
+    /// <summary>Use PointerDown/PointerUp for automatic weapons.</summary>
+    public void FireDown() => fireHeld = true;
+
+    public void FireUp() => fireHeld = false;
+
+    private void Update()
+    {
+        if (fireHeld && weaponController != null)
+            weaponController.Fire();
+    }
+
+    private void OnDisable() => fireHeld = false;
 
     public void ReloadPressed()
     {

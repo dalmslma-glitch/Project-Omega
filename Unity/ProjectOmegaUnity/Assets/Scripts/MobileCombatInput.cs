@@ -10,6 +10,7 @@ public class MobileCombatInput : MonoBehaviour
     public ThirdPersonAimCamera aimCamera;
     public OmegaAnimationEventBridge animationBridge;
     public SoldierReviveInteractor reviveInteractor;
+    public SoldierFieldMedic fieldMedic;
 
     public void SetMoveInput(Vector2 value)
     {
@@ -91,5 +92,15 @@ public class MobileCombatInput : MonoBehaviour
     public void CancelRevive()
     {
         if (reviveInteractor != null) reviveInteractor.CancelRevive();
+    }
+
+    public void UseMedicalKit()
+    {
+        if (fieldMedic != null) fieldMedic.UseOnSelf();
+    }
+
+    public void HealNearestAlly()
+    {
+        if (fieldMedic != null) fieldMedic.TreatNearestAlly();
     }
 }

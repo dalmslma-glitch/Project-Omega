@@ -36,6 +36,8 @@ public class MissionWaveSpawner : MonoBehaviour
     private readonly HashSet<SoldierHealth> livingEnemies = new HashSet<SoldierHealth>();
     private readonly Dictionary<SoldierHealth, UnityAction> deathHandlers =
         new Dictionary<SoldierHealth, UnityAction>();
+    private readonly Dictionary<SoldierHealth, GameObject> enemyRoots =
+        new Dictionary<SoldierHealth, GameObject>();
     private Coroutine waveRoutine;
     private int currentWaveIndex = -1;
     private int spawnedThisWave;
@@ -154,6 +156,7 @@ public class MissionWaveSpawner : MonoBehaviour
         }
 
         livingEnemies.Add(health);
+        enemyRoots[health] = enemy;
         UnityAction deathHandler = () => OnEnemyDefeated(health);
         deathHandlers.Add(health, deathHandler);
         health.onDeath.AddListener(deathHandler);
@@ -169,6 +172,7 @@ public class MissionWaveSpawner : MonoBehaviour
             enemy.onDeath.RemoveListener(deathHandler);
             deathHandlers.Remove(enemy);
         }
+        enemyRoots.Remove(enemy);
 
         defeatedThisWave++;
         onWaveProgress.Invoke(defeatedThisWave, spawnedThisWave);
@@ -218,9 +222,13 @@ public class MissionWaveSpawner : MonoBehaviour
         UnsubscribeAllEnemyDeaths();
         foreach (SoldierHealth enemy in livingEnemies)
         {
-            if (enemy != null) Destroy(enemy.gameObject);
+            if (enemy == null) continue;
+            GameObject root = enemyRoots.TryGetValue(enemy, out GameObject instance)
+                ? instance : enemy.gameObject;
+            if (root != null) Destroy(root);
         }
         livingEnemies.Clear();
+        enemyRoots.Clear();
 
         currentWaveIndex = -1;
         spawnedThisWave = 0;

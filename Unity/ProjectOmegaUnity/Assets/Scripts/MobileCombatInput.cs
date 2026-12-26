@@ -7,6 +7,7 @@ public class MobileCombatInput : MonoBehaviour
     public PlayerMovement playerMovement;
     public WeaponController weaponController;
     public ThirdPersonAimCamera aimCamera;
+    public OmegaAnimationEventBridge animationBridge;
 
     public void SetMoveInput(Vector2 value)
     {
@@ -26,11 +27,13 @@ public class MobileCombatInput : MonoBehaviour
     public void AimDown()
     {
         if (aimCamera != null) aimCamera.SetAiming(true);
+        if (animationBridge != null) animationBridge.OnAimPressed();
     }
 
     public void AimUp()
     {
         if (aimCamera != null) aimCamera.SetAiming(false);
+        if (animationBridge != null) animationBridge.OnAimReleased();
     }
 
     public void FirePressed()
@@ -46,9 +49,10 @@ public class MobileCombatInput : MonoBehaviour
     public void JumpPressed()
     {
         if (playerMovement != null) playerMovement.Jump();
+        if (animationBridge != null) animationBridge.OnJumpPressed();
     }
 
-    public void NextOpticPressed()
+    public void CrouchDown()\n    {\n        if (animationBridge != null) animationBridge.OnCrouchPressed();\n    }\n\n    public void CrouchUp()\n    {\n        if (animationBridge != null) animationBridge.OnCrouchReleased();\n    }\n\n    public void NextOpticPressed()
     {
         if (aimCamera != null) aimCamera.SelectNextOptic();
     }

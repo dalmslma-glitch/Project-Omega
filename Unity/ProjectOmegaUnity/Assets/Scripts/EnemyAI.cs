@@ -5,7 +5,8 @@ namespace ProjectOmega
 {
     /// <summary>
     /// Lightweight enemy perception and pursuit controller.
-    /// Actual ranged attacks are delegated through OnAttackRequested.
+    /// A configured WeaponController performs real gameplay damage; events remain
+    /// available for animation, audio and UI feedback.
     /// </summary>
     public class EnemyAI : MonoBehaviour
     {
@@ -16,6 +17,7 @@ namespace ProjectOmega
         [SerializeField, Min(1f)] private float attackRange = 12f;
         [SerializeField] private LayerMask lineOfSightBlockers = ~0;
         [SerializeField] private WeaponController rangedWeapon;
+        [SerializeField, Min(0f)] private float weaponAimHeight = 1f;
 
         [Header("Movement")]
         [SerializeField, Min(0f)] private float moveSpeed = 2.2f;
@@ -38,6 +40,7 @@ namespace ProjectOmega
         private void Awake()
         {
             coverController = GetComponent<SoldierCoverController>();
+            if (rangedWeapon == null) rangedWeapon = GetComponentInChildren<WeaponController>();
         }
 
         private void Update()
@@ -85,6 +88,8 @@ namespace ProjectOmega
             if (distance <= attackRange && Time.time >= nextAttackTime)
             {
                 nextAttackTime = Time.time + attackInterval;
+                if (rangedWeapon != null)
+                    rangedWeapon.FireAt(target.position + Vector3.up * weaponAimHeight);
                 onAttackRequested.Invoke();
             }
         }
@@ -99,7 +104,6 @@ namespace ProjectOmega
             }
             catch (UnityException)
             {
-                // The configured tag may not exist yet in the project's Tag Manager.
                 return;
             }
             if (candidate == null) return;
@@ -131,7 +135,6 @@ namespace ProjectOmega
                 Transform hitTransform = hit.transform;
                 if (hitTransform == transform || hitTransform.IsChildOf(transform))
                     continue;
-
                 return hitTransform == candidate || hitTransform.IsChildOf(candidate);
             }
             return true;
@@ -141,6 +144,7 @@ namespace ProjectOmega
         {
             target = null;
             hasLineOfSight = false;
+            if (coverController != null) coverController.LeaveCover();
             onTargetLost.Invoke();
         }
 

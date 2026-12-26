@@ -33,6 +33,7 @@ var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var max_player_health := 100.0
 var player_health := 100.0
 var health_label: Label
+var vehicle_health_label: Label
 var is_down := false
 var active_vehicle: Node3D
 var vehicle_button: Button
@@ -111,6 +112,15 @@ func _create_touch_hud() -> void:
 	health_label.add_theme_font_size_override("font_size", 21)
 	health_label.add_theme_color_override("font_color", Color(0.45, 1.0, 0.62))
 	root.add_child(health_label)
+	vehicle_health_label = Label.new()
+	vehicle_health_label.name = "VehicleHealth"
+	vehicle_health_label.text = "سلامة المركبة: 100%"
+	vehicle_health_label.position = Vector2(18, 214)
+	vehicle_health_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	vehicle_health_label.add_theme_font_size_override("font_size", 19)
+	vehicle_health_label.add_theme_color_override("font_color", Color(0.45, 1.0, 0.62))
+	vehicle_health_label.visible = false
+	root.add_child(vehicle_health_label)
 	ammo_label = Label.new()
 	ammo_label.text = "30 / 30"
 	ammo_label.position = Vector2(-150, -365)
@@ -227,6 +237,15 @@ func _process(delta: float) -> void:
 	if health_label:
 		health_label.text = "الصحة: %d / %d" % [int(player_health), int(max_player_health)]
 		health_label.add_theme_color_override("font_color", Color(1.0, 0.38, 0.32) if player_health <= 30.0 else Color(0.45, 1.0, 0.62))
+	if vehicle_health_label:
+		var vehicle_has_integrity := is_instance_valid(active_vehicle) and active_vehicle.has_method("get_health_ratio")
+		vehicle_health_label.visible = vehicle_has_integrity
+		if vehicle_has_integrity:
+			var ratio := float(active_vehicle.call("get_health_ratio"))
+			var disabled_vehicle := bool(active_vehicle.call("is_vehicle_disabled"))
+			vehicle_health_label.text = "المركبة معطلة — انزل" if disabled_vehicle else "سلامة المركبة: %d%%" % roundi(ratio * 100.0)
+			var status_color := Color(1.0, 0.32, 0.24) if disabled_vehicle or ratio <= 0.25 else (Color(1.0, 0.72, 0.25) if ratio <= 0.55 else Color(0.45, 1.0, 0.62))
+			vehicle_health_label.add_theme_color_override("font_color", status_color)
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
 	if ammo_label:
 		if is_reloading:
@@ -243,13 +262,21 @@ func _process(delta: float) -> void:
 		var offset := move_value * 42.0
 		joystick_knob.position = Vector2(48, 48) + offset
 	var flying := is_instance_valid(active_vehicle) and bool(active_vehicle.get_meta("is_helicopter", false))
+	if is_instance_valid(active_vehicle) and vehicle_button:
+		var disabled_vehicle := active_vehicle.has_method("is_vehicle_disabled") and bool(active_vehicle.call("is_vehicle_disabled"))
+		if disabled_vehicle:
+			vehicle_button.text = "انزل من المركبة"
 	if heli_up_button:
 		heli_up_button.visible = flying
 	if heli_down_button:
 		heli_down_button.visible = flying
 	if flying:
 		if vehicle_button:
-			vehicle_button.text = "هبط للخروج" if active_vehicle.global_position.y > 2.5 else "نزول المروحية"
+			var disabled_helicopter := active_vehicle.has_method("is_vehicle_disabled") and bool(active_vehicle.call("is_vehicle_disabled"))
+			if disabled_helicopter:
+				vehicle_button.text = "هبوط اضطراري..." if active_vehicle.global_position.y > 2.5 else "انزل من المروحية"
+			else:
+				vehicle_button.text = "هبط للخروج" if active_vehicle.global_position.y > 2.5 else "نزول المروحية"
 		var helicopter_visual := active_vehicle.get_node_or_null("HelicopterVisual") as Node3D
 		if helicopter_visual:
 			var rotor := helicopter_visual.find_child("Main_Rotor", true, false) as Node3D
@@ -306,6 +333,13 @@ func _drive_active_vehicle(delta: float) -> void:
 	var vehicle := active_vehicle as CharacterBody3D
 	if vehicle == null:
 		active_vehicle = null
+		return
+	if vehicle.has_method("is_vehicle_disabled") and bool(vehicle.call("is_vehicle_disabled")):
+		if bool(vehicle.get_meta("is_helicopter", false)) and vehicle.global_position.y > 1.2:
+			vehicle.velocity = Vector3(0.0, -3.0, 0.0)
+			vehicle.move_and_slide()
+		else:
+			vehicle.velocity = Vector3.ZERO
 		return
 	var keys := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var axes := keys if keys.length() > 0.05 else move_value
@@ -540,6 +574,8 @@ func _create_training_weapon() -> void:
 
 func _fire_weapon() -> void:
 	if is_instance_valid(active_vehicle):
+		if active_vehicle.has_method("is_vehicle_disabled") and bool(active_vehicle.call("is_vehicle_disabled")):
+			return
 		if bool(active_vehicle.get_meta("is_tank", false)):
 			_fire_tank_cannon()
 		elif bool(active_vehicle.get_meta("is_helicopter", false)):
@@ -633,7 +669,8 @@ func _respawn_after_delay() -> void:
 func _toggle_vehicle() -> void:
 	if is_instance_valid(active_vehicle):
 		var vehicle := active_vehicle
-		if bool(vehicle.get_meta("is_helicopter", false)) and vehicle.global_position.y > 2.5:
+		var disabled_helicopter := vehicle.has_method("is_vehicle_disabled") and bool(vehicle.call("is_vehicle_disabled"))
+		if bool(vehicle.get_meta("is_helicopter", false)) and vehicle.global_position.y > 2.5 and not disabled_helicopter:
 			return
 		global_position = vehicle.global_position + vehicle.global_transform.basis.x * 2.5 + Vector3(0.0, 0.12, 0.0)
 		rotation.y = vehicle.global_rotation.y

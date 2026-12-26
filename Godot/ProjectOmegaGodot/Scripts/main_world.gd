@@ -285,6 +285,8 @@ func _spawn_rural_damascus_settlement() -> void:
 
 func _create_drivable_helicopter(helicopter_position: Vector3) -> void:
 	var helicopter := CharacterBody3D.new()
+	helicopter.set_script(load("res://Scripts/vehicle_integrity.gd"))
+	helicopter.set("max_health", 280.0)
 	helicopter.name = "OmegaAttackHelicopter"
 	helicopter.add_to_group("drivable_vehicles")
 	helicopter.set_meta("is_helicopter", true)
@@ -329,6 +331,8 @@ func _create_drivable_helicopter(helicopter_position: Vector3) -> void:
 
 func _create_drivable_tank(tank_position: Vector3) -> void:
 	var tank := CharacterBody3D.new()
+	tank.set_script(load("res://Scripts/vehicle_integrity.gd"))
+	tank.set("max_health", 460.0)
 	tank.name = "OmegaBattleTank"
 	tank.add_to_group("drivable_vehicles")
 	tank.set_meta("is_tank", true)
@@ -364,6 +368,13 @@ func _create_drivable_tank(tank_position: Vector3) -> void:
 
 func _create_convoy_vehicle(vehicle_position: Vector3, vehicle_name: String) -> void:
 	var vehicle := CharacterBody3D.new()
+	vehicle.set_script(load("res://Scripts/vehicle_integrity.gd"))
+	var vehicle_health := 300.0
+	if vehicle_name == "EscortTruck":
+		vehicle_health = 350.0
+	elif vehicle_name == "ArmoredAPC":
+		vehicle_health = 430.0
+	vehicle.set("max_health", vehicle_health)
 	vehicle.name = vehicle_name
 	vehicle.add_to_group("drivable_vehicles")
 	vehicle.set_meta("is_armored_transport", true)

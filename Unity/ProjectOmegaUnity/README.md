@@ -33,7 +33,7 @@ The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs
 - Weapon and health UnityEvents are initialized to avoid null event invocations on newly created components.
 - Player crouch clearance ignores the player's own collider when checking whether standing up is possible.
 - Mobile movement does not require the legacy Input Manager for touch input.
-- `VehicleController` exposes throttle, steering and brake setters, clamps ground speed, and clears held input when disabled.
+- `VehicleController` exposes throttle, steering and brake setters, clamps ground speed, clears held input when disabled, and stops a disabled vehicle until its health is restored.
 - `VehicleMobileInput` bridges UI pointer-down/up events to continuous vehicle movement controls.
 - `VehicleSeat` and `VehicleSeatInteractor` provide an enter/exit foundation: nearest-seat discovery, occupancy protection, player attachment, movement/CharacterController handoff, vehicle camera targeting, and clearing held driving input on exit.
 - `AircraftWeaponBay` provides a multi-muzzle missile launcher with ammunition tracking, launch interval, owner assignment and rearming; `VehicleCombatInput` bridges primary/secondary fire, reload and tank turret aim to mobile UI controls.

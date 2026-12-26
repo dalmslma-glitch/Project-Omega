@@ -56,7 +56,7 @@ public static class OmegaAssetBootstrap
             AssetDatabase.Refresh();
 
         int unimportedGlb = 0;
-        foreach (string file in Directory.GetFiles(ModelDestination, "*.glb"))
+        foreach (string file in Directory.GetFiles(ModelDestination, "*.glb", SearchOption.AllDirectories))
         {
             string assetPath = ToAssetPath(file);
             if (AssetImporter.GetAtPath(assetPath) == null)

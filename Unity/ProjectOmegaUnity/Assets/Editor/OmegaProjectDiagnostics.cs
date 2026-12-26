@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
+using UnityEditor.Animations;
 using UnityEngine;
 
 /// <summary>
@@ -79,6 +80,38 @@ public static class OmegaProjectDiagnostics
         string[] controllers = AssetDatabase.FindAssets("t:AnimatorController");
         Report("Animator Controllers", controllers.Length.ToString(),
             controllers.Length > 0, ref blockers);
+
+        const string soldierControllerPath =
+            "Assets/ProjectOmega/AnimationControllers/OmegaSoldier.controller";
+        AnimatorController soldierController =
+            AssetDatabase.LoadAssetAtPath<AnimatorController>(soldierControllerPath);
+        Report("PROJECT OMEGA soldier controller",
+            soldierController != null ? "Generated" : "Run PROJECT OMEGA > Characters > Build Soldier Animator Controller",
+            soldierController != null, ref blockers);
+
+        if (soldierController != null)
+        {
+            string[] requiredParameters =
+            {
+                "Speed", "Grounded", "VerticalSpeed", "Crouch", "Aiming",
+                "LobbyIdle", "Fire", "Reload", "Jump", "Hit", "Death"
+            };
+            int missingParameters = requiredParameters.Count(parameterName =>
+                !soldierController.parameters.Any(parameter => parameter.name == parameterName));
+            Report("Soldier Animator parameters",
+                (requiredParameters.Length - missingParameters) + " / " + requiredParameters.Length,
+                missingParameters == 0, ref blockers);
+        }
+
+        int importedAnimationClipCount = 0;
+        foreach (string guid in AssetDatabase.FindAssets("t:AnimationClip", new[] { "Assets/ProjectOmega/Animations" }))
+        {
+            string clipPath = AssetDatabase.GUIDToAssetPath(guid);
+            importedAnimationClipCount += AssetDatabase.LoadAllAssetsAtPath(clipPath)
+                .OfType<AnimationClip>().Count();
+        }
+        Report("Soldier animation clips", importedAnimationClipCount.ToString(),
+            importedAnimationClipCount > 0, ref blockers);
 
         string[] clips = AssetDatabase.FindAssets("t:VideoClip");
         Report("Intro video clips", clips.Length.ToString(),

@@ -7,6 +7,7 @@ namespace ProjectOmega
     /// <summary>Tracks unique objectives and persists the campaign completion count.</summary>
     public class MissionDirector : MonoBehaviour
     {
+        [SerializeField] private string missionKey = "mission_01";
         [SerializeField, Min(1)] private int requiredObjectives = 3;
         [SerializeField, Min(0)] private int completedObjectives;
         [SerializeField] private bool restoreProgressOnStart;
@@ -25,12 +26,31 @@ namespace ProjectOmega
         private void Awake()
         {
             requiredObjectives = Mathf.Max(1, requiredObjectives);
+            OmegaSaveSystem.Load();
             if (restoreProgressOnStart)
-                completedObjectives = Mathf.Clamp(completedObjectives, 0, requiredObjectives);
+            {
+                OmegaSaveSystem.MissionSave saved = OmegaSaveSystem.GetMissionProgress(missionKey);
+                if (saved != null)
+                {
+                    completedObjectives = Mathf.Clamp(saved.completedObjectives, 0, requiredObjectives);
+                    completedObjectiveIds.Clear();
+                    if (saved.completedObjectiveIds != null)
+                        foreach (string id in saved.completedObjectiveIds)
+                            if (!string.IsNullOrEmpty(id)) completedObjectiveIds.Add(id);
+                    missionCompleted = saved.missionCompleted || completedObjectives >= requiredObjectives;
+                }
+                else
+                {
+                    completedObjectives = 0;
+                    missionCompleted = false;
+                }
+            }
             else
+            {
                 completedObjectives = 0;
-
-            missionCompleted = completedObjectives >= requiredObjectives;
+                completedObjectiveIds.Clear();
+                missionCompleted = false;
+            }
             OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
         }
 
@@ -45,6 +65,8 @@ namespace ProjectOmega
 
             completedObjectives = Mathf.Min(completedObjectives + 1, requiredObjectives);
             OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
+            OmegaSaveSystem.SaveMissionProgress(missionKey, completedObjectives,
+                completedObjectiveIds, completedObjectives >= requiredObjectives);
 
             if (completedObjectives >= requiredObjectives)
             {
@@ -60,6 +82,8 @@ namespace ProjectOmega
             completedObjectives = 0;
             completedObjectiveIds.Clear();
             missionCompleted = false;
+            OmegaSaveSystem.SaveMissionProgress(missionKey, completedObjectives,
+                completedObjectiveIds, false);
             OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
         }
 
@@ -69,6 +93,8 @@ namespace ProjectOmega
             completedObjectives = Mathf.Clamp(completedObjectives, 0, requiredObjectives);
             bool wasCompleted = missionCompleted;
             missionCompleted = completedObjectives >= requiredObjectives;
+            OmegaSaveSystem.SaveMissionProgress(missionKey, completedObjectives,
+                completedObjectiveIds, missionCompleted);
             OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
             if (!wasCompleted && missionCompleted)
             {

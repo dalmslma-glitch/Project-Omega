@@ -127,7 +127,7 @@ public static class OmegaAnimationControllerBuilder
         }
 
         AnimatorState reviveState = AddOneShot(machine, "Revive", revive,
-            new Vector3(820f, 170f, 0f), "Revive", locomotionState);
+            new Vector3(820f, 170f, 0f), "Revive", locomotionState, false);
         if (downedState != null)
         {
             AnimatorStateTransition leaveDowned = downedState.AddTransition(
@@ -163,15 +163,19 @@ public static class OmegaAnimationControllerBuilder
     }
 
     private static AnimatorState AddOneShot(AnimatorStateMachine machine, string stateName,
-        AnimationClip clip, Vector3 position, string trigger, AnimatorState returnState)
+        AnimationClip clip, Vector3 position, string trigger, AnimatorState returnState,
+        bool useAnyStateTransition = true)
     {
         if (clip == null) return null;
         AnimatorState state = machine.AddState(stateName, position);
         state.motion = clip;
-        AnimatorStateTransition enter = machine.AddAnyStateTransition(state);
-        enter.hasExitTime = false;
-        enter.duration = 0.08f;
-        enter.AddCondition(AnimatorConditionMode.If, 0f, trigger);
+        if (useAnyStateTransition)
+        {
+            AnimatorStateTransition enter = machine.AddAnyStateTransition(state);
+            enter.hasExitTime = false;
+            enter.duration = 0.08f;
+            enter.AddCondition(AnimatorConditionMode.If, 0f, trigger);
+        }
 
         if (returnState != null)
         {

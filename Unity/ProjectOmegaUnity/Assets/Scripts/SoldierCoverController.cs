@@ -110,8 +110,15 @@ public class SoldierCoverController : MonoBehaviour
             agent.SetDestination(navHit.position);
             return;
         }
+        // Do not let an old NavMesh path fight the manual fallback movement.
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = true;
+            agent.ResetPath();
+        }
         fallbackDestination = destination;
         fallbackMoving = true;
+        IsAtCover = false;
     }
 
     private void Update()

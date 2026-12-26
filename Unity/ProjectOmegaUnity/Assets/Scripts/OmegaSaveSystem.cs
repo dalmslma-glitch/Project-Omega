@@ -237,7 +237,9 @@ public static class OmegaSaveSystem
         if (string.IsNullOrEmpty(missionKey)) return false;
         if (Data.completedMissionKeys.Contains(missionKey)) return false;
         Data.completedMissionKeys.Add(missionKey);
-        Data.completedMissionCount = Data.completedMissionKeys.Count;
+        // Preserve legacy saves that stored a count before unique mission keys existed.
+        Data.completedMissionCount = Data.completedMissionCount == int.MaxValue
+            ? int.MaxValue : Data.completedMissionCount + 1;
         Save();
         return true;
     }

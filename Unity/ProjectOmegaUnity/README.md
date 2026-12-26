@@ -28,3 +28,13 @@ Recent source fixes:
 - Mobile movement no longer requires the legacy Input Manager for touch input.
 
 These are source-level corrections only. Unity compilation, scene wiring, gameplay balancing and Android device validation remain required.
+
+## Enemy AI and mission objectives
+
+- `EnemyAI` now supports target acquisition by tag, configurable detection and attack ranges, line-of-sight checks, pursuit, target events and a timed `onAttackRequested` event. Connect that event to an enemy weapon/combat component in the Inspector; this controller does not itself apply damage.
+- Add the `Player` tag to the player root if using automatic target acquisition, or assign a target with `SetTarget`.
+- Configure `lineOfSightBlockers` to include walls and terrain that should block sight. Verify the player layer is included if the ray must detect the player's collider.
+- `MissionObjectiveTrigger` can reference a `MissionDirector`; reaching a Player-tagged trigger invokes its local event and advances mission progress.
+- `MissionDirector` now exposes progress properties, clamps objective counts, prevents completion from firing repeatedly, and supports reset.
+
+These features are source code only. Place the components in actual scenes, assign references and test line-of-sight, collision layers, trigger volumes and objective progression in Unity before treating them as production-ready.

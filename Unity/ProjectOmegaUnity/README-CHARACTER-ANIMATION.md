@@ -60,3 +60,22 @@ No Unity compilation or Android build/device test has been performed yet.
 The two lobby character roots can remain enabled together by setting
 OmegaCharacterRoster.showAllCharactersInLobby to true. The selection index still tracks
 which hero is selected for gameplay.
+
+
+## Mobile controls to animation bridge
+
+On the player prefab, assign the OmegaAnimationEventBridge reference on MobileCombatInput.
+The mobile input component now forwards:
+- AimDown / AimUp to aiming animation state.
+- JumpPressed to the jump animation trigger.
+- CrouchDown / CrouchUp to crouch animation state.
+
+For firing and reloading, connect WeaponController.onFire to
+OmegaAnimationEventBridge.OnWeaponFired and WeaponController.onReloadStarted to
+OmegaAnimationEventBridge.OnReloadStarted in the Inspector. This ensures the animation
+plays only when the weapon actually fires or a reload really begins.
+Connect the lobby/gameplay screen transitions to OnLobbyShowcaseEntered and
+OnGameplayEntered respectively.
+
+OmegaAnimationDriver now attempts to find a CharacterController in its parent hierarchy
+when one is not assigned explicitly. Still verify the final prefab hierarchy in Unity.

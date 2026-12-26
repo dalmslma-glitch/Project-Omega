@@ -58,6 +58,24 @@ public class WeaponInventory : MonoBehaviour
             onWeaponChanged?.Invoke(previous, CurrentSlot);
     }
 
+    public int GetSlotOf(WeaponController weapon)
+    {
+        return weapon == null ? -1 : weapons.IndexOf(weapon);
+    }
+
+    public WeaponController GetWeaponAt(int slot)
+    {
+        return slot >= 0 && slot < weapons.Count ? weapons[slot] : null;
+    }
+
+    public bool SelectWeapon(WeaponController weapon)
+    {
+        int slot = GetSlotOf(weapon);
+        if (slot < 0) return false;
+        SelectSlot(slot);
+        return true;
+    }
+
     public void AddWeapon(WeaponController weapon, bool selectIfEmpty = true)
     {
         if (weapon == null || weapons.Contains(weapon)) return;

@@ -59,10 +59,10 @@ public class MissionCaptureZone : MonoBehaviour
     {
         captured = false;
     }
-}
 
     private static bool HasTagSafely(GameObject target, string tag)
     {
         try { return target.CompareTag(tag); }
         catch (UnityException) { return false; }
     }
+}

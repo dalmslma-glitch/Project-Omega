@@ -18,3 +18,13 @@ Create a Unity 3D (URP recommended) project, then copy `Assets/Scripts` into its
 - [Mobile touch controls setup](README-MOBILE-CONTROLS.md)
 
 The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs`. It requires a real imported trailer VideoClip, configured Intro and MainMenu scenes, assigned Inspector references, and Android playback testing. The storyboard is a production plan, not a rendered video. No APK build or device test has been completed.
+
+## Gameplay foundation maintenance
+
+Recent source fixes:
+- Squad orders now configure companion followers through a public method instead of accessing private fields, and safely handle missing squad-member references.
+- Weapon and health UnityEvents are initialized to avoid null event invocations on newly created components.
+- Player crouch clearance ignores the player's own collider when checking whether standing up is possible.
+- Mobile movement no longer requires the legacy Input Manager for touch input.
+
+These are source-level corrections only. Unity compilation, scene wiring, gameplay balancing and Android device validation remain required.

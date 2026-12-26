@@ -24,6 +24,7 @@ public class VehicleFieldRepair : MonoBehaviour
     private VehicleHealth repairTarget;
 
     public int RepairKits => kits;
+    public bool HasRepairKitCapacity => kits < maximumRepairKits;
     public bool IsRepairing => repairRoutine != null;
 
     private void Awake()

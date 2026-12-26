@@ -19,10 +19,12 @@ public static class OmegaAnimationControllerBuilder
     [MenuItem("PROJECT OMEGA/Characters/Build Soldier Animator Controller")]
     public static void Build()
     {
-        string[] guids = AssetDatabase.FindAssets("t:AnimationClip", new[] { AnimationFolder });
-        AnimationClip[] clips = guids
-            .SelectMany(guid => AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(guid))
-                .OfType<AnimationClip>())
+        string[] modelPaths = AssetDatabase.GetAllAssetPaths()
+            .Where(assetPath => assetPath.StartsWith(AnimationFolder + "/", StringComparison.OrdinalIgnoreCase) &&
+                                assetPath.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        AnimationClip[] clips = modelPaths
+            .SelectMany(assetPath => AssetDatabase.LoadAllAssetsAtPath(assetPath).OfType<AnimationClip>())
             .Where(clip => clip != null && !clip.name.StartsWith("__preview__", StringComparison.OrdinalIgnoreCase))
             .GroupBy(clip => clip.name, StringComparer.OrdinalIgnoreCase)
             .Select(group => group.First())

@@ -413,6 +413,8 @@ func _fire_tank_cannon() -> void:
 	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
 	query.exclude = [self, active_vehicle]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var tracer_end: Vector3 = hit.get("position", origin + forward * 130.0)
+	_spawn_weapon_tracer(origin, tracer_end, Color(1.0, 0.52, 0.2), 0.075)
 	if not hit.is_empty():
 		var target: Object = hit.get("collider")
 		if target and target.has_method("apply_damage"):
@@ -457,10 +459,51 @@ func _fire_armored_transport_weapon() -> void:
 	query.exclude = [self, active_vehicle]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	fire_cooldown = 0.38
+	var tracer_end: Vector3 = hit.get("position", origin + forward * 82.0)
+	_spawn_weapon_tracer(origin, tracer_end, Color(1.0, 0.76, 0.32), 0.038)
 	if not hit.is_empty():
 		var target: Object = hit.get("collider")
 		if target and target.has_method("apply_damage"):
 			target.apply_damage(42.0)
+
+
+func _spawn_weapon_tracer(start_point: Vector3, end_point: Vector3, tint: Color, thickness: float) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var distance := start_point.distance_to(end_point)
+	if distance <= 0.1:
+		return
+	var tracer := MeshInstance3D.new()
+	tracer.name = "PlayerWeaponTracer"
+	var beam := BoxMesh.new()
+	beam.size = Vector3(thickness, thickness, distance)
+	tracer.mesh = beam
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(tint.r, tint.g, tint.b, 0.88)
+	material.emission_enabled = true
+	material.emission = tint
+	material.emission_energy_multiplier = 1.8
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tracer.material_override = material
+	scene.add_child(tracer)
+	tracer.global_position = (start_point + end_point) * 0.5
+	tracer.look_at(end_point, Vector3.UP)
+	var tracer_tween := tracer.create_tween()
+	tracer_tween.tween_property(material, "albedo_color:a", 0.0, 0.105)
+	tracer_tween.tween_callback(tracer.queue_free)
+
+	var flash := OmniLight3D.new()
+	flash.name = "WeaponMuzzleFlash"
+	flash.light_color = tint
+	flash.light_energy = 1.35
+	flash.omni_range = 2.4
+	scene.add_child(flash)
+	flash.global_position = start_point
+	var flash_tween := flash.create_tween()
+	flash_tween.tween_property(flash, "light_energy", 0.0, 0.07)
+	flash_tween.finished.connect(flash.queue_free)
 
 
 func _play_clip(clip: String) -> void:
@@ -516,6 +559,9 @@ func _fire_weapon() -> void:
 	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
 	query.exclude = [self]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var muzzle := camera.global_position + camera.global_transform.basis.x * 0.36 - camera.global_transform.basis.y * 0.24 - camera.global_transform.basis.z * 0.62
+	var tracer_end: Vector3 = hit.get("position", origin - camera.global_transform.basis.z * 60.0)
+	_spawn_weapon_tracer(muzzle, tracer_end, Color(1.0, 0.78, 0.34), 0.022)
 	if not hit.is_empty():
 		var target: Object = hit.get("collider")
 		if target and target.has_method("apply_damage"):

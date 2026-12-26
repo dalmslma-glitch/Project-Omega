@@ -10,6 +10,14 @@ public class SquadOrderController : MonoBehaviour
     public void OrderFollow()
     {
         holdPosition = false;
+        foreach (Transform member in squadMembers)
+        {
+            if (member == null) continue;
+            SquadCompanion companion = member.GetComponent<SquadCompanion>();
+            if (companion == null) companion = member.gameObject.AddComponent<SquadCompanion>();
+            companion.ConfigureFollow(squadLeader, new Vector3(0f, 0f, -followSpacing));
+            companion.enabled = true;
+        }
     }
 
     public void OrderHold()
@@ -34,9 +42,9 @@ public class SquadOrderController : MonoBehaviour
             SquadCompanion companion = member.GetComponent<SquadCompanion>();
             if (companion == null) companion = member.gameObject.AddComponent<SquadCompanion>();
 
-            companion.leader = squadLeader;
-            companion.followOffset = new Vector3((i % 2 == 0 ? -1f : 1f) * followSpacing,
+            Vector3 offset = new Vector3((i % 2 == 0 ? -1f : 1f) * followSpacing,
                 0f, -followSpacing * (1 + i / 2));
+            companion.ConfigureFollow(squadLeader, offset);
             companion.enabled = true;
         }
     }

@@ -15,7 +15,7 @@ public class SoldierCoverController : MonoBehaviour
 
     [Header("Search")]
     [SerializeField, Min(1f)] private float searchRadius = 24f;
-    [SerializeField, Min(0.1f)] private float arrivalDistance = 1.1f;
+    [SerializeField, Min(0.1f)] private float arrivalDistance = 1.1f;\n    [SerializeField, Min(0.1f)] private float searchCooldown = 1.0f;
     [SerializeField] private LayerMask coverObstacleLayers = ~0;
     [SerializeField] private LayerMask navigationGroundLayers = ~0;
 
@@ -27,7 +27,7 @@ public class SoldierCoverController : MonoBehaviour
     public bool IsAtCover { get; private set; }
 
     private Vector3 fallbackDestination;
-    private bool fallbackMoving;
+    private bool fallbackMoving;\n    private float nextSearchTime;
 
     private void Awake()
     {
@@ -141,7 +141,7 @@ public class SoldierCoverController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (releaseCoverWhenDisabled) ReleaseCurrentCover();
+        if (releaseCoverWhenDisabled) ReleaseCurrentCover();\n        fallbackMoving = false;\n        if (agent != null && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
     }
 
     private void OnDrawGizmosSelected()

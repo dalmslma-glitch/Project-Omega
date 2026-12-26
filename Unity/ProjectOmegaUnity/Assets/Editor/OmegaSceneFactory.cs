@@ -436,6 +436,32 @@ public static class OmegaSceneFactory
         returnButton.transform.SetParent(pauseRoot.transform, false);
         pauseRoot.SetActive(false);
         CreateButton(canvas, "إيقاف", new Vector2(-760f, 360f), pauseController.Pause);
+
+        var completionRoot = new GameObject("Mission Complete Overlay");
+        completionRoot.transform.SetParent(canvas.transform, false);
+        var completionRect = completionRoot.AddComponent<RectTransform>();
+        completionRect.anchorMin = Vector2.zero;
+        completionRect.anchorMax = Vector2.one;
+        completionRect.offsetMin = completionRect.offsetMax = Vector2.zero;
+        var completionBackground = completionRoot.AddComponent<Image>();
+        completionBackground.color = new Color(0.015f, 0.035f, 0.025f, 0.94f);
+        var completionTitle = CreateText(completionRoot.transform,
+            "تم تأمين القطاع بنجاح", new Vector2(0f, 130f), 58, new Color(0.88f, 0.82f, 0.62f));
+        var completionButton = CreateButton(canvas, "العودة إلى القائمة الرئيسية",
+            new Vector2(0f, -40f), () => { });
+        completionButton.transform.SetParent(completionRoot.transform, false);
+        var completionController = new GameObject("Omega Mission Completion UI")
+            .AddComponent<OmegaMissionCompletionUI>();
+        completionController.enabled = false;
+        var completionSerialized = new SerializedObject(completionController);
+        completionSerialized.FindProperty("missionDirector").objectReferenceValue = director;
+        completionSerialized.FindProperty("completionRoot").objectReferenceValue = completionRoot;
+        completionSerialized.FindProperty("completionText").objectReferenceValue = completionTitle;
+        completionSerialized.ApplyModifiedPropertiesWithoutUndo();
+        completionButton.onClick.AddListener(completionController.ReturnToMainMenu);
+        completionController.enabled = true;
+        completionRoot.SetActive(false);
+
         CreateButton(canvas, "العودة للقائمة", new Vector2(0f, -390f),
             () => SceneManager.LoadScene("MainMenu"));
         Save("Mission_01");

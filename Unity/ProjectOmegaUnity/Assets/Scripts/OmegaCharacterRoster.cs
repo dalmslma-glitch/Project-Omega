@@ -4,7 +4,7 @@ using UnityEngine.Events;
 
 /// <summary>
 /// Inspector-wired roster for the two approved PROJECT OMEGA heroes.
-/// Assign the original character prefabs and portrait sprites in Unity.
+/// The selected hero is persisted locally between game sessions.
 /// </summary>
 [Serializable]
 public class OmegaCharacterSlot
@@ -64,13 +64,16 @@ public class OmegaCharacterRoster : MonoBehaviour
 
     private void Awake()
     {
-        ApplySelection(selectedIndex);
+        OmegaSaveSystem.Load();
+        ApplySelection(OmegaSaveSystem.SelectedCharacterIndex, false);
     }
 
     public void SelectSaqr() => ApplySelection(0);
     public void SelectBarq() => ApplySelection(1);
 
-    public void ApplySelection(int index)
+    public void ApplySelection(int index) => ApplySelection(index, true);
+
+    private void ApplySelection(int index, bool persist)
     {
         if (characters == null || characters.Length == 0) return;
         selectedIndex = Mathf.Clamp(index, 0, characters.Length - 1);
@@ -86,6 +89,7 @@ public class OmegaCharacterRoster : MonoBehaviour
         OmegaCharacterSlot selected = Selected;
         if (selected == null) return;
         selected.Apply();
+        if (persist) OmegaSaveSystem.SetSelectedCharacter(selectedIndex);
         onCharacterChanged?.Invoke(selectedIndex, selected.displayName);
     }
 }

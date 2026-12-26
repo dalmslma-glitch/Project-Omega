@@ -16,6 +16,7 @@ Create a Unity 3D (URP recommended) project, then copy `Assets/Scripts` into its
 - [45-second trailer storyboard](README-TRAILER-STORYBOARD.md)
 - [Mobile touch controls setup](README-MOBILE-CONTROLS.md)
 - [Vehicle and tank setup](README-VEHICLES.md)
+- [Vehicle enter/exit and driver-seat setup](README-VEHICLE-SEATS.md)
 
 The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs`. It requires a real imported trailer VideoClip, configured Intro and MainMenu scenes, assigned Inspector references, and Android playback testing. The storyboard is a production plan, not a rendered video. No APK build or device test has been completed.
 
@@ -26,6 +27,7 @@ The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs
 - Mobile movement does not require the legacy Input Manager for touch input.
 - `VehicleController` exposes throttle, steering and brake setters, clamps ground speed, and clears held input when disabled.
 - `VehicleMobileInput` bridges UI pointer-down/up events to continuous vehicle movement controls.
+- `VehicleSeat` and `VehicleSeatInteractor` provide an enter/exit foundation: nearest-seat discovery, occupancy protection, player attachment, movement/CharacterController handoff, vehicle camera targeting, and clearing held driving input on exit.
 - `VehicleHealth` implements `IDamageable`, allowing projectile direct and splash damage to affect vehicles when collider hierarchy and damage layers are configured.
 - `TankTurretController` provides turret yaw, barrel elevation, touch-look input and a reload-gated projectile fire method.
 

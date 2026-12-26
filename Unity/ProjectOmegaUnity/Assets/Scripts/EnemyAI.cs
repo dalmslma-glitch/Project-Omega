@@ -106,10 +106,17 @@ namespace ProjectOmega
             float distance = direction.magnitude;
             if (distance <= 0.01f) return true;
 
-            if (Physics.Raycast(origin, direction / distance, out RaycastHit hit,
-                distance, lineOfSightBlockers, QueryTriggerInteraction.Ignore))
+            RaycastHit[] hits = Physics.RaycastAll(origin, direction / distance,
+                distance, lineOfSightBlockers, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            foreach (RaycastHit hit in hits)
             {
-                return hit.transform == candidate || hit.transform.IsChildOf(candidate);
+                Transform hitTransform = hit.transform;
+                if (hitTransform == transform || hitTransform.IsChildOf(transform))
+                    continue;
+
+                return hitTransform == candidate || hitTransform.IsChildOf(candidate);
             }
             return true;
         }

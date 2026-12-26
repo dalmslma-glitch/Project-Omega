@@ -20,6 +20,21 @@ public static class OmegaSceneFactory
     [MenuItem("PROJECT OMEGA/Build Starter Scenes")]
     public static void BuildAll()
     {
+        BuildAllInternal(true);
+    }
+
+    internal static void BuildIfMissing()
+    {
+        if (File.Exists(Root + "Intro.unity") &&
+            File.Exists(Root + "MainMenu.unity") &&
+            File.Exists(Root + "Lobby.unity") &&
+            File.Exists(Root + "Mission_01.unity"))
+            return;
+        BuildAllInternal(false);
+    }
+
+    private static void BuildAllInternal(bool showDialog)
+    {
         Directory.CreateDirectory(Root);
         BuildIntro();
         BuildMainMenu();
@@ -28,10 +43,11 @@ public static class OmegaSceneFactory
         AddScenesToBuildSettings();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        EditorUtility.DisplayDialog("PROJECT OMEGA",
-            "Created Intro, MainMenu, Lobby and Mission_01 scenes.\n\n" +
-            "Greybox geometry is included; replace it with final art assets before release.",
-            "OK");
+        if (showDialog)
+            EditorUtility.DisplayDialog("PROJECT OMEGA",
+                "Created Intro, MainMenu, Lobby and Mission_01 scenes.\n\n" +
+                "Greybox geometry is included; replace it with final art assets before release.",
+                "OK");
     }
 
     private static void Begin(string name)

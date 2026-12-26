@@ -52,7 +52,13 @@ public static class OmegaAnimationControllerBuilder
         AnimationClip death = FindClip("Death_fall_backwards", "Death");
         AnimationClip hit = FindClip("Hit_knockback", "Hit_to_the_chest", "Hit");
         AnimationClip downed = FindClip("Idle_prone", "Downed", "Fallen", "Prone");
-        AnimationClip revive = FindClip("Getting_up", "Get_up", "Stand_up", "Revive");
+        AnimationClip revive = FindClip("Move_get_up_from_the_ground", "Getting_up", "Get_up", "Stand_up", "Revive");
+
+        // The source pack has a ground-get-up animation but no dedicated prone idle.
+        // Reuse the backward-fall clip as a held downed pose when no prone idle exists.
+        // The Death state still plays its own one-shot instance of the same source clip.
+        bool usingDownedFallback = downed == null;
+        if (downed == null) downed = death;
 
         if (idle == null) idle = clips[0];
         if (walk == null) walk = idle;
@@ -136,7 +142,8 @@ public static class OmegaAnimationControllerBuilder
             "Crouch: " + (crouch != null ? crouch.name : "not found") + "\n" +
             "Jump: " + (jump != null ? jump.name : "not found") + "\n" +
             "Hit: " + (hit != null ? hit.name : "not found") + "\n" +
-            "Downed: " + (downed != null ? downed.name : "not found") + "\n" +
+            "Downed: " + (downed != null ? downed.name : "not found") +
+                (usingDownedFallback ? " (fallback: held fall pose)" : "") + "\n" +
             "Revive: " + (revive != null ? revive.name : "not found") + "\n" +
             "Death: " + (death != null ? death.name : "not found") + "\n\n" +
             "Assign the imported character Avatar to the Animator and verify Humanoid retargeting.",

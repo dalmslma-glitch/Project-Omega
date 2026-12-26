@@ -19,6 +19,16 @@ public static class OmegaSaveSystem
         public float musicVolume = 1f;
         public float effectsVolume = 1f;
         public bool subtitlesEnabled = true;
+        public List<MissionSave> missions = new List<MissionSave>();
+    }
+
+    [Serializable]
+    public class MissionSave
+    {
+        public string missionKey;
+        public int completedObjectives;
+        public List<string> completedObjectiveIds = new List<string>();
+        public bool missionCompleted;
     }
 
     private static SaveData data;
@@ -56,6 +66,7 @@ public static class OmegaSaveSystem
         data.currency = Mathf.Max(0, data.currency);
         data.musicVolume = Mathf.Clamp01(data.musicVolume);
         data.effectsVolume = Mathf.Clamp01(data.effectsVolume);
+        if (data.missions == null) data.missions = new List<MissionSave>();
     }
 
     public static void Save()
@@ -101,6 +112,29 @@ public static class OmegaSaveSystem
     public static void SetSubtitlesEnabled(bool enabled)
     {
         Data.subtitlesEnabled = enabled;
+        Save();
+    }
+
+    public static MissionSave GetMissionProgress(string missionKey)
+    {
+        if (string.IsNullOrEmpty(missionKey)) return null;
+        return Data.missions.Find(item => item != null && item.missionKey == missionKey);
+    }
+
+    public static void SaveMissionProgress(string missionKey, int completedObjectives,
+        IEnumerable<string> completedIds, bool missionCompleted)
+    {
+        if (string.IsNullOrEmpty(missionKey)) return;
+        MissionSave record = GetMissionProgress(missionKey);
+        if (record == null)
+        {
+            record = new MissionSave { missionKey = missionKey };
+            Data.missions.Add(record);
+        }
+        record.completedObjectives = Mathf.Max(0, completedObjectives);
+        record.completedObjectiveIds = completedIds != null
+            ? new List<string>(completedIds) : new List<string>();
+        record.missionCompleted = missionCompleted;
         Save();
     }
 

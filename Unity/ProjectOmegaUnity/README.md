@@ -12,7 +12,15 @@ This folder is a separate Unity implementation scaffold. The original Godot proj
 - Use `PROJECT OMEGA > Diagnostics > Run Readiness Check` after opening Unity to identify missing importers, scenes, Animator Controllers and intro video clips.
 
 ## Initial setup
-Create a Unity 3D (URP recommended) project, then copy `Assets/Scripts` into its `Assets/Scripts` folder. Add a CharacterController to the player and assign the camera pivot in the Inspector.
+- Open this folder (`Unity/ProjectOmegaUnity`) directly from Unity Hub.
+- Required Editor: **Unity 6.7 LTS, 6000.6.12f1** (pinned in `ProjectSettings/ProjectVersion.txt`).
+- For Android builds, install the matching **Android Build Support**, **Android SDK & NDK Tools**, and **OpenJDK** modules through Unity Hub.
+- The package manifest pins Unity's official `com.unity.cloud.gltfast` package to **6.21.0**, which is listed as compatible with the 6000.6.12f1 editor release.
+- On first open, the Editor bootstrap stages source GLB/FBX/voice assets, performs a synchronous asset refresh, then creates the starter scenes if they are missing.
+- Run `PROJECT OMEGA > Diagnostics > Run Readiness Check` and resolve any reported blockers. The GLB importer must finish importing the models; copying a file alone does not prove that a prefab was generated.
+- The current scenes are greybox foundations. Final soldier rigs, animation retargeting, weapon art, cinematic video and production map assets still need integration and validation.
+
+Unity Editor installation is not performed by this repository update. No compilation, Android build or device test is claimed until the project is opened with the pinned Editor and those checks pass.
 
 ## Opening cinematic
 - [Automatic intro video setup](README-INTRO-VIDEO.md)

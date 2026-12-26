@@ -17,6 +17,8 @@ public static class OmegaSaveSystem
         public int selectedCharacterIndex;
         public int completedMissionCount;
         public int currency;
+        public int experience;
+        public List<string> ownedWeaponIds = new List<string>();
         public float musicVolume = 1f;
         public float effectsVolume = 1f;
         public bool subtitlesEnabled = true;
@@ -70,6 +72,8 @@ public static class OmegaSaveSystem
         data.effectsVolume = Mathf.Clamp01(data.effectsVolume);
         if (data.missions == null) data.missions = new List<MissionSave>();
         if (data.completedMissionKeys == null) data.completedMissionKeys = new List<string>();
+        if (data.ownedWeaponIds == null) data.ownedWeaponIds = new List<string>();
+        data.experience = Mathf.Max(0, data.experience);
     }
 
     public static void Save()
@@ -82,6 +86,7 @@ public static class OmegaSaveSystem
     public static int SelectedCharacterIndex => Data.selectedCharacterIndex;
     public static int CompletedMissionCount => Data.completedMissionCount;
     public static int Currency => Data.currency;
+    public static int Experience => Data.experience;
     public static float MusicVolume => Data.musicVolume;
     public static float EffectsVolume => Data.effectsVolume;
     public static bool SubtitlesEnabled => Data.subtitlesEnabled;
@@ -103,6 +108,35 @@ public static class OmegaSaveSystem
         if (amount == 0) return;
         Data.currency = Mathf.Max(0, Data.currency + amount);
         Save();
+    }
+
+    public static void AddExperience(int amount)
+    {
+        if (amount <= 0) return;
+        Data.experience = Mathf.Max(0, Data.experience + amount);
+        Save();
+    }
+
+    public static bool TrySpendCurrency(int amount)
+    {
+        if (amount < 0 || Data.currency < amount) return false;
+        if (amount == 0) return true;
+        Data.currency -= amount;
+        Save();
+        return true;
+    }
+
+    public static bool IsWeaponOwned(string weaponId)
+    {
+        return !string.IsNullOrEmpty(weaponId) && Data.ownedWeaponIds.Contains(weaponId);
+    }
+
+    public static bool UnlockWeapon(string weaponId)
+    {
+        if (string.IsNullOrEmpty(weaponId) || Data.ownedWeaponIds.Contains(weaponId)) return false;
+        Data.ownedWeaponIds.Add(weaponId);
+        Save();
+        return true;
     }
 
     public static void SetAudioVolumes(float music, float effects)

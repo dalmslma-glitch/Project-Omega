@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""License-free structural readiness checks for the PROJECT OMEGA Unity project."""
+from pathlib import Path
+import json
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+PROJECT = ROOT / "Unity" / "ProjectOmegaUnity"
+errors = []
+notes = []
+
+def require_file(relative):
+    path = PROJECT / relative
+    if not path.is_file():
+        errors.append(f"Missing required file: {relative}")
+    return path
+
+version_file = require_file("ProjectSettings/ProjectVersion.txt")
+manifest_file = require_file("Packages/manifest.json")
+scene_factory = require_file("Assets/Editor/OmegaSceneFactory.cs")
+asset_bootstrap = require_file("Assets/Editor/OmegaAssetBootstrap.cs")
+diagnostics = require_file("Assets/Editor/OmegaProjectDiagnostics.cs")
+anim_builder = require_file("Assets/Editor/OmegaAnimationControllerBuilder.cs")
+
+required_scripts = [
+    "Assets/Scripts/SoldierHealth.cs",
+    "Assets/Scripts/SoldierFieldMedic.cs",
+    "Assets/Scripts/OmegaAnimationDriver.cs",
+    "Assets/Scripts/OmegaAnimationEventBridge.cs",
+    "Assets/Scripts/TeamMember.cs",
+    "Assets/Scripts/WeaponController.cs",
+    "Assets/Scripts/EnemyAI.cs",
+    "Assets/Scripts/PlayerMovement.cs",
+    "Assets/Scripts/MissionWaveSpawner.cs",
+    "Assets/Scripts/VehicleController.cs",
+    "Assets/Scripts/HelicopterFlightController.cs",
+    "Assets/Scripts/AircraftFlightController.cs",
+    "Assets/Scripts/ThirdPersonAimCamera.cs",
+    "Assets/Scripts/MobileCombatInput.cs",
+    "Assets/Scripts/MobileVirtualJoystick.cs",
+]
+for relative in required_scripts:
+    require_file(relative)
+
+if version_file.is_file():
+    version_text = version_file.read_text(encoding="utf-8")
+    match = re.search(r"^m_EditorVersion:\\s*(\\S+)", version_text, re.M)
+    if not match:
+        errors.append("Could not read m_EditorVersion from ProjectVersion.txt")
+    elif not match.group(1).startswith("6000."):
+        errors.append(f"Expected Unity 6 editor version, found {match.group(1)}")
+    else:
+        print(f"Unity editor target: {match.group(1)}")
+
+if manifest_file.is_file():
+    try:
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+        dependencies = manifest.get("dependencies", {})
+        if dependencies.get("com.unity.cloud.gltfast") != "6.21.0":
+            errors.append("glTFast dependency must remain pinned to 6.21.0")
+        if "com.unity.ugui" not in dependencies:
+            errors.append("Unity UI package com.unity.ugui is missing")
+        print(f"Package manifest valid ({len(dependencies)} dependencies)")
+    except (json.JSONDecodeError, OSError) as exc:
+        errors.append(f"Invalid package manifest: {exc}")
+
+script_files = list((PROJECT / "Assets" / "Scripts").glob("*.cs"))
+editor_files = list((PROJECT / "Assets" / "Editor").glob("*.cs"))
+if len(script_files) < 50:
+    errors.append(f"Expected at least 50 gameplay scripts, found {len(script_files)}")
+if len(editor_files) < 5:
+    errors.append(f"Expected at least 5 editor automation scripts, found {len(editor_files)}")
+print(f"Source inventory: {len(script_files)} gameplay C# files, {len(editor_files)} editor C# files")
+
+if anim_builder.is_file():
+    source = anim_builder.read_text(encoding="utf-8")
+    for token in ("Downed", "Revive", "Move_get_up_from_the_ground"):
+        if token not in source:
+            errors.append(f"Animator builder is missing required downed/revive marker: {token}")
+
+if asset_bootstrap.is_file():
+    source = asset_bootstrap.read_text(encoding="utf-8")
+    for token in ("ForceSynchronousImport", "Animations", "Models"):
+        if token not in source:
+            errors.append(f"Asset bootstrap is missing expected import behavior: {token}")
+
+if scene_factory.is_file():
+    source = scene_factory.read_text(encoding="utf-8")
+    for scene in ("Intro", "MainMenu", "Lobby", "Mission_01"):
+        if scene not in source:
+            errors.append(f"Scene factory does not declare expected scene: {scene}")
+
+scene_files = list(PROJECT.rglob("*.unity"))
+if not scene_files:
+    notes.append("No serialized .unity scenes are committed yet; editor bootstrap must generate them.")
+else:
+    print(f"Serialized scenes present: {len(scene_files)}")
+
+glb_sources = list((ROOT / "AssetsSource").rglob("*.glb"))
+fbx_sources = list((ROOT / "AssetsSource").rglob("*.fbx"))
+print(f"Source 3D assets: {len(glb_sources)} GLB, {len(fbx_sources)} FBX")
+
+if errors:
+    print("\nSTRUCTURAL CHECK FAILED:")
+    for item in errors:
+        print(f" - {item}")
+    sys.exit(1)
+
+print("\nSTRUCTURAL CHECK PASSED.")
+for item in notes:
+    print(f"NOTE: {item}")
+print("This check does not replace Unity Editor import, C# compilation, gameplay testing, or Android device QA.")

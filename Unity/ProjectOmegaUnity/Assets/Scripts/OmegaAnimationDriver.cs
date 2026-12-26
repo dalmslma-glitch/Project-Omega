@@ -1,0 +1,91 @@
+using UnityEngine;
+
+/// <summary>
+/// Drives a character Animator from gameplay and lobby state.
+/// Animator Controller must contain matching parameters (or rename them here).
+/// </summary>
+[DisallowMultipleComponent]
+[RequireComponent(typeof(Animator))]
+public class OmegaAnimationDriver : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private Animator animator;
+    [SerializeField] private CharacterController characterController;
+
+    [Header("Animator parameter names")]
+    [SerializeField] private string speedParameter = "Speed";
+    [SerializeField] private string groundedParameter = "Grounded";
+    [SerializeField] private string verticalSpeedParameter = "VerticalSpeed";
+    [SerializeField] private string crouchParameter = "Crouch";
+    [SerializeField] private string aimParameter = "Aiming";
+    [SerializeField] private string lobbyIdleParameter = "LobbyIdle";
+    [SerializeField] private string fireTrigger = "Fire";
+    [SerializeField] private string reloadTrigger = "Reload";
+    [SerializeField] private string jumpTrigger = "Jump";
+
+    [Header("Smoothing")]
+    [SerializeField, Min(0.01f)] private float speedDampTime = 0.12f;
+
+    private Vector3 previousPosition;
+    private bool crouching;
+    private bool aiming;
+    private bool lobbyIdle = true;
+
+    private void Awake()
+    {
+        if (animator == null) animator = GetComponent<Animator>();
+        previousPosition = transform.position;
+        if (animator != null) animator.applyRootMotion = false;
+    }
+
+    private void Update()
+    {
+        if (animator == null) return;
+        Vector3 delta = transform.position - previousPosition;
+        delta.y = 0f;
+        float speed = delta.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+        previousPosition = transform.position;
+
+        SetFloatIfPresent(speedParameter, speed, speedDampTime);
+        bool grounded = characterController == null || characterController.isGrounded;
+        SetBoolIfPresent(groundedParameter, grounded);
+        SetFloatIfPresent(verticalSpeedParameter,
+            characterController != null ? characterController.velocity.y : 0f, speedDampTime);
+        SetBoolIfPresent(crouchParameter, crouching);
+        SetBoolIfPresent(aimParameter, aiming);
+        SetBoolIfPresent(lobbyIdleParameter, lobbyIdle);
+    }
+
+    public void SetCrouching(bool value) => crouching = value;
+    public void SetAiming(bool value) => aiming = value;
+    public void SetLobbyIdle(bool value) => lobbyIdle = value;
+    public void PlayJump() => TriggerIfPresent(jumpTrigger);
+    public void PlayFire() => TriggerIfPresent(fireTrigger);
+    public void PlayReload() => TriggerIfPresent(reloadTrigger);
+
+    private bool HasParameter(string parameterName, AnimatorControllerParameterType type)
+    {
+        if (animator == null || string.IsNullOrEmpty(parameterName)) return false;
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+            if (parameter.name == parameterName && parameter.type == type) return true;
+        return false;
+    }
+
+    private void SetFloatIfPresent(string parameterName, float value, float damp)
+    {
+        if (HasParameter(parameterName, AnimatorControllerParameterType.Float))
+            animator.SetFloat(parameterName, value, damp, Time.deltaTime);
+    }
+
+    private void SetBoolIfPresent(string parameterName, bool value)
+    {
+        if (HasParameter(parameterName, AnimatorControllerParameterType.Bool))
+            animator.SetBool(parameterName, value);
+    }
+
+    private void TriggerIfPresent(string parameterName)
+    {
+        if (HasParameter(parameterName, AnimatorControllerParameterType.Trigger))
+            animator.SetTrigger(parameterName);
+    }
+}

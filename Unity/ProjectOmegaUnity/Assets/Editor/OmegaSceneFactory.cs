@@ -700,6 +700,7 @@ public static class OmegaSceneFactory
         var sprintHold = sprintButton.gameObject.AddComponent<OmegaUIHoldAction>();
         sprintHold.onPressed.AddListener(() => input.SetSprint(true));
         sprintHold.onReleased.AddListener(() => input.SetSprint(false));
+        CreateButton(canvas, "تغيير المنظار", new Vector2(520f, -80f), input.NextOpticPressed);
         CreateButton(canvas, "تبديل سلاح", new Vector2(520f, -190f), input.NextWeaponPressed);
     }
 

@@ -42,7 +42,11 @@ public class RocketProjectile : MonoBehaviour
     public void SetOwner(Transform projectileOwner)
     {
         owner = projectileOwner;
-        ownerTeam = owner != null ? owner.GetComponentInParent<TeamMember>() : null;
+        ownerTeam = owner != null
+            ? owner.GetComponent<TeamMember>() ??
+              owner.GetComponentInChildren<TeamMember>(true) ??
+              owner.GetComponentInParent<TeamMember>()
+            : null;
     }
 
     private void FixedUpdate()

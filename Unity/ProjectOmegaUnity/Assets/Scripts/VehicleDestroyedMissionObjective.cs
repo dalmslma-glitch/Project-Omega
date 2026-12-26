@@ -13,6 +13,7 @@ public class VehicleDestroyedMissionObjective : MonoBehaviour
     [SerializeField] private string objectiveId = "destroy_vehicle_01";
 
     private bool subscribed;
+    private bool objectiveReported;
 
     private void Awake()
     {
@@ -25,12 +26,14 @@ public class VehicleDestroyedMissionObjective : MonoBehaviour
     private void OnEnable()
     {
         Subscribe();
+        ReportIfAlreadyDisabled();
     }
 
     private void Start()
     {
         // Handles cases where another component initializes after this component.
         Subscribe();
+        ReportIfAlreadyDisabled();
     }
 
     private void Subscribe()
@@ -40,10 +43,21 @@ public class VehicleDestroyedMissionObjective : MonoBehaviour
         subscribed = true;
     }
 
+    private void ReportIfAlreadyDisabled()
+    {
+        // A vehicle can be disabled before this listener is enabled (for example,
+        // when a mission scene restores or configures an already-destroyed target).
+        if (targetVehicle != null && targetVehicle.IsDisabled)
+            OnVehicleDisabled();
+    }
+
     private void OnVehicleDisabled()
     {
-        if (missionDirector != null)
-            missionDirector.CompleteObjective(objectiveId);
+        if (objectiveReported || !isActiveAndEnabled) return;
+        if (missionDirector == null || string.IsNullOrWhiteSpace(objectiveId)) return;
+
+        objectiveReported = true;
+        missionDirector.CompleteObjective(objectiveId);
     }
 
     private void OnDisable()

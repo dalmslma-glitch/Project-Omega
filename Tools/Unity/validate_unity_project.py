@@ -45,7 +45,7 @@ for relative in required_scripts:
 
 if version_file.is_file():
     version_text = version_file.read_text(encoding="utf-8")
-    match = re.search(r"^m_EditorVersion:\\s*(\\S+)", version_text, re.M)
+    match = re.search(r"^m_EditorVersion:\s*(\S+)", version_text, re.M)
     if not match:
         errors.append("Could not read m_EditorVersion from ProjectVersion.txt")
     elif not match.group(1).startswith("6000."):

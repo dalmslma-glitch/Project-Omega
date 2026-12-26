@@ -12,6 +12,7 @@ public class OmegaHUDController : MonoBehaviour
     [SerializeField] private SoldierHealth soldierHealth;
     [SerializeField] private WeaponController weapon;
     [SerializeField] private MissionDirector mission;
+    [SerializeField] private WeaponInventory weaponInventory;
 
     [Header("UI")]
     [SerializeField] private Slider healthSlider;
@@ -19,6 +20,16 @@ public class OmegaHUDController : MonoBehaviour
     [SerializeField] private Text magazineText;
     [SerializeField] private Text reserveAmmoText;
     [SerializeField] private Text missionProgressText;
+
+    private void Awake()
+    {
+        if (weaponInventory == null)
+            weaponInventory = GetComponentInParent<WeaponInventory>();
+        if (soldierHealth == null)
+            soldierHealth = GetComponentInParent<SoldierHealth>();
+        if (mission == null)
+            mission = FindObjectOfType<MissionDirector>();
+    }
 
     private void OnEnable()
     {
@@ -28,7 +39,18 @@ public class OmegaHUDController : MonoBehaviour
             UpdateHealth(soldierHealth.CurrentHealth);
         }
 
-        BindWeapon(weapon);
+        if (weaponInventory != null)
+        {
+            weaponInventory.onWeaponChanged.AddListener(OnWeaponChanged);
+            if (weaponInventory.CurrentWeapon != null)
+                SetWeapon(weaponInventory.CurrentWeapon);
+            else
+                BindWeapon(weapon);
+        }
+        else
+        {
+            BindWeapon(weapon);
+        }
 
         if (mission != null)
         {
@@ -43,6 +65,8 @@ public class OmegaHUDController : MonoBehaviour
             soldierHealth.onHealthChanged.RemoveListener(UpdateHealth);
 
         UnbindWeapon(weapon);
+        if (weaponInventory != null)
+            weaponInventory.onWeaponChanged.RemoveListener(OnWeaponChanged);
 
         if (mission != null)
             mission.OnProgressChanged.RemoveListener(UpdateMissionProgress);
@@ -53,6 +77,12 @@ public class OmegaHUDController : MonoBehaviour
         UnbindWeapon(weapon);
         weapon = nextWeapon;
         if (isActiveAndEnabled) BindWeapon(weapon);
+    }
+
+    private void OnWeaponChanged(int previousSlot, int currentSlot)
+    {
+        if (weaponInventory == null) return;
+        SetWeapon(weaponInventory.GetWeaponAt(currentSlot));
     }
 
     private void BindWeapon(WeaponController source)

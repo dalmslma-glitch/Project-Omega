@@ -1,0 +1,152 @@
+#if UNITY_EDITOR
+using System;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+/// <summary>
+/// Builds a starter Humanoid Animator Controller from the imported HumanSquad FBX clips.
+/// It creates the parameter names expected by OmegaAnimationDriver. It does not assign
+/// a character Avatar or retarget clips; those must be verified on the imported model.
+/// </summary>
+public static class OmegaAnimationControllerBuilder
+{
+    private const string AnimationFolder = "Assets/ProjectOmega/Animations";
+    private const string OutputFolder = "Assets/ProjectOmega/AnimationControllers";
+    private const string ControllerPath = OutputFolder + "/OmegaSoldier.controller";
+
+    [MenuItem("PROJECT OMEGA/Characters/Build Soldier Animator Controller")]
+    public static void Build()
+    {
+        string[] guids = AssetDatabase.FindAssets("t:AnimationClip", new[] { AnimationFolder });
+        AnimationClip[] clips = guids
+            .SelectMany(guid => AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(guid))
+                .OfType<AnimationClip>())
+            .Where(clip => clip != null && !clip.name.StartsWith("__preview__", StringComparison.OrdinalIgnoreCase))
+            .GroupBy(clip => clip.name, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .ToArray();
+
+        if (clips.Length == 0)
+        {
+            EditorUtility.DisplayDialog("PROJECT OMEGA",
+                "No imported animation clips were found. Run Prepare Source Assets and wait for FBX import first.",
+                "OK");
+            return;
+        }
+
+        AnimationClip FindClip(params string[] tokens)
+        {
+            return clips.FirstOrDefault(clip =>
+                tokens.Any(token => clip.name.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0));
+        }
+
+        AnimationClip idle = FindClip("Idle_relaxed", "Idle");
+        AnimationClip walk = FindClip("Walk_forwards", "Walk_formal", "Walk");
+        AnimationClip run = FindClip("Run_jog_forwards", "Run_sprint", "Run");
+        AnimationClip crouch = FindClip("Idle_crouching", "Walk_crouched");
+        AnimationClip jump = FindClip("Jump_in_the_air", "Jump_take_off");
+        AnimationClip death = FindClip("Death_fall_backwards", "Death");
+        AnimationClip hit = FindClip("Hit_knockback", "Hit_to_the_chest", "Hit");
+
+        if (idle == null) idle = clips[0];
+        if (walk == null) walk = idle;
+        if (run == null) run = walk;
+
+        EnsureFolder("Assets/ProjectOmega");
+        EnsureFolder(OutputFolder);
+
+        AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+        controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+        controller.AddParameter("Grounded", AnimatorControllerParameterType.Bool);
+        controller.AddParameter("VerticalSpeed", AnimatorControllerParameterType.Float);
+        controller.AddParameter("Crouch", AnimatorControllerParameterType.Bool);
+        controller.AddParameter("Aiming", AnimatorControllerParameterType.Bool);
+        controller.AddParameter("LobbyIdle", AnimatorControllerParameterType.Bool);
+        controller.AddParameter("Fire", AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("Reload", AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("Death", AnimatorControllerParameterType.Trigger);
+
+        AnimatorStateMachine machine = controller.layers[0].stateMachine;
+        BlendTree locomotion = new BlendTree
+        {
+            name = "Omega Locomotion",
+            blendType = BlendTreeType.Simple1D,
+            blendParameter = "Speed",
+            useAutomaticThresholds = false
+        };
+        AssetDatabase.AddObjectToAsset(locomotion, controller);
+        locomotion.AddChild(idle, 0f);
+        locomotion.AddChild(walk, 1.6f);
+        locomotion.AddChild(run, 4.5f);
+
+        AnimatorState locomotionState = machine.AddState("Locomotion", new Vector3(280f, 80f, 0f));
+        locomotionState.motion = locomotion;
+        machine.defaultState = locomotionState;
+
+        if (crouch != null)
+        {
+            AnimatorState crouchState = machine.AddState("Crouch", new Vector3(280f, 240f, 0f));
+            crouchState.motion = crouch;
+            AnimatorStateTransition enterCrouch = locomotionState.AddTransition(crouchState);
+            enterCrouch.hasExitTime = false;
+            enterCrouch.AddCondition(AnimatorConditionMode.If, 0f, "Crouch");
+            AnimatorStateTransition leaveCrouch = crouchState.AddTransition(locomotionState);
+            leaveCrouch.hasExitTime = false;
+            leaveCrouch.AddCondition(AnimatorConditionMode.IfNot, 0f, "Crouch");
+        }
+
+        AddOneShot(machine, "Jump", jump, new Vector3(560f, 40f, 0f), "Jump", locomotionState);
+        AddOneShot(machine, "Hit", hit, new Vector3(560f, 170f, 0f), "Hit", locomotionState);
+        AddOneShot(machine, "Death", death, new Vector3(560f, 300f, 0f), "Death", null);
+
+        EditorUtility.SetDirty(controller);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+
+        EditorUtility.DisplayDialog("PROJECT OMEGA",
+            "Soldier Animator Controller created.\n\n" +
+            "Imported clips found: " + clips.Length + "\n" +
+            "Idle: " + idle.name + "\nWalk: " + walk.name + "\nRun: " + run.name + "\n" +
+            "Crouch: " + (crouch != null ? crouch.name : "not found") + "\n" +
+            "Jump: " + (jump != null ? jump.name : "not found") + "\n" +
+            "Hit: " + (hit != null ? hit.name : "not found") + "\n" +
+            "Death: " + (death != null ? death.name : "not found") + "\n\n" +
+            "Assign the imported character Avatar to the Animator and verify Humanoid retargeting.",
+            "OK");
+        Debug.Log("PROJECT OMEGA: Animator Controller generated at " + ControllerPath);
+    }
+
+    private static void AddOneShot(AnimatorStateMachine machine, string stateName,
+        AnimationClip clip, Vector3 position, string trigger, AnimatorState returnState)
+    {
+        if (clip == null) return;
+        AnimatorState state = machine.AddState(stateName, position);
+        state.motion = clip;
+        AnimatorStateTransition enter = machine.AddAnyStateTransition(state);
+        enter.hasExitTime = false;
+        enter.duration = 0.08f;
+        enter.AddCondition(AnimatorConditionMode.If, 0f, trigger);
+
+        if (returnState != null)
+        {
+            AnimatorStateTransition exit = state.AddTransition(returnState);
+            exit.hasExitTime = true;
+            exit.exitTime = 0.9f;
+            exit.duration = 0.12f;
+        }
+    }
+
+    private static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path)) return;
+        string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
+        string folder = System.IO.Path.GetFileName(path);
+        EnsureFolder(parent);
+        AssetDatabase.CreateFolder(parent, folder);
+    }
+}
+#endif

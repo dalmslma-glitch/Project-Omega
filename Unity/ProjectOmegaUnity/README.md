@@ -15,5 +15,6 @@ Create a Unity 3D (URP recommended) project, then copy `Assets/Scripts` into its
 
 - [Automatic intro video setup](README-INTRO-VIDEO.md)
 - [45-second trailer storyboard](README-TRAILER-STORYBOARD.md)
+- [Mobile touch controls setup](README-MOBILE-CONTROLS.md)
 
 The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs`. It requires a real imported trailer VideoClip, configured Intro and MainMenu scenes, assigned Inspector references, and Android playback testing. The storyboard is a production plan, not a rendered video. No APK build or device test has been completed.

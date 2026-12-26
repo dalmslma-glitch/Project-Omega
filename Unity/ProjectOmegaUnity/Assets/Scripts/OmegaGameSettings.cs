@@ -22,6 +22,20 @@ public class OmegaGameSettings : MonoBehaviour
 
     public UnityEvent<bool> onSubtitlesChanged = new UnityEvent<bool>();
 
+    private void OnEnable()
+    {
+        if (musicSlider != null) musicSlider.onValueChanged.AddListener(SetMusicVolume);
+        if (effectsSlider != null) effectsSlider.onValueChanged.AddListener(SetEffectsVolume);
+        if (subtitlesToggle != null) subtitlesToggle.onValueChanged.AddListener(SetSubtitles);
+    }
+
+    private void OnDisable()
+    {
+        if (musicSlider != null) musicSlider.onValueChanged.RemoveListener(SetMusicVolume);
+        if (effectsSlider != null) effectsSlider.onValueChanged.RemoveListener(SetEffectsVolume);
+        if (subtitlesToggle != null) subtitlesToggle.onValueChanged.RemoveListener(SetSubtitles);
+    }
+
     private void Start()
     {
         OmegaSaveSystem.Load();

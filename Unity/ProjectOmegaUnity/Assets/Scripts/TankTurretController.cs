@@ -29,7 +29,8 @@ public class TankTurretController : MonoBehaviour
         if (barrelPitchPivot != null)
         {
             barrelBaseRotation = barrelPitchPivot.localRotation;
-            pitch = NormalizeAngle(barrelPitchPivot.localEulerAngles.x);
+            // Pitch is an offset from the imported barrel's neutral pose.
+            // Keeping it at zero avoids applying the prefab's initial angle twice.
         }
     }
 
@@ -63,12 +64,6 @@ public class TankTurretController : MonoBehaviour
         projectile.SetOwner(transform.root);
         nextFireTime = Time.time + Mathf.Max(0.1f, reloadSeconds);
         return true;
-    }
-
-    private static float NormalizeAngle(float angle)
-    {
-        if (angle > 180f) angle -= 360f;
-        return angle;
     }
 
     private void OnDisable() => ClearAimInput();

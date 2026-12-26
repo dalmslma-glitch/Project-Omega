@@ -23,5 +23,11 @@ namespace ProjectOmega
         }
 
         public void SetLeader(Transform newLeader) => leader = newLeader;
+
+        public void ConfigureFollow(Transform newLeader, Vector3 offset)
+        {
+            leader = newLeader;
+            followOffset = offset;
+        }
     }
 }

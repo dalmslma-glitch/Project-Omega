@@ -29,9 +29,15 @@ namespace ProjectOmega
 
         private float nextAttackTime;
         private bool hasLineOfSight;
+        private SoldierCoverController coverController;
 
         public Transform Target => target;
         public bool HasLineOfSight => hasLineOfSight;
+
+        private void Awake()
+        {
+            coverController = GetComponent<SoldierCoverController>();
+        }
 
         private void Update()
         {
@@ -52,7 +58,15 @@ namespace ProjectOmega
             }
 
             hasLineOfSight = CheckLineOfSight(target);
-            if (!hasLineOfSight) return;
+            if (!hasLineOfSight)
+            {
+                if (coverController != null && !coverController.HasCover)
+                    coverController.SeekCover(target);
+                return;
+            }
+
+            if (coverController != null && coverController.HasCover)
+                coverController.LeaveCover();
 
             if (flatDirection.sqrMagnitude > 0.001f)
             {

@@ -11,6 +11,7 @@ public class OmegaAnimationEventBridge : MonoBehaviour
     [SerializeField] private ThirdPersonAimCamera aimCamera;
     [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private WeaponController weaponController;
+    [SerializeField] private SoldierHealth soldierHealth;
 
     private void Awake()
     {
@@ -22,6 +23,8 @@ public class OmegaAnimationEventBridge : MonoBehaviour
             playerMovement = GetComponentInParent<PlayerMovement>();
         if (weaponController == null)
             weaponController = GetComponentInParent<WeaponController>();
+        if (soldierHealth == null)
+            soldierHealth = GetComponentInParent<SoldierHealth>();
     }
 
     private void OnEnable()
@@ -33,6 +36,11 @@ public class OmegaAnimationEventBridge : MonoBehaviour
         }
         if (playerMovement != null)
             playerMovement.onJump.AddListener(OnJumpPressed);
+        if (soldierHealth != null)
+        {
+            soldierHealth.onDamaged.AddListener(OnSoldierDamaged);
+            soldierHealth.onDeath.AddListener(OnSoldierDied);
+        }
     }
 
     private void OnDisable()
@@ -44,6 +52,11 @@ public class OmegaAnimationEventBridge : MonoBehaviour
         }
         if (playerMovement != null)
             playerMovement.onJump.RemoveListener(OnJumpPressed);
+        if (soldierHealth != null)
+        {
+            soldierHealth.onDamaged.RemoveListener(OnSoldierDamaged);
+            soldierHealth.onDeath.RemoveListener(OnSoldierDied);
+        }
     }
 
     public void OnWeaponFired()
@@ -59,6 +72,16 @@ public class OmegaAnimationEventBridge : MonoBehaviour
     public void OnJumpPressed()
     {
         if (animationDriver != null) animationDriver.PlayJump();
+    }
+
+    public void OnSoldierDamaged()
+    {
+        if (animationDriver != null) animationDriver.PlayHit();
+    }
+
+    public void OnSoldierDied()
+    {
+        if (animationDriver != null) animationDriver.PlayDeath();
     }
 
     public void OnAimPressed()

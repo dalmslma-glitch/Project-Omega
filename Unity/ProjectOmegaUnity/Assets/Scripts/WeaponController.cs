@@ -24,10 +24,10 @@ public class WeaponController : MonoBehaviour
     [SerializeField] private bool useProjectile;
 
     [Header("Events")]
-    public UnityEvent onFire;
-    public UnityEvent onReloadStarted;
-    public UnityEvent onReloadFinished;
-    public UnityEvent<float> onAmmoChanged;
+    public UnityEvent onFire = new UnityEvent();
+    public UnityEvent onReloadStarted = new UnityEvent();
+    public UnityEvent onReloadFinished = new UnityEvent();
+    public UnityEvent<float> onAmmoChanged = new UnityEvent<float>();
 
     private int ammo;
     private float nextShotTime;

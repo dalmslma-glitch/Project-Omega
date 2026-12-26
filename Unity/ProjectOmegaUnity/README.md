@@ -4,7 +4,7 @@ This folder is a separate Unity implementation scaffold. The original Godot proj
 
 ## Status
 - Unity C# foundation scripts are being ported incrementally.
-- This is not yet a complete Unity project: Unity Editor must create the project metadata/scenes and import assets.
+- The Unity project now has pinned editor/package metadata and an Editor bootstrap that prepares source assets before generating missing starter scenes on first open; those steps still require the Unity Editor to run.
 - Godot `.tscn` scenes and `.gd` scripts cannot run directly in Unity; gameplay systems must be recreated in C#.
 - Source assets are present in the repository; Unity Editor import and rig validation are still pending.
 - The Unity asset bootstrap stages the main HumanSquad soldier GLB under `Assets/ProjectOmega/Models/Characters` and existing Arabic/Turkish voice files under `Assets/ProjectOmega/Audio/Voice`.

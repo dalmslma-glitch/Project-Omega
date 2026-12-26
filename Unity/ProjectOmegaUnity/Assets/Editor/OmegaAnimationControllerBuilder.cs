@@ -136,6 +136,8 @@ public static class OmegaAnimationControllerBuilder
             "Crouch: " + (crouch != null ? crouch.name : "not found") + "\n" +
             "Jump: " + (jump != null ? jump.name : "not found") + "\n" +
             "Hit: " + (hit != null ? hit.name : "not found") + "\n" +
+            "Downed: " + (downed != null ? downed.name : "not found") + "\n" +
+            "Revive: " + (revive != null ? revive.name : "not found") + "\n" +
             "Death: " + (death != null ? death.name : "not found") + "\n\n" +
             "Assign the imported character Avatar to the Animator and verify Humanoid retargeting.",
             "OK");

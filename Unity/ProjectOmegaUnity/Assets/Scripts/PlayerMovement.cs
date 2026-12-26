@@ -58,8 +58,14 @@ namespace ProjectOmega
             float halfSegment = Mathf.Max(0f, standingHeight * 0.5f - radius);
             Vector3 top = worldCenter + Vector3.up * halfSegment;
             Vector3 bottom = worldCenter - Vector3.up * halfSegment;
-            return !Physics.CheckCapsule(bottom, top, radius,
+            Collider[] overlaps = Physics.OverlapCapsule(bottom, top, radius,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            foreach (Collider overlap in overlaps)
+            {
+                if (overlap == null || overlap.transform.IsChildOf(transform)) continue;
+                return false;
+            }
+            return true;
         }
 
         public void Jump()

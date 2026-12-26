@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -17,10 +18,12 @@ public class RocketProjectile : MonoBehaviour
     [SerializeField, Min(0f)] private float explosionDamage = 80f;
     [SerializeField, Min(0.1f)] private float explosionRadius = 6f;
     [SerializeField] private LayerMask damageLayers = ~0;
+    [SerializeField] private bool preventFriendlyFire = true;
     [SerializeField] private GameObject impactEffectPrefab;
 
     private Rigidbody body;
     private Transform owner;
+    private TeamMember ownerTeam;
     private bool detonated;
 
     private void Awake()
@@ -39,6 +42,7 @@ public class RocketProjectile : MonoBehaviour
     public void SetOwner(Transform projectileOwner)
     {
         owner = projectileOwner;
+        ownerTeam = owner != null ? owner.GetComponentInParent<TeamMember>() : null;
     }
 
     private void FixedUpdate()
@@ -62,12 +66,21 @@ public class RocketProjectile : MonoBehaviour
 
     private void ApplyDirectDamage(Collider hit, Vector3 point)
     {
-        if (((1 << hit.gameObject.layer) & damageLayers.value) == 0)
+        if (((1 << hit.gameObject.layer) & damageLayers.value) == 0 ||
+            IsFriendly(hit))
             return;
 
         IDamageable damageable = hit.GetComponentInParent<IDamageable>();
         if (damageable != null)
             damageable.TakeDamage(directDamage, point);
+    }
+
+    private bool IsFriendly(Collider candidate)
+    {
+        if (!preventFriendlyFire || ownerTeam == null || candidate == null)
+            return false;
+        TeamMember targetTeam = candidate.GetComponentInParent<TeamMember>();
+        return targetTeam != null && ownerTeam.IsFriendlyTo(targetTeam);
     }
 
     private void Detonate(Vector3 point)
@@ -76,12 +89,14 @@ public class RocketProjectile : MonoBehaviour
         detonated = true;
 
         Collider[] hits = Physics.OverlapSphere(point, explosionRadius, damageLayers);
+        HashSet<IDamageable> damagedTargets = new HashSet<IDamageable>();
         foreach (Collider hit in hits)
         {
-            if (owner != null && hit.transform.IsChildOf(owner)) continue;
+            if ((owner != null && (hit.transform == owner || hit.transform.IsChildOf(owner))) ||
+                IsFriendly(hit)) continue;
 
             IDamageable damageable = hit.GetComponentInParent<IDamageable>();
-            if (damageable == null) continue;
+            if (damageable == null || !damagedTargets.Add(damageable)) continue;
 
             float distance = Vector3.Distance(point, hit.ClosestPoint(point));
             float falloff = Mathf.Clamp01(1f - distance / explosionRadius);

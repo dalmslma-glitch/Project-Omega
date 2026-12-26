@@ -10,7 +10,7 @@ namespace ProjectOmega
         [SerializeField] private string missionKey = "mission_01";
         [SerializeField, Min(1)] private int requiredObjectives = 3;
         [SerializeField, Min(0)] private int completedObjectives;
-        [SerializeField] private bool restoreProgressOnStart;
+        [SerializeField] private bool restoreProgressOnStart = true;
         [SerializeField] private bool countAsCompletedMission = true;
 
         public UnityEvent<int, int> OnProgressChanged = new UnityEvent<int, int>();

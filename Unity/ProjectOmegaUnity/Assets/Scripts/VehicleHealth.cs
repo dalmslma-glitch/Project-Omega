@@ -41,8 +41,9 @@ namespace ProjectOmega
 
         public void Repair(float amount)
         {
-            if (IsDisabled || amount <= 0f) return;
+            if (amount <= 0f || CurrentHealth >= maximumHealth) return;
             CurrentHealth = Mathf.Min(maximumHealth, CurrentHealth + amount);
+            if (IsDisabled && CurrentHealth > 0f) IsDisabled = false;
         }
 
         /// <summary>Call from a repair station or mission script to restore a disabled vehicle.</summary>

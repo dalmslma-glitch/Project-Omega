@@ -34,6 +34,7 @@ public class OmegaAnimationDriver : MonoBehaviour
     private void Awake()
     {
         if (animator == null) animator = GetComponent<Animator>();
+        if (characterController == null) characterController = GetComponentInParent<CharacterController>();
         previousPosition = transform.position;
         if (animator != null) animator.applyRootMotion = false;
     }

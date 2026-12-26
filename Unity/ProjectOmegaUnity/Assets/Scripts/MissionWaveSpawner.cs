@@ -39,6 +39,7 @@ public class MissionWaveSpawner : MonoBehaviour
     private Coroutine waveRoutine;
     private int currentWaveIndex = -1;
     private int spawnedThisWave;
+    private int defeatedThisWave;
     private bool waveActive;
     private bool allWavesCompleted;
 
@@ -98,6 +99,7 @@ public class MissionWaveSpawner : MonoBehaviour
     {
         waveActive = true;
         spawnedThisWave = 0;
+        defeatedThisWave = 0;
         livingEnemies.Clear();
         onWaveStarted.Invoke(CurrentWaveNumber);
 
@@ -110,7 +112,7 @@ public class MissionWaveSpawner : MonoBehaviour
             if (SpawnEnemy(wave))
             {
                 spawnedThisWave++;
-                onWaveProgress.Invoke(spawnedThisWave, amount);
+                onWaveProgress.Invoke(defeatedThisWave, amount);
             }
 
             if (i < amount - 1 && wave.spawnInterval > 0f)
@@ -118,6 +120,7 @@ public class MissionWaveSpawner : MonoBehaviour
         }
 
         waveRoutine = null;
+        onWaveProgress.Invoke(defeatedThisWave, spawnedThisWave);
         if (spawnedThisWave <= 0)
         {
             Debug.LogError("MissionWaveSpawner could not spawn any valid enemies. Check wave prefabs and spawn points.", this);
@@ -167,7 +170,8 @@ public class MissionWaveSpawner : MonoBehaviour
             deathHandlers.Remove(enemy);
         }
 
-        onWaveProgress.Invoke(spawnedThisWave - livingEnemies.Count, spawnedThisWave);
+        defeatedThisWave++;
+        onWaveProgress.Invoke(defeatedThisWave, spawnedThisWave);
 
         if (waveActive && waveRoutine == null && livingEnemies.Count == 0)
             CompleteCurrentWave();
@@ -220,6 +224,7 @@ public class MissionWaveSpawner : MonoBehaviour
 
         currentWaveIndex = -1;
         spawnedThisWave = 0;
+        defeatedThisWave = 0;
         waveActive = false;
         allWavesCompleted = false;
     }

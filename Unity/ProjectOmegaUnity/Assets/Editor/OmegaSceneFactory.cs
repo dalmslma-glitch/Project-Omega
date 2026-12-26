@@ -491,7 +491,6 @@ public static class OmegaSceneFactory
         // One hostile target validates the damage pipeline in the greybox mission.
         var hostile = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         hostile.name = "Hostile target - combat test dummy";
-        hostile.tag = "Enemy";
         hostile.transform.position = new Vector3(2.5f, 1f, -3f);
         hostile.AddComponent<SoldierHealth>();
         var hostileTeam = hostile.AddComponent<TeamMember>();

@@ -3,7 +3,7 @@ using UnityEngine.AI;
 
 /// <summary>
 /// Finds and reserves cover positions that block a hostile target's line of fire.
-/// Add CoverPoint markers to the level behind walls, rocks, sandbags and vehicles.
+/// Searches are throttled so multiple enemies do not scan the entire level every frame.
 /// </summary>
 [DisallowMultipleComponent]
 public class SoldierCoverController : MonoBehaviour
@@ -39,15 +39,17 @@ public class SoldierCoverController : MonoBehaviour
 
     public bool SeekCover(Transform threat)
     {
-        if (threat == null) return false;
+        if (threat == null || Time.time < nextSearchTime) return false;
+        nextSearchTime = Time.time + searchCooldown;
+
         CoverPoint[] points = FindObjectsOfType<CoverPoint>();
         CoverPoint best = null;
         float bestScore = float.MaxValue;
-
         Vector3 threatPosition = threat.position + Vector3.up * 1.2f;
+
         foreach (CoverPoint point in points)
         {
-            if (point == null || !point.IsAvailable) continue;
+            if (point == null || (!point.IsAvailable && point != currentCover)) continue;
             Vector3 candidate = point.Position;
             float distance = Vector3.Distance(transform.position, candidate);
             if (distance > searchRadius || !IsProtectedFrom(threatPosition, candidate))
@@ -64,10 +66,11 @@ public class SoldierCoverController : MonoBehaviour
         if (best == null) return false;
         if (best == currentCover)
         {
-            MoveToCover(best.Position);
+            if (!IsAtCover) MoveToCover(best.Position);
             return true;
         }
         if (!best.TryClaim(this)) return false;
+
         ReleaseCurrentCover();
         currentCover = best;
         IsAtCover = false;
@@ -81,7 +84,10 @@ public class SoldierCoverController : MonoBehaviour
         IsAtCover = false;
         fallbackMoving = false;
         if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = false;
             agent.ResetPath();
+        }
     }
 
     private bool IsProtectedFrom(Vector3 threatPosition, Vector3 candidate)
@@ -90,8 +96,6 @@ public class SoldierCoverController : MonoBehaviour
         Vector3 direction = chest - threatPosition;
         float distance = direction.magnitude;
         if (distance < 0.1f) return false;
-
-        // A valid cover point must have solid geometry between the threat and the soldier.
         return Physics.Raycast(threatPosition, direction / distance, distance,
             coverObstacleLayers, QueryTriggerInteraction.Ignore);
     }
@@ -106,7 +110,6 @@ public class SoldierCoverController : MonoBehaviour
             agent.SetDestination(navHit.position);
             return;
         }
-
         fallbackDestination = destination;
         fallbackMoving = true;
     }
@@ -145,7 +148,11 @@ public class SoldierCoverController : MonoBehaviour
     {
         if (releaseCoverWhenDisabled) ReleaseCurrentCover();
         fallbackMoving = false;
-        if (agent != null && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = false;
+            agent.ResetPath();
+        }
     }
 
     private void OnDrawGizmosSelected()

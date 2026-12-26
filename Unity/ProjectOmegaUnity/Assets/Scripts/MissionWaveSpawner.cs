@@ -38,6 +38,8 @@ public class MissionWaveSpawner : MonoBehaviour
         new Dictionary<SoldierHealth, UnityAction>();
     private readonly Dictionary<SoldierHealth, GameObject> enemyRoots =
         new Dictionary<SoldierHealth, GameObject>();
+    private readonly Dictionary<SoldierHealth, int> enemyWaveIndices =
+        new Dictionary<SoldierHealth, int>();
     private Coroutine waveRoutine;
     private int currentWaveIndex = -1;
     private int spawnedThisWave;
@@ -102,7 +104,6 @@ public class MissionWaveSpawner : MonoBehaviour
         waveActive = true;
         spawnedThisWave = 0;
         defeatedThisWave = 0;
-        livingEnemies.Clear();
         onWaveStarted.Invoke(CurrentWaveNumber);
 
         if (wave.delayBeforeWave > 0f)
@@ -131,7 +132,7 @@ public class MissionWaveSpawner : MonoBehaviour
             return;
         }
 
-        if (!requireAllEnemiesDefeated || livingEnemies.Count == 0)
+        if (!requireAllEnemiesDefeated || !HasLivingEnemiesInWave(currentWaveIndex))
             CompleteCurrentWave();
     }
 
@@ -157,6 +158,7 @@ public class MissionWaveSpawner : MonoBehaviour
 
         livingEnemies.Add(health);
         enemyRoots[health] = enemy;
+        enemyWaveIndices[health] = currentWaveIndex;
         UnityAction deathHandler = () => OnEnemyDefeated(health);
         deathHandlers.Add(health, deathHandler);
         health.onDeath.AddListener(deathHandler);
@@ -167,6 +169,10 @@ public class MissionWaveSpawner : MonoBehaviour
     {
         if (enemy == null || !livingEnemies.Remove(enemy)) return;
 
+        int defeatedWaveIndex = enemyWaveIndices.TryGetValue(enemy, out int trackedWave)
+            ? trackedWave : -1;
+        enemyWaveIndices.Remove(enemy);
+
         if (deathHandlers.TryGetValue(enemy, out UnityAction deathHandler))
         {
             enemy.onDeath.RemoveListener(deathHandler);
@@ -174,11 +180,25 @@ public class MissionWaveSpawner : MonoBehaviour
         }
         enemyRoots.Remove(enemy);
 
-        defeatedThisWave++;
-        onWaveProgress.Invoke(defeatedThisWave, spawnedThisWave);
+        if (defeatedWaveIndex == currentWaveIndex)
+        {
+            defeatedThisWave++;
+            onWaveProgress.Invoke(defeatedThisWave, spawnedThisWave);
 
-        if (waveActive && waveRoutine == null && livingEnemies.Count == 0)
-            CompleteCurrentWave();
+            if (waveActive && waveRoutine == null &&
+                (!requireAllEnemiesDefeated || !HasLivingEnemiesInWave(currentWaveIndex)))
+                CompleteCurrentWave();
+        }
+    }
+
+    private bool HasLivingEnemiesInWave(int waveIndex)
+    {
+        foreach (KeyValuePair<SoldierHealth, int> entry in enemyWaveIndices)
+        {
+            if (entry.Value == waveIndex && entry.Key != null)
+                return true;
+        }
+        return false;
     }
 
     private void CompleteCurrentWave()
@@ -229,6 +249,7 @@ public class MissionWaveSpawner : MonoBehaviour
         }
         livingEnemies.Clear();
         enemyRoots.Clear();
+        enemyWaveIndices.Clear();
 
         currentWaveIndex = -1;
         spawnedThisWave = 0;

@@ -39,6 +39,8 @@ public class OmegaAnimationEventBridge : MonoBehaviour
         if (soldierHealth != null)
         {
             soldierHealth.onDamaged.AddListener(OnSoldierDamaged);
+            soldierHealth.onDowned.AddListener(OnSoldierDowned);
+            soldierHealth.onRevived.AddListener(OnSoldierRevived);
             soldierHealth.onDeath.AddListener(OnSoldierDied);
         }
     }
@@ -55,6 +57,8 @@ public class OmegaAnimationEventBridge : MonoBehaviour
         if (soldierHealth != null)
         {
             soldierHealth.onDamaged.RemoveListener(OnSoldierDamaged);
+            soldierHealth.onDowned.RemoveListener(OnSoldierDowned);
+            soldierHealth.onRevived.RemoveListener(OnSoldierRevived);
             soldierHealth.onDeath.RemoveListener(OnSoldierDied);
         }
     }
@@ -77,6 +81,20 @@ public class OmegaAnimationEventBridge : MonoBehaviour
     public void OnSoldierDamaged()
     {
         if (animationDriver != null) animationDriver.PlayHit();
+    }
+
+    public void OnSoldierDowned()
+    {
+        if (animationDriver != null) animationDriver.SetDowned(true);
+    }
+
+    public void OnSoldierRevived()
+    {
+        if (animationDriver != null)
+        {
+            animationDriver.SetDowned(false);
+            animationDriver.PlayRevive();
+        }
     }
 
     public void OnSoldierDied()

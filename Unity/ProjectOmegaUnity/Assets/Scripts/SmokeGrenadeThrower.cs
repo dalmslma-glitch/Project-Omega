@@ -38,7 +38,7 @@ public class SmokeGrenadeThrower : MonoBehaviour
 
         SmokeGrenadeProjectile grenade = Instantiate(grenadePrefab,
             origin.position + direction.normalized * 0.5f, Quaternion.LookRotation(direction));
-        grenade.Launch(direction);
+        grenade.Launch(direction, transform.root);
         charges--;
         nextThrowTime = Time.time + cooldown;
         onChargesChanged?.Invoke(charges);

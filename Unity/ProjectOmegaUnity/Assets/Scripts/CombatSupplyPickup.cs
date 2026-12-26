@@ -33,10 +33,7 @@ public class CombatSupplyPickup : MonoBehaviour
             {
                 SoldierFieldMedic medic = other.GetComponentInParent<SoldierFieldMedic>();
                 if (medic != null)
-                {
-                    medic.AddCharges(supplyAmount);
-                    accepted = true;
-                }
+                    accepted = medic.AddCharges(supplyAmount);
                 break;
             }
             case SupplyType.Ammunition:
@@ -45,8 +42,9 @@ public class CombatSupplyPickup : MonoBehaviour
                 if (weapon == null) weapon = other.GetComponentInParent<WeaponController>();
                 if (weapon != null)
                 {
+                    int before = weapon.ReserveAmmo;
                     weapon.AddAmmo(supplyAmount);
-                    accepted = true;
+                    accepted = weapon.ReserveAmmo > before;
                 }
                 break;
             }

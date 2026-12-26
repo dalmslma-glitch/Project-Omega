@@ -44,8 +44,13 @@ public class VehicleSeat : MonoBehaviour
 
     public bool TryClaim(VehicleSeatInteractor player)
     {
+        VehicleHealth health = vehicleController != null
+            ? vehicleController.GetComponentInParent<VehicleHealth>()
+            : null;
+
         if (player == null || occupant != null || seatAnchor == null ||
-            exitAnchor == null || vehicleController == null)
+            exitAnchor == null || vehicleController == null ||
+            (health != null && health.IsDisabled))
             return false;
 
         occupant = player;

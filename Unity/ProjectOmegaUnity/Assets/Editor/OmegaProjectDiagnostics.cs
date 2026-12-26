@@ -24,7 +24,7 @@ public static class OmegaProjectDiagnostics
         Report("GLB importer package",
             gltfPackage ? "Package declaration found; verify import results below." :
             "Missing. GLB files cannot be imported by the Unity Editor without a compatible importer.",
-            gltfPackage, ref blockers, ref warnings);
+            gltfPackage, ref blockers);
 
         int glbCount = 0;
         int importedGlbCount = 0;
@@ -50,17 +50,32 @@ public static class OmegaProjectDiagnostics
         }
 
         Report("GLB models", importedGlbCount + " imported / " + glbCount + " found",
-            glbCount > 0 && importedGlbCount == glbCount, ref blockers, ref warnings);
+            glbCount > 0 && importedGlbCount == glbCount, ref blockers);
         Report("FBX animation sources", importedFbxCount + " imported / " + fbxCount + " found",
-            fbxCount > 0 && importedFbxCount == fbxCount, ref blockers, ref warnings);
+            fbxCount > 0 && importedFbxCount == fbxCount, ref blockers);
 
         string[] controllers = AssetDatabase.FindAssets("t:AnimatorController");
         Report("Animator Controllers", controllers.Length.ToString(),
-            controllers.Length > 0, ref blockers, ref warnings);
+            controllers.Length > 0, ref blockers);
 
         string[] clips = AssetDatabase.FindAssets("t:VideoClip");
         Report("Intro video clips", clips.Length.ToString(),
-            clips.Length > 0, ref blockers, ref warnings);
+            clips.Length > 0, ref blockers);
+
+        string[] audioClips = AssetDatabase.FindAssets("t:AudioClip");
+        Report("Imported audio clips", audioClips.Length.ToString(),
+            audioClips.Length > 0, ref blockers);
+
+        bool englishVoicePresent = false;
+        foreach (string guid in audioClips)
+        {
+            string audioPath = AssetDatabase.GUIDToAssetPath(guid);
+            if (audioPath.IndexOf("english", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                audioPath.IndexOf("_en", StringComparison.OrdinalIgnoreCase) >= 0)
+                englishVoicePresent = true;
+        }
+        if (!englishVoicePresent)
+            Debug.LogWarning("[OMEGA WARNING] No English voice source is currently present; do not substitute another language.");
 
         string[] requiredScenes =
         {
@@ -74,16 +89,16 @@ public static class OmegaProjectDiagnostics
             if (File.Exists(scene)) scenesPresent++;
 
         Report("Required Unity scenes", scenesPresent + " / " + requiredScenes.Length,
-            scenesPresent == requiredScenes.Length, ref blockers, ref warnings);
+            scenesPresent == requiredScenes.Length, ref blockers);
 
         int enabledScenes = 0;
         foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
             if (scene.enabled) enabledScenes++;
         Report("Enabled Build Settings scenes", enabledScenes.ToString(),
-            enabledScenes >= requiredScenes.Length, ref blockers, ref warnings);
+            enabledScenes >= requiredScenes.Length, ref blockers);
 
-        Debug.Log("PROJECT OMEGA READINESS: " + blockers + " blocker(s), " +
-                  warnings + " warning(s). This audit does not compile or build the game.");
+        Debug.Log("PROJECT OMEGA READINESS: " + blockers +
+                  " blocker(s). This audit does not compile or build the game.");
     }
 
     private static void Report(string label, string value, bool passed,

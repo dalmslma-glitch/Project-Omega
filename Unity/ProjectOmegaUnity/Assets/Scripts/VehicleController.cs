@@ -1,4 +1,5 @@
 using UnityEngine;
+using ProjectOmega;
 
 /// <summary>
 /// Arcade-style ground vehicle foundation. Requires a Rigidbody.
@@ -21,6 +22,7 @@ public class VehicleController : MonoBehaviour
     [SerializeField, Min(0f)] private float uprightStrength = 8f;
 
     private Rigidbody body;
+    [SerializeField] private VehicleHealth vehicleHealth;
     private float throttle;
     private float steering;
     private bool brake;
@@ -31,6 +33,7 @@ public class VehicleController : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
+        if (vehicleHealth == null) vehicleHealth = GetComponent<VehicleHealth>();
         if (centerOfMass != null)
             body.centerOfMass = transform.InverseTransformPoint(centerOfMass.position);
     }
@@ -56,6 +59,14 @@ public class VehicleController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (vehicleHealth != null && vehicleHealth.IsDisabled)
+        {
+            ClearInput();
+            body.velocity = Vector3.MoveTowards(body.velocity, Vector3.zero, braking * Time.fixedDeltaTime);
+            body.angularVelocity = Vector3.MoveTowards(body.angularVelocity, Vector3.zero, braking * Time.fixedDeltaTime);
+            return;
+        }
+
         float forwardSpeed = Vector3.Dot(body.velocity, transform.forward);
         float accelerationValue = throttle >= 0f ? acceleration : reverseAcceleration;
 

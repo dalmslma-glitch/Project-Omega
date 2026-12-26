@@ -357,6 +357,7 @@ public static class OmegaSceneFactory
         var directorSerialized = new SerializedObject(director);
         directorSerialized.FindProperty("missionKey").stringValue = "mission_01";
         directorSerialized.FindProperty("requiredObjectives").intValue = 2;
+        directorSerialized.FindProperty("restoreProgressOnStart").boolValue = false;
         directorSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         var objective = GameObject.CreatePrimitive(PrimitiveType.Cylinder);

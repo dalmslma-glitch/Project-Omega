@@ -1,8 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Simple arcade vehicle movement foundation. Requires a Rigidbody.
-/// This is not a wheel/suspension simulation; use WheelColliders for that later.
+/// Arcade-style ground vehicle foundation. Requires a Rigidbody.
+/// This is intentionally not a WheelCollider suspension simulation.
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public class VehicleController : MonoBehaviour
@@ -26,6 +26,7 @@ public class VehicleController : MonoBehaviour
     private bool brake;
 
     public float SpeedKph => body != null ? body.velocity.magnitude * 3.6f : 0f;
+    public float ForwardSpeed => body != null ? Vector3.Dot(body.velocity, transform.forward) : 0f;
 
     private void Awake()
     {
@@ -34,12 +35,23 @@ public class VehicleController : MonoBehaviour
             body.centerOfMass = transform.InverseTransformPoint(centerOfMass.position);
     }
 
-    /// <summary>Feed values from a mobile joystick: throttle and steering in -1..1.</summary>
+    /// <summary>Feed throttle and steering values in the -1..1 range.</summary>
     public void SetInput(float throttleInput, float steeringInput, bool brakeInput)
     {
-        throttle = Mathf.Clamp(throttleInput, -1f, 1f);
-        steering = Mathf.Clamp(steeringInput, -1f, 1f);
-        brake = brakeInput;
+        SetThrottle(throttleInput);
+        SetSteering(steeringInput);
+        SetBrake(brakeInput);
+    }
+
+    public void SetThrottle(float value) => throttle = Mathf.Clamp(value, -1f, 1f);
+    public void SetSteering(float value) => steering = Mathf.Clamp(value, -1f, 1f);
+    public void SetBrake(bool value) => brake = value;
+
+    public void ClearInput()
+    {
+        throttle = 0f;
+        steering = 0f;
+        brake = false;
     }
 
     private void FixedUpdate()
@@ -50,20 +62,29 @@ public class VehicleController : MonoBehaviour
         if (Mathf.Abs(forwardSpeed) < maxSpeed || Mathf.Sign(throttle) != Mathf.Sign(forwardSpeed))
             body.AddForce(transform.forward * throttle * accelerationValue, ForceMode.Acceleration);
 
-        if (brake)
+        if (brake && body.velocity.sqrMagnitude > 0.01f)
             body.AddForce(-body.velocity.normalized * braking, ForceMode.Acceleration);
 
+        // Keep the arcade vehicle from accelerating beyond its configured ground speed.
+        Vector3 planarVelocity = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
+        if (planarVelocity.sqrMagnitude > maxSpeed * maxSpeed && maxSpeed > 0f)
+        {
+            Vector3 limitedVelocity = planarVelocity.normalized * maxSpeed;
+            body.velocity += limitedVelocity - planarVelocity;
+        }
+
         float speedFactor = Mathf.Lerp(1f, steeringAtSpeed,
-            Mathf.Clamp01(body.velocity.magnitude / Mathf.Max(1f, maxSpeed)));
+            Mathf.Clamp01(planarVelocity.magnitude / Mathf.Max(1f, maxSpeed)));
         float directionFactor = forwardSpeed >= -0.5f ? 1f : -1f;
         float turn = steering * steeringSpeed * speedFactor * directionFactor * Time.fixedDeltaTime;
-        Quaternion rotation = Quaternion.Euler(0f, turn, 0f);
-        body.MoveRotation(body.rotation * rotation);
+        body.MoveRotation(body.rotation * Quaternion.Euler(0f, turn, 0f));
 
         if (keepUpright && body.velocity.sqrMagnitude > 0.2f)
         {
-            Vector3 torque = Vector3.Cross(transform.up, Vector3.up) * uprightStrength;
-            body.AddTorque(torque, ForceMode.Acceleration);
+            Vector3 correctionTorque = Vector3.Cross(transform.up, Vector3.up) * uprightStrength;
+            body.AddTorque(correctionTorque, ForceMode.Acceleration);
         }
     }
+
+    private void OnDisable() => ClearInput();
 }

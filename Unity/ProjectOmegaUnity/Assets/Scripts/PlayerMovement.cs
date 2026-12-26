@@ -79,10 +79,15 @@ namespace ProjectOmega
 
         private void Update()
         {
-            float x = Mathf.Abs(mobileMoveInput.x) > 0.001f
-                ? mobileMoveInput.x : Input.GetAxisRaw("Horizontal");
-            float z = Mathf.Abs(mobileMoveInput.y) > 0.001f
-                ? mobileMoveInput.y : Input.GetAxisRaw("Vertical");
+            float x = mobileMoveInput.x;
+            float z = mobileMoveInput.y;
+
+#if ENABLE_LEGACY_INPUT_MANAGER
+            // Optional editor/desktop fallback. Mobile controls remain fully usable
+            // when the project is configured for the new Input System only.
+            if (Mathf.Abs(x) <= 0.001f) x = Input.GetAxisRaw("Horizontal");
+            if (Mathf.Abs(z) <= 0.001f) z = Input.GetAxisRaw("Vertical");
+#endif
 
             Vector3 forward = cameraPivot ? cameraPivot.forward : transform.forward;
             Vector3 right = cameraPivot ? cameraPivot.right : transform.right;

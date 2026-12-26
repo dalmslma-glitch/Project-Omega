@@ -18,6 +18,7 @@ public class VehicleSeat : MonoBehaviour
     [SerializeField] private VehicleCameraRig vehicleCamera;
 
     private VehicleSeatInteractor occupant;
+    private VehicleHealth subscribedHealth;
 
     public bool IsOccupied => occupant != null;
     public Transform SeatAnchor => seatAnchor;
@@ -39,6 +40,33 @@ public class VehicleSeat : MonoBehaviour
         {
             mobileInput.ReleaseAll();
             mobileInput.enabled = false;
+        }
+
+        subscribedHealth = vehicleController != null
+            ? vehicleController.GetComponentInParent<VehicleHealth>()
+            : null;
+        if (subscribedHealth != null)
+            subscribedHealth.DisabledEvent.AddListener(HandleVehicleDisabled);
+    }
+
+    private void OnDestroy()
+    {
+        if (subscribedHealth != null)
+            subscribedHealth.DisabledEvent.RemoveListener(HandleVehicleDisabled);
+    }
+
+    private void HandleVehicleDisabled()
+    {
+        // A disabled vehicle must not leave its driver trapped or keep
+        // accepting mobile input. ExitVehicle also releases this seat.
+        if (occupant != null)
+            occupant.ExitVehicle();
+        else
+        {
+            mobileInput?.ReleaseAll();
+            vehicleController?.ClearInput();
+            if (mobileInput != null) mobileInput.enabled = false;
+            if (vehicleCamera != null) vehicleCamera.enabled = false;
         }
     }
 

@@ -22,6 +22,7 @@ Create a Unity 3D (URP recommended) project, then copy `Assets/Scripts` into its
 - [Enemy wave spawning](README-ENEMY-WAVES.md)
 - [Squad tactical orders](README-SQUAD-TACTICS.md)
 - [Soldier medical and revive system](README-SOLDIER-MEDICAL.md)
+- [Cover, hit zones and supplies](README-COVER-AND-DAMAGE.md)
 
 The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs`. It requires a real imported trailer VideoClip, configured Intro and MainMenu scenes, assigned Inspector references, and Android playback testing. The storyboard is a production plan, not a rendered video. No APK build or device test has been completed.
 
@@ -38,6 +39,8 @@ The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs
 - `MissionWaveSpawner` creates configurable enemy waves from `WorldSpawnPoint` entries and tracks `SoldierHealth` death events before completing each wave.
 - `SquadTacticalMember` adds follow, hold, defend and attack behaviours with optional NavMeshAgent navigation, line-of-sight checks and companion weapon firing. `SquadOrderController` exposes squad-wide mobile commands.
 - `SoldierHealth` supports a downed state, revive recovery, health events and final elimination. `SoldierBleedout` adds a configurable bleed-out timer, and `SoldierReviveInteractor` lets nearby teammates revive a downed ally from a mobile button.
+- `CoverPoint` and `SoldierCoverController` add reservable cover positions and enemy cover-seeking when line of sight is blocked.
+- `SoldierDamageZone` supports per-hitbox damage multipliers. `SoldierFieldMedic` and `CombatSupplyPickup` add limited medical kits and ammunition supplies; `WeaponController` tracks reserve ammo.
 - `WeaponController` now skips its own colliders and friendly team members during hitscan target selection; `MobileCombatInput` supports held automatic fire using pointer down/up events.
 - `VehicleHealth` implements `IDamageable`, allowing projectile direct and splash damage to affect vehicles when collider hierarchy and damage layers are configured.
 - `TankTurretController` provides turret yaw, barrel elevation, touch-look input and a reload-gated projectile fire method.

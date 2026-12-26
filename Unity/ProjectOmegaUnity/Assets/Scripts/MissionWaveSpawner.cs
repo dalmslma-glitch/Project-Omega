@@ -34,6 +34,8 @@ public class MissionWaveSpawner : MonoBehaviour
     public UnityEvent onAllWavesCompleted = new UnityEvent();
 
     private readonly HashSet<SoldierHealth> livingEnemies = new HashSet<SoldierHealth>();
+    private readonly Dictionary<SoldierHealth, UnityAction> deathHandlers =
+        new Dictionary<SoldierHealth, UnityAction>();
     private Coroutine waveRoutine;
     private int currentWaveIndex = -1;
     private int spawnedThisWave;
@@ -149,13 +151,22 @@ public class MissionWaveSpawner : MonoBehaviour
         }
 
         livingEnemies.Add(health);
-        health.onDeath.AddListener(() => OnEnemyDefeated(health));
+        UnityAction deathHandler = () => OnEnemyDefeated(health);
+        deathHandlers.Add(health, deathHandler);
+        health.onDeath.AddListener(deathHandler);
         return true;
     }
 
     private void OnEnemyDefeated(SoldierHealth enemy)
     {
         if (enemy == null || !livingEnemies.Remove(enemy)) return;
+
+        if (deathHandlers.TryGetValue(enemy, out UnityAction deathHandler))
+        {
+            enemy.onDeath.RemoveListener(deathHandler);
+            deathHandlers.Remove(enemy);
+        }
+
         onWaveProgress.Invoke(spawnedThisWave - livingEnemies.Count, spawnedThisWave);
 
         if (waveActive && waveRoutine == null && livingEnemies.Count == 0)
@@ -200,6 +211,7 @@ public class MissionWaveSpawner : MonoBehaviour
         if (waveRoutine != null) StopCoroutine(waveRoutine);
         waveRoutine = null;
 
+        UnsubscribeAllEnemyDeaths();
         foreach (SoldierHealth enemy in livingEnemies)
         {
             if (enemy != null) Destroy(enemy.gameObject);
@@ -210,6 +222,21 @@ public class MissionWaveSpawner : MonoBehaviour
         spawnedThisWave = 0;
         waveActive = false;
         allWavesCompleted = false;
+    }
+
+    private void UnsubscribeAllEnemyDeaths()
+    {
+        foreach (KeyValuePair<SoldierHealth, UnityAction> entry in deathHandlers)
+        {
+            if (entry.Key != null && entry.Value != null)
+                entry.Key.onDeath.RemoveListener(entry.Value);
+        }
+        deathHandlers.Clear();
+    }
+
+    private void OnDestroy()
+    {
+        UnsubscribeAllEnemyDeaths();
     }
 
     private void OnDisable()

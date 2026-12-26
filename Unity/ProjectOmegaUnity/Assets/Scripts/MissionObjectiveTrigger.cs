@@ -28,7 +28,7 @@ public class MissionObjectiveTrigger : MonoBehaviour
         completed = true;
         onObjectiveReached.Invoke();
         if (missionDirector != null)
-            missionDirector.CompleteObjective();
+            missionDirector.CompleteObjective(objectiveId);
     }
 
     public void SetMissionDirector(MissionDirector director)

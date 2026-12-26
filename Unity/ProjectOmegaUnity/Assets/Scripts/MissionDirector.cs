@@ -4,10 +4,14 @@ using System.Collections.Generic;
 
 namespace ProjectOmega
 {
+    /// <summary>Tracks unique objectives and persists the campaign completion count.</summary>
     public class MissionDirector : MonoBehaviour
     {
         [SerializeField, Min(1)] private int requiredObjectives = 3;
         [SerializeField, Min(0)] private int completedObjectives;
+        [SerializeField] private bool restoreProgressOnStart;
+        [SerializeField] private bool countAsCompletedMission = true;
+
         public UnityEvent<int, int> OnProgressChanged = new UnityEvent<int, int>();
         public UnityEvent OnMissionCompleted = new UnityEvent();
 
@@ -21,15 +25,16 @@ namespace ProjectOmega
         private void Awake()
         {
             requiredObjectives = Mathf.Max(1, requiredObjectives);
-            completedObjectives = Mathf.Clamp(completedObjectives, 0, requiredObjectives);
+            if (restoreProgressOnStart)
+                completedObjectives = Mathf.Clamp(completedObjectives, 0, requiredObjectives);
+            else
+                completedObjectives = 0;
+
             missionCompleted = completedObjectives >= requiredObjectives;
             OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
         }
 
-        public void CompleteObjective()
-        {
-            CompleteObjective(null);
-        }
+        public void CompleteObjective() => CompleteObjective(null);
 
         /// <summary>Completes a uniquely identified objective once per mission run.</summary>
         public void CompleteObjective(string objectiveId)
@@ -44,6 +49,8 @@ namespace ProjectOmega
             if (completedObjectives >= requiredObjectives)
             {
                 missionCompleted = true;
+                if (countAsCompletedMission)
+                    OmegaSaveSystem.SetCompletedMissionCount(OmegaSaveSystem.CompletedMissionCount + 1);
                 OnMissionCompleted.Invoke();
             }
         }
@@ -63,7 +70,12 @@ namespace ProjectOmega
             bool wasCompleted = missionCompleted;
             missionCompleted = completedObjectives >= requiredObjectives;
             OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
-            if (!wasCompleted && missionCompleted) OnMissionCompleted.Invoke();
+            if (!wasCompleted && missionCompleted)
+            {
+                if (countAsCompletedMission)
+                    OmegaSaveSystem.SetCompletedMissionCount(OmegaSaveSystem.CompletedMissionCount + 1);
+                OnMissionCompleted.Invoke();
+            }
         }
     }
 }

@@ -62,7 +62,8 @@ namespace ProjectOmega
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             foreach (Collider overlap in overlaps)
             {
-                if (overlap == null || overlap.transform.IsChildOf(transform)) continue;
+                if (overlap == null || overlap.transform == transform ||
+                    overlap.transform.IsChildOf(transform)) continue;
                 return false;
             }
             return true;

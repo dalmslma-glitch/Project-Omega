@@ -6,6 +6,7 @@ public class SoldierFieldMedic : MonoBehaviour
 {
     [Header("Medical supplies")]
     [SerializeField, Min(0)] private int charges = 2;
+    [SerializeField, Min(1)] private int maximumCharges = 4;
     [SerializeField, Min(1f)] private float healAmount = 45f;
     [SerializeField, Min(0.5f)] private float treatmentRange = 2.4f;
     [SerializeField] private LayerMask soldierLayers = ~0;
@@ -22,7 +23,8 @@ public class SoldierFieldMedic : MonoBehaviour
     {
         if (ownerHealth == null) ownerHealth = GetComponentInParent<SoldierHealth>();
         if (ownerTeam == null) ownerTeam = GetComponentInParent<TeamMember>();
-        charges = Mathf.Max(0, charges);
+        maximumCharges = Mathf.Max(1, maximumCharges);
+        charges = Mathf.Clamp(charges, 0, maximumCharges);
     }
 
     public void UseOnSelf()
@@ -94,10 +96,13 @@ public class SoldierFieldMedic : MonoBehaviour
         return true;
     }
 
-    public void AddCharges(int amount)
+    public bool AddCharges(int amount)
     {
-        if (amount <= 0) return;
-        charges += amount;
+        if (amount <= 0 || charges >= maximumCharges) return false;
+        int previous = charges;
+        charges = Mathf.Min(maximumCharges, charges + amount);
+        if (charges == previous) return false;
         onChargesChanged?.Invoke(charges);
+        return true;
     }
 }

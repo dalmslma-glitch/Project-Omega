@@ -10,3 +10,10 @@ This folder is a separate Unity implementation scaffold. The original Godot proj
 
 ## Initial setup
 Create a Unity 3D (URP recommended) project, then copy `Assets/Scripts` into its `Assets/Scripts` folder. Add a CharacterController to the player and assign the camera pivot in the Inspector.
+
+## Opening cinematic
+
+- [Automatic intro video setup](README-INTRO-VIDEO.md)
+- [45-second trailer storyboard](README-TRAILER-STORYBOARD.md)
+
+The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs`. It requires a real imported trailer VideoClip, configured Intro and MainMenu scenes, assigned Inspector references, and Android playback testing. The storyboard is a production plan, not a rendered video. No APK build or device test has been completed.

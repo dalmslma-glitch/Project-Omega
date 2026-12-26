@@ -40,7 +40,7 @@ public class MobileCombatInput : MonoBehaviour
         if (animationBridge != null) animationBridge.OnAimReleased();
     }
 
-    private void Awake()
+    private void Start()
     {
         if (weaponInventory != null && weaponInventory.CurrentWeapon != null)
             weaponController = weaponInventory.CurrentWeapon;

@@ -15,3 +15,19 @@ The Unity port now includes `Assets/Scripts/OmegaIntroVideoController.cs`, a sta
 ## Current status
 
 The playback controller is committed. The trailer video file, scene, UI references, Build Settings configuration, and Android playback test are still required; the script does not create cinematic footage by itself.
+
+## Approved trailer shot sequence
+
+Use this sequence when the final cinematic footage is produced:
+
+- **Opening emblem:** metallic eagle and PROJECT OMEGA title, black/silver lighting with ember-orange highlights.
+- **Commanders reveal:** two visibly different soldiers, squad leader and deputy; preserve their separate face references when supplied.
+- **Combat montage:** helicopter flyovers, advancing tanks, armored vehicles, infantry movement, distant explosions, smoke and sparks.
+- **Location montage:** Syrian-inspired urban streets and landscapes, followed by London-inspired city views. Treat these as visual inspirations until licensed/reference map assets are integrated.
+- **Final title:** both commanders together, then the eagle emblem and PROJECT OMEGA title.
+
+Keep the composition 16:9. Use a cinematic score only when a properly licensed or original audio track is available. Do not add flags or WISAL branding.
+
+## Build gate
+
+Do not mark the intro as complete until the actual video file is committed/imported, the Intro and MainMenu scenes are configured in Build Settings, the controller references are assigned, and playback/skip/end-transition are tested on an Android device. The controller code alone is not a finished intro.

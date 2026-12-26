@@ -80,8 +80,10 @@ public static class OmegaAnimationControllerBuilder
         };
         AssetDatabase.AddObjectToAsset(locomotion, controller);
         locomotion.AddChild(idle, 0f);
-        locomotion.AddChild(walk, 1.6f);
-        locomotion.AddChild(run, 4.5f);
+        if (walk != idle)
+            locomotion.AddChild(walk, 1.6f);
+        if (run != idle && run != walk)
+            locomotion.AddChild(run, 4.5f);
 
         AnimatorState locomotionState = machine.AddState("Locomotion", new Vector3(280f, 80f, 0f));
         locomotionState.motion = locomotion;

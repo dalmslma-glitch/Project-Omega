@@ -22,6 +22,8 @@ public class OmegaAnimationDriver : MonoBehaviour
     [SerializeField] private string fireTrigger = "Fire";
     [SerializeField] private string reloadTrigger = "Reload";
     [SerializeField] private string jumpTrigger = "Jump";
+    [SerializeField] private string hitTrigger = "Hit";
+    [SerializeField] private string deathTrigger = "Death";
 
     [Header("Smoothing")]
     [SerializeField, Min(0.01f)] private float speedDampTime = 0.12f;
@@ -63,6 +65,8 @@ public class OmegaAnimationDriver : MonoBehaviour
     public void PlayJump() => TriggerIfPresent(jumpTrigger);
     public void PlayFire() => TriggerIfPresent(fireTrigger);
     public void PlayReload() => TriggerIfPresent(reloadTrigger);
+    public void PlayHit() => TriggerIfPresent(hitTrigger);
+    public void PlayDeath() => TriggerIfPresent(deathTrigger);
 
     private bool HasParameter(string parameterName, AnimatorControllerParameterType type)
     {

@@ -96,7 +96,7 @@ public static class OmegaSceneFactory
             new Vector3(size, 0.6f, size), new Color(0.20f, 0.25f, 0.20f));
     }
 
-    private static void CreateText(Canvas canvas, string text, Vector2 pos, int size, Color color)
+    private static Text CreateText(Canvas canvas, string text, Vector2 pos, int size, Color color)
     {
         var go = new GameObject("UI - " + text);
         go.transform.SetParent(canvas.transform, false);
@@ -112,6 +112,7 @@ public static class OmegaSceneFactory
         label.color = color;
         label.horizontalOverflow = HorizontalWrapMode.Wrap;
         label.verticalOverflow = VerticalWrapMode.Overflow;
+        return label;
     }
 
     private static Canvas CreateCanvas()
@@ -354,6 +355,47 @@ public static class OmegaSceneFactory
         CreateText(canvas, "المهمة 01 — تأمين القطاع", new Vector2(0f, 465f), 48, Color.white);
         CreateText(canvas, "نسخة Greybox أولية: استبدل المجسمات المؤقتة بأصول اللعبة النهائية",
             new Vector2(0f, -480f), 22, new Color(1f, 0.82f, 0.62f));
+
+        var healthLabel = CreateText(canvas, "الصحة: 100", new Vector2(-760f, 465f), 28, Color.white);
+        var magazineLabel = CreateText(canvas, "الذخيرة: 30", new Vector2(760f, 465f), 28, Color.white);
+        var reserveLabel = CreateText(canvas, "احتياطي: 90", new Vector2(760f, 420f), 24, Color.white);
+        var progressLabel = CreateText(canvas, "الأهداف: 0 / 1", new Vector2(0f, 405f), 28, Color.white);
+        var hudRoot = new GameObject("Omega HUD Controller");
+        var hud = hudRoot.AddComponent<OmegaHUDController>();
+        hud.enabled = false;
+        var hudSerialized = new SerializedObject(hud);
+        hudSerialized.FindProperty("soldierHealth").objectReferenceValue = player.GetComponent<SoldierHealth>();
+        hudSerialized.FindProperty("weapon").objectReferenceValue = weapon;
+        hudSerialized.FindProperty("mission").objectReferenceValue = director;
+        hudSerialized.FindProperty("healthText").objectReferenceValue = healthLabel;
+        hudSerialized.FindProperty("magazineText").objectReferenceValue = magazineLabel;
+        hudSerialized.FindProperty("reserveAmmoText").objectReferenceValue = reserveLabel;
+        hudSerialized.FindProperty("missionProgressText").objectReferenceValue = progressLabel;
+        hudSerialized.ApplyModifiedPropertiesWithoutUndo();
+        hud.enabled = true;
+
+        // Pause overlay and touch-friendly pause/resume navigation.
+        var pauseRoot = new GameObject("Pause Overlay");
+        pauseRoot.transform.SetParent(canvas.transform, false);
+        var pauseRect = pauseRoot.AddComponent<RectTransform>();
+        pauseRect.anchorMin = Vector2.zero;
+        pauseRect.anchorMax = Vector2.one;
+        pauseRect.offsetMin = pauseRect.offsetMax = Vector2.zero;
+        var pauseBackground = pauseRoot.AddComponent<Image>();
+        pauseBackground.color = new Color(0.015f, 0.02f, 0.025f, 0.92f);
+        CreateText(pauseRoot.GetComponentInParent<Canvas>(), "إيقاف مؤقت", new Vector2(0f, 180f), 54, Color.white);
+        var pauseController = new GameObject("Omega Pause Controller").AddComponent<OmegaPauseController>();
+        var pauseSerialized = new SerializedObject(pauseController);
+        pauseSerialized.FindProperty("pauseRoot").objectReferenceValue = pauseRoot;
+        pauseSerialized.FindProperty("allowEscapeKey").boolValue = false;
+        pauseSerialized.ApplyModifiedPropertiesWithoutUndo();
+        var resumeButton = CreateButton(canvas, "متابعة اللعب", new Vector2(0f, 60f), pauseController.Resume);
+        var returnButton = CreateButton(canvas, "القائمة الرئيسية", new Vector2(0f, -60f),
+            () => pauseController.QuitToMainMenu("MainMenu"));
+        resumeButton.transform.SetParent(pauseRoot.transform, false);
+        returnButton.transform.SetParent(pauseRoot.transform, false);
+        pauseRoot.SetActive(false);
+        CreateButton(canvas, "إيقاف", new Vector2(-760f, 360f), pauseController.Pause);
         CreateButton(canvas, "العودة للقائمة", new Vector2(0f, -390f),
             () => SceneManager.LoadScene("MainMenu"));
         Save("Mission_01");

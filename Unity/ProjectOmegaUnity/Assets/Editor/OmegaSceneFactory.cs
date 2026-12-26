@@ -115,6 +115,25 @@ public static class OmegaSceneFactory
         return label;
     }
 
+    private static Text CreateText(Transform parent, string text, Vector2 pos, int size, Color color)
+    {
+        var go = new GameObject("UI - " + text);
+        go.transform.SetParent(parent, false);
+        var rect = go.AddComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = pos;
+        rect.sizeDelta = new Vector2(900f, 100f);
+        var label = go.AddComponent<Text>();
+        label.text = text;
+        label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        label.fontSize = size;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.color = color;
+        label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.verticalOverflow = VerticalWrapMode.Overflow;
+        return label;
+    }
+
     private static Canvas CreateCanvas()
     {
         var go = new GameObject("OMEGA UI Canvas");
@@ -383,7 +402,7 @@ public static class OmegaSceneFactory
         pauseRect.offsetMin = pauseRect.offsetMax = Vector2.zero;
         var pauseBackground = pauseRoot.AddComponent<Image>();
         pauseBackground.color = new Color(0.015f, 0.02f, 0.025f, 0.92f);
-        CreateText(pauseRoot.GetComponentInParent<Canvas>(), "إيقاف مؤقت", new Vector2(0f, 180f), 54, Color.white);
+        CreateText(pauseRoot.transform, "إيقاف مؤقت", new Vector2(0f, 180f), 54, Color.white);
         var pauseController = new GameObject("Omega Pause Controller").AddComponent<OmegaPauseController>();
         var pauseSerialized = new SerializedObject(pauseController);
         pauseSerialized.FindProperty("pauseRoot").objectReferenceValue = pauseRoot;

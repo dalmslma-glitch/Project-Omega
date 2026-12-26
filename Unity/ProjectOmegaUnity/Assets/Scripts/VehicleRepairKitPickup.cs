@@ -14,7 +14,7 @@ public class VehicleRepairKitPickup : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         VehicleFieldRepair repair = other.GetComponentInParent<VehicleFieldRepair>();
-        if (repair == null || repair.RepairKits >= 4) return;
+        if (repair == null || !repair.HasRepairKitCapacity) return;
         repair.AddRepairKits(kitAmount);
         onPickedUp?.Invoke();
         if (destroyOnPickup) Destroy(gameObject);

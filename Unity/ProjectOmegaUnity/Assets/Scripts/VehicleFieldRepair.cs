@@ -107,12 +107,28 @@ public class VehicleFieldRepair : MonoBehaviour
             yield return null;
         }
 
-        if (repairTarget != null && kits > 0)
+        if (repairTarget != null && kits > 0 &&
+            Vector3.Distance(transform.position, startPosition) <= 1.25f &&
+            Vector3.Distance(transform.position, repairTarget.transform.position) <= interactionRadius)
         {
+            float previousHealth = repairTarget.CurrentHealth;
             repairTarget.Repair(repairAmount);
-            kits--;
-            onKitsChanged?.Invoke(kits);
-            onRepairCompleted?.Invoke();
+
+            // A kit is consumed only if this interaction actually restored health.
+            if (repairTarget.CurrentHealth > previousHealth)
+            {
+                kits--;
+                onKitsChanged?.Invoke(kits);
+                onRepairCompleted?.Invoke();
+            }
+            else
+            {
+                onRepairCancelled?.Invoke();
+            }
+        }
+        else
+        {
+            onRepairCancelled?.Invoke();
         }
 
         repairRoutine = null;

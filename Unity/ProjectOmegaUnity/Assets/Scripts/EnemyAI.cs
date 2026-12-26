@@ -33,6 +33,7 @@ namespace ProjectOmega
         private float nextAttackTime;
         private bool hasLineOfSight;
         private SoldierCoverController coverController;
+        private TeamMember ownTeam;
 
         public Transform Target => target;
         public bool HasLineOfSight => hasLineOfSight;
@@ -40,6 +41,9 @@ namespace ProjectOmega
         private void Awake()
         {
             coverController = GetComponent<SoldierCoverController>();
+            ownTeam = GetComponent<TeamMember>() ??
+                GetComponentInChildren<TeamMember>(true) ??
+                GetComponentInParent<TeamMember>();
             if (rangedWeapon == null) rangedWeapon = GetComponentInChildren<WeaponController>();
         }
 
@@ -48,6 +52,12 @@ namespace ProjectOmega
             if (target == null)
             {
                 TryAcquireTarget();
+                return;
+            }
+
+            if (!IsValidTarget(target))
+            {
+                LoseTarget();
                 return;
             }
 
@@ -113,7 +123,7 @@ namespace ProjectOmega
             {
                 return;
             }
-            if (candidate == null) return;
+            if (candidate == null || !IsValidTarget(candidate.transform)) return;
             SoldierHealth candidateHealth = candidate.GetComponentInParent<SoldierHealth>();
             if (candidateHealth != null && candidateHealth.IsDead) return;
 
@@ -157,8 +167,26 @@ namespace ProjectOmega
             onTargetLost.Invoke();
         }
 
+        private bool IsValidTarget(Transform candidate)
+        {
+            if (candidate == null) return false;
+
+            TeamMember candidateTeam = candidate.GetComponent<TeamMember>() ??
+                candidate.GetComponentInParent<TeamMember>() ??
+                candidate.GetComponentInChildren<TeamMember>(true);
+
+            if (candidateTeam != null && !candidateTeam.isActive)
+                return false;
+
+            return ownTeam == null || candidateTeam == null ||
+                !ownTeam.IsFriendlyTo(candidateTeam);
+        }
+
         public void SetTarget(Transform newTarget)
         {
+            if (newTarget != null && !IsValidTarget(newTarget))
+                newTarget = null;
+
             bool changed = target != newTarget;
             target = newTarget;
             hasLineOfSight = false;

@@ -2,9 +2,7 @@
 using System;
 using System.IO;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEngine;
-using UnityEngine.Video;
 
 /// <summary>
 /// Read-only readiness audit for the Unity port. It deliberately does not guess
@@ -16,11 +14,10 @@ public static class OmegaProjectDiagnostics
     public static void Run()
     {
         int blockers = 0;
-        int warnings = 0;
         string manifestPath = "Packages/manifest.json";
         string manifest = File.Exists(manifestPath) ? File.ReadAllText(manifestPath) : string.Empty;
 
-        Report("Unity Editor", Application.unityVersion, true, ref blockers, ref warnings);
+        Report("Unity Editor", Application.unityVersion, true, ref blockers);
 
         bool gltfPackage = manifest.Contains("com.unity.cloud.gltfast") ||
                            manifest.Contains("com.atteneder.gltfast");
@@ -90,7 +87,7 @@ public static class OmegaProjectDiagnostics
     }
 
     private static void Report(string label, string value, bool passed,
-        ref int blockers, ref int warnings)
+        ref int blockers)
     {
         if (passed)
         {

@@ -26,7 +26,8 @@ public class WeaponController : MonoBehaviour
     public UnityEvent onFire = new UnityEvent();
     public UnityEvent onReloadStarted = new UnityEvent();
     public UnityEvent onReloadFinished = new UnityEvent();
-    public UnityEvent<float> onAmmoChanged = new UnityEvent<float>();\n    public UnityEvent<int> onReserveAmmoChanged = new UnityEvent<int>();
+    public UnityEvent<float> onAmmoChanged = new UnityEvent<float>();
+    public UnityEvent<int> onReserveAmmoChanged = new UnityEvent<int>();
 
     private int ammo;
     private int reserveAmmo;
@@ -47,6 +48,7 @@ public class WeaponController : MonoBehaviour
         reserveAmmo = Mathf.Clamp(startingReserveAmmo, 0, maxReserveAmmo);
         ownerTeam = GetComponentInParent<TeamMember>();
         onAmmoChanged?.Invoke(ammo);
+        onReserveAmmoChanged?.Invoke(reserveAmmo);
     }
 
     public void Fire()
@@ -145,8 +147,9 @@ public class WeaponController : MonoBehaviour
     public void AddAmmo(int amount)
     {
         if (amount <= 0) return;
+        int previous = reserveAmmo;
         reserveAmmo = Mathf.Min(maxReserveAmmo, reserveAmmo + amount);
-        onAmmoChanged?.Invoke(ammo);
+        if (reserveAmmo != previous) onReserveAmmoChanged?.Invoke(reserveAmmo);
     }
 
     public void Reload()
@@ -166,6 +169,7 @@ public class WeaponController : MonoBehaviour
         reserveAmmo -= transferred;
         reloading = false;
         onAmmoChanged?.Invoke(ammo);
+        onReserveAmmoChanged?.Invoke(reserveAmmo);
         onReloadFinished?.Invoke();
     }
 

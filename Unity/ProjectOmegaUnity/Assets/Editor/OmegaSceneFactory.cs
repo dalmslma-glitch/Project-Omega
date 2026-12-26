@@ -421,6 +421,7 @@ public static class OmegaSceneFactory
         player.AddComponent<CharacterController>();
         player.AddComponent<PlayerMovement>();
         player.AddComponent<SoldierHealth>();
+        var fieldMedic = player.AddComponent<SoldierFieldMedic>();
         var playerTeam = player.AddComponent<TeamMember>();
         playerTeam.teamId = 1;
         playerTeam.isPlayerControlled = true;
@@ -483,6 +484,15 @@ public static class OmegaSceneFactory
         mobileInput.aimCamera = aim;
         mobileInput.weaponController = weapon;
         mobileInput.weaponInventory = inventory;
+        mobileInput.fieldMedic = fieldMedic;
+
+        // A nearby medical supply pickup exercises the field-medic inventory loop.
+        var medicalPickup = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        medicalPickup.name = "Medical supply pickup";
+        medicalPickup.transform.position = new Vector3(-2.5f, 0.45f, -29f);
+        medicalPickup.transform.localScale = new Vector3(0.65f, 0.45f, 0.65f);
+        medicalPickup.GetComponent<Collider>().isTrigger = true;
+        medicalPickup.AddComponent<CombatSupplyPickup>();
 
         var missionRoot = new GameObject("Mission Director");
         var director = missionRoot.AddComponent<MissionDirector>();

@@ -72,9 +72,13 @@ public class HelicopterFlightController : MonoBehaviour
             lift = Physics.gravity.magnitude;
         body.AddForce(Vector3.up * lift, ForceMode.Acceleration);
 
-        Vector3 localVelocity = transform.InverseTransformDirection(body.velocity);
         body.AddForce(transform.forward * (pitch * forwardAcceleration), ForceMode.Acceleration);
         body.AddForce(transform.right * (roll * sideAcceleration), ForceMode.Acceleration);
+
+        // Tilt the rotorcraft as well as translating it, so directional input
+        // produces a visible and controllable flight attitude.
+        body.AddTorque(transform.right * (pitch * pitchRate), ForceMode.Acceleration);
+        body.AddTorque(-transform.forward * (roll * rollRate), ForceMode.Acceleration);
 
         Vector3 horizontal = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
         if (horizontal.magnitude > maximumHorizontalSpeed && maximumHorizontalSpeed > 0f)
@@ -83,12 +87,6 @@ public class HelicopterFlightController : MonoBehaviour
             body.velocity += limited - horizontal;
         }
 
-        Quaternion commandedRotation = Quaternion.Euler(
-            pitch * pitchRate,
-            yaw * yawRate,
-            -roll * rollRate);
-
-        Vector3 desiredAngular = transform.TransformDirection(commandedRotation.eulerAngles);
         body.AddTorque(Vector3.up * yaw * yawRate, ForceMode.Acceleration);
 
         // Gentle righting torque keeps the aircraft controllable without removing pilot input.

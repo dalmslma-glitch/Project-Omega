@@ -9,6 +9,7 @@ public class MobileCombatInput : MonoBehaviour
     public WeaponController weaponController;
     public ThirdPersonAimCamera aimCamera;
     public OmegaAnimationEventBridge animationBridge;
+    public SoldierReviveInteractor reviveInteractor;
 
     public void SetMoveInput(Vector2 value)
     {
@@ -80,5 +81,15 @@ public class MobileCombatInput : MonoBehaviour
     public void NextOpticPressed()
     {
         if (aimCamera != null) aimCamera.SelectNextOptic();
+    }
+
+    public void RevivePressed()
+    {
+        if (reviveInteractor != null) reviveInteractor.RevivePressed();
+    }
+
+    public void CancelRevive()
+    {
+        if (reviveInteractor != null) reviveInteractor.CancelRevive();
     }
 }

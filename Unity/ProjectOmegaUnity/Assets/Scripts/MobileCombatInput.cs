@@ -1,4 +1,5 @@
 using UnityEngine;
+using ProjectOmega;
 
 public class MobileCombatInput : MonoBehaviour
 {
@@ -7,23 +8,19 @@ public class MobileCombatInput : MonoBehaviour
     public WeaponController weaponController;
     public ThirdPersonAimCamera aimCamera;
 
-    public Vector2 MovementInput { get; private set; }
-    public bool IsSprinting { get; private set; }
-
-    // Connect these public methods to Unity UI Button and joystick events.
     public void SetMoveInput(Vector2 value)
     {
-        MovementInput = Vector2.ClampMagnitude(value, 1f);
+        if (playerMovement != null) playerMovement.SetMoveInput(value);
     }
 
     public void ClearMoveInput()
     {
-        MovementInput = Vector2.zero;
+        if (playerMovement != null) playerMovement.SetMoveInput(Vector2.zero);
     }
 
     public void SetSprint(bool value)
     {
-        IsSprinting = value;
+        if (playerMovement != null) playerMovement.SetSprint(value);
     }
 
     public void AimDown()

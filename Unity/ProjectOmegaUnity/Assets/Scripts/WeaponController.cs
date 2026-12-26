@@ -51,7 +51,12 @@ public class WeaponController : MonoBehaviour
         onReserveAmmoChanged?.Invoke(reserveAmmo);
     }
 
-    public void Fire()
+    public void Fire() => FireInternal(null);
+
+    /// <summary>Fire toward a world-space point; intended for AI-controlled soldiers.</summary>
+    public void FireAt(Vector3 targetPosition) => FireInternal(targetPosition);
+
+    private void FireInternal(Vector3? targetPosition)
     {
         if (!isActiveAndEnabled || reloading || Time.time < nextShotTime) return;
         if (ammo <= 0)
@@ -63,7 +68,12 @@ public class WeaponController : MonoBehaviour
         Vector3 origin = aimOrigin != null ? aimOrigin.position : transform.position;
         Vector3 direction = aimOrigin != null ? aimOrigin.forward : transform.forward;
 
-        if (aimCamera != null)
+        if (targetPosition.HasValue)
+        {
+            Vector3 firingOrigin = muzzle != null ? muzzle.position : origin;
+            direction = (targetPosition.Value - firingOrigin).normalized;
+        }
+        else if (aimCamera != null)
         {
             Ray cameraRay = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             if (TryGetAimPoint(cameraRay, out Vector3 point))

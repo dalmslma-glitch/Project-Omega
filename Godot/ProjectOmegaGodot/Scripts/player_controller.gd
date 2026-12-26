@@ -272,7 +272,11 @@ func _process(delta: float) -> void:
 		heli_down_button.visible = flying
 	if flying:
 		if vehicle_button:
-			vehicle_button.text = "هبط للخروج" if active_vehicle.global_position.y > 2.5 else "نزول المروحية"
+			var disabled_helicopter := active_vehicle.has_method("is_vehicle_disabled") and bool(active_vehicle.call("is_vehicle_disabled"))
+			if disabled_helicopter:
+				vehicle_button.text = "هبوط اضطراري..." if active_vehicle.global_position.y > 2.5 else "انزل من المروحية"
+			else:
+				vehicle_button.text = "هبط للخروج" if active_vehicle.global_position.y > 2.5 else "نزول المروحية"
 		var helicopter_visual := active_vehicle.get_node_or_null("HelicopterVisual") as Node3D
 		if helicopter_visual:
 			var rotor := helicopter_visual.find_child("Main_Rotor", true, false) as Node3D
@@ -331,7 +335,11 @@ func _drive_active_vehicle(delta: float) -> void:
 		active_vehicle = null
 		return
 	if vehicle.has_method("is_vehicle_disabled") and bool(vehicle.call("is_vehicle_disabled")):
-		vehicle.velocity = Vector3.ZERO
+		if bool(vehicle.get_meta("is_helicopter", false)) and vehicle.global_position.y > 1.2:
+			vehicle.velocity = Vector3(0.0, -3.0, 0.0)
+			vehicle.move_and_slide()
+		else:
+			vehicle.velocity = Vector3.ZERO
 		return
 	var keys := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var axes := keys if keys.length() > 0.05 else move_value
@@ -661,7 +669,8 @@ func _respawn_after_delay() -> void:
 func _toggle_vehicle() -> void:
 	if is_instance_valid(active_vehicle):
 		var vehicle := active_vehicle
-		if bool(vehicle.get_meta("is_helicopter", false)) and vehicle.global_position.y > 2.5:
+		var disabled_helicopter := vehicle.has_method("is_vehicle_disabled") and bool(vehicle.call("is_vehicle_disabled"))
+		if bool(vehicle.get_meta("is_helicopter", false)) and vehicle.global_position.y > 2.5 and not disabled_helicopter:
 			return
 		global_position = vehicle.global_position + vehicle.global_transform.basis.x * 2.5 + Vector3(0.0, 0.12, 0.0)
 		rotation.y = vehicle.global_rotation.y

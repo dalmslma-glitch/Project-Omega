@@ -1,4 +1,4 @@
-using UnityEngine;
+using UnityEngine;\nusing ProjectOmega;
 
 /// <summary>
 /// Connect this component to WeaponController UnityEvents and mobile UI events.
@@ -7,7 +7,7 @@ using UnityEngine;
 public class OmegaAnimationEventBridge : MonoBehaviour
 {
     [SerializeField] private OmegaAnimationDriver animationDriver;
-    [SerializeField] private ThirdPersonAimCamera aimCamera;
+    [SerializeField] private ThirdPersonAimCamera aimCamera;\n    [SerializeField] private PlayerMovement playerMovement;\n    [SerializeField] private WeaponController weaponController;
 
     private void Awake()
     {
@@ -17,7 +17,7 @@ public class OmegaAnimationEventBridge : MonoBehaviour
             aimCamera = GetComponentInParent<ThirdPersonAimCamera>();
     }
 
-    public void OnWeaponFired()
+    private void OnEnable()\n    {\n        if (weaponController != null)\n        {\n            weaponController.onFire.AddListener(OnWeaponFired);\n            weaponController.onReloadStarted.AddListener(OnReloadStarted);\n        }\n        if (playerMovement != null)\n            playerMovement.onJump.AddListener(OnJumpPressed);\n    }\n\n    private void OnDisable()\n    {\n        if (weaponController != null)\n        {\n            weaponController.onFire.RemoveListener(OnWeaponFired);\n            weaponController.onReloadStarted.RemoveListener(OnReloadStarted);\n        }\n        if (playerMovement != null)\n            playerMovement.onJump.RemoveListener(OnJumpPressed);\n    }\n\n    public void OnWeaponFired()
     {
         if (animationDriver != null) animationDriver.PlayFire();
     }

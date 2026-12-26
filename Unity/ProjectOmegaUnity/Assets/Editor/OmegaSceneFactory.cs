@@ -262,12 +262,16 @@ public static class OmegaSceneFactory
 
         var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         player.name = "Player - temporary greybox soldier";
+        player.tag = "Player";
         player.transform.position = new Vector3(0f, 1.05f, -35f);
         var collider = player.GetComponent<CapsuleCollider>();
         Object.DestroyImmediate(collider);
         player.AddComponent<CharacterController>();
         player.AddComponent<PlayerMovement>();
         player.AddComponent<SoldierHealth>();
+        var playerTeam = player.AddComponent<TeamMember>();
+        playerTeam.teamId = 1;
+        playerTeam.isPlayerControlled = true;
         var pivot = new GameObject("Camera Pivot").transform;
         pivot.SetParent(player.transform, false);
         pivot.localPosition = new Vector3(0f, 1.45f, 0f);
@@ -291,16 +295,62 @@ public static class OmegaSceneFactory
         aim.playerCamera = camera;
         aim.normalViewAnchor = normalAnchor;
         aim.aimViewAnchor = aimAnchor;
+        // A starter rifle is wired into the weapon inventory and mobile HUD controls.
+        var weaponRoot = new GameObject("Starter Rifle - greybox");
+        weaponRoot.transform.SetParent(player.transform, false);
+        weaponRoot.transform.localPosition = new Vector3(0.35f, 1.15f, 0.45f);
+        var muzzle = new GameObject("Muzzle").transform;
+        muzzle.SetParent(weaponRoot.transform, false);
+        muzzle.localPosition = new Vector3(0f, 0f, 0.85f);
+        var weapon = weaponRoot.AddComponent<WeaponController>();
+        var weaponSerialized = new SerializedObject(weapon);
+        weaponSerialized.FindProperty("aimOrigin").objectReferenceValue = pivot;
+        weaponSerialized.FindProperty("muzzle").objectReferenceValue = muzzle;
+        weaponSerialized.FindProperty("aimCamera").objectReferenceValue = camera;
+        weaponSerialized.ApplyModifiedPropertiesWithoutUndo();
+        var inventory = player.AddComponent<WeaponInventory>();
+        var inventorySerialized = new SerializedObject(inventory);
+        var weaponList = inventorySerialized.FindProperty("weapons");
+        weaponList.arraySize = 1;
+        weaponList.GetArrayElementAtIndex(0).objectReferenceValue = weapon;
+        inventorySerialized.ApplyModifiedPropertiesWithoutUndo();
+
         var mobileInput = player.AddComponent<MobileCombatInput>();
         mobileInput.playerMovement = movement;
         mobileInput.aimCamera = aim;
-        CreateMissionTouchControls(CreateCanvas(), mobileInput, pivot, player.transform);
+        mobileInput.weaponController = weapon;
+        mobileInput.weaponInventory = inventory;
+
+        var missionRoot = new GameObject("Mission Director");
+        var director = missionRoot.AddComponent<MissionDirector>();
+        var directorSerialized = new SerializedObject(director);
+        directorSerialized.FindProperty("missionKey").stringValue = "mission_01";
+        directorSerialized.FindProperty("requiredObjectives").intValue = 1;
+        directorSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         var objective = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        objective.name = "Mission objective - capture zone marker";
+        objective.name = "Mission objective - capture zone";
         objective.transform.position = new Vector3(0f, 0.12f, 45f);
-        objective.transform.localScale = new Vector3(4f, 0.12f, 4f);
+        objective.transform.localScale = new Vector3(5f, 0.12f, 5f);
+        var objectiveCollider = objective.GetComponent<Collider>();
+        objectiveCollider.isTrigger = true;
+        var capture = objective.AddComponent<MissionCaptureZone>();
+        var captureSerialized = new SerializedObject(capture);
+        captureSerialized.FindProperty("missionDirector").objectReferenceValue = director;
+        captureSerialized.FindProperty("objectiveId").stringValue = "secure_sector_alpha";
+        captureSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        // One hostile target validates the damage pipeline in the greybox mission.
+        var hostile = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        hostile.name = "Hostile target - combat test dummy";
+        hostile.tag = "Enemy";
+        hostile.transform.position = new Vector3(2.5f, 1f, 5f);
+        hostile.AddComponent<SoldierHealth>();
+        var hostileTeam = hostile.AddComponent<TeamMember>();
+        hostileTeam.teamId = 2;
+
         var canvas = CreateCanvas();
+        CreateMissionTouchControls(canvas, mobileInput, pivot, player.transform);
         CreateText(canvas, "المهمة 01 — تأمين القطاع", new Vector2(0f, 465f), 48, Color.white);
         CreateText(canvas, "نسخة Greybox أولية: استبدل المجسمات المؤقتة بأصول اللعبة النهائية",
             new Vector2(0f, -480f), 22, new Color(1f, 0.82f, 0.62f));

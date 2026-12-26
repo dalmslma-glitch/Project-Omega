@@ -1,0 +1,85 @@
+using UnityEngine;
+using ProjectOmega;
+
+/// <summary>
+/// One enterable driver seat for a ground vehicle.
+/// Place this on the vehicle root and assign the seat and exit anchors.
+/// </summary>
+[DisallowMultipleComponent]
+public class VehicleSeat : MonoBehaviour
+{
+    [Header("Seat anchors")]
+    [SerializeField] private Transform seatAnchor;
+    [SerializeField] private Transform exitAnchor;
+
+    [Header("Vehicle systems")]
+    [SerializeField] private VehicleController vehicleController;
+    [SerializeField] private VehicleMobileInput mobileInput;
+    [SerializeField] private VehicleCameraRig vehicleCamera;
+
+    private VehicleSeatInteractor occupant;
+
+    public bool IsOccupied => occupant != null;
+    public Transform SeatAnchor => seatAnchor;
+    public Transform ExitAnchor => exitAnchor;
+    public VehicleController Controller => vehicleController;
+    public VehicleMobileInput MobileInput => mobileInput;
+    public VehicleCameraRig CameraRig => vehicleCamera;
+
+    private void Awake()
+    {
+        if (vehicleController == null)
+            vehicleController = GetComponentInParent<VehicleController>();
+        if (mobileInput == null && vehicleController != null)
+            mobileInput = vehicleController.GetComponent<VehicleMobileInput>();
+        if (vehicleCamera == null)
+            vehicleCamera = GetComponentInChildren<VehicleCameraRig>(true);
+
+        if (mobileInput != null)
+        {
+            mobileInput.ReleaseAll();
+            mobileInput.enabled = false;
+        }
+    }
+
+    public bool TryClaim(VehicleSeatInteractor player)
+    {
+        if (player == null || occupant != null || seatAnchor == null ||
+            exitAnchor == null || vehicleController == null)
+            return false;
+
+        occupant = player;
+        if (mobileInput != null) mobileInput.enabled = true;
+        if (vehicleCamera != null) vehicleCamera.enabled = true;
+        return true;
+    }
+
+    public void Release(VehicleSeatInteractor player)
+    {
+        if (occupant != player) return;
+
+        if (mobileInput != null)
+        {
+            mobileInput.ReleaseAll();
+            mobileInput.enabled = false;
+        }
+
+        vehicleController?.ClearInput();
+        occupant = null;
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (seatAnchor != null)
+        {
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawWireSphere(seatAnchor.position, 0.22f);
+        }
+
+        if (exitAnchor != null)
+        {
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(exitAnchor.position, 0.28f);
+        }
+    }
+}

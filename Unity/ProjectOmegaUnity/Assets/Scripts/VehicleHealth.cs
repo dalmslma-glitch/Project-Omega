@@ -68,7 +68,6 @@ namespace ProjectOmega
         public void RestoreToFull()
         {
             float restored = maximumHealth - CurrentHealth;
-            bool wasDisabled = IsDisabled;
             CurrentHealth = maximumHealth;
             IsDisabled = false;
 

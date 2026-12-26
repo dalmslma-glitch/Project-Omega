@@ -3,13 +3,14 @@ using UnityEngine;
 public class SquadOrderController : MonoBehaviour
 {
     public Transform squadLeader;
-    public Transform[] squadMembers;
+    public Transform[] squadMembers = new Transform[0];
     public float followSpacing = 2.5f;
     public bool holdPosition;
 
     public void OrderFollow()
     {
         holdPosition = false;
+        if (squadMembers == null) return;
         foreach (Transform member in squadMembers)
         {
             if (member == null) continue;
@@ -34,6 +35,7 @@ public class SquadOrderController : MonoBehaviour
     public void OrderRegroup()
     {
         holdPosition = false;
+        if (squadMembers == null) return;
         for (int i = 0; i < squadMembers.Length; i++)
         {
             Transform member = squadMembers[i];

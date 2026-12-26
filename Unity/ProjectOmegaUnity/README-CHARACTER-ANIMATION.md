@@ -44,3 +44,19 @@ The C# driver and roster wiring are committed. This repository update does not i
 FBX models, animation clips, an Animator Controller asset, facial rigs, or a tested Unity scene.
 Those assets must be imported and assigned in Unity before visible animation can be verified.
 No Unity compilation or Android build/device test has been performed yet.
+
+
+## Additional animation event and lobby showcase components
+
+- Add OmegaAnimationEventBridge to the character root (or a nearby gameplay bridge object).
+- Connect WeaponController.onFire to OmegaAnimationEventBridge.OnWeaponFired.
+- Connect WeaponController.onReloadStarted to OmegaAnimationEventBridge.OnReloadStarted.
+- Connect the jump, aim, and crouch UI events to the matching public bridge methods.
+- Add OmegaLobbyIdleMotion to each character's visual model root for subtle breathing and
+  upper-body sway while displayed in the lobby. This is a transform-only placeholder motion;
+  imported skeletal idle clips should replace or complement it for production quality.
+- Keep the bridge and idle motion references assigned on both Saqr and Barq prefabs.
+
+The two lobby character roots can remain enabled together by setting
+OmegaCharacterRoster.showAllCharactersInLobby to true. The selection index still tracks
+which hero is selected for gameplay.

@@ -13,6 +13,7 @@ namespace ProjectOmega
         public float CurrentHealth { get; private set; }
         public float NormalizedHealth => maximumHealth <= 0f ? 0f : CurrentHealth / maximumHealth;
         public bool IsDisabled { get; private set; }
+        public UnityEvent DisabledEvent => onDisabled;
 
         private void Awake()
         {

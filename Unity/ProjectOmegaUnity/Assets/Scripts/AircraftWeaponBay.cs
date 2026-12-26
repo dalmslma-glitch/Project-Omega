@@ -22,6 +22,7 @@ public class AircraftWeaponBay : MonoBehaviour
     private int missilesRemaining;
     private int nextMuzzleIndex;
     private float nextLaunchTime;
+    private bool controlsEnabled = true;
 
     public int MissilesRemaining => missilesRemaining;
     public bool HasMissiles => missilesRemaining > 0;
@@ -32,9 +33,16 @@ public class AircraftWeaponBay : MonoBehaviour
         onAmmoChanged?.Invoke(missilesRemaining);
     }
 
+    public void SetControlsEnabled(bool enabled)
+    {
+        controlsEnabled = enabled;
+    }
+
     /// <summary>Call from a secondary-fire mobile button.</summary>
     public bool FireMissile()
     {
+        if (!isActiveAndEnabled || !controlsEnabled) return false;
+
         if (missilePrefab == null || missileMuzzles == null ||
             missileMuzzles.Length == 0 || missilesRemaining <= 0 ||
             Time.time < nextLaunchTime)
@@ -74,6 +82,7 @@ public class AircraftWeaponBay : MonoBehaviour
     {
         missilesRemaining = Mathf.Max(0, startingMissiles);
         nextLaunchTime = 0f;
+        nextMuzzleIndex = 0;
         onAmmoChanged?.Invoke(missilesRemaining);
     }
 }

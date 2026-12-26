@@ -1,0 +1,70 @@
+name: PROJECT OMEGA Unity readiness and Android build
+
+on:
+  push:
+    branches:
+      - feature/unity-port-foundation
+    paths:
+      - "Unity/ProjectOmegaUnity/**"
+      - "AssetsSource/**"
+      - "Tools/Unity/**"
+      - ".github/workflows/unity-android.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "Unity/ProjectOmegaUnity/**"
+      - "AssetsSource/**"
+      - "Tools/Unity/**"
+      - ".github/workflows/unity-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  structural-readiness:
+    name: License-free Unity project checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Unity project structure and gameplay foundations
+        run: python3 Tools/Unity/validate_unity_project.py
+
+  android-build:
+    name: Unity Android player build
+    needs: structural-readiness
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    if: github.event_name != 'pull_request'
+    steps:
+      - name: Explain missing Unity license
+        if: ${{ secrets.UNITY_LICENSE == '' }}
+        run: |
+          echo "::notice title=Unity build skipped::Add a valid Unity license file as the repository secret UNITY_LICENSE to enable the licensed Unity Android build."
+      - name: Build Android APK with Unity
+        if: ${{ secrets.UNITY_LICENSE != '' }}
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: Unity/ProjectOmegaUnity
+          unityVersion: 6000.6.12f1
+          targetPlatform: Android
+          buildName: ProjectOmega
+          buildsPath: build
+          allowDirtyBuild: true
+      - name: Upload Android build output
+        if: ${{ secrets.UNITY_LICENSE != '' && always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: PROJECT-OMEGA-Android
+          path: build/Android
+          if-no-files-found: warn
+          retention-days: 14

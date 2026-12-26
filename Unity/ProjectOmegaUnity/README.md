@@ -23,6 +23,7 @@ Create a Unity 3D (URP recommended) project, then copy `Assets/Scripts` into its
 - [Squad tactical orders](README-SQUAD-TACTICS.md)
 - [Soldier medical and revive system](README-SOLDIER-MEDICAL.md)
 - [Cover, hit zones and supplies](README-COVER-AND-DAMAGE.md)
+- [Weapon slots, reserve ammo HUD and enemy weapon setup](README-WEAPON-INVENTORY.md)
 
 The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs`. It requires a real imported trailer VideoClip, configured Intro and MainMenu scenes, assigned Inspector references, and Android playback testing. The storyboard is a production plan, not a rendered video. No APK build or device test has been completed.
 
@@ -39,16 +40,16 @@ The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs
 - `MissionWaveSpawner` creates configurable enemy waves from `WorldSpawnPoint` entries and tracks `SoldierHealth` death events before completing each wave.
 - `SquadTacticalMember` adds follow, hold, defend and attack behaviours with optional NavMeshAgent navigation, line-of-sight checks and companion weapon firing. `SquadOrderController` exposes squad-wide mobile commands.
 - `SoldierHealth` supports a downed state, revive recovery, health events and final elimination. `SoldierBleedout` adds a configurable bleed-out timer, and `SoldierReviveInteractor` lets nearby teammates revive a downed ally from a mobile button.
-- `CoverPoint` and `SoldierCoverController` add reservable cover positions and enemy cover-seeking when line of sight is blocked.
-- `SoldierDamageZone` supports per-hitbox damage multipliers. `SoldierFieldMedic` and `CombatSupplyPickup` add limited medical kits and ammunition supplies; `WeaponController` tracks reserve ammo.
-- `WeaponController` now skips its own colliders and friendly team members during hitscan target selection; `MobileCombatInput` supports held automatic fire using pointer down/up events.
+- `CoverPoint` and `SoldierCoverController` add reservable cover positions and enemy cover-seeking when line of sight is blocked. Cover searches are throttled, and multi-occupant reservations track each soldier independently.
+- `SoldierDamageZone` supports per-hitbox damage multipliers. `SoldierFieldMedic` and `CombatSupplyPickup` add limited medical kits and ammunition supplies; `WeaponController` tracks magazine and reserve ammo and exposes separate HUD events.
+- `WeaponController` now skips its own colliders and friendly team members during hitscan target selection, exposes FireAt for AI aiming, and reports reserve-ammo changes. `WeaponInventory` provides selectable weapon slots; `MobileCombatInput` bridges next/previous/slot buttons and held automatic fire.
 - `VehicleHealth` implements `IDamageable`, allowing projectile direct and splash damage to affect vehicles when collider hierarchy and damage layers are configured.
 - `TankTurretController` provides turret yaw, barrel elevation, touch-look input and a reload-gated projectile fire method.
 
 These are source-level foundations only. Unity compilation, scene wiring, gameplay balancing and Android device validation remain required.
 
 ## Enemy AI and mission objectives
-- `EnemyAI` supports target acquisition by tag, configurable detection and attack ranges, line-of-sight checks, pursuit, target events and a timed `onAttackRequested` event. Connect that event to an enemy weapon/combat component in the Inspector; this controller does not itself apply damage.
+- `EnemyAI` supports target acquisition by tag, configurable detection and attack ranges, line-of-sight checks, pursuit, target events and a timed `onAttackRequested` event. If rangedWeapon is assigned, it calls FireAt toward the current target; the event remains available for additional effects.
 - Add the `Player` tag to the player root if using automatic target acquisition, or assign a target with `SetTarget`.
 - Configure `lineOfSightBlockers` to include walls and terrain that should block sight. Verify the player layer is included if the ray must detect the player's collider.
 - `MissionObjectiveTrigger` can reference a `MissionDirector`; reaching a Player-tagged trigger invokes its local event and advances mission progress.

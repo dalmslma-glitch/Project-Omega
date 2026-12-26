@@ -19,6 +19,7 @@ Create a Unity 3D (URP recommended) project, then copy `Assets/Scripts` into its
 - [Vehicle enter/exit and driver-seat setup](README-VEHICLE-SEATS.md)
 - [Mounted vehicle and aircraft weapons](README-MOUNTED-WEAPONS.md)
 - [Mission objectives and countdown](README-MISSION-SYSTEMS.md)
+- [Enemy wave spawning](README-ENEMY-WAVES.md)
 
 The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs`. It requires a real imported trailer VideoClip, configured Intro and MainMenu scenes, assigned Inspector references, and Android playback testing. The storyboard is a production plan, not a rendered video. No APK build or device test has been completed.
 
@@ -32,6 +33,7 @@ The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs
 - `VehicleSeat` and `VehicleSeatInteractor` provide an enter/exit foundation: nearest-seat discovery, occupancy protection, player attachment, movement/CharacterController handoff, vehicle camera targeting, and clearing held driving input on exit.
 - `AircraftWeaponBay` provides a multi-muzzle missile launcher with ammunition tracking, launch interval, owner assignment and rearming; `VehicleCombatInput` bridges primary/secondary fire, reload and tank turret aim to mobile UI controls.
 - `MissionDirector` de-duplicates objective IDs per mission run; `MissionCaptureZone`, `VehicleDestroyedMissionObjective` and `MissionCountdown` add capture, vehicle-destruction and timed-objective foundations.
+- `MissionWaveSpawner` creates configurable enemy waves from `WorldSpawnPoint` entries and tracks `SoldierHealth` death events before completing each wave.
 - `VehicleHealth` implements `IDamageable`, allowing projectile direct and splash damage to affect vehicles when collider hierarchy and damage layers are configured.
 - `TankTurretController` provides turret yaw, barrel elevation, touch-look input and a reload-gated projectile fire method.
 

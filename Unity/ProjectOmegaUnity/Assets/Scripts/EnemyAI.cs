@@ -77,7 +77,16 @@ namespace ProjectOmega
         private void TryAcquireTarget()
         {
             if (string.IsNullOrEmpty(targetTag)) return;
-            GameObject candidate = GameObject.FindGameObjectWithTag(targetTag);
+            GameObject candidate;
+            try
+            {
+                candidate = GameObject.FindGameObjectWithTag(targetTag);
+            }
+            catch (UnityException)
+            {
+                // The configured tag may not exist yet in the project's Tag Manager.
+                return;
+            }
             if (candidate == null) return;
 
             Vector3 delta = candidate.transform.position - transform.position;

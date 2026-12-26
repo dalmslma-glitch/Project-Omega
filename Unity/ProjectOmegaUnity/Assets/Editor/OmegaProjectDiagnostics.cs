@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEngine;
 
 /// <summary>
@@ -18,6 +19,24 @@ public static class OmegaProjectDiagnostics
         string manifest = File.Exists(manifestPath) ? File.ReadAllText(manifestPath) : string.Empty;
 
         Report("Unity Editor", Application.unityVersion, true, ref blockers);
+
+        bool androidModule = BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android);
+        Report("Android Build Support", androidModule ? "Installed" : "Not installed in this Unity Editor.",
+            androidModule, ref blockers);
+
+        bool androidBackend = PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) ==
+                              ScriptingImplementation.IL2CPP;
+        Report("Android scripting backend", androidBackend ? "IL2CPP" : "Not configured for IL2CPP",
+            androidBackend, ref blockers);
+
+        bool arm64 = PlayerSettings.Android.targetArchitectures == AndroidArchitecture.ARM64;
+        Report("Android architecture", arm64 ? "ARM64" : "Expected ARM64 only",
+            arm64, ref blockers);
+
+        bool landscape = PlayerSettings.defaultInterfaceOrientation == UIOrientation.LandscapeLeft ||
+                         PlayerSettings.defaultInterfaceOrientation == UIOrientation.LandscapeRight;
+        Report("Default orientation", landscape ? PlayerSettings.defaultInterfaceOrientation.ToString() :
+            "Expected landscape orientation", landscape, ref blockers);
         bool projectVersionFile = File.Exists("ProjectSettings/ProjectVersion.txt");
         Report("ProjectVersion.txt", projectVersionFile ? "Present" : "Missing; open/create the project with the chosen Unity Editor first.",
             projectVersionFile, ref blockers);

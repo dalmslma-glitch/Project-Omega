@@ -64,19 +64,20 @@ public class RocketProjectile : MonoBehaviour
             ? collision.GetContact(0).point
             : transform.position;
 
-        ApplyDirectDamage(collision.collider, point);
-        Detonate(point);
+        IDamageable directlyHit = ApplyDirectDamage(collision.collider, point);
+        Detonate(point, directlyHit);
     }
 
-    private void ApplyDirectDamage(Collider hit, Vector3 point)
+    private IDamageable ApplyDirectDamage(Collider hit, Vector3 point)
     {
         if (((1 << hit.gameObject.layer) & damageLayers.value) == 0 ||
             IsFriendly(hit))
-            return;
+            return null;
 
         IDamageable damageable = hit.GetComponentInParent<IDamageable>();
-        if (damageable != null)
+        if (damageable != null && directDamage > 0f)
             damageable.TakeDamage(directDamage, point);
+        return damageable;
     }
 
     private bool IsFriendly(Collider candidate)
@@ -87,7 +88,7 @@ public class RocketProjectile : MonoBehaviour
         return targetTeam != null && ownerTeam.IsFriendlyTo(targetTeam);
     }
 
-    private void Detonate(Vector3 point)
+    private void Detonate(Vector3 point, IDamageable directlyHit)
     {
         if (detonated) return;
         detonated = true;
@@ -100,7 +101,10 @@ public class RocketProjectile : MonoBehaviour
                 IsFriendly(hit)) continue;
 
             IDamageable damageable = hit.GetComponentInParent<IDamageable>();
-            if (damageable == null || !damagedTargets.Add(damageable)) continue;
+            // A direct-hit target receives directDamage only, not a second
+            // overlapping blast hit from the same rocket.
+            if (damageable == null || damageable == directlyHit ||
+                !damagedTargets.Add(damageable)) continue;
 
             float distance = Vector3.Distance(point, hit.ClosestPoint(point));
             float falloff = Mathf.Clamp01(1f - distance / explosionRadius);

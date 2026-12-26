@@ -1,0 +1,46 @@
+# PROJECT OMEGA — Saqr & Barq character animation setup
+
+This is the Unity wiring guide for the two approved hero slots:
+- Saqr (الصقر), squad leader.
+- Barq (البرق), deputy leader.
+
+## Required model assets
+Import one rigged humanoid FBX for each hero, with a compatible humanoid skeleton.
+Keep the two distinct source appearances; do not duplicate one face over the other.
+The reference photographs are design references, not rigged 3D assets. A model, skin weights,
+materials, and animation clips still need to be supplied/imported before the heroes can animate.
+
+## Per-character prefab
+1. Create a root GameObject with Animator, CharacterController (for playable characters),
+   CharacterIdentity, and OmegaAnimationDriver.
+2. Assign the rig's Avatar to Animator and assign the Animator Controller.
+3. Assign the same Animator and CharacterController references in OmegaAnimationDriver.
+4. Set Animator.applyRootMotion off; movement is driven by PlayerMovement/CharacterController.
+5. Add the prefab to the corresponding OmegaCharacterSlot in OmegaCharacterRoster.
+
+## Animator parameters
+Create these parameters with the exact types:
+- Speed (Float): idle / walk / run blend.
+- Grounded (Bool): grounded state.
+- VerticalSpeed (Float): jump/fall blend.
+- Crouch (Bool): crouch locomotion.
+- Aiming (Bool): aim pose.
+- LobbyIdle (Bool): lobby idle state.
+- Jump (Trigger), Fire (Trigger), Reload (Trigger).
+
+Build a locomotion Blend Tree using Speed and appropriate imported idle, walk, and run clips.
+Use Grounded and VerticalSpeed for jump/fall transitions. Add crouch, aim, fire and reload
+states using the corresponding clips. For lobby, use an idle loop with subtle breathing/weight-shift
+animation and set LobbyIdle true.
+
+## Mobile/gameplay wiring
+- Call SetCrouching and SetAiming from the mobile input/controller.
+- Call PlayJump, PlayFire, and PlayReload from the corresponding gameplay events.
+- For the lobby showcase, set showAllCharactersInLobby true and assign both character roots.
+  Selection events still identify the active hero; both showcase models remain visible.
+
+## Current implementation boundary
+The C# driver and roster wiring are committed. This repository update does not include rigged
+FBX models, animation clips, an Animator Controller asset, facial rigs, or a tested Unity scene.
+Those assets must be imported and assigned in Unity before visible animation can be verified.
+No Unity compilation or Android build/device test has been performed yet.

@@ -246,8 +246,8 @@ public class MissionWaveSpawner : MonoBehaviour
 
     private void OnDisable()
     {
-        if (waveRoutine != null) StopCoroutine(waveRoutine);
-        waveRoutine = null;
-        waveActive = false;
+        // A disabled spawner cannot safely resume a partially emitted wave.
+        // Reset also detaches callbacks and destroys enemies owned by this wave.
+        ResetWaves();
     }
 }

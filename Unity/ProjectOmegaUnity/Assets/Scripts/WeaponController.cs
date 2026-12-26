@@ -15,6 +15,8 @@ public class WeaponController : MonoBehaviour
     [SerializeField, Min(0f)] private float damage = 25f;
     [SerializeField, Min(0.01f)] private float shotsPerSecond = 6f;
     [SerializeField, Min(1)] private int magazineSize = 30;
+    [SerializeField, Min(0)] private int startingReserveAmmo = 90;
+    [SerializeField, Min(0)] private int maxReserveAmmo = 180;
     [SerializeField, Min(0f)] private float reloadSeconds = 1.6f;
     [SerializeField] private LayerMask hitLayers = ~0;
     [SerializeField] private bool useProjectile;
@@ -27,12 +29,14 @@ public class WeaponController : MonoBehaviour
     public UnityEvent<float> onAmmoChanged = new UnityEvent<float>();
 
     private int ammo;
+    private int reserveAmmo;
     private float nextShotTime;
     private bool reloading;
     private TeamMember ownerTeam;
 
     public int CurrentAmmo => ammo;
     public int MagazineSize => magazineSize;
+    public int ReserveAmmo => reserveAmmo;
     public bool IsReloading => reloading;
 
     private void Awake()
@@ -40,6 +44,7 @@ public class WeaponController : MonoBehaviour
         magazineSize = Mathf.Max(1, magazineSize);
         shotsPerSecond = Mathf.Max(0.01f, shotsPerSecond);
         ammo = magazineSize;
+        reserveAmmo = Mathf.Clamp(startingReserveAmmo, 0, maxReserveAmmo);
         ownerTeam = GetComponentInParent<TeamMember>();
         onAmmoChanged?.Invoke(ammo);
     }
@@ -137,9 +142,16 @@ public class WeaponController : MonoBehaviour
         return targetTeam != null && ownerTeam.IsFriendlyTo(targetTeam);
     }
 
+    public void AddAmmo(int amount)
+    {
+        if (amount <= 0) return;
+        reserveAmmo = Mathf.Min(maxReserveAmmo, reserveAmmo + amount);
+        onAmmoChanged?.Invoke(ammo);
+    }
+
     public void Reload()
     {
-        if (!isActiveAndEnabled || reloading || ammo >= magazineSize) return;
+        if (!isActiveAndEnabled || reloading || ammo >= magazineSize || reserveAmmo <= 0) return;
         StartCoroutine(ReloadRoutine());
     }
 
@@ -148,7 +160,10 @@ public class WeaponController : MonoBehaviour
         reloading = true;
         onReloadStarted?.Invoke();
         yield return new WaitForSeconds(reloadSeconds);
-        ammo = magazineSize;
+        int needed = magazineSize - ammo;
+        int transferred = Mathf.Min(needed, reserveAmmo);
+        ammo += transferred;
+        reserveAmmo -= transferred;
         reloading = false;
         onAmmoChanged?.Invoke(ammo);
         onReloadFinished?.Invoke();

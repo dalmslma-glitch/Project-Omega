@@ -268,16 +268,29 @@ public static class OmegaSceneFactory
         player.AddComponent<PlayerMovement>();
         var pivot = new GameObject("Camera Pivot").transform;
         pivot.SetParent(player.transform, false);
-        pivot.localPosition = new Vector3(0f, 1.4f, 0f);
+        pivot.localPosition = new Vector3(0f, 1.45f, 0f);
+        var normalAnchor = new GameObject("Camera Normal Anchor").transform;
+        normalAnchor.SetParent(player.transform, false);
+        normalAnchor.localPosition = new Vector3(0f, 2.1f, -5.6f);
+        var aimAnchor = new GameObject("Camera Aim Anchor").transform;
+        aimAnchor.SetParent(player.transform, false);
+        aimAnchor.localPosition = new Vector3(0f, 1.75f, -2.8f);
+        var movement = player.GetComponent<PlayerMovement>();
+        var movementSerialized = new SerializedObject(movement);
+        movementSerialized.FindProperty("cameraPivot").objectReferenceValue = pivot;
+        movementSerialized.ApplyModifiedPropertiesWithoutUndo();
+
         var camera = Camera.main;
-        var cameraRig = new GameObject("Third Person Camera Rig");
-        cameraRig.transform.position = player.transform.position + new Vector3(0f, 3.2f, -5.8f);
-        cameraRig.transform.LookAt(player.transform.position + Vector3.up * 1.2f);
-        camera.transform.SetParent(cameraRig.transform, true);
-        var aim = cameraRig.AddComponent<ThirdPersonAimCamera>();
+        camera.transform.position = player.transform.position + new Vector3(0f, 2.1f, -5.6f);
+        camera.transform.LookAt(player.transform.position + Vector3.up * 1.5f);
+        var aim = camera.gameObject.AddComponent<ThirdPersonAimCamera>();
         aim.playerCamera = camera;
-        aim.normalViewAnchor = cameraRig.transform;
-        aim.aimViewAnchor = cameraRig.transform;
+        aim.normalViewAnchor = normalAnchor;
+        aim.aimViewAnchor = aimAnchor;
+        var mobileInput = player.AddComponent<MobileCombatInput>();
+        mobileInput.playerMovement = movement;
+        mobileInput.aimCamera = aim;
+        CreateMissionTouchControls(CreateCanvas(), mobileInput, pivot, player.transform);
 
         var objective = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         objective.name = "Mission objective - capture zone marker";
@@ -290,6 +303,60 @@ public static class OmegaSceneFactory
         CreateButton(canvas, "العودة للقائمة", new Vector2(0f, -390f),
             () => SceneManager.LoadScene("MainMenu"));
         Save("Mission_01");
+    }
+
+    private static void CreateMissionTouchControls(Canvas canvas, MobileCombatInput input,
+        Transform cameraPivot, Transform playerBody)
+    {
+        // Left-side movement pad.
+        var pad = new GameObject("Touch Joystick Area");
+        pad.transform.SetParent(canvas.transform, false);
+        var padRect = pad.AddComponent<RectTransform>();
+        padRect.anchorMin = padRect.anchorMax = new Vector2(0f, 0f);
+        padRect.pivot = new Vector2(0f, 0f);
+        padRect.anchoredPosition = new Vector2(90f, 85f);
+        padRect.sizeDelta = new Vector2(230f, 230f);
+        var padImage = pad.AddComponent<Image>();
+        padImage.color = new Color(0.1f, 0.12f, 0.13f, 0.45f);
+        var joystick = pad.AddComponent<MobileVirtualJoystick>();
+        joystick.combatInput = input;
+
+        var handle = new GameObject("Joystick Handle");
+        handle.transform.SetParent(pad.transform, false);
+        var handleRect = handle.AddComponent<RectTransform>();
+        handleRect.anchorMin = handleRect.anchorMax = new Vector2(0.5f, 0.5f);
+        handleRect.sizeDelta = new Vector2(90f, 90f);
+        var handleImage = handle.AddComponent<Image>();
+        handleImage.color = new Color(0.75f, 0.78f, 0.78f, 0.85f);
+        var joystickSerialized = new SerializedObject(joystick);
+        joystickSerialized.FindProperty("joystickArea").objectReferenceValue = padRect;
+        joystickSerialized.FindProperty("handle").objectReferenceValue = handleRect;
+        joystickSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        // Right half of the screen controls camera look; action buttons remain separate.
+        var look = new GameObject("Touch Look Area");
+        look.transform.SetParent(canvas.transform, false);
+        var lookRect = look.AddComponent<RectTransform>();
+        lookRect.anchorMin = new Vector2(0.48f, 0.12f);
+        lookRect.anchorMax = new Vector2(0.98f, 0.88f);
+        lookRect.offsetMin = lookRect.offsetMax = Vector2.zero;
+        var lookImage = look.AddComponent<Image>();
+        lookImage.color = new Color(0f, 0f, 0f, 0.015f);
+        lookImage.raycastTarget = true;
+        var lookDrag = look.AddComponent<MobileLookDrag>();
+        var lookSerialized = new SerializedObject(lookDrag);
+        lookSerialized.FindProperty("cameraPivot").objectReferenceValue = cameraPivot;
+        lookSerialized.FindProperty("playerBody").objectReferenceValue = playerBody;
+        lookSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        // Bring controls above the transparent look surface.
+        look.transform.SetAsFirstSibling();
+        CreateButton(canvas, "إطلاق", new Vector2(760f, -300f), input.FirePressed);
+        CreateButton(canvas, "تصويب", new Vector2(760f, -190f), input.AimDown);
+        CreateButton(canvas, "تلقيم", new Vector2(760f, -410f), input.ReloadPressed);
+        CreateButton(canvas, "قفز", new Vector2(520f, -410f), input.JumpPressed);
+        CreateButton(canvas, "انحناء", new Vector2(520f, -300f), input.CrouchDown);
+        CreateButton(canvas, "تبديل سلاح", new Vector2(520f, -190f), input.NextWeaponPressed);
     }
 
     private static void AddScenesToBuildSettings()

@@ -75,6 +75,11 @@ public class OmegaSoldierEquipment : MonoBehaviour
         {
             if (entry == null || string.IsNullOrEmpty(entry.slot)) continue;
             string selected = OmegaSaveSystem.GetEquippedItem(entry.slot);
+            if (string.IsNullOrEmpty(selected) && entry.unlockedByDefault)
+            {
+                selected = entry.itemId;
+                OmegaSaveSystem.EquipItem(entry.slot, selected);
+            }
             if (!string.IsNullOrEmpty(selected))
                 ApplySlot(entry.slot, selected);
         }

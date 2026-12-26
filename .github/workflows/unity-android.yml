@@ -43,13 +43,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     if: github.event_name != 'pull_request'
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
     steps:
       - name: Explain missing Unity license
-        if: ${{ secrets.UNITY_LICENSE == '' }}
+        if: env.UNITY_LICENSE == ''
         run: |
           echo "::notice title=Unity build skipped::Add a valid Unity license file as the repository secret UNITY_LICENSE to enable the licensed Unity Android build."
       - name: Build Android APK with Unity
-        if: ${{ secrets.UNITY_LICENSE != '' }}
+        if: env.UNITY_LICENSE != ''
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -61,7 +63,7 @@ jobs:
           buildsPath: build
           allowDirtyBuild: true
       - name: Upload Android build output
-        if: ${{ secrets.UNITY_LICENSE != '' && always() }}
+        if: ${{ env.UNITY_LICENSE != '' && always() }}
         uses: actions/upload-artifact@v4
         with:
           name: PROJECT-OMEGA-Android

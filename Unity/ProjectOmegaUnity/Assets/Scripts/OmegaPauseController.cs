@@ -23,11 +23,15 @@ public class OmegaPauseController : MonoBehaviour
 
     private void Update()
     {
+#if ENABLE_LEGACY_INPUT_MANAGER
+        // Input.GetKeyDown throws when the project is configured for the new
+        // Input System only. Touch pause/resume buttons work in either mode.
         if (allowEscapeKey && Input.GetKeyDown(KeyCode.Escape))
         {
             if (IsPaused) Resume();
             else Pause();
         }
+#endif
     }
 
     public void Pause()

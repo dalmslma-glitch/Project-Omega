@@ -405,14 +405,17 @@ public static class OmegaSceneFactory
 
         // Bring controls above the transparent look surface.
         look.transform.SetAsFirstSibling();
-        CreateButton(canvas, "إطلاق", new Vector2(760f, -300f), input.FirePressed);
-        var aimButton = CreateButton(canvas, "تصويب", new Vector2(760f, -190f), input.AimDown);
+        var fireButton = CreateButton(canvas, "إطلاق", new Vector2(760f, -300f), () => { });
+        var fireHold = fireButton.gameObject.AddComponent<OmegaUIHoldAction>();
+        fireHold.onPressed.AddListener(input.FireDown);
+        fireHold.onReleased.AddListener(input.FireUp);
+        var aimButton = CreateButton(canvas, "تصويب", new Vector2(760f, -190f), () => { });
         var aimHold = aimButton.gameObject.AddComponent<OmegaUIHoldAction>();
         aimHold.onPressed.AddListener(input.AimDown);
         aimHold.onReleased.AddListener(input.AimUp);
         CreateButton(canvas, "تلقيم", new Vector2(760f, -410f), input.ReloadPressed);
         CreateButton(canvas, "قفز", new Vector2(520f, -410f), input.JumpPressed);
-        var crouchButton = CreateButton(canvas, "انحناء", new Vector2(520f, -300f), input.CrouchDown);
+        var crouchButton = CreateButton(canvas, "انحناء", new Vector2(520f, -300f), () => { });
         var crouchHold = crouchButton.gameObject.AddComponent<OmegaUIHoldAction>();
         crouchHold.onPressed.AddListener(input.CrouchDown);
         crouchHold.onReleased.AddListener(input.CrouchUp);

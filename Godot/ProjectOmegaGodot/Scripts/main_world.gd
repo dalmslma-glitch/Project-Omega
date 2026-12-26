@@ -275,9 +275,10 @@ func _spawn_rural_damascus_settlement() -> void:
 	mast.material_override = mast_material
 	add_child(mast)
 
-	# Low-detail convoy vehicle blockout, kept lightweight for Android.
+	# Three-vehicle relief convoy: logistics truck, MRAP escort, and 8x8 APC.
 	_create_convoy_vehicle(Vector3(29, 0.0, -18), "ReliefTruck")
 	_create_convoy_vehicle(Vector3(35, 0.0, -22), "EscortTruck")
+	_create_convoy_vehicle(Vector3(32, 0.0, -34), "ArmoredAPC")
 	_create_drivable_tank(Vector3(43, 0.0, -18))
 	_create_drivable_helicopter(Vector3(53, 0.0, -24))
 
@@ -365,50 +366,61 @@ func _create_convoy_vehicle(vehicle_position: Vector3, vehicle_name: String) -> 
 	var vehicle := CharacterBody3D.new()
 	vehicle.name = vehicle_name
 	vehicle.add_to_group("drivable_vehicles")
+	vehicle.set_meta("is_armored_transport", true)
 	vehicle.collision_layer = 1
 	vehicle.collision_mask = 1
+
+	var model_path := "res://Assets/cargo-truck-6x6.glb"
+	var model_scale := 0.72
+	var collider_size := Vector3(2.8, 2.4, 6.5)
+	var collider_center_y := 1.2
+	if vehicle_name == "EscortTruck":
+		model_path = "res://Assets/mrap-4x4.glb"
+		model_scale = 0.68
+		collider_size = Vector3(2.55, 3.2, 5.5)
+		collider_center_y = 1.6
+	elif vehicle_name == "ArmoredAPC":
+		model_path = "res://Assets/apc-8x8.glb"
+		model_scale = 0.62
+		collider_size = Vector3(2.5, 2.8, 5.3)
+		collider_center_y = 1.4
+
+	# Collision remains independent from the imported art so driving stays stable.
 	var body_collision := CollisionShape3D.new()
 	var body_shape := BoxShape3D.new()
-	body_shape.size = Vector3(2.25, 1.75, 4.1)
+	body_shape.size = collider_size
 	body_collision.shape = body_shape
-	body_collision.position.y = 1.0
+	body_collision.position.y = collider_center_y
 	vehicle.add_child(body_collision)
-	var chassis := MeshInstance3D.new()
-	var chassis_mesh := BoxMesh.new()
-	chassis_mesh.size = Vector3(2.4, 1.0, 4.4)
-	chassis.mesh = chassis_mesh
-	chassis.position.y = 1.0
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color(0.42, 0.40, 0.30)
-	paint.roughness = 0.85
-	chassis.material_override = paint
-	vehicle.add_child(chassis)
-	var cabin := MeshInstance3D.new()
-	var cabin_mesh := BoxMesh.new()
-	cabin_mesh.size = Vector3(2.2, 1.1, 1.8)
-	cabin.mesh = cabin_mesh
-	cabin.position = Vector3(0, 2.0, 1.0)
-	cabin.material_override = paint
-	vehicle.add_child(cabin)
-	for x in [-1.15, 1.15]:
-		for z in [-1.35, 1.35]:
-			var wheel := MeshInstance3D.new()
+
+	var visual := Node3D.new()
+	visual.name = "VehicleVisual"
+	vehicle.add_child(visual)
+	var vehicle_scene := load(model_path) as PackedScene
+	if vehicle_scene != null:
+		var model := vehicle_scene.instantiate() as Node3D
+		model.name = "ImportedVehicleModel"
+		# These GLB vehicles face local +Z; the driving system moves forward along -Z.
+		model.rotation.y = PI
+		model.scale = Vector3.ONE * model_scale
+		visual.add_child(model)
+		# Imported wheel pivots are nested below the visual root, so mark them recursively.
+		for wheel in model.find_children("Wheel_*", "Node3D", true, false):
 			wheel.add_to_group("vehicle_wheels")
-			var wheel_mesh := CylinderMesh.new()
-			wheel_mesh.top_radius = 0.42
-			wheel_mesh.bottom_radius = 0.42
-			wheel_mesh.height = 0.28
-			wheel.mesh = wheel_mesh
-			wheel.rotation_degrees.z = 90
-			wheel.position = Vector3(x, 0.55, z)
-			var rubber := StandardMaterial3D.new()
-			rubber.albedo_color = Color(0.06, 0.06, 0.055)
-			rubber.roughness = 1.0
-			wheel.material_override = rubber
-			vehicle.add_child(wheel)
+	else:
+		push_warning("Vehicle model could not be loaded: " + model_path)
+		var fallback := MeshInstance3D.new()
+		var fallback_mesh := BoxMesh.new()
+		fallback_mesh.size = Vector3(2.4, 1.5, 5.0)
+		fallback.mesh = fallback_mesh
+		fallback.position.y = 1.0
+		var fallback_material := StandardMaterial3D.new()
+		fallback_material.albedo_color = Color(0.28, 0.32, 0.25)
+		fallback.material_override = fallback_material
+		visual.add_child(fallback)
+
 	vehicle.position = vehicle_position
 	add_child(vehicle)
-
 
 
 func _spawn_governorate_locations() -> void:

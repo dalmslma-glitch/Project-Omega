@@ -20,11 +20,6 @@ public static class OmegaAssetBootstrap
     private const string AnimationDestination = "Assets/ProjectOmega/Animations";
     private const string VoiceDestination = "Assets/ProjectOmega/Audio/Voice";
 
-    static OmegaAssetBootstrap()
-    {
-        EditorApplication.delayCall += PrepareAssets;
-    }
-
     [MenuItem("PROJECT OMEGA/Prepare Source Assets")]
     public static void PrepareAssets()
     {
@@ -53,7 +48,7 @@ public static class OmegaAssetBootstrap
                           CopyFiles(voiceSource, VoiceDestination, "*.mp3");
 
         if (copiedModels + copiedCharacters + copiedAnimations + copiedVoice > 0)
-            AssetDatabase.Refresh();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
         int unimportedGlb = 0;
         foreach (string file in Directory.GetFiles(ModelDestination, "*.glb", SearchOption.AllDirectories))

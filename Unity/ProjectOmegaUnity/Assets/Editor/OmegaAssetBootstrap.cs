@@ -13,7 +13,9 @@ public static class OmegaAssetBootstrap
 {
     private const string ModelSource = "../../";
     private const string AnimationSource = "../../AssetsSource/HumanSquad/Animations";
+    private const string CharacterSource = "../../AssetsSource/HumanSquad";
     private const string ModelDestination = "Assets/ProjectOmega/Models";
+    private const string CharacterDestination = "Assets/ProjectOmega/Models/Characters";
     private const string AnimationDestination = "Assets/ProjectOmega/Animations";
 
     static OmegaAssetBootstrap()
@@ -33,14 +35,18 @@ public static class OmegaAssetBootstrap
         string projectRoot = Directory.GetCurrentDirectory();
         string modelSource = Path.GetFullPath(Path.Combine(projectRoot, ModelSource));
         string animationSource = Path.GetFullPath(Path.Combine(projectRoot, AnimationSource));
+        string characterSource = Path.GetFullPath(Path.Combine(projectRoot, CharacterSource));
 
         Directory.CreateDirectory(ModelDestination);
+        Directory.CreateDirectory(CharacterDestination);
         Directory.CreateDirectory(AnimationDestination);
 
         int copiedModels = CopyFiles(modelSource, ModelDestination, "*.glb");
+        int copiedCharacters = CopyNamedFile(characterSource,
+            "Military_Male_01 (1).glb", CharacterDestination);
         int copiedAnimations = CopyFiles(animationSource, AnimationDestination, "*.fbx");
 
-        if (copiedModels + copiedAnimations > 0)
+        if (copiedModels + copiedCharacters + copiedAnimations > 0)
             AssetDatabase.Refresh();
 
         int unimportedGlb = 0;
@@ -51,10 +57,35 @@ public static class OmegaAssetBootstrap
                 unimportedGlb++;
         }
 
-        Debug.Log($"PROJECT OMEGA asset preparation: {copiedModels} GLB models and " +
+        Debug.Log($"PROJECT OMEGA asset preparation: {copiedModels} vehicle/prop GLB models, " +
+                  $"{copiedCharacters} main soldier character model, and " +
                   $"{copiedAnimations} FBX animations copied. " +
                   $"{unimportedGlb} GLB files currently have no Unity importer. " +
                   "Install a Unity-compatible glTF importer before using those models.");
+    }
+
+    private static int CopyNamedFile(string sourceDirectory, string fileName, string destinationDirectory)
+    {
+        if (!Directory.Exists(sourceDirectory))
+        {
+            Debug.LogWarning("PROJECT OMEGA character source directory not found: " + sourceDirectory);
+            return 0;
+        }
+
+        string source = Path.Combine(sourceDirectory, fileName);
+        if (!File.Exists(source))
+        {
+            Debug.LogWarning("PROJECT OMEGA main soldier model not found: " + source);
+            return 0;
+        }
+
+        string destination = Path.Combine(destinationDirectory, fileName);
+        if (File.Exists(destination) &&
+            File.GetLastWriteTimeUtc(destination) >= File.GetLastWriteTimeUtc(source))
+            return 0;
+
+        File.Copy(source, destination, true);
+        return 1;
     }
 
     private static int CopyFiles(string sourceDirectory, string destinationDirectory, string pattern)

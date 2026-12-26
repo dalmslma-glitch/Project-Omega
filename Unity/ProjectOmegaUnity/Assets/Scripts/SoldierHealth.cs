@@ -5,8 +5,8 @@ using UnityEngine.Events;
 public class SoldierHealth : MonoBehaviour, IDamageable
 {
     [Min(1f)] public float maxHealth = 100f;
-    public UnityEvent onDamaged;
-    public UnityEvent onDeath;
+    public UnityEvent onDamaged = new UnityEvent();
+    public UnityEvent onDeath = new UnityEvent();
 
     public float CurrentHealth { get; private set; }
     public bool IsDead { get; private set; }

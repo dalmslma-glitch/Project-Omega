@@ -1,0 +1,105 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+using UnityEngine.Video;
+
+/// <summary>
+/// Read-only readiness audit for the Unity port. It deliberately does not guess
+/// package versions or rewrite model rig settings without a confirmed Unity version.
+/// </summary>
+public static class OmegaProjectDiagnostics
+{
+    [MenuItem("PROJECT OMEGA/Diagnostics/Run Readiness Check")]
+    public static void Run()
+    {
+        int blockers = 0;
+        int warnings = 0;
+        string manifestPath = "Packages/manifest.json";
+        string manifest = File.Exists(manifestPath) ? File.ReadAllText(manifestPath) : string.Empty;
+
+        Report("Unity Editor", Application.unityVersion, true, ref blockers, ref warnings);
+
+        bool gltfPackage = manifest.Contains("com.unity.cloud.gltfast") ||
+                           manifest.Contains("com.atteneder.gltfast");
+        Report("GLB importer package",
+            gltfPackage ? "Package declaration found; verify import results below." :
+            "Missing. GLB files cannot be imported by the Unity Editor without a compatible importer.",
+            gltfPackage, ref blockers, ref warnings);
+
+        int glbCount = 0;
+        int importedGlbCount = 0;
+        int fbxCount = 0;
+        int importedFbxCount = 0;
+        string[] assetFiles = AssetDatabase.GetAllAssetPaths();
+
+        foreach (string assetPath in assetFiles)
+        {
+            if (assetPath.EndsWith(".glb", StringComparison.OrdinalIgnoreCase))
+            {
+                glbCount++;
+                if (AssetImporter.GetAtPath(assetPath) != null &&
+                    AssetDatabase.LoadAssetAtPath<GameObject>(assetPath) != null)
+                    importedGlbCount++;
+            }
+            else if (assetPath.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase))
+            {
+                fbxCount++;
+                if (AssetImporter.GetAtPath(assetPath) is ModelImporter)
+                    importedFbxCount++;
+            }
+        }
+
+        Report("GLB models", importedGlbCount + " imported / " + glbCount + " found",
+            glbCount > 0 && importedGlbCount == glbCount, ref blockers, ref warnings);
+        Report("FBX animation sources", importedFbxCount + " imported / " + fbxCount + " found",
+            fbxCount > 0 && importedFbxCount == fbxCount, ref blockers, ref warnings);
+
+        string[] controllers = AssetDatabase.FindAssets("t:AnimatorController");
+        Report("Animator Controllers", controllers.Length.ToString(),
+            controllers.Length > 0, ref blockers, ref warnings);
+
+        string[] clips = AssetDatabase.FindAssets("t:VideoClip");
+        Report("Intro video clips", clips.Length.ToString(),
+            clips.Length > 0, ref blockers, ref warnings);
+
+        string[] requiredScenes =
+        {
+            "Assets/Scenes/Intro.unity",
+            "Assets/Scenes/MainMenu.unity",
+            "Assets/Scenes/Lobby.unity",
+            "Assets/Scenes/Mission_01.unity"
+        };
+        int scenesPresent = 0;
+        foreach (string scene in requiredScenes)
+            if (File.Exists(scene)) scenesPresent++;
+
+        Report("Required Unity scenes", scenesPresent + " / " + requiredScenes.Length,
+            scenesPresent == requiredScenes.Length, ref blockers, ref warnings);
+
+        int enabledScenes = 0;
+        foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
+            if (scene.enabled) enabledScenes++;
+        Report("Enabled Build Settings scenes", enabledScenes.ToString(),
+            enabledScenes >= requiredScenes.Length, ref blockers, ref warnings);
+
+        Debug.Log("PROJECT OMEGA READINESS: " + blockers + " blocker(s), " +
+                  warnings + " warning(s). This audit does not compile or build the game.");
+    }
+
+    private static void Report(string label, string value, bool passed,
+        ref int blockers, ref int warnings)
+    {
+        if (passed)
+        {
+            Debug.Log("[OMEGA OK] " + label + ": " + value);
+            return;
+        }
+
+        blockers++;
+        Debug.LogError("[OMEGA BLOCKER] " + label + ": " + value);
+    }
+}
+#endif

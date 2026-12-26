@@ -149,12 +149,23 @@ namespace ProjectOmega
                 distance, lineOfSightBlockers, QueryTriggerInteraction.Ignore);
             System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
+            Transform ownRoot = transform.root;
+            Transform targetRoot = candidate.root;
             foreach (RaycastHit hit in hits)
             {
                 Transform hitTransform = hit.transform;
-                if (hitTransform == transform || hitTransform.IsChildOf(transform))
+                // Ignore every collider belonging to this soldier, even when
+                // the AI component is mounted below the soldier root.
+                if (hitTransform == ownRoot || hitTransform.IsChildOf(ownRoot))
                     continue;
-                return hitTransform == candidate || hitTransform.IsChildOf(candidate);
+
+                // A target may be supplied as a child transform while its
+                // damage collider is mounted on the parent/root object.
+                if (hitTransform == targetRoot || hitTransform.IsChildOf(targetRoot) ||
+                    targetRoot.IsChildOf(hitTransform))
+                    return true;
+
+                return false;
             }
             return true;
         }

@@ -5,14 +5,18 @@ The repository already contains source assets outside the Unity project:
 - Root-level `.glb` files for soldiers, tanks, trucks, APCs, helicopters, aircraft and drones.
 - `AssetsSource/HumanSquad/Military_Male_01 (1).glb` — the main HumanSquad soldier model.
 - `AssetsSource/HumanSquad/Animations/*.fbx` animation source files.
+- `Content/Audio/Voice/*.(wav|mp3)` existing Arabic and Turkish voice sources.
 
 When the Unity Editor opens, `Assets/Editor/OmegaAssetBootstrap.cs` copies these files into:
 
 - `Assets/ProjectOmega/Models` (vehicle, aircraft, soldier and prop GLBs from the repository root)
 - `Assets/ProjectOmega/Models/Characters` (the main HumanSquad soldier GLB)
 - `Assets/ProjectOmega/Animations`
+- `Assets/ProjectOmega/Audio/Voice`
 
 It never overwrites a newer destination file. FBX files can be imported by Unity's built-in model importer. GLB files require a compatible glTF importer such as Unity glTFast; the bootstrap reports GLB files for which Unity has no importer.
+
+Existing voice files are staged for Unity import, but they are not yet connected to a dialogue bank or tested in playback. The repository currently has Arabic and Turkish commander takes; an English take is not available. The final cinematic trailer/video clip is also not present.
 
 ## Important limits
 

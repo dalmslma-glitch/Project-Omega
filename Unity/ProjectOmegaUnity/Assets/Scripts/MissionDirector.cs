@@ -5,24 +5,53 @@ namespace ProjectOmega
 {
     public class MissionDirector : MonoBehaviour
     {
-        [SerializeField] private int requiredObjectives = 3;
-        [SerializeField] private int completedObjectives;
-        public UnityEvent<int, int> OnProgressChanged;
-        public UnityEvent OnMissionCompleted;
+        [SerializeField, Min(1)] private int requiredObjectives = 3;
+        [SerializeField, Min(0)] private int completedObjectives;
+        public UnityEvent<int, int> OnProgressChanged = new UnityEvent<int, int>();
+        public UnityEvent OnMissionCompleted = new UnityEvent();
+
+        private bool missionCompleted;
+
+        public int RequiredObjectives => requiredObjectives;
+        public int CompletedObjectives => completedObjectives;
+        public bool IsMissionCompleted => missionCompleted;
+
+        private void Awake()
+        {
+            requiredObjectives = Mathf.Max(1, requiredObjectives);
+            completedObjectives = Mathf.Clamp(completedObjectives, 0, requiredObjectives);
+            missionCompleted = completedObjectives >= requiredObjectives;
+            OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
+        }
 
         public void CompleteObjective()
         {
-            if (completedObjectives >= requiredObjectives) return;
-            completedObjectives++;
-            OnProgressChanged?.Invoke(completedObjectives, requiredObjectives);
+            if (missionCompleted) return;
+
+            completedObjectives = Mathf.Min(completedObjectives + 1, requiredObjectives);
+            OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
+
             if (completedObjectives >= requiredObjectives)
-                OnMissionCompleted?.Invoke();
+            {
+                missionCompleted = true;
+                OnMissionCompleted.Invoke();
+            }
         }
 
         public void ResetMission()
         {
             completedObjectives = 0;
-            OnProgressChanged?.Invoke(completedObjectives, requiredObjectives);
+            missionCompleted = false;
+            OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
+        }
+
+        public void SetRequiredObjectives(int amount)
+        {
+            requiredObjectives = Mathf.Max(1, amount);
+            completedObjectives = Mathf.Clamp(completedObjectives, 0, requiredObjectives);
+            missionCompleted = completedObjectives >= requiredObjectives;
+            OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
+            if (missionCompleted) OnMissionCompleted.Invoke();
         }
     }
 }

@@ -106,3 +106,25 @@ clear. The clearance query ignores colliders belonging to the player hierarchy.
 Jump is blocked while crouched and raises an event only when a grounded jump starts.
 The animation bridge listens to the actual jump event and the weapon fire/reload events,
 so those animation triggers follow successful gameplay actions rather than button taps.
+
+
+## Generated starter Animator Controller
+
+After the source FBX files have been staged and imported, run:
+`PROJECT OMEGA > Characters > Build Soldier Animator Controller`.
+
+The editor utility scans imported clips under `Assets/ProjectOmega/Animations` and creates
+`Assets/ProjectOmega/AnimationControllers/OmegaSoldier.controller`. It builds a Speed-based
+idle/walk/run blend tree when matching clips exist and adds the driver parameters:
+Speed, Grounded, VerticalSpeed, Crouch, Aiming, LobbyIdle, Fire, Reload, Jump, Hit and Death.
+The event bridge now forwards SoldierHealth damage and death events to Hit and Death triggers.
+
+This controller is a starting point, not a completed character rig. Assign the actual character
+Avatar, inspect humanoid bone mapping, and verify every animation clip is compatible with that
+Avatar. The available source FBX list does not include dedicated firearm fire/reload clips, so
+those triggers remain without a matching motion until such clips are supplied. Do not force
+Humanoid retargeting if Unity reports an incompatible skeleton.
+
+Run the PROJECT OMEGA readiness audit after generation. It checks for the controller,
+required parameters, and imported soldier animation clips. It cannot verify visual retargeting;
+that still requires Play Mode testing with the actual model.

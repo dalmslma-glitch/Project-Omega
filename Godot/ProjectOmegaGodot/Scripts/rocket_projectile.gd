@@ -108,6 +108,14 @@ func _detonate(point: Vector3, direct_target: Object) -> void:
 		return
 	spent = true
 	global_position = point
+	# Stop rocket-only visuals so the impact effects remain clear.
+	for rocket_part_name in ["RocketBody", "RocketNose", "RocketExhaust"]:
+		var rocket_part := get_node_or_null(rocket_part_name) as Node3D
+		if rocket_part:
+			rocket_part.visible = false
+	var trail := get_node_or_null("RocketSmokeTrail") as CPUParticles3D
+	if trail:
+		trail.emitting = false
 	if direct_target and direct_target.has_method("apply_damage"):
 		direct_target.apply_damage(damage)
 	for enemy in get_tree().get_nodes_in_group("enemies"):
@@ -117,7 +125,8 @@ func _detonate(point: Vector3, direct_target: Object) -> void:
 			if enemy.has_method("apply_damage"):
 				enemy.apply_damage(damage * 0.65)
 	_create_blast_visual()
-	var timer := get_tree().create_timer(0.85)
+	# Keep the parent alive until the longer impact-smoke burst has completed.
+	var timer := get_tree().create_timer(1.65)
 	timer.timeout.connect(queue_free)
 
 func _create_blast_visual() -> void:

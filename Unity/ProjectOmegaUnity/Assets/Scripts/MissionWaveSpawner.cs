@@ -1,0 +1,211 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
+
+/// <summary>
+/// Spawns enemy waves at WorldSpawnPoint entries marked Enemy.
+/// Enemy prefabs should contain SoldierHealth so deaths can be tracked.
+/// </summary>
+public class MissionWaveSpawner : MonoBehaviour
+{
+    [System.Serializable]
+    public class WaveDefinition
+    {
+        [Min(1)] public int enemyCount = 5;
+        [Min(0.1f)] public float spawnInterval = 1.5f;
+        [Min(0f)] public float delayBeforeWave = 3f;
+        public GameObject[] enemyPrefabs;
+    }
+
+    [Header("Waves")]
+    [SerializeField] private WaveDefinition[] waves = new WaveDefinition[0];
+    [SerializeField] private bool startFirstWaveOnEnable;
+    [SerializeField] private bool requireAllEnemiesDefeated = true;
+
+    [Header("Spawn points")]
+    [SerializeField] private WorldSpawnPoint[] spawnPoints;
+    [SerializeField] private Transform fallbackSpawnRoot;
+
+    [Header("Events")]
+    public UnityEvent<int> onWaveStarted = new UnityEvent<int>();
+    public UnityEvent<int, int> onWaveProgress = new UnityEvent<int, int>();
+    public UnityEvent<int> onWaveCompleted = new UnityEvent<int>();
+    public UnityEvent onAllWavesCompleted = new UnityEvent();
+
+    private readonly HashSet<SoldierHealth> livingEnemies = new HashSet<SoldierHealth>();
+    private Coroutine waveRoutine;
+    private int currentWaveIndex = -1;
+    private int spawnedThisWave;
+    private bool waveActive;
+    private bool allWavesCompleted;
+
+    public int CurrentWaveNumber => currentWaveIndex + 1;
+    public int LivingEnemyCount => livingEnemies.Count;
+    public bool IsWaveActive => waveActive;
+    public bool AreAllWavesCompleted => allWavesCompleted;
+
+    private void Awake()
+    {
+        if (spawnPoints == null || spawnPoints.Length == 0)
+            spawnPoints = FindObjectsOfType<WorldSpawnPoint>();
+
+        if (spawnPoints != null)
+        {
+            List<WorldSpawnPoint> enemyPoints = new List<WorldSpawnPoint>();
+            foreach (WorldSpawnPoint point in spawnPoints)
+            {
+                if (point != null && point.kind == WorldSpawnPoint.SpawnKind.Enemy &&
+                    point.available)
+                    enemyPoints.Add(point);
+            }
+            spawnPoints = enemyPoints.ToArray();
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (startFirstWaveOnEnable) StartNextWave();
+    }
+
+    public void StartNextWave()
+    {
+        if (waveActive || allWavesCompleted || waves == null || waves.Length == 0)
+            return;
+
+        currentWaveIndex++;
+        if (currentWaveIndex >= waves.Length)
+        {
+            allWavesCompleted = true;
+            onAllWavesCompleted.Invoke();
+            return;
+        }
+
+        if (waveRoutine != null) StopCoroutine(waveRoutine);
+        waveRoutine = StartCoroutine(SpawnWaveRoutine(waves[currentWaveIndex]));
+    }
+
+    public void StartWaveOne() 
+    {
+        if (currentWaveIndex >= 0 || waveActive) return;
+        currentWaveIndex = -1;
+        StartNextWave();
+    }
+
+    private IEnumerator SpawnWaveRoutine(WaveDefinition wave)
+    {
+        waveActive = true;
+        spawnedThisWave = 0;
+        livingEnemies.Clear();
+        onWaveStarted.Invoke(CurrentWaveNumber);
+
+        if (wave.delayBeforeWave > 0f)
+            yield return new WaitForSeconds(wave.delayBeforeWave);
+
+        int amount = Mathf.Max(1, wave.enemyCount);
+        for (int i = 0; i < amount; i++)
+        {
+            SpawnEnemy(wave);
+            spawnedThisWave++;
+            onWaveProgress.Invoke(spawnedThisWave, amount);
+
+            if (i < amount - 1 && wave.spawnInterval > 0f)
+                yield return new WaitForSeconds(wave.spawnInterval);
+        }
+
+        waveRoutine = null;
+        if (!requireAllEnemiesDefeated || livingEnemies.Count == 0)
+            CompleteCurrentWave();
+    }
+
+    private void SpawnEnemy(WaveDefinition wave)
+    {
+        GameObject prefab = PickPrefab(wave.enemyPrefabs);
+        if (prefab == null) return;
+
+        Transform spawn = PickSpawnPoint();
+        Vector3 position = spawn != null ? spawn.position :
+            (fallbackSpawnRoot != null ? fallbackSpawnRoot.position : transform.position);
+        Quaternion rotation = spawn != null ? spawn.rotation :
+            (fallbackSpawnRoot != null ? fallbackSpawnRoot.rotation : transform.rotation);
+
+        GameObject enemy = Instantiate(prefab, position, rotation);
+        SoldierHealth health = enemy.GetComponentInChildren<SoldierHealth>();
+        if (health == null)
+        {
+            Debug.LogWarning($"Enemy prefab '{prefab.name}' has no SoldierHealth; wave tracking cannot count its death.", enemy);
+            if (!requireAllEnemiesDefeated) return;
+            Destroy(enemy);
+            return;
+        }
+
+        livingEnemies.Add(health);
+        health.onDeath.AddListener(() => OnEnemyDefeated(health));
+    }
+
+    private void OnEnemyDefeated(SoldierHealth enemy)
+    {
+        if (enemy == null || !livingEnemies.Remove(enemy)) return;
+        onWaveProgress.Invoke(spawnedThisWave - livingEnemies.Count, spawnedThisWave);
+
+        if (waveActive && waveRoutine == null && livingEnemies.Count == 0)
+            CompleteCurrentWave();
+    }
+
+    private void CompleteCurrentWave()
+    {
+        if (!waveActive) return;
+        waveActive = false;
+        onWaveCompleted.Invoke(CurrentWaveNumber);
+
+        if (currentWaveIndex >= waves.Length - 1)
+        {
+            allWavesCompleted = true;
+            onAllWavesCompleted.Invoke();
+        }
+    }
+
+    private Transform PickSpawnPoint()
+    {
+        if (spawnPoints == null || spawnPoints.Length == 0) return null;
+        int start = Random.Range(0, spawnPoints.Length);
+        for (int i = 0; i < spawnPoints.Length; i++)
+        {
+            WorldSpawnPoint point = spawnPoints[(start + i) % spawnPoints.Length];
+            if (point != null && point.available &&
+                point.kind == WorldSpawnPoint.SpawnKind.Enemy)
+                return point.transform;
+        }
+        return null;
+    }
+
+    private static GameObject PickPrefab(GameObject[] prefabs)
+    {
+        if (prefabs == null || prefabs.Length == 0) return null;
+        return prefabs[Random.Range(0, prefabs.Length)];
+    }
+
+    public void ResetWaves()
+    {
+        if (waveRoutine != null) StopCoroutine(waveRoutine);
+        waveRoutine = null;
+
+        foreach (SoldierHealth enemy in livingEnemies)
+        {
+            if (enemy != null) Destroy(enemy.gameObject);
+        }
+        livingEnemies.Clear();
+
+        currentWaveIndex = -1;
+        spawnedThisWave = 0;
+        waveActive = false;
+        allWavesCompleted = false;
+    }
+
+    private void OnDisable()
+    {
+        if (waveRoutine != null) StopCoroutine(waveRoutine);
+        waveRoutine = null;
+        waveActive = false;
+    }
+}

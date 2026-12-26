@@ -12,45 +12,66 @@ public class VehicleCombatInput : MonoBehaviour
 
     private bool controlsEnabled = true;
 
+    private bool CanAcceptInput => isActiveAndEnabled && controlsEnabled;
+
+    private void OnEnable()
+    {
+        // A disabled bridge must never leave the aircraft weapon bay locked
+        // after the vehicle UI is re-enabled.
+        if (aircraftWeaponBay != null)
+            aircraftWeaponBay.SetControlsEnabled(controlsEnabled);
+    }
+
     public void FirePrimary()
     {
-        if (!controlsEnabled) return;
-        if (primaryWeapon != null) primaryWeapon.Fire();
+        if (!CanAcceptInput) return;
+        if (primaryWeapon != null && primaryWeapon.isActiveAndEnabled)
+            primaryWeapon.Fire();
     }
 
     public void FireSecondary()
     {
-        if (!controlsEnabled) return;
-        if (aircraftWeaponBay != null)
+        if (!CanAcceptInput) return;
+
+        if (aircraftWeaponBay != null && aircraftWeaponBay.isActiveAndEnabled)
             aircraftWeaponBay.FireMissile();
-        else if (tankCannon != null)
+        else if (tankCannon != null && tankCannon.isActiveAndEnabled)
             tankCannon.Fire();
     }
 
     public void ReloadPrimary()
     {
-        if (!controlsEnabled) return;
-        if (primaryWeapon != null) primaryWeapon.Reload();
+        if (!CanAcceptInput) return;
+        if (primaryWeapon != null && primaryWeapon.isActiveAndEnabled)
+            primaryWeapon.Reload();
     }
 
     public void SetTurretAim(Vector2 normalizedInput)
     {
-        if (!controlsEnabled) return;
-        if (tankCannon != null) tankCannon.SetAimInput(normalizedInput);
+        if (!CanAcceptInput) return;
+        if (tankCannon != null && tankCannon.isActiveAndEnabled)
+            tankCannon.SetAimInput(normalizedInput);
     }
 
     public void SetControlsEnabled(bool enabled)
     {
         controlsEnabled = enabled;
         if (!enabled) ClearTurretAim();
+
         if (aircraftWeaponBay != null)
             aircraftWeaponBay.SetControlsEnabled(enabled);
     }
 
     public void ClearTurretAim()
     {
-        if (tankCannon != null) tankCannon.ClearAimInput();
+        if (tankCannon != null)
+            tankCannon.ClearAimInput();
     }
 
-    private void OnDisable() => ClearTurretAim();
+    private void OnDisable()
+    {
+        // Release held turret input and lock the weapon bay whenever this
+        // bridge is disabled (for example, when leaving a vehicle seat).
+        SetControlsEnabled(false);
+    }
 }

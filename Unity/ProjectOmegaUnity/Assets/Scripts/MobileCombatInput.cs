@@ -52,7 +52,7 @@ public class MobileCombatInput : MonoBehaviour
         if (animationBridge != null) animationBridge.OnJumpPressed();
     }
 
-    public void CrouchDown()\n    {\n        if (animationBridge != null) animationBridge.OnCrouchPressed();\n    }\n\n    public void CrouchUp()\n    {\n        if (animationBridge != null) animationBridge.OnCrouchReleased();\n    }\n\n    public void NextOpticPressed()
+    public void CrouchDown()\n    {\n        if (playerMovement != null) playerMovement.SetCrouch(true);\n        if (animationBridge != null) animationBridge.OnCrouchPressed();\n    }\n\n    public void CrouchUp()\n    {\n        if (playerMovement != null) playerMovement.SetCrouch(false);\n        if (animationBridge != null) animationBridge.OnCrouchReleased();\n    }\n\n    public void NextOpticPressed()
     {
         if (aimCamera != null) aimCamera.SelectNextOptic();
     }

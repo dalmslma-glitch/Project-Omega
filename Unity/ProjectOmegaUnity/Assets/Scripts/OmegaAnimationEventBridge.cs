@@ -1,13 +1,16 @@
-using UnityEngine;\nusing ProjectOmega;
+using UnityEngine;
+using ProjectOmega;
 
 /// <summary>
-/// Connect this component to WeaponController UnityEvents and mobile UI events.
-/// Methods are public and parameterless for Inspector wiring.
+/// Bridges actual movement and weapon events into the character Animator.
+/// Assign references in the Inspector or place this on the player hierarchy.
 /// </summary>
 public class OmegaAnimationEventBridge : MonoBehaviour
 {
     [SerializeField] private OmegaAnimationDriver animationDriver;
-    [SerializeField] private ThirdPersonAimCamera aimCamera;\n    [SerializeField] private PlayerMovement playerMovement;\n    [SerializeField] private WeaponController weaponController;
+    [SerializeField] private ThirdPersonAimCamera aimCamera;
+    [SerializeField] private PlayerMovement playerMovement;
+    [SerializeField] private WeaponController weaponController;
 
     private void Awake()
     {
@@ -15,9 +18,35 @@ public class OmegaAnimationEventBridge : MonoBehaviour
             animationDriver = GetComponentInChildren<OmegaAnimationDriver>();
         if (aimCamera == null)
             aimCamera = GetComponentInParent<ThirdPersonAimCamera>();
+        if (playerMovement == null)
+            playerMovement = GetComponentInParent<PlayerMovement>();
+        if (weaponController == null)
+            weaponController = GetComponentInParent<WeaponController>();
     }
 
-    private void OnEnable()\n    {\n        if (weaponController != null)\n        {\n            weaponController.onFire.AddListener(OnWeaponFired);\n            weaponController.onReloadStarted.AddListener(OnReloadStarted);\n        }\n        if (playerMovement != null)\n            playerMovement.onJump.AddListener(OnJumpPressed);\n    }\n\n    private void OnDisable()\n    {\n        if (weaponController != null)\n        {\n            weaponController.onFire.RemoveListener(OnWeaponFired);\n            weaponController.onReloadStarted.RemoveListener(OnReloadStarted);\n        }\n        if (playerMovement != null)\n            playerMovement.onJump.RemoveListener(OnJumpPressed);\n    }\n\n    public void OnWeaponFired()
+    private void OnEnable()
+    {
+        if (weaponController != null)
+        {
+            weaponController.onFire.AddListener(OnWeaponFired);
+            weaponController.onReloadStarted.AddListener(OnReloadStarted);
+        }
+        if (playerMovement != null)
+            playerMovement.onJump.AddListener(OnJumpPressed);
+    }
+
+    private void OnDisable()
+    {
+        if (weaponController != null)
+        {
+            weaponController.onFire.RemoveListener(OnWeaponFired);
+            weaponController.onReloadStarted.RemoveListener(OnReloadStarted);
+        }
+        if (playerMovement != null)
+            playerMovement.onJump.RemoveListener(OnJumpPressed);
+    }
+
+    public void OnWeaponFired()
     {
         if (animationDriver != null) animationDriver.PlayFire();
     }

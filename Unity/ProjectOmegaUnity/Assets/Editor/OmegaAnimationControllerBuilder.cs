@@ -115,20 +115,31 @@ public static class OmegaAnimationControllerBuilder
 
         AddOneShot(machine, "Jump", jump, new Vector3(560f, 40f, 0f), "Jump", locomotionState);
         AddOneShot(machine, "Hit", hit, new Vector3(560f, 170f, 0f), "Hit", locomotionState);
+        AnimatorState downedState = null;
         if (downed != null)
         {
-            AnimatorState downedState = machine.AddState("Downed", new Vector3(820f, 420f, 0f));
+            downedState = machine.AddState("Downed", new Vector3(820f, 420f, 0f));
             downedState.motion = downed;
             AnimatorStateTransition enterDowned = machine.AddAnyStateTransition(downedState);
             enterDowned.hasExitTime = false;
             enterDowned.duration = 0.12f;
             enterDowned.AddCondition(AnimatorConditionMode.If, 0f, "Downed");
-            AnimatorStateTransition leaveDowned = downedState.AddTransition(locomotionState);
+        }
+
+        AnimatorState reviveState = AddOneShot(machine, "Revive", revive,
+            new Vector3(820f, 170f, 0f), "Revive", locomotionState);
+        if (downedState != null)
+        {
+            AnimatorStateTransition leaveDowned = downedState.AddTransition(
+                reviveState != null ? reviveState : locomotionState);
             leaveDowned.hasExitTime = false;
             leaveDowned.duration = 0.15f;
-            leaveDowned.AddCondition(AnimatorConditionMode.IfNot, 0f, "Downed");
+            leaveDowned.AddCondition(reviveState != null
+                ? AnimatorConditionMode.If
+                : AnimatorConditionMode.IfNot, 0f,
+                reviveState != null ? "Revive" : "Downed");
         }
-        AddOneShot(machine, "Revive", revive, new Vector3(820f, 170f, 0f), "Revive", locomotionState);
+
         AddOneShot(machine, "Death", death, new Vector3(560f, 300f, 0f), "Death", null);
 
         EditorUtility.SetDirty(controller);
@@ -151,10 +162,10 @@ public static class OmegaAnimationControllerBuilder
         Debug.Log("PROJECT OMEGA: Animator Controller generated at " + ControllerPath);
     }
 
-    private static void AddOneShot(AnimatorStateMachine machine, string stateName,
+    private static AnimatorState AddOneShot(AnimatorStateMachine machine, string stateName,
         AnimationClip clip, Vector3 position, string trigger, AnimatorState returnState)
     {
-        if (clip == null) return;
+        if (clip == null) return null;
         AnimatorState state = machine.AddState(stateName, position);
         state.motion = clip;
         AnimatorStateTransition enter = machine.AddAnyStateTransition(state);
@@ -169,6 +180,7 @@ public static class OmegaAnimationControllerBuilder
             exit.exitTime = 0.9f;
             exit.duration = 0.12f;
         }
+        return state;
     }
 
     private static void EnsureFolder(string path)

@@ -119,7 +119,7 @@ public static class OmegaAssetBootstrap
     private static string ToAssetPath(string absolutePath)
     {
         string fullPath = Path.GetFullPath(absolutePath).Replace(Path.DirectorySeparatorChar, '/');
-        string project = Path.GetFullPath(Directory.GetCurrentDirectory()).Replace('\\\\', '/');
+        string project = Path.GetFullPath(Directory.GetCurrentDirectory()).Replace(Path.DirectorySeparatorChar, '/');
         return fullPath.StartsWith(project + "/")
             ? fullPath.Substring(project.Length + 1)
             : fullPath;

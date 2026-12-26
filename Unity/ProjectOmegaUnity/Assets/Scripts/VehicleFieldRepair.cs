@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
+using ProjectOmega;
 
 /// <summary>
 /// Repairs the nearest damaged vehicle after a short interaction. Can also

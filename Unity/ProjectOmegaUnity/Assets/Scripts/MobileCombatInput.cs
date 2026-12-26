@@ -7,6 +7,7 @@ public class MobileCombatInput : MonoBehaviour
     [Header("Connected systems")]
     public PlayerMovement playerMovement;
     public WeaponController weaponController;
+    public WeaponInventory weaponInventory;
     public ThirdPersonAimCamera aimCamera;
     public OmegaAnimationEventBridge animationBridge;
     public SoldierReviveInteractor reviveInteractor;
@@ -39,7 +40,7 @@ public class MobileCombatInput : MonoBehaviour
         if (animationBridge != null) animationBridge.OnAimReleased();
     }
 
-    public void FirePressed()
+    private void Awake()\n    {\n        if (weaponInventory != null && weaponInventory.CurrentWeapon != null)\n            weaponController = weaponInventory.CurrentWeapon;\n    }\n\n    public void NextWeaponPressed()\n    {\n        if (weaponInventory == null) return;\n        weaponInventory.SelectNext();\n        weaponController = weaponInventory.CurrentWeapon;\n    }\n\n    public void PreviousWeaponPressed()\n    {\n        if (weaponInventory == null) return;\n        weaponInventory.SelectPrevious();\n        weaponController = weaponInventory.CurrentWeapon;\n    }\n\n    public void SelectWeaponSlot(int slot)\n    {\n        if (weaponInventory == null) return;\n        weaponInventory.SelectSlot(slot);\n        weaponController = weaponInventory.CurrentWeapon;\n    }\n\n    public void FirePressed()
     {
         if (weaponController != null) weaponController.Fire();
     }

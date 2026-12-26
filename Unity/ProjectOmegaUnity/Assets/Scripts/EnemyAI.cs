@@ -117,6 +117,7 @@ namespace ProjectOmega
         {
             Vector3 origin = transform.position + Vector3.up * 1.5f;
             Vector3 destination = candidate.position + Vector3.up;
+            if (SmokeScreenVolume.IsObscured(origin, destination)) return false;
             Vector3 direction = destination - origin;
             float distance = direction.magnitude;
             if (distance <= 0.01f) return true;

@@ -96,3 +96,13 @@ crouch to both PlayerMovement and the animation bridge.
 
 Unity Inspector references, Animator Controller parameters, rigged models, animation clips,
 and in-editor play testing are still required to validate the final assembled character.
+
+
+## Crouch and jump gameplay behavior
+
+The mobile crouch callbacks now change the actual CharacterController capsule and reduce
+movement speed, then restore standing height only when the space above the character is
+clear. The clearance query ignores colliders belonging to the player hierarchy.
+Jump is blocked while crouched and raises an event only when a grounded jump starts.
+The animation bridge listens to the actual jump event and the weapon fire/reload events,
+so those animation triggers follow successful gameplay actions rather than button taps.

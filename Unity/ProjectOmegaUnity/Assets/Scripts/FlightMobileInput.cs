@@ -37,6 +37,16 @@ public class FlightMobileInput : MonoBehaviour
         Apply();
     }
 
+    public void SetControlsEnabled(bool enabled)
+    {
+        if (!enabled) ClearAll();
+
+        if (helicopter != null)
+            helicopter.SetControlsEnabled(enabled);
+        if (fixedWing != null)
+            fixedWing.SetControlsEnabled(enabled);
+    }
+
     public void ClearAll()
     {
         liftOrThrottle = pitch = roll = yaw = 0f;

@@ -550,6 +550,10 @@ public static class OmegaSceneFactory
         var crouchHold = crouchButton.gameObject.AddComponent<OmegaUIHoldAction>();
         crouchHold.onPressed.AddListener(input.CrouchDown);
         crouchHold.onReleased.AddListener(input.CrouchUp);
+        var sprintButton = CreateButton(canvas, "ركض", new Vector2(760f, -80f), () => { });
+        var sprintHold = sprintButton.gameObject.AddComponent<OmegaUIHoldAction>();
+        sprintHold.onPressed.AddListener(() => input.SetSprint(true));
+        sprintHold.onReleased.AddListener(() => input.SetSprint(false));
         CreateButton(canvas, "تبديل سلاح", new Vector2(520f, -190f), input.NextWeaponPressed);
     }
 

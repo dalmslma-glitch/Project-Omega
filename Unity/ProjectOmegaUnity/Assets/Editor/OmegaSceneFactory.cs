@@ -131,7 +131,7 @@ public static class OmegaSceneFactory
         return canvas;
     }
 
-    private static void CreateButton(Canvas canvas, string caption, Vector2 pos, UnityEngine.Events.UnityAction action)
+    private static Button CreateButton(Canvas canvas, string caption, Vector2 pos, UnityEngine.Events.UnityAction action)
     {
         var go = new GameObject("Button - " + caption);
         go.transform.SetParent(canvas.transform, false);
@@ -155,6 +155,7 @@ public static class OmegaSceneFactory
         label.fontSize = 34;
         label.alignment = TextAnchor.MiddleCenter;
         label.color = Color.white;
+        return button;
     }
 
     private static void BuildIntro()
@@ -352,10 +353,16 @@ public static class OmegaSceneFactory
         // Bring controls above the transparent look surface.
         look.transform.SetAsFirstSibling();
         CreateButton(canvas, "إطلاق", new Vector2(760f, -300f), input.FirePressed);
-        CreateButton(canvas, "تصويب", new Vector2(760f, -190f), input.AimDown);
+        var aimButton = CreateButton(canvas, "تصويب", new Vector2(760f, -190f), input.AimDown);
+        var aimHold = aimButton.gameObject.AddComponent<OmegaUIHoldAction>();
+        aimHold.onPressed.AddListener(input.AimDown);
+        aimHold.onReleased.AddListener(input.AimUp);
         CreateButton(canvas, "تلقيم", new Vector2(760f, -410f), input.ReloadPressed);
         CreateButton(canvas, "قفز", new Vector2(520f, -410f), input.JumpPressed);
-        CreateButton(canvas, "انحناء", new Vector2(520f, -300f), input.CrouchDown);
+        var crouchButton = CreateButton(canvas, "انحناء", new Vector2(520f, -300f), input.CrouchDown);
+        var crouchHold = crouchButton.gameObject.AddComponent<OmegaUIHoldAction>();
+        crouchHold.onPressed.AddListener(input.CrouchDown);
+        crouchHold.onReleased.AddListener(input.CrouchUp);
         CreateButton(canvas, "تبديل سلاح", new Vector2(520f, -190f), input.NextWeaponPressed);
     }
 

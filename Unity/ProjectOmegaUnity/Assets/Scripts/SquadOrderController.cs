@@ -24,6 +24,7 @@ public class SquadOrderController : MonoBehaviour
     public void OrderHold()
     {
         holdPosition = true;
+        if (squadMembers == null) return;
         foreach (Transform member in squadMembers)
         {
             if (member == null) continue;

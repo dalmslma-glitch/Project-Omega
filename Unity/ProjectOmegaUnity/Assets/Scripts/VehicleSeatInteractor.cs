@@ -1,0 +1,162 @@
+using UnityEngine;
+using ProjectOmega;
+
+/// <summary>
+/// Mobile-friendly enter/exit interaction for the player.
+/// Wire EnterOrExit to a UI button OnClick event.
+/// </summary>
+[DisallowMultipleComponent]
+[RequireComponent(typeof(CharacterController))]
+public class VehicleSeatInteractor : MonoBehaviour
+{
+    [Header("Detection")]
+    [SerializeField, Min(0.5f)] private float interactionRadius = 3.5f;
+    [SerializeField] private LayerMask vehicleLayers = ~0;
+    [SerializeField] private Transform interactionOrigin;
+
+    [Header("Player systems")]
+    [SerializeField] private PlayerMovement playerMovement;
+    [SerializeField] private CharacterController characterController;
+    [SerializeField] private VehicleCameraRig playerCamera;
+
+    [Header("Interaction")]
+    [SerializeField] private bool requireLineOfSight = true;
+    [SerializeField] private LayerMask obstructionLayers = ~0;
+
+    private VehicleSeat currentSeat;
+    private bool originalControllerEnabled;
+    private bool originalMovementEnabled;
+
+    public bool IsInsideVehicle => currentSeat != null;
+    public VehicleSeat CurrentSeat => currentSeat;
+
+    private void Awake()
+    {
+        if (characterController == null)
+            characterController = GetComponent<CharacterController>();
+        if (playerMovement == null)
+            playerMovement = GetComponent<PlayerMovement>();
+        if (interactionOrigin == null)
+            interactionOrigin = transform;
+    }
+
+    /// <summary>Connect this method to the vehicle enter/exit touch button.</summary>
+    public void EnterOrExit()
+    {
+        if (IsInsideVehicle) ExitVehicle();
+        else TryEnterNearestVehicle();
+    }
+
+    public bool TryEnterNearestVehicle()
+    {
+        if (IsInsideVehicle || interactionOrigin == null) return false;
+
+        Collider[] hits = Physics.OverlapSphere(interactionOrigin.position,
+            interactionRadius, vehicleLayers, QueryTriggerInteraction.Collide);
+
+        VehicleSeat bestSeat = null;
+        float bestDistance = float.MaxValue;
+
+        foreach (Collider hit in hits)
+        {
+            if (hit == null) continue;
+            VehicleSeat seat = hit.GetComponentInParent<VehicleSeat>();
+            if (seat == null || seat.IsOccupied || seat.SeatAnchor == null ||
+                seat.ExitAnchor == null || seat.Controller == null)
+                continue;
+
+            Vector3 toSeat = seat.SeatAnchor.position - interactionOrigin.position;
+            float distance = toSeat.sqrMagnitude;
+            if (distance >= bestDistance) continue;
+
+            if (requireLineOfSight && Physics.Linecast(
+                interactionOrigin.position, seat.SeatAnchor.position,
+                out RaycastHit obstruction, obstructionLayers,
+                QueryTriggerInteraction.Ignore))
+            {
+                if (obstruction.transform != seat.transform &&
+                    !obstruction.transform.IsChildOf(seat.transform))
+                    continue;
+            }
+
+            bestSeat = seat;
+            bestDistance = distance;
+        }
+
+        return bestSeat != null && EnterVehicle(bestSeat);
+    }
+
+    public bool EnterVehicle(VehicleSeat seat)
+    {
+        if (seat == null || IsInsideVehicle || !seat.TryClaim(this))
+            return false;
+
+        originalControllerEnabled = characterController != null &&
+            characterController.enabled;
+        originalMovementEnabled = playerMovement != null &&
+            playerMovement.enabled;
+
+        if (playerMovement != null) playerMovement.enabled = false;
+        if (characterController != null) characterController.enabled = false;
+
+        currentSeat = seat;
+        transform.SetParent(seat.SeatAnchor, false);
+        transform.localPosition = Vector3.zero;
+        transform.localRotation = Quaternion.identity;
+
+        if (seat.CameraRig != null)
+        {
+            seat.CameraRig.SetTarget(seat.Controller.transform);
+            seat.CameraRig.enabled = true;
+        }
+
+        if (playerCamera != null) playerCamera.enabled = false;
+        return true;
+    }
+
+    public void ExitVehicle()
+    {
+        if (currentSeat == null) return;
+
+        VehicleSeat seat = currentSeat;
+        Transform exit = seat.ExitAnchor;
+        Vector3 exitPosition = exit.position;
+        Quaternion exitRotation = exit.rotation;
+
+        seat.Release(this);
+        currentSeat = null;
+
+        transform.SetParent(null, true);
+        transform.SetPositionAndRotation(exitPosition, exitRotation);
+
+        if (characterController != null)
+            characterController.enabled = originalControllerEnabled;
+        if (playerMovement != null)
+            playerMovement.enabled = originalMovementEnabled;
+
+        if (seat.CameraRig != null)
+        {
+            seat.CameraRig.SetTarget(transform);
+            seat.CameraRig.enabled = false;
+        }
+
+        if (playerCamera != null)
+        {
+            playerCamera.SetTarget(transform);
+            playerCamera.enabled = true;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (currentSeat != null)
+            ExitVehicle();
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Transform origin = interactionOrigin != null ? interactionOrigin : transform;
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(origin.position, interactionRadius);
+    }
+}

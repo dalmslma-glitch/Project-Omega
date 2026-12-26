@@ -14,8 +14,6 @@ public class RealWorldMapTileStreamer : MonoBehaviour
     public Transform player;
     public LoadedTile[] tiles;
     [Min(0.1f)] public float updateInterval = 1f;
-    public bool keepCurrentTileLoaded = true;
-
     private float nextUpdate;
 
     private void Start() { Refresh(); }
@@ -30,16 +28,11 @@ public class RealWorldMapTileStreamer : MonoBehaviour
     public void Refresh()
     {
         if (player == null || tiles == null) return;
-
         foreach (LoadedTile item in tiles)
         {
             if (item == null || item.sceneRoot == null) continue;
             Transform center = item.geographicCenter != null ? item.geographicCenter : item.sceneRoot;
             bool active = Vector3.Distance(player.position, center.position) <= item.loadDistance;
-            if (keepCurrentTileLoaded && item.tileData != null && item.tileData.Contains(
-                player.position.z, player.position.x))
-                active = true;
-
             if (item.sceneRoot.gameObject.activeSelf != active)
                 item.sceneRoot.gameObject.SetActive(active);
         }

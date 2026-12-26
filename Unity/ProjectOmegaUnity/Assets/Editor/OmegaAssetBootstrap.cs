@@ -14,9 +14,11 @@ public static class OmegaAssetBootstrap
     private const string ModelSource = "../../";
     private const string AnimationSource = "../../AssetsSource/HumanSquad/Animations";
     private const string CharacterSource = "../../AssetsSource/HumanSquad";
+    private const string VoiceSource = "../../Content/Audio/Voice";
     private const string ModelDestination = "Assets/ProjectOmega/Models";
     private const string CharacterDestination = "Assets/ProjectOmega/Models/Characters";
     private const string AnimationDestination = "Assets/ProjectOmega/Animations";
+    private const string VoiceDestination = "Assets/ProjectOmega/Audio/Voice";
 
     static OmegaAssetBootstrap()
     {
@@ -36,17 +38,21 @@ public static class OmegaAssetBootstrap
         string modelSource = Path.GetFullPath(Path.Combine(projectRoot, ModelSource));
         string animationSource = Path.GetFullPath(Path.Combine(projectRoot, AnimationSource));
         string characterSource = Path.GetFullPath(Path.Combine(projectRoot, CharacterSource));
+        string voiceSource = Path.GetFullPath(Path.Combine(projectRoot, VoiceSource));
 
         Directory.CreateDirectory(ModelDestination);
         Directory.CreateDirectory(CharacterDestination);
         Directory.CreateDirectory(AnimationDestination);
+        Directory.CreateDirectory(VoiceDestination);
 
         int copiedModels = CopyFiles(modelSource, ModelDestination, "*.glb");
         int copiedCharacters = CopyNamedFile(characterSource,
             "Military_Male_01 (1).glb", CharacterDestination);
         int copiedAnimations = CopyFiles(animationSource, AnimationDestination, "*.fbx");
+        int copiedVoice = CopyFiles(voiceSource, VoiceDestination, "*.wav") +
+                          CopyFiles(voiceSource, VoiceDestination, "*.mp3");
 
-        if (copiedModels + copiedCharacters + copiedAnimations > 0)
+        if (copiedModels + copiedCharacters + copiedAnimations + copiedVoice > 0)
             AssetDatabase.Refresh();
 
         int unimportedGlb = 0;
@@ -59,7 +65,7 @@ public static class OmegaAssetBootstrap
 
         Debug.Log($"PROJECT OMEGA asset preparation: {copiedModels} vehicle/prop GLB models, " +
                   $"{copiedCharacters} main soldier character model, and " +
-                  $"{copiedAnimations} FBX animations copied. " +
+                  $"{copiedAnimations} FBX animations, and {copiedVoice} voice audio files copied. " +
                   $"{unimportedGlb} GLB files currently have no Unity importer. " +
                   "Install a Unity-compatible glTF importer before using those models.");
     }

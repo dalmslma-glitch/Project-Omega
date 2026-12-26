@@ -27,6 +27,15 @@ public class LobbyCharacterSelect : MonoBehaviour
     {
         if (availableCharacters == null || availableCharacters.Length == 0) return;
         selectedIndex = Mathf.Clamp(index, 0, availableCharacters.Length - 1);
+        OmegaSaveSystem.SetSelectedCharacter(selectedIndex);
+        onCharacterSelected?.Invoke(SelectedCharacter);
+    }
+
+    private void Awake()
+    {
+        OmegaSaveSystem.Load();
+        if (availableCharacters != null && availableCharacters.Length > 0)
+            selectedIndex = Mathf.Clamp(OmegaSaveSystem.SelectedCharacterIndex, 0, availableCharacters.Length - 1);
         onCharacterSelected?.Invoke(SelectedCharacter);
     }
 

@@ -24,10 +24,12 @@ The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs
 - Weapon and health UnityEvents are initialized to avoid null event invocations on newly created components.
 - Player crouch clearance ignores the player's own collider when checking whether standing up is possible.
 - Mobile movement does not require the legacy Input Manager for touch input.
-- `VehicleController` exposes independent throttle, steering and brake setters for mobile UI wiring, clamps ground speed, and clears held input when disabled.
-- `VehicleHealth` implements `IDamageable`, so projectile direct and splash damage can affect vehicles when the correct collider hierarchy and damage layers are configured.
+- `VehicleController` exposes throttle, steering and brake setters, clamps ground speed, and clears held input when disabled.
+- `VehicleMobileInput` bridges UI pointer-down/up events to continuous vehicle movement controls.
+- `VehicleHealth` implements `IDamageable`, allowing projectile direct and splash damage to affect vehicles when collider hierarchy and damage layers are configured.
+- `TankTurretController` provides turret yaw, barrel elevation, touch-look input and a reload-gated projectile fire method.
 
-These are source-level changes only. Unity compilation, scene wiring, gameplay balancing and Android device validation remain required.
+These are source-level foundations only. Unity compilation, scene wiring, gameplay balancing and Android device validation remain required.
 
 ## Enemy AI and mission objectives
 - `EnemyAI` supports target acquisition by tag, configurable detection and attack ranges, line-of-sight checks, pursuit, target events and a timed `onAttackRequested` event. Connect that event to an enemy weapon/combat component in the Inspector; this controller does not itself apply damage.

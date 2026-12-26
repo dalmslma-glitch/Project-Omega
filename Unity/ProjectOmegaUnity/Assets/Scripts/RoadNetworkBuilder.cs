@@ -34,22 +34,27 @@ public class RoadNetworkBuilder : MonoBehaviour
 
     private void BuildRoute(RoadRoute route, Transform root)
     {
+        // Remove missing waypoint references before calculating segment directions.
+        List<Vector3> points = new List<Vector3>();
+        foreach (Transform point in route.points)
+            if (point != null && (points.Count == 0 || (points[points.Count - 1] - point.position).sqrMagnitude > 0.001f))
+                points.Add(point.position);
+        if (points.Count < 2) return;
+
         List<Vector3> left = new List<Vector3>();
         List<Vector3> right = new List<Vector3>();
 
-        for (int i = 0; i < route.points.Length; i++)
+        for (int i = 0; i < points.Count; i++)
         {
-            if (route.points[i] == null) continue;
-
             Vector3 forward;
-            if (i == 0) forward = route.points[i + 1].position - route.points[i].position;
-            else if (i == route.points.Length - 1) forward = route.points[i].position - route.points[i - 1].position;
-            else forward = route.points[i + 1].position - route.points[i - 1].position;
+            if (i == 0) forward = points[i + 1] - points[i];
+            else if (i == points.Count - 1) forward = points[i] - points[i - 1];
+            else forward = points[i + 1] - points[i - 1];
 
             forward.y = 0f;
             if (forward.sqrMagnitude < 0.001f) continue;
             Vector3 side = Vector3.Cross(Vector3.up, forward.normalized);
-            Vector3 center = route.points[i].position + Vector3.up * surfaceOffset;
+            Vector3 center = points[i] + Vector3.up * surfaceOffset;
             left.Add(center - side * route.width * 0.5f);
             right.Add(center + side * route.width * 0.5f);
         }

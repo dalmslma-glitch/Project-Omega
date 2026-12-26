@@ -51,6 +51,13 @@ namespace ProjectOmega
                 return;
             }
 
+            SoldierHealth targetHealth = target.GetComponentInParent<SoldierHealth>();
+            if (targetHealth != null && targetHealth.IsDead)
+            {
+                LoseTarget();
+                return;
+            }
+
             Vector3 toTarget = target.position - transform.position;
             Vector3 flatDirection = new Vector3(toTarget.x, 0f, toTarget.z);
             float distance = flatDirection.magnitude;
@@ -107,6 +114,8 @@ namespace ProjectOmega
                 return;
             }
             if (candidate == null) return;
+            SoldierHealth candidateHealth = candidate.GetComponentInParent<SoldierHealth>();
+            if (candidateHealth != null && candidateHealth.IsDead) return;
 
             Vector3 delta = candidate.transform.position - transform.position;
             if (delta.sqrMagnitude > detectionRange * detectionRange) return;

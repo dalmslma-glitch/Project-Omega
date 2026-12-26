@@ -267,15 +267,18 @@ public static class OmegaSceneFactory
         Object.DestroyImmediate(collider);
         player.AddComponent<CharacterController>();
         player.AddComponent<PlayerMovement>();
+        player.AddComponent<SoldierHealth>();
         var pivot = new GameObject("Camera Pivot").transform;
         pivot.SetParent(player.transform, false);
         pivot.localPosition = new Vector3(0f, 1.45f, 0f);
         var normalAnchor = new GameObject("Camera Normal Anchor").transform;
         normalAnchor.SetParent(player.transform, false);
         normalAnchor.localPosition = new Vector3(0f, 2.1f, -5.6f);
+        normalAnchor.localRotation = Quaternion.Euler(10f, 0f, 0f);
         var aimAnchor = new GameObject("Camera Aim Anchor").transform;
         aimAnchor.SetParent(player.transform, false);
         aimAnchor.localPosition = new Vector3(0f, 1.75f, -2.8f);
+        aimAnchor.localRotation = Quaternion.Euler(7f, 0f, 0f);
         var movement = player.GetComponent<PlayerMovement>();
         var movementSerialized = new SerializedObject(movement);
         movementSerialized.FindProperty("cameraPivot").objectReferenceValue = pivot;

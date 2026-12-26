@@ -74,8 +74,11 @@ public class VehicleSeatInteractor : MonoBehaviour
                 out RaycastHit obstruction, obstructionLayers,
                 QueryTriggerInteraction.Ignore))
             {
-                if (obstruction.transform != seat.transform &&
-                    !obstruction.transform.IsChildOf(seat.transform))
+                Transform hitTransform = obstruction.transform;
+                Transform vehicleRoot = seat.Controller.transform;
+                bool hitPlayer = hitTransform == transform || hitTransform.IsChildOf(transform);
+                bool hitVehicle = hitTransform == vehicleRoot || hitTransform.IsChildOf(vehicleRoot);
+                if (!hitPlayer && !hitVehicle)
                     continue;
             }
 

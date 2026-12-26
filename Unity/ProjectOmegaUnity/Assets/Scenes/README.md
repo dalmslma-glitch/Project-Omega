@@ -3,8 +3,8 @@
 The editor scene factory is located at `Assets/Editor/OmegaSceneFactory.cs`.
 
 1. Open this folder as a Unity project in Unity Editor.
-2. Wait for package import and script compilation.
-3. Run **PROJECT OMEGA > Build Starter Scenes**.
+2. Wait for package import and script compilation. The editor bootstrap automatically creates missing starter scenes.
+3. To recreate them manually, run **PROJECT OMEGA > Build Starter Scenes**.
 4. The factory creates and registers:
    - `Intro`: PROJECT OMEGA title and intro-video flow controller. A real trailer VideoClip is not bundled yet, so it safely falls through to MainMenu.
    - `MainMenu`: Arabic navigation plus saved music, effects and subtitle settings.

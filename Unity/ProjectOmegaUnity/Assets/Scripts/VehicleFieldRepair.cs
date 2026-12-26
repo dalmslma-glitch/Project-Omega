@@ -4,8 +4,8 @@ using UnityEngine.Events;
 using ProjectOmega;
 
 /// <summary>
-/// Repairs the nearest damaged vehicle after a short interaction. Can also
-/// recover disabled vehicles once their health rises above zero.
+/// Repairs the nearest damaged vehicle after a stationary interaction.
+/// The target must remain within interaction range until the repair completes.
 /// </summary>
 public class VehicleFieldRepair : MonoBehaviour
 {
@@ -17,6 +17,7 @@ public class VehicleFieldRepair : MonoBehaviour
     [SerializeField] private LayerMask vehicleLayers = ~0;
 
     public UnityEvent onRepairStarted = new UnityEvent();
+    public UnityEvent onRepairCancelled = new UnityEvent();
     public UnityEvent onRepairCompleted = new UnityEvent();
     public UnityEvent<int> onKitsChanged = new UnityEvent<int>();
 
@@ -30,6 +31,7 @@ public class VehicleFieldRepair : MonoBehaviour
 
     private void Awake()
     {
+        maximumRepairKits = Mathf.Max(0, maximumRepairKits);
         kits = Mathf.Clamp(startingRepairKits, 0, maximumRepairKits);
         onKitsChanged?.Invoke(kits);
     }
@@ -46,9 +48,11 @@ public class VehicleFieldRepair : MonoBehaviour
 
     public void CancelRepair()
     {
-        if (repairRoutine != null) StopCoroutine(repairRoutine);
+        if (repairRoutine == null) return;
+        StopCoroutine(repairRoutine);
         repairRoutine = null;
         repairTarget = null;
+        onRepairCancelled?.Invoke();
     }
 
     public void AddRepairKits(int amount)
@@ -89,10 +93,13 @@ public class VehicleFieldRepair : MonoBehaviour
         while (elapsed < repairDuration)
         {
             if (repairTarget == null ||
-                Vector3.Distance(transform.position, startPosition) > 1.25f)
+                Vector3.Distance(transform.position, startPosition) > 1.25f ||
+                Vector3.Distance(transform.position, repairTarget.transform.position) > interactionRadius ||
+                repairTarget.NormalizedHealth >= 0.999f)
             {
                 repairRoutine = null;
                 repairTarget = null;
+                onRepairCancelled?.Invoke();
                 yield break;
             }
 
@@ -100,7 +107,7 @@ public class VehicleFieldRepair : MonoBehaviour
             yield return null;
         }
 
-        if (repairTarget != null)
+        if (repairTarget != null && kits > 0)
         {
             repairTarget.Repair(repairAmount);
             kits--;

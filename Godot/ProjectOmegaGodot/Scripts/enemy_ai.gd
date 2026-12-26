@@ -1,11 +1,12 @@
 extends CharacterBody3D
 
-@export var move_speed := 2.4
-@export var detection_range := 32.0
+@export var move_speed := 2.8
+@export var detection_range := 64.0
 @export var max_health := 100.0
-@export var attack_range := 2.1
-@export var attack_damage := 8.0
-@export var attack_cooldown := 1.25
+@export var attack_range := 26.0
+@export var attack_damage := 7.0
+@export var attack_cooldown := 1.45
+
 var health := 100.0
 var player: Node3D
 var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
@@ -21,6 +22,7 @@ func _physics_process(delta: float) -> void:
 	attack_timer = maxf(0.0, attack_timer - delta)
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+
 	var direction := Vector3.ZERO
 	var attacking := false
 	if is_instance_valid(player):
@@ -28,26 +30,75 @@ func _physics_process(delta: float) -> void:
 		offset.y = 0.0
 		if offset.length() <= attack_range:
 			attacking = true
-			if attack_timer <= 0.0 and player.has_method("take_damage"):
-				player.take_damage(attack_damage)
+			if attack_timer <= 0.0:
+				_fire_at_player()
 				attack_timer = attack_cooldown
 		elif offset.length() <= detection_range:
 			direction = offset.normalized()
+			wander_time = 0.0
 		else:
 			wander_time -= delta
 	else:
 		wander_time -= delta
+
 	if direction == Vector3.ZERO and not attacking and wander_time <= 0.0:
 		var angle := randf_range(-PI, PI)
 		wander_direction = Vector3(sin(angle), 0.0, cos(angle))
 		wander_time = randf_range(1.5, 3.5)
 	if direction == Vector3.ZERO and not attacking:
 		direction = wander_direction * 0.35
+
 	velocity.x = direction.x * move_speed
 	velocity.z = direction.z * move_speed
-	if direction.length() > 0.1:
+	if attacking and is_instance_valid(player):
+		var aim_direction: Vector3 = player.global_position - global_position
+		aim_direction.y = 0.0
+		if aim_direction.length() > 0.1:
+			look_at(global_position + aim_direction, Vector3.UP)
+	elif direction.length() > 0.1:
 		look_at(global_position + direction, Vector3.UP)
 	move_and_slide()
+
+func _fire_at_player() -> void:
+	if not is_instance_valid(player) or not player.has_method("take_damage"):
+		return
+	var muzzle := global_position + Vector3(0.0, 1.28, 0.0)
+	var target_point := player.global_position + Vector3(0.0, 1.15, 0.0)
+	var query := PhysicsRayQueryParameters3D.create(muzzle, target_point)
+	query.collision_mask = 1
+	query.exclude = [self]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty() or hit.get("collider") != player:
+		return
+	player.take_damage(attack_damage)
+	_spawn_shot_tracer(muzzle, hit.get("position", target_point))
+
+func _spawn_shot_tracer(start_point: Vector3, end_point: Vector3) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var distance := start_point.distance_to(end_point)
+	if distance <= 0.1:
+		return
+	var tracer := MeshInstance3D.new()
+	tracer.name = "EnemyShotTracer"
+	var beam := BoxMesh.new()
+	beam.size = Vector3(0.025, 0.025, distance)
+	tracer.mesh = beam
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(1.0, 0.78, 0.3, 0.9)
+	material.emission_enabled = true
+	material.emission = Color(1.0, 0.55, 0.12)
+	material.emission_energy_multiplier = 1.7
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tracer.material_override = material
+	scene.add_child(tracer)
+	tracer.global_position = (start_point + end_point) * 0.5
+	tracer.look_at(end_point, Vector3.UP)
+	var tween := tracer.create_tween()
+	tween.tween_property(material, "albedo_color:a", 0.0, 0.11)
+	tween.tween_callback(tracer.queue_free)
 
 func apply_damage(amount: float) -> void:
 	health = maxf(0.0, health - amount)

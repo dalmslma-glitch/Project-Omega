@@ -153,6 +153,72 @@ public static class OmegaSceneFactory
         return label;
     }
 
+    private static Slider CreateSettingsSlider(Transform parent, string name, Vector2 position)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var rect = go.AddComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = new Vector2(560f, 34f);
+        var background = go.AddComponent<Image>();
+        background.color = new Color(0.12f, 0.15f, 0.16f, 1f);
+
+        var fillArea = new GameObject("Fill Area");
+        fillArea.transform.SetParent(go.transform, false);
+        var fillAreaRect = fillArea.AddComponent<RectTransform>();
+        fillAreaRect.anchorMin = Vector2.zero;
+        fillAreaRect.anchorMax = Vector2.one;
+        fillAreaRect.offsetMin = new Vector2(5f, 5f);
+        fillAreaRect.offsetMax = new Vector2(-5f, -5f);
+
+        var fill = new GameObject("Fill");
+        fill.transform.SetParent(fillArea.transform, false);
+        var fillRect = fill.AddComponent<RectTransform>();
+        fillRect.anchorMin = Vector2.zero;
+        fillRect.anchorMax = Vector2.one;
+        fillRect.offsetMin = fillRect.offsetMax = Vector2.zero;
+        var fillImage = fill.AddComponent<Image>();
+        fillImage.color = new Color(0.72f, 0.58f, 0.30f, 1f);
+
+        var slider = go.AddComponent<Slider>();
+        slider.minValue = 0f;
+        slider.maxValue = 1f;
+        slider.value = 1f;
+        slider.direction = Slider.Direction.LeftToRight;
+        slider.targetGraphic = background;
+        slider.fillRect = fillRect;
+        return slider;
+    }
+
+    private static Toggle CreateSettingsToggle(Transform parent, string name, Vector2 position)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var rect = go.AddComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = new Vector2(54f, 54f);
+        var background = go.AddComponent<Image>();
+        background.color = new Color(0.16f, 0.19f, 0.20f, 1f);
+
+        var check = new GameObject("Checkmark");
+        check.transform.SetParent(go.transform, false);
+        var checkRect = check.AddComponent<RectTransform>();
+        checkRect.anchorMin = Vector2.zero;
+        checkRect.anchorMax = Vector2.one;
+        checkRect.offsetMin = new Vector2(8f, 8f);
+        checkRect.offsetMax = new Vector2(-8f, -8f);
+        var checkImage = check.AddComponent<Image>();
+        checkImage.color = new Color(0.78f, 0.66f, 0.39f, 1f);
+
+        var toggle = go.AddComponent<Toggle>();
+        toggle.targetGraphic = background;
+        toggle.graphic = checkImage;
+        toggle.isOn = true;
+        return toggle;
+    }
+
     private static Canvas CreateCanvas()
     {
         var go = new GameObject("OMEGA UI Canvas");
@@ -233,6 +299,37 @@ public static class OmegaSceneFactory
         CreateButton(canvas, "بدء المهمة الأولى", new Vector2(0f, -30f),
             () => SceneManager.LoadScene("Mission_01"));
         CreateButton(canvas, "خروج", new Vector2(0f, -140f), () => Application.Quit());
+
+        var settingsRoot = new GameObject("Main Menu Settings Panel");
+        settingsRoot.transform.SetParent(canvas.transform, false);
+        var settingsRect = settingsRoot.AddComponent<RectTransform>();
+        settingsRect.anchorMin = Vector2.zero;
+        settingsRect.anchorMax = Vector2.one;
+        settingsRect.offsetMin = settingsRect.offsetMax = Vector2.zero;
+        var settingsBackground = settingsRoot.AddComponent<Image>();
+        settingsBackground.color = new Color(0.025f, 0.035f, 0.04f, 0.97f);
+        CreateText(settingsRoot.transform, "إعدادات PROJECT OMEGA", new Vector2(0f, 280f), 54, Color.white);
+        CreateText(settingsRoot.transform, "مستوى الموسيقى", new Vector2(0f, 170f), 28, Color.white);
+        CreateText(settingsRoot.transform, "مستوى المؤثرات", new Vector2(0f, 65f), 28, Color.white);
+        CreateText(settingsRoot.transform, "الترجمة النصية", new Vector2(-210f, -65f), 28, Color.white);
+        var musicSlider = CreateSettingsSlider(settingsRoot.transform, "Music Volume Slider", new Vector2(0f, 125f));
+        var effectsSlider = CreateSettingsSlider(settingsRoot.transform, "Effects Volume Slider", new Vector2(0f, 20f));
+        var subtitlesToggle = CreateSettingsToggle(settingsRoot.transform, "Subtitles Toggle", new Vector2(250f, -65f));
+        var subtitlesPreview = CreateText(settingsRoot.transform, "الترجمة مفعلة", new Vector2(0f, -155f), 22, new Color(0.78f, 0.78f, 0.72f));
+        var settingsObject = new GameObject("Omega Game Settings");
+        var gameSettings = settingsObject.AddComponent<OmegaGameSettings>();
+        gameSettings.enabled = false;
+        var settingsSerialized = new SerializedObject(gameSettings);
+        settingsSerialized.FindProperty("musicSlider").objectReferenceValue = musicSlider;
+        settingsSerialized.FindProperty("effectsSlider").objectReferenceValue = effectsSlider;
+        settingsSerialized.FindProperty("subtitlesToggle").objectReferenceValue = subtitlesToggle;
+        settingsSerialized.FindProperty("subtitlesRoot").objectReferenceValue = subtitlesPreview.gameObject;
+        settingsSerialized.ApplyModifiedPropertiesWithoutUndo();
+        gameSettings.enabled = true;
+        var closeSettings = CreateButton(canvas, "إغلاق الإعدادات", new Vector2(0f, -285f), () => settingsRoot.SetActive(false));
+        closeSettings.transform.SetParent(settingsRoot.transform, false);
+        settingsRoot.SetActive(false);
+        CreateButton(canvas, "الإعدادات", new Vector2(0f, -250f), () => settingsRoot.SetActive(true));
         Save("MainMenu");
     }
 

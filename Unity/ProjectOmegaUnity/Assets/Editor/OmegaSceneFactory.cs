@@ -319,6 +319,17 @@ public static class OmegaSceneFactory
         var weaponRoot = new GameObject("Starter Rifle - greybox");
         weaponRoot.transform.SetParent(player.transform, false);
         weaponRoot.transform.localPosition = new Vector3(0.35f, 1.15f, 0.45f);
+        var rifleBody = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        rifleBody.name = "Rifle receiver";
+        rifleBody.transform.SetParent(weaponRoot.transform, false);
+        rifleBody.transform.localPosition = new Vector3(0f, 0f, 0.25f);
+        rifleBody.transform.localScale = new Vector3(0.16f, 0.18f, 0.62f);
+        var rifleBarrel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        rifleBarrel.name = "Rifle barrel";
+        rifleBarrel.transform.SetParent(weaponRoot.transform, false);
+        rifleBarrel.transform.localPosition = new Vector3(0f, 0.02f, 0.72f);
+        rifleBarrel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        rifleBarrel.transform.localScale = new Vector3(0.035f, 0.28f, 0.035f);
         var muzzle = new GameObject("Muzzle").transform;
         muzzle.SetParent(weaponRoot.transform, false);
         muzzle.localPosition = new Vector3(0f, 0f, 0.85f);
@@ -345,7 +356,7 @@ public static class OmegaSceneFactory
         var director = missionRoot.AddComponent<MissionDirector>();
         var directorSerialized = new SerializedObject(director);
         directorSerialized.FindProperty("missionKey").stringValue = "mission_01";
-        directorSerialized.FindProperty("requiredObjectives").intValue = 1;
+        directorSerialized.FindProperty("requiredObjectives").intValue = 2;
         directorSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         var objective = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -371,6 +382,11 @@ public static class OmegaSceneFactory
         var hostileWeaponRoot = new GameObject("Hostile Rifle");
         hostileWeaponRoot.transform.SetParent(hostile.transform, false);
         hostileWeaponRoot.transform.localPosition = new Vector3(0.25f, 1.1f, 0.4f);
+        var hostileRifleBody = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        hostileRifleBody.name = "Hostile rifle receiver";
+        hostileRifleBody.transform.SetParent(hostileWeaponRoot.transform, false);
+        hostileRifleBody.transform.localPosition = new Vector3(0f, 0f, 0.25f);
+        hostileRifleBody.transform.localScale = new Vector3(0.15f, 0.16f, 0.6f);
         var hostileMuzzle = new GameObject("Muzzle").transform;
         hostileMuzzle.SetParent(hostileWeaponRoot.transform, false);
         hostileMuzzle.localPosition = new Vector3(0f, 0f, 0.75f);
@@ -389,17 +405,24 @@ public static class OmegaSceneFactory
         hostileAISerialized.FindProperty("detectionRange").floatValue = 38f;
         hostileAISerialized.FindProperty("attackRange").floatValue = 16f;
         hostileAISerialized.ApplyModifiedPropertiesWithoutUndo();
+        var eliminationObjective = hostile.AddComponent<MissionEnemyEliminationObjective>();
+        var eliminationSerialized = new SerializedObject(eliminationObjective);
+        eliminationSerialized.FindProperty("targetHealth").objectReferenceValue =
+            hostile.GetComponent<SoldierHealth>();
+        eliminationSerialized.FindProperty("missionDirector").objectReferenceValue = director;
+        eliminationSerialized.FindProperty("objectiveId").stringValue = "eliminate_hostile_alpha";
+        eliminationSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         var canvas = CreateCanvas();
         CreateMissionTouchControls(canvas, mobileInput, pivot, player.transform);
         CreateText(canvas, "المهمة 01 — تأمين القطاع", new Vector2(0f, 380f), 48, Color.white);
-        CreateText(canvas, "نسخة Greybox أولية: استبدل المجسمات المؤقتة بأصول اللعبة النهائية",
+        CreateText(canvas, "اقضِ على المقاتل المعادي ثم أمّن منطقة القطاع",
             new Vector2(0f, -370f), 22, new Color(1f, 0.82f, 0.62f));
 
         var healthLabel = CreateText(canvas, "الصحة: 100", new Vector2(-760f, 380f), 28, Color.white);
         var magazineLabel = CreateText(canvas, "الذخيرة: 30", new Vector2(760f, 380f), 28, Color.white);
         var reserveLabel = CreateText(canvas, "احتياطي: 90", new Vector2(760f, 335f), 24, Color.white);
-        var progressLabel = CreateText(canvas, "الأهداف: 0 / 1", new Vector2(0f, 335f), 28, Color.white);
+        var progressLabel = CreateText(canvas, "الأهداف: 0 / 1", new Vector2(0f, 285f), 28, Color.white);
         var hudRoot = new GameObject("Omega HUD Controller");
         var hud = hudRoot.AddComponent<OmegaHUDController>();
         hud.enabled = false;

@@ -12,6 +12,8 @@ public class MobileCombatInput : MonoBehaviour
     public OmegaAnimationEventBridge animationBridge;
     public SoldierReviveInteractor reviveInteractor;
     public SoldierFieldMedic fieldMedic;
+    public SmokeGrenadeThrower smokeGrenadeThrower;
+    public VehicleFieldRepair vehicleFieldRepair;
 
     public void SetMoveInput(Vector2 value)
     {
@@ -130,5 +132,20 @@ public class MobileCombatInput : MonoBehaviour
     public void HealNearestAlly()
     {
         if (fieldMedic != null) fieldMedic.TreatNearestAlly();
+    }
+
+    public void ThrowSmokeGrenadePressed()
+    {
+        if (smokeGrenadeThrower != null) smokeGrenadeThrower.Throw();
+    }
+
+    public void RepairVehiclePressed()
+    {
+        if (vehicleFieldRepair != null) vehicleFieldRepair.RepairNearestVehicle();
+    }
+
+    public void CancelVehicleRepair()
+    {
+        if (vehicleFieldRepair != null) vehicleFieldRepair.CancelRepair();
     }
 }

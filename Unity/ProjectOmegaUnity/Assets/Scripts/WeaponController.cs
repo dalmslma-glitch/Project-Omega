@@ -2,10 +2,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 
-/// <summary>
-/// Configurable first-pass hitscan weapon. Assign a camera or aim transform,
-/// muzzle point, and optional projectile prefab in the Inspector.
-/// </summary>
 public class WeaponController : MonoBehaviour
 {
     [Header("References")]
@@ -22,6 +18,7 @@ public class WeaponController : MonoBehaviour
     [SerializeField, Min(0f)] private float reloadSeconds = 1.6f;
     [SerializeField] private LayerMask hitLayers = ~0;
     [SerializeField] private bool useProjectile;
+    [SerializeField] private bool preventFriendlyFire = true;
 
     [Header("Events")]
     public UnityEvent onFire = new UnityEvent();
@@ -32,29 +29,29 @@ public class WeaponController : MonoBehaviour
     private int ammo;
     private float nextShotTime;
     private bool reloading;
+    private TeamMember ownerTeam;
 
     public int CurrentAmmo => ammo;
+    public int MagazineSize => magazineSize;
     public bool IsReloading => reloading;
 
     private void Awake()
     {
+        magazineSize = Mathf.Max(1, magazineSize);
+        shotsPerSecond = Mathf.Max(0.01f, shotsPerSecond);
         ammo = magazineSize;
+        ownerTeam = GetComponentInParent<TeamMember>();
         onAmmoChanged?.Invoke(ammo);
     }
 
-    /// <summary>Call from the input system or UI fire button.</summary>
     public void Fire()
     {
-        if (reloading || Time.time < nextShotTime) return;
+        if (!isActiveAndEnabled || reloading || Time.time < nextShotTime) return;
         if (ammo <= 0)
         {
             Reload();
             return;
         }
-
-        nextShotTime = Time.time + 1f / shotsPerSecond;
-        ammo--;
-        onAmmoChanged?.Invoke(ammo);
 
         Vector3 origin = aimOrigin != null ? aimOrigin.position : transform.position;
         Vector3 direction = aimOrigin != null ? aimOrigin.forward : transform.forward;
@@ -62,31 +59,87 @@ public class WeaponController : MonoBehaviour
         if (aimCamera != null)
         {
             Ray cameraRay = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            if (Physics.Raycast(cameraRay, out RaycastHit cameraHit, range, hitLayers))
-                direction = (cameraHit.point - (muzzle != null ? muzzle.position : origin)).normalized;
-            else
-                direction = cameraRay.direction;
+            if (TryGetAimPoint(cameraRay, out Vector3 point))
+            {
+                Vector3 firingOrigin = muzzle != null ? muzzle.position : origin;
+                direction = (point - firingOrigin).normalized;
+            }
+            else direction = cameraRay.direction;
         }
+
+        if (direction.sqrMagnitude < 0.001f) return;
+
+        nextShotTime = Time.time + 1f / shotsPerSecond;
+        ammo--;
+        onAmmoChanged?.Invoke(ammo);
 
         if (useProjectile && projectilePrefab != null && muzzle != null)
         {
-            RocketProjectile rocket = Instantiate(
-                projectilePrefab, muzzle.position, Quaternion.LookRotation(direction));
-            rocket.SetOwner(transform.root);
+            RocketProjectile projectile = Instantiate(projectilePrefab, muzzle.position,
+                Quaternion.LookRotation(direction));
+            projectile.SetOwner(transform.root);
         }
-        else if (Physics.Raycast(origin, direction, out RaycastHit hit, range, hitLayers))
+        else
         {
-            IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
-            if (target != null)
-                target.TakeDamage(damage, hit.point);
+            Vector3 shotOrigin = muzzle != null ? muzzle.position : origin;
+            ApplyHitscan(shotOrigin, direction.normalized);
         }
 
         onFire?.Invoke();
     }
 
+    private bool TryGetAimPoint(Ray ray, out Vector3 point)
+    {
+        RaycastHit[] hits = Physics.RaycastAll(ray, range, hitLayers,
+            QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        foreach (RaycastHit hit in hits)
+        {
+            if (IsOwnCollider(hit.collider)) continue;
+            if (preventFriendlyFire && IsFriendly(hit.collider)) continue;
+            point = hit.point;
+            return true;
+        }
+
+        point = ray.origin + ray.direction * range;
+        return false;
+    }
+
+    private void ApplyHitscan(Vector3 origin, Vector3 direction)
+    {
+        RaycastHit[] hits = Physics.RaycastAll(origin, direction, range,
+            hitLayers, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        foreach (RaycastHit hit in hits)
+        {
+            if (IsOwnCollider(hit.collider)) continue;
+            if (preventFriendlyFire && IsFriendly(hit.collider)) continue;
+
+            IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
+            if (target != null) target.TakeDamage(damage, hit.point);
+            break; // The first valid obstruction stops a hitscan round.
+        }
+    }
+
+    private bool IsOwnCollider(Collider candidate)
+    {
+        Transform hit = candidate.transform;
+        Transform root = transform.root;
+        return hit == root || hit.IsChildOf(root);
+    }
+
+    private bool IsFriendly(Collider candidate)
+    {
+        if (ownerTeam == null) return false;
+        TeamMember targetTeam = candidate.GetComponentInParent<TeamMember>();
+        return targetTeam != null && ownerTeam.IsFriendlyTo(targetTeam);
+    }
+
     public void Reload()
     {
-        if (reloading || ammo >= magazineSize) return;
+        if (!isActiveAndEnabled || reloading || ammo >= magazineSize) return;
         StartCoroutine(ReloadRoutine());
     }
 
@@ -99,5 +152,11 @@ public class WeaponController : MonoBehaviour
         reloading = false;
         onAmmoChanged?.Invoke(ammo);
         onReloadFinished?.Invoke();
+    }
+
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        reloading = false;
     }
 }

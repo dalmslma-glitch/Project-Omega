@@ -6,7 +6,9 @@ This folder is a separate Unity implementation scaffold. The original Godot proj
 - Unity C# foundation scripts are being ported incrementally.
 - This is not yet a complete Unity project: Unity Editor must create the project metadata/scenes and import assets.
 - Godot `.tscn` scenes and `.gd` scripts cannot run directly in Unity; gameplay systems must be recreated in C#.
-- 3D assets/audio have not yet been copied or validated in Unity.
+- Source assets are present in the repository; Unity Editor import and rig validation are still pending.
+- The Unity asset bootstrap now also stages the main HumanSquad soldier GLB under `Assets/ProjectOmega/Models/Characters`.
+- Use `PROJECT OMEGA > Diagnostics > Run Readiness Check` after opening Unity to identify missing importers, scenes, Animator Controllers and intro video clips.
 
 ## Initial setup
 Create a Unity 3D (URP recommended) project, then copy `Assets/Scripts` into its `Assets/Scripts` folder. Add a CharacterController to the player and assign the camera pivot in the Inspector.

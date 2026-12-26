@@ -72,6 +72,8 @@ public class VehicleCombatInput : MonoBehaviour
     {
         // Release held turret input and lock the weapon bay whenever this
         // bridge is disabled (for example, when leaving a vehicle seat).
-        SetControlsEnabled(false);
+        ClearTurretAim();
+        if (aircraftWeaponBay != null)
+            aircraftWeaponBay.SetControlsEnabled(false);
     }
 }

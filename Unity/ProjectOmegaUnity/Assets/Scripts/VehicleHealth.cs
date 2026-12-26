@@ -3,7 +3,7 @@ using UnityEngine.Events;
 
 namespace ProjectOmega
 {
-    public class VehicleHealth : MonoBehaviour
+    public class VehicleHealth : MonoBehaviour, IDamageable
     {
         [SerializeField] private float maximumHealth = 500f;
         [SerializeField] private UnityEvent onDisabled;
@@ -12,6 +12,8 @@ namespace ProjectOmega
         private bool disabled;
 
         private void Awake() => CurrentHealth = maximumHealth;
+
+        public void TakeDamage(float amount, Vector3 hitPoint) => ApplyDamage(amount);
 
         public void ApplyDamage(float amount)
         {

@@ -51,6 +51,8 @@ public static class OmegaAnimationControllerBuilder
         AnimationClip jump = FindClip("Jump_in_the_air", "Jump_take_off");
         AnimationClip death = FindClip("Death_fall_backwards", "Death");
         AnimationClip hit = FindClip("Hit_knockback", "Hit_to_the_chest", "Hit");
+        AnimationClip downed = FindClip("Idle_prone", "Downed", "Fallen", "Prone");
+        AnimationClip revive = FindClip("Getting_up", "Get_up", "Stand_up", "Revive");
 
         if (idle == null) idle = clips[0];
         if (walk == null) walk = idle;
@@ -64,6 +66,7 @@ public static class OmegaAnimationControllerBuilder
         controller.AddParameter("Grounded", AnimatorControllerParameterType.Bool);
         controller.AddParameter("VerticalSpeed", AnimatorControllerParameterType.Float);
         controller.AddParameter("Crouch", AnimatorControllerParameterType.Bool);
+        controller.AddParameter("Downed", AnimatorControllerParameterType.Bool);
         controller.AddParameter("Aiming", AnimatorControllerParameterType.Bool);
         controller.AddParameter("LobbyIdle", AnimatorControllerParameterType.Bool);
         controller.AddParameter("Fire", AnimatorControllerParameterType.Trigger);
@@ -71,6 +74,7 @@ public static class OmegaAnimationControllerBuilder
         controller.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
         controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
         controller.AddParameter("Death", AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("Revive", AnimatorControllerParameterType.Trigger);
 
         AnimatorStateMachine machine = controller.layers[0].stateMachine;
         BlendTree locomotion = new BlendTree
@@ -105,6 +109,20 @@ public static class OmegaAnimationControllerBuilder
 
         AddOneShot(machine, "Jump", jump, new Vector3(560f, 40f, 0f), "Jump", locomotionState);
         AddOneShot(machine, "Hit", hit, new Vector3(560f, 170f, 0f), "Hit", locomotionState);
+        if (downed != null)
+        {
+            AnimatorState downedState = machine.AddState("Downed", new Vector3(820f, 420f, 0f));
+            downedState.motion = downed;
+            AnimatorStateTransition enterDowned = machine.AddAnyStateTransition(downedState);
+            enterDowned.hasExitTime = false;
+            enterDowned.duration = 0.12f;
+            enterDowned.AddCondition(AnimatorConditionMode.If, 0f, "Downed");
+            AnimatorStateTransition leaveDowned = downedState.AddTransition(locomotionState);
+            leaveDowned.hasExitTime = false;
+            leaveDowned.duration = 0.15f;
+            leaveDowned.AddCondition(AnimatorConditionMode.IfNot, 0f, "Downed");
+        }
+        AddOneShot(machine, "Revive", revive, new Vector3(820f, 170f, 0f), "Revive", locomotionState);
         AddOneShot(machine, "Death", death, new Vector3(560f, 300f, 0f), "Death", null);
 
         EditorUtility.SetDirty(controller);

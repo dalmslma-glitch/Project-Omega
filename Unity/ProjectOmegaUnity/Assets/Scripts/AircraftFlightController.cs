@@ -24,6 +24,7 @@ public class AircraftFlightController : MonoBehaviour
     private float pitch;
     private float roll;
     private float yaw;
+    private bool controlsEnabled = true;
 
     public float SpeedKph => body == null ? 0f : body.velocity.magnitude * 3.6f;
 
@@ -41,10 +42,18 @@ public class AircraftFlightController : MonoBehaviour
         yaw = Mathf.Clamp(yawInput, -1f, 1f);
     }
 
+    public void SetControlsEnabled(bool enabled)
+    {
+        controlsEnabled = enabled;
+        if (!enabled) ClearInput();
+    }
+
     public void ClearInput() => throttle = pitch = roll = yaw = 0f;
 
     private void FixedUpdate()
     {
+        if (body == null || !controlsEnabled) return;
+
         float speed = body.velocity.magnitude;
         body.AddForce(transform.forward * throttle * thrustAcceleration, ForceMode.Acceleration);
 

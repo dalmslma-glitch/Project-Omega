@@ -23,15 +23,16 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
+	var target := _get_engagement_target()
 	var direction := Vector3.ZERO
 	var attacking := false
-	if is_instance_valid(player):
-		var offset: Vector3 = player.global_position - global_position
+	if is_instance_valid(target):
+		var offset: Vector3 = target.global_position - global_position
 		offset.y = 0.0
 		if offset.length() <= attack_range:
 			attacking = true
 			if attack_timer <= 0.0:
-				_fire_at_player()
+				_fire_at_target(target)
 				attack_timer = attack_cooldown
 		elif offset.length() <= detection_range:
 			direction = offset.normalized()
@@ -50,8 +51,8 @@ func _physics_process(delta: float) -> void:
 
 	velocity.x = direction.x * move_speed
 	velocity.z = direction.z * move_speed
-	if attacking and is_instance_valid(player):
-		var aim_direction: Vector3 = player.global_position - global_position
+	if attacking and is_instance_valid(target):
+		var aim_direction: Vector3 = target.global_position - global_position
 		aim_direction.y = 0.0
 		if aim_direction.length() > 0.1:
 			look_at(global_position + aim_direction, Vector3.UP)
@@ -59,18 +60,36 @@ func _physics_process(delta: float) -> void:
 		look_at(global_position + direction, Vector3.UP)
 	move_and_slide()
 
-func _fire_at_player() -> void:
-	if not is_instance_valid(player) or not player.has_method("take_damage"):
+func _get_engagement_target() -> Node3D:
+	if not is_instance_valid(player):
+		return null
+	var active_vehicle := player.get("active_vehicle") as Node3D
+	if is_instance_valid(active_vehicle) and active_vehicle.has_method("apply_vehicle_damage"):
+		if not bool(active_vehicle.call("is_vehicle_disabled")):
+			return active_vehicle
+	return player
+
+func _fire_at_target(target: Node3D) -> void:
+	if not is_instance_valid(target):
+		return
+	var target_is_player := target == player
+	if target_is_player and not target.has_method("take_damage"):
+		return
+	if not target_is_player and not target.has_method("apply_vehicle_damage"):
 		return
 	var muzzle := global_position + Vector3(0.0, 1.28, 0.0)
-	var target_point := player.global_position + Vector3(0.0, 1.15, 0.0)
+	var target_height := 1.15 if target_is_player else 1.35
+	var target_point := target.global_position + Vector3(0.0, target_height, 0.0)
 	var query := PhysicsRayQueryParameters3D.create(muzzle, target_point)
 	query.collision_mask = 1
 	query.exclude = [self]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty() or hit.get("collider") != player:
+	if hit.is_empty() or hit.get("collider") != target:
 		return
-	player.take_damage(attack_damage)
+	if target_is_player:
+		target.call("take_damage", attack_damage)
+	else:
+		target.call("apply_vehicle_damage", attack_damage)
 	_spawn_shot_tracer(muzzle, hit.get("position", target_point))
 
 func _spawn_shot_tracer(start_point: Vector3, end_point: Vector3) -> void:

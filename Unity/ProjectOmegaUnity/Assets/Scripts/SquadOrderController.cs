@@ -4,20 +4,27 @@ public class SquadOrderController : MonoBehaviour
 {
     public Transform squadLeader;
     public Transform[] squadMembers = new Transform[0];
-    public float followSpacing = 2.5f;
+    [Min(0.5f)] public float followSpacing = 2.5f;
     public bool holdPosition;
 
     public void OrderFollow()
     {
         holdPosition = false;
         if (squadMembers == null) return;
-        foreach (Transform member in squadMembers)
+
+        for (int i = 0; i < squadMembers.Length; i++)
         {
+            Transform member = squadMembers[i];
             if (member == null) continue;
+            Vector3 offset = new Vector3(
+                (i % 2 == 0 ? -1f : 1f) * followSpacing,
+                0f, -followSpacing * (1 + i / 2));
+
+            SquadTacticalMember tactics = GetTactics(member);
+            tactics.IssueFollow(squadLeader, offset);
+
             SquadCompanion companion = member.GetComponent<SquadCompanion>();
-            if (companion == null) companion = member.gameObject.AddComponent<SquadCompanion>();
-            companion.ConfigureFollow(squadLeader, new Vector3(0f, 0f, -followSpacing));
-            companion.enabled = true;
+            if (companion != null) companion.enabled = false;
         }
     }
 
@@ -28,27 +35,70 @@ public class SquadOrderController : MonoBehaviour
         foreach (Transform member in squadMembers)
         {
             if (member == null) continue;
+            GetTactics(member).IssueHold();
             SquadCompanion companion = member.GetComponent<SquadCompanion>();
             if (companion != null) companion.enabled = false;
         }
     }
 
-    public void OrderRegroup()
+    public void OrderRegroup() => OrderFollow();
+
+    public void OrderDefendCurrentPositions()
     {
-        holdPosition = false;
+        holdPosition = true;
         if (squadMembers == null) return;
-        for (int i = 0; i < squadMembers.Length; i++)
+        foreach (Transform member in squadMembers)
         {
-            Transform member = squadMembers[i];
             if (member == null) continue;
-
+            GetTactics(member).IssueDefend(member.position);
             SquadCompanion companion = member.GetComponent<SquadCompanion>();
-            if (companion == null) companion = member.gameObject.AddComponent<SquadCompanion>();
-
-            Vector3 offset = new Vector3((i % 2 == 0 ? -1f : 1f) * followSpacing,
-                0f, -followSpacing * (1 + i / 2));
-            companion.ConfigureFollow(squadLeader, offset);
-            companion.enabled = true;
+            if (companion != null) companion.enabled = false;
         }
+    }
+
+    public void OrderAttackTarget(Transform target)
+    {
+        if (target == null || squadMembers == null) return;
+        holdPosition = false;
+        foreach (Transform member in squadMembers)
+        {
+            if (member == null) continue;
+            GetTactics(member).IssueAttack(target);
+            SquadCompanion companion = member.GetComponent<SquadCompanion>();
+            if (companion != null) companion.enabled = false;
+        }
+    }
+
+    public void OrderAttackNearestEnemy()
+    {
+        if (squadLeader == null) return;
+        TeamMember leaderTeam = squadLeader.GetComponentInParent<TeamMember>();
+        TeamMember[] allTeams = FindObjectsOfType<TeamMember>();
+        Transform nearest = null;
+        float bestDistance = float.MaxValue;
+
+        foreach (TeamMember candidate in allTeams)
+        {
+            if (candidate == null || !candidate.isActive ||
+                candidate.transform == squadLeader ||
+                (leaderTeam != null && leaderTeam.IsFriendlyTo(candidate)))
+                continue;
+
+            float distance = (candidate.transform.position - squadLeader.position).sqrMagnitude;
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                nearest = candidate.transform;
+            }
+        }
+
+        if (nearest != null) OrderAttackTarget(nearest);
+    }
+
+    private static SquadTacticalMember GetTactics(Transform member)
+    {
+        SquadTacticalMember tactics = member.GetComponent<SquadTacticalMember>();
+        if (tactics == null) tactics = member.gameObject.AddComponent<SquadTacticalMember>();
+        return tactics;
     }
 }

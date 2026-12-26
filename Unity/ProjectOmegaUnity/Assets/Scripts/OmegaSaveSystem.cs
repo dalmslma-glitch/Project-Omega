@@ -21,6 +21,7 @@ public static class OmegaSaveSystem
         public float effectsVolume = 1f;
         public bool subtitlesEnabled = true;
         public List<MissionSave> missions = new List<MissionSave>();
+        public List<string> completedMissionKeys = new List<string>();
     }
 
     [Serializable]
@@ -68,6 +69,7 @@ public static class OmegaSaveSystem
         data.musicVolume = Mathf.Clamp01(data.musicVolume);
         data.effectsVolume = Mathf.Clamp01(data.effectsVolume);
         if (data.missions == null) data.missions = new List<MissionSave>();
+        if (data.completedMissionKeys == null) data.completedMissionKeys = new List<string>();
     }
 
     public static void Save()
@@ -137,6 +139,16 @@ public static class OmegaSaveSystem
             ? new List<string>(completedIds) : new List<string>();
         record.missionCompleted = missionCompleted;
         Save();
+    }
+
+    public static bool CompleteMissionOnce(string missionKey)
+    {
+        if (string.IsNullOrEmpty(missionKey)) return false;
+        if (Data.completedMissionKeys.Contains(missionKey)) return false;
+        Data.completedMissionKeys.Add(missionKey);
+        Data.completedMissionCount = Data.completedMissionKeys.Count;
+        Save();
+        return true;
     }
 
     public static void DeleteLocalSave()

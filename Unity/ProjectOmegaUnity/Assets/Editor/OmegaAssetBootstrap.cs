@@ -8,7 +8,6 @@ using UnityEngine;
 /// Unity's native FBX importer and an installed glTF importer can process them.
 /// Does not replace any authored destination asset.
 /// </summary>
-[InitializeOnLoad]
 public static class OmegaAssetBootstrap
 {
     private const string ModelSource = "../../";

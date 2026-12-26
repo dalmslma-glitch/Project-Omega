@@ -309,11 +309,11 @@ public static class OmegaSceneFactory
         var settingsBackground = settingsRoot.AddComponent<Image>();
         settingsBackground.color = new Color(0.025f, 0.035f, 0.04f, 0.97f);
         CreateText(settingsRoot.transform, "إعدادات PROJECT OMEGA", new Vector2(0f, 280f), 54, Color.white);
-        CreateText(settingsRoot.transform, "مستوى الموسيقى", new Vector2(0f, 170f), 28, Color.white);
-        CreateText(settingsRoot.transform, "مستوى المؤثرات", new Vector2(0f, 65f), 28, Color.white);
+        CreateText(settingsRoot.transform, "مستوى الموسيقى", new Vector2(0f, 190f), 28, Color.white);
+        CreateText(settingsRoot.transform, "مستوى المؤثرات", new Vector2(0f, 80f), 28, Color.white);
         CreateText(settingsRoot.transform, "الترجمة النصية", new Vector2(-210f, -65f), 28, Color.white);
-        var musicSlider = CreateSettingsSlider(settingsRoot.transform, "Music Volume Slider", new Vector2(0f, 125f));
-        var effectsSlider = CreateSettingsSlider(settingsRoot.transform, "Effects Volume Slider", new Vector2(0f, 20f));
+        var musicSlider = CreateSettingsSlider(settingsRoot.transform, "Music Volume Slider", new Vector2(0f, 120f));
+        var effectsSlider = CreateSettingsSlider(settingsRoot.transform, "Effects Volume Slider", new Vector2(0f, 10f));
         var subtitlesToggle = CreateSettingsToggle(settingsRoot.transform, "Subtitles Toggle", new Vector2(250f, -65f));
         var subtitlesPreview = CreateText(settingsRoot.transform, "الترجمة مفعلة", new Vector2(0f, -155f), 22, new Color(0.78f, 0.78f, 0.72f));
         var settingsObject = new GameObject("Omega Game Settings");

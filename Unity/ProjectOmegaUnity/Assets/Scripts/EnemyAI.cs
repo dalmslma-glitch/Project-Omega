@@ -14,7 +14,8 @@ namespace ProjectOmega
         [SerializeField] private string targetTag = "Player";
         [SerializeField, Min(1f)] private float detectionRange = 32f;
         [SerializeField, Min(1f)] private float attackRange = 12f;
-        [SerializeField] private LayerMask lineOfSightBlockers = ~0;\n        [SerializeField] private WeaponController rangedWeapon;
+        [SerializeField] private LayerMask lineOfSightBlockers = ~0;
+        [SerializeField] private WeaponController rangedWeapon;
 
         [Header("Movement")]
         [SerializeField, Min(0f)] private float moveSpeed = 2.2f;

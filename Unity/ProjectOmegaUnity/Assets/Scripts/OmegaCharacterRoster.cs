@@ -47,7 +47,7 @@ public class OmegaCharacterRoster : MonoBehaviour
         }
     };
 
-    [Min(0)] public int selectedIndex;
+    [Min(0)] public int selectedIndex;\n    [Tooltip("Keep both heroes visible together in the lobby showcase.")]\n    public bool showAllCharactersInLobby = true;
     public OmegaCharacterChangedEvent onCharacterChanged;
 
     public OmegaCharacterSlot Selected
@@ -78,7 +78,7 @@ public class OmegaCharacterRoster : MonoBehaviour
             OmegaCharacterSlot slot = characters[i];
             if (slot == null) continue;
             if (slot.characterRoot != null)
-                slot.characterRoot.SetActive(i == selectedIndex);
+                slot.characterRoot.SetActive(showAllCharactersInLobby || i == selectedIndex);
         }
 
         OmegaCharacterSlot selected = Selected;

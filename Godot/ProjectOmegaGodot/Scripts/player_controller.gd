@@ -235,6 +235,8 @@ func _process(delta: float) -> void:
 			ammo_label.text = "صواريخ: %d / 8" % heli_rocket_ammo
 		elif is_instance_valid(active_vehicle) and bool(active_vehicle.get_meta("is_tank", false)):
 			ammo_label.text = "مدفع الدبابة جاهز"
+		elif is_instance_valid(active_vehicle) and bool(active_vehicle.get_meta("is_armored_transport", false)):
+			ammo_label.text = "سلاح المدرعة جاهز"
 		else:
 			ammo_label.text = "%d / %d" % [ammo_in_magazine, magazine_size]
 	if joystick_knob:
@@ -260,6 +262,8 @@ func _process(delta: float) -> void:
 				tail_rotor = helicopter_visual.get_node_or_null("TailRotorPivot") as Node3D
 			if tail_rotor:
 				tail_rotor.rotate_z(delta * 42.0)
+	if is_instance_valid(active_vehicle) and bool(active_vehicle.get_meta("is_armored_transport", false)):
+		_update_armored_transport_turret(active_vehicle, delta)
 	if camera:
 		var target_fov := aim_fov if (aim_touch or Input.is_action_pressed("aim")) else 76.0
 		camera.fov = lerpf(camera.fov, target_fov, 0.18)
@@ -416,6 +420,49 @@ func _fire_tank_cannon() -> void:
 
 
 
+func _update_armored_transport_turret(vehicle: CharacterBody3D, delta: float) -> void:
+	var vehicle_visual := vehicle.get_node_or_null("VehicleVisual") as Node3D
+	if vehicle_visual == null:
+		return
+	var model := vehicle_visual.get_node_or_null("ImportedVehicleModel") as Node3D
+	if model == null:
+		return
+	var turret := model.find_child("Turret", true, false) as Node3D
+	if turret == null:
+		return
+	# Keep the APC/MRAP turret aligned with the player's look direction while driving.
+	turret.rotation.y = lerp_angle(turret.rotation.y, camera_pivot.rotation.y, minf(1.0, delta * 5.0))
+	var gun := turret.find_child("Gun", true, false) as Node3D
+	if gun != null:
+		gun.rotation.x = lerpf(gun.rotation.x, clampf(-camera_pivot.rotation.x * 0.22, -0.14, 0.14), minf(1.0, delta * 3.5))
+
+
+func _fire_armored_transport_weapon() -> void:
+	if fire_cooldown > 0.0 or not is_instance_valid(active_vehicle):
+		return
+	var vehicle_visual := active_vehicle.get_node_or_null("VehicleVisual") as Node3D
+	if vehicle_visual == null:
+		return
+	var model := vehicle_visual.get_node_or_null("ImportedVehicleModel") as Node3D
+	if model == null:
+		return
+	var turret := model.find_child("Turret", true, false) as Node3D
+	if turret == null:
+		return
+	var gun := turret.find_child("Gun", true, false) as Node3D
+	var forward := turret.global_transform.basis.z.normalized()
+	var origin := gun.global_position + forward * 1.7 if gun != null else turret.global_position + forward * 2.8
+	var endpoint := origin + forward * 120.0
+	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
+	query.exclude = [self, active_vehicle]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	fire_cooldown = 0.38
+	if not hit.is_empty():
+		var target: Object = hit.get("collider")
+		if target and target.has_method("apply_damage"):
+			target.apply_damage(42.0)
+
+
 func _play_clip(clip: String) -> void:
 	if animation_player and animation_player.has_animation(clip) and animation_player.current_animation != clip:
 		animation_player.play(clip)
@@ -454,6 +501,8 @@ func _fire_weapon() -> void:
 			_fire_tank_cannon()
 		elif bool(active_vehicle.get_meta("is_helicopter", false)):
 			_fire_helicopter_rocket()
+		elif bool(active_vehicle.get_meta("is_armored_transport", false)):
+			_fire_armored_transport_weapon()
 		return
 	if is_reloading or fire_cooldown > 0.0:
 		return

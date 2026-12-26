@@ -134,6 +134,25 @@ public static class OmegaSceneFactory
         return label;
     }
 
+    private static Text CreateCompactText(Canvas canvas, string text, Vector2 pos, int size, Color color, float width = 360f)
+    {
+        var go = new GameObject("UI - " + text);
+        go.transform.SetParent(canvas.transform, false);
+        var rect = go.AddComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = pos;
+        rect.sizeDelta = new Vector2(width, 80f);
+        var label = go.AddComponent<Text>();
+        label.text = text;
+        label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        label.fontSize = size;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.color = color;
+        label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.verticalOverflow = VerticalWrapMode.Overflow;
+        return label;
+    }
+
     private static Canvas CreateCanvas()
     {
         var go = new GameObject("OMEGA UI Canvas");
@@ -451,10 +470,10 @@ public static class OmegaSceneFactory
         CreateText(canvas, "اقضِ على المقاتل المعادي ثم أمّن منطقة القطاع",
             new Vector2(0f, -370f), 22, new Color(1f, 0.82f, 0.62f));
 
-        var healthLabel = CreateText(canvas, "الصحة: 100", new Vector2(-760f, 380f), 28, Color.white);
-        var magazineLabel = CreateText(canvas, "الذخيرة: 30", new Vector2(760f, 380f), 28, Color.white);
-        var reserveLabel = CreateText(canvas, "احتياطي: 90", new Vector2(760f, 335f), 24, Color.white);
-        var progressLabel = CreateText(canvas, "الأهداف: 0 / 1", new Vector2(0f, 285f), 28, Color.white);
+        var healthLabel = CreateCompactText(canvas, "الصحة: 100", new Vector2(-760f, 380f), 28, Color.white);
+        var magazineLabel = CreateCompactText(canvas, "الذخيرة: 30", new Vector2(760f, 380f), 28, Color.white);
+        var reserveLabel = CreateCompactText(canvas, "احتياطي: 90", new Vector2(760f, 335f), 24, Color.white);
+        var progressLabel = CreateCompactText(canvas, "الأهداف: 0 / 2", new Vector2(0f, 285f), 28, Color.white, 520f);
         var hudRoot = new GameObject("Omega HUD Controller");
         var hud = hudRoot.AddComponent<OmegaHUDController>();
         hud.enabled = false;
@@ -517,8 +536,6 @@ public static class OmegaSceneFactory
         completionController.enabled = true;
         completionRoot.SetActive(false);
 
-        CreateButton(canvas, "العودة للقائمة", new Vector2(0f, -350f),
-            () => SceneManager.LoadScene("MainMenu"));
         Save("Mission_01");
     }
 

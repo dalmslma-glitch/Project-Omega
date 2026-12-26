@@ -60,9 +60,10 @@ namespace ProjectOmega
         {
             requiredObjectives = Mathf.Max(1, amount);
             completedObjectives = Mathf.Clamp(completedObjectives, 0, requiredObjectives);
+            bool wasCompleted = missionCompleted;
             missionCompleted = completedObjectives >= requiredObjectives;
             OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
-            if (missionCompleted) OnMissionCompleted.Invoke();
+            if (!wasCompleted && missionCompleted) OnMissionCompleted.Invoke();
         }
     }
 }

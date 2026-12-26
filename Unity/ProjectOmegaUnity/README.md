@@ -12,29 +12,28 @@ This folder is a separate Unity implementation scaffold. The original Godot proj
 Create a Unity 3D (URP recommended) project, then copy `Assets/Scripts` into its `Assets/Scripts` folder. Add a CharacterController to the player and assign the camera pivot in the Inspector.
 
 ## Opening cinematic
-
 - [Automatic intro video setup](README-INTRO-VIDEO.md)
 - [45-second trailer storyboard](README-TRAILER-STORYBOARD.md)
 - [Mobile touch controls setup](README-MOBILE-CONTROLS.md)
+- [Vehicle and tank setup](README-VEHICLES.md)
 
 The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs`. It requires a real imported trailer VideoClip, configured Intro and MainMenu scenes, assigned Inspector references, and Android playback testing. The storyboard is a production plan, not a rendered video. No APK build or device test has been completed.
 
 ## Gameplay foundation maintenance
-
-Recent source fixes:
-- Squad orders now configure companion followers through a public method instead of accessing private fields, and safely handle missing squad-member references.
+- Squad orders configure companion followers through a public method and safely handle missing squad-member references.
 - Weapon and health UnityEvents are initialized to avoid null event invocations on newly created components.
 - Player crouch clearance ignores the player's own collider when checking whether standing up is possible.
-- Mobile movement no longer requires the legacy Input Manager for touch input.
+- Mobile movement does not require the legacy Input Manager for touch input.
+- `VehicleController` exposes independent throttle, steering and brake setters for mobile UI wiring, clamps ground speed, and clears held input when disabled.
+- `VehicleHealth` implements `IDamageable`, so projectile direct and splash damage can affect vehicles when the correct collider hierarchy and damage layers are configured.
 
-These are source-level corrections only. Unity compilation, scene wiring, gameplay balancing and Android device validation remain required.
+These are source-level changes only. Unity compilation, scene wiring, gameplay balancing and Android device validation remain required.
 
 ## Enemy AI and mission objectives
-
-- `EnemyAI` now supports target acquisition by tag, configurable detection and attack ranges, line-of-sight checks, pursuit, target events and a timed `onAttackRequested` event. Connect that event to an enemy weapon/combat component in the Inspector; this controller does not itself apply damage.
+- `EnemyAI` supports target acquisition by tag, configurable detection and attack ranges, line-of-sight checks, pursuit, target events and a timed `onAttackRequested` event. Connect that event to an enemy weapon/combat component in the Inspector; this controller does not itself apply damage.
 - Add the `Player` tag to the player root if using automatic target acquisition, or assign a target with `SetTarget`.
 - Configure `lineOfSightBlockers` to include walls and terrain that should block sight. Verify the player layer is included if the ray must detect the player's collider.
 - `MissionObjectiveTrigger` can reference a `MissionDirector`; reaching a Player-tagged trigger invokes its local event and advances mission progress.
-- `MissionDirector` now exposes progress properties, clamps objective counts, prevents completion from firing repeatedly, and supports reset.
+- `MissionDirector` exposes progress properties, clamps objective counts, prevents completion from firing repeatedly, and supports reset.
 
-These features are source code only. Place the components in actual scenes, assign references and test line-of-sight, collision layers, trigger volumes and objective progression in Unity before treating them as production-ready.
+Place components in actual scenes, assign references and test line-of-sight, collision layers, trigger volumes and objective progression in Unity before treating them as production-ready.

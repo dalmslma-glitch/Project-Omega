@@ -44,9 +44,14 @@ public class WeaponController : MonoBehaviour
     {
         magazineSize = Mathf.Max(1, magazineSize);
         shotsPerSecond = Mathf.Max(0.01f, shotsPerSecond);
+        maxReserveAmmo = Mathf.Max(0, maxReserveAmmo);
+        startingReserveAmmo = Mathf.Max(0, startingReserveAmmo);
+        reloadSeconds = Mathf.Max(0f, reloadSeconds);
         ammo = magazineSize;
         reserveAmmo = Mathf.Clamp(startingReserveAmmo, 0, maxReserveAmmo);
-        ownerTeam = GetComponentInParent<TeamMember>();
+        ownerTeam = GetComponent<TeamMember>() ??
+            GetComponentInChildren<TeamMember>(true) ??
+            GetComponentInParent<TeamMember>();
         onAmmoChanged?.Invoke(ammo);
         onReserveAmmoChanged?.Invoke(reserveAmmo);
     }

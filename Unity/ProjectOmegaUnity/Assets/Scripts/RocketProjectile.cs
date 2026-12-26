@@ -1,0 +1,102 @@
+using UnityEngine;
+
+/// <summary>
+/// Basic rocket projectile. Add a Rigidbody and Collider to the prefab.
+/// Configure collision layers so the projectile does not hit its owner.
+/// </summary>
+[RequireComponent(typeof(Rigidbody), typeof(Collider))]
+public class RocketProjectile : MonoBehaviour
+{
+    [Header("Flight")]
+    [SerializeField, Min(1f)] private float speed = 35f;
+    [SerializeField, Min(0.1f)] private float lifetime = 8f;
+    [SerializeField] private bool orientToVelocity = true;
+
+    [Header("Impact")]
+    [SerializeField, Min(0f)] private float directDamage = 100f;
+    [SerializeField, Min(0f)] private float explosionDamage = 80f;
+    [SerializeField, Min(0.1f)] private float explosionRadius = 6f;
+    [SerializeField] private LayerMask damageLayers = ~0;
+    [SerializeField] private GameObject impactEffectPrefab;
+
+    private Rigidbody body;
+    private Transform owner;
+    private bool detonated;
+
+    private void Awake()
+    {
+        body = GetComponent<Rigidbody>();
+        body.useGravity = false;
+        body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+    }
+
+    private void Start()
+    {
+        body.velocity = transform.forward * speed;
+        Destroy(gameObject, lifetime);
+    }
+
+    public void SetOwner(Transform projectileOwner)
+    {
+        owner = projectileOwner;
+    }
+
+    private void FixedUpdate()
+    {
+        if (orientToVelocity && body.velocity.sqrMagnitude > 0.01f)
+            transform.rotation = Quaternion.LookRotation(body.velocity.normalized);
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (detonated || (owner != null && collision.transform.IsChildOf(owner)))
+            return;
+
+        Vector3 point = collision.contactCount > 0
+            ? collision.GetContact(0).point
+            : transform.position;
+
+        ApplyDirectDamage(collision.collider, point);
+        Detonate(point);
+    }
+
+    private void ApplyDirectDamage(Collider hit, Vector3 point)
+    {
+        if (((1 << hit.gameObject.layer) & damageLayers.value) == 0)
+            return;
+
+        IDamageable damageable = hit.GetComponentInParent<IDamageable>();
+        if (damageable != null)
+            damageable.TakeDamage(directDamage, point);
+    }
+
+    private void Detonate(Vector3 point)
+    {
+        if (detonated) return;
+        detonated = true;
+
+        Collider[] hits = Physics.OverlapSphere(point, explosionRadius, damageLayers);
+        foreach (Collider hit in hits)
+        {
+            if (owner != null && hit.transform.IsChildOf(owner)) continue;
+
+            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
+            if (damageable == null) continue;
+
+            float distance = Vector3.Distance(point, hit.ClosestPoint(point));
+            float falloff = Mathf.Clamp01(1f - distance / explosionRadius);
+            damageable.TakeDamage(explosionDamage * falloff, point);
+        }
+
+        if (impactEffectPrefab != null)
+            Instantiate(impactEffectPrefab, point, Quaternion.identity);
+
+        Destroy(gameObject);
+    }
+}
+
+/// <summary>Implement this interface on health-bearing targets.</summary>
+public interface IDamageable
+{
+    void TakeDamage(float amount, Vector3 hitPoint);
+}

@@ -132,7 +132,11 @@ public class WeaponController : MonoBehaviour
         foreach (RaycastHit hit in hits)
         {
             if (IsOwnCollider(hit.collider)) continue;
-            if (preventFriendlyFire && IsFriendly(hit.collider)) continue;
+
+            // A teammate is a physical obstruction: never let a hitscan round
+            // pass through an ally and damage an enemy standing behind them.
+            if (preventFriendlyFire && IsFriendly(hit.collider))
+                break;
 
             IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
             if (target != null) target.TakeDamage(damage, hit.point);

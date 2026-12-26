@@ -19,11 +19,21 @@ public static class OmegaSaveSystem
         public int currency;
         public int experience;
         public List<string> ownedWeaponIds = new List<string>();
+        public List<string> ownedEquipmentIds = new List<string>();
+        public List<EquippedItemSave> equippedItems = new List<EquippedItemSave>();
+        public List<string> ownedVehicleIds = new List<string>();
         public float musicVolume = 1f;
         public float effectsVolume = 1f;
         public bool subtitlesEnabled = true;
         public List<MissionSave> missions = new List<MissionSave>();
         public List<string> completedMissionKeys = new List<string>();
+    }
+
+    [Serializable]
+    public class EquippedItemSave
+    {
+        public string slot;
+        public string itemId;
     }
 
     [Serializable]
@@ -73,6 +83,9 @@ public static class OmegaSaveSystem
         if (data.missions == null) data.missions = new List<MissionSave>();
         if (data.completedMissionKeys == null) data.completedMissionKeys = new List<string>();
         if (data.ownedWeaponIds == null) data.ownedWeaponIds = new List<string>();
+        if (data.ownedEquipmentIds == null) data.ownedEquipmentIds = new List<string>();
+        if (data.equippedItems == null) data.equippedItems = new List<EquippedItemSave>();
+        if (data.ownedVehicleIds == null) data.ownedVehicleIds = new List<string>();
         data.experience = Mathf.Max(0, data.experience);
     }
 
@@ -135,6 +148,50 @@ public static class OmegaSaveSystem
     {
         if (string.IsNullOrEmpty(weaponId) || Data.ownedWeaponIds.Contains(weaponId)) return false;
         Data.ownedWeaponIds.Add(weaponId);
+        Save();
+        return true;
+    }
+
+    public static bool IsEquipmentOwned(string itemId) =>
+        !string.IsNullOrEmpty(itemId) && Data.ownedEquipmentIds.Contains(itemId);
+
+    public static bool UnlockEquipment(string itemId)
+    {
+        if (string.IsNullOrEmpty(itemId) || Data.ownedEquipmentIds.Contains(itemId)) return false;
+        Data.ownedEquipmentIds.Add(itemId);
+        Save();
+        return true;
+    }
+
+    public static string GetEquippedItem(string slot)
+    {
+        if (string.IsNullOrEmpty(slot)) return null;
+        EquippedItemSave record = Data.equippedItems.Find(x => x != null && x.slot == slot);
+        return record == null ? null : record.itemId;
+    }
+
+    public static bool EquipItem(string slot, string itemId)
+    {
+        if (string.IsNullOrEmpty(slot) || string.IsNullOrEmpty(itemId) ||
+            !IsEquipmentOwned(itemId)) return false;
+        EquippedItemSave record = Data.equippedItems.Find(x => x != null && x.slot == slot);
+        if (record == null)
+        {
+            record = new EquippedItemSave { slot = slot };
+            Data.equippedItems.Add(record);
+        }
+        record.itemId = itemId;
+        Save();
+        return true;
+    }
+
+    public static bool IsVehicleOwned(string vehicleId) =>
+        !string.IsNullOrEmpty(vehicleId) && Data.ownedVehicleIds.Contains(vehicleId);
+
+    public static bool UnlockVehicle(string vehicleId)
+    {
+        if (string.IsNullOrEmpty(vehicleId) || Data.ownedVehicleIds.Contains(vehicleId)) return false;
+        Data.ownedVehicleIds.Add(vehicleId);
         Save();
         return true;
     }

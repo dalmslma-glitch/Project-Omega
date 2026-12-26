@@ -43,6 +43,8 @@ public class OmegaGameSettings : MonoBehaviour
     {
         value = Mathf.Clamp01(value);
         SetMixerVolume(musicVolumeParameter, value);
+        if (audioMixer == null)
+            AudioListener.volume = Mathf.Clamp01(value * OmegaSaveSystem.EffectsVolume);
         if (save) OmegaSaveSystem.SetAudioVolumes(value, OmegaSaveSystem.EffectsVolume);
     }
 
@@ -50,6 +52,8 @@ public class OmegaGameSettings : MonoBehaviour
     {
         value = Mathf.Clamp01(value);
         SetMixerVolume(effectsVolumeParameter, value);
+        if (audioMixer == null)
+            AudioListener.volume = Mathf.Clamp01(OmegaSaveSystem.MusicVolume * value);
         if (save) OmegaSaveSystem.SetAudioVolumes(OmegaSaveSystem.MusicVolume, value);
     }
 

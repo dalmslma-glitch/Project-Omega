@@ -26,6 +26,9 @@ public class SoldierCoverController : MonoBehaviour
     public bool HasCover => currentCover != null;
     public bool IsAtCover { get; private set; }
 
+    private Vector3 fallbackDestination;
+    private bool fallbackMoving;
+
     private void Awake()
     {
         if (agent == null) agent = GetComponent<NavMeshAgent>();
@@ -56,7 +59,13 @@ public class SoldierCoverController : MonoBehaviour
             }
         }
 
-        if (best == null || !best.TryClaim(this)) return false;
+        if (best == null) return false;
+        if (best == currentCover)
+        {
+            MoveToCover(best.Position);
+            return true;
+        }
+        if (!best.TryClaim(this)) return false;
         ReleaseCurrentCover();
         currentCover = best;
         IsAtCover = false;
@@ -68,6 +77,7 @@ public class SoldierCoverController : MonoBehaviour
     {
         ReleaseCurrentCover();
         IsAtCover = false;
+        fallbackMoving = false;
         if (agent != null && agent.enabled && agent.isOnNavMesh)
             agent.ResetPath();
     }
@@ -86,23 +96,32 @@ public class SoldierCoverController : MonoBehaviour
 
     private void MoveToCover(Vector3 destination)
     {
-        if (agent != null && agent.enabled)
+        if (agent != null && agent.enabled && agent.isOnNavMesh &&
+            NavMesh.SamplePosition(destination, out NavMeshHit navHit, 2f, agent.areaMask))
         {
-            if (NavMesh.SamplePosition(destination, out NavMeshHit navHit, 2f,
-                agent.areaMask))
-            {
-                agent.isStopped = false;
-                agent.SetDestination(navHit.position);
-                return;
-            }
+            fallbackMoving = false;
+            agent.isStopped = false;
+            agent.SetDestination(navHit.position);
+            return;
         }
 
-        transform.position = destination;
-        IsAtCover = true;
+        fallbackDestination = destination;
+        fallbackMoving = true;
     }
 
     private void Update()
     {
+        if (fallbackMoving)
+        {
+            transform.position = Vector3.MoveTowards(transform.position,
+                fallbackDestination, 3f * Time.deltaTime);
+            if (Vector3.Distance(transform.position, fallbackDestination) <= arrivalDistance)
+            {
+                fallbackMoving = false;
+                IsAtCover = true;
+            }
+        }
+
         if (currentCover == null || agent == null || !agent.enabled || !agent.isOnNavMesh)
             return;
 

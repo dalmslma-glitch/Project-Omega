@@ -415,6 +415,37 @@ public static class OmegaSceneFactory
 
         var canvas = CreateCanvas();
         CreateMissionTouchControls(canvas, mobileInput, pivot, player.transform);
+
+        var deathRoot = new GameObject("Player Defeated Overlay");
+        deathRoot.transform.SetParent(canvas.transform, false);
+        var deathRect = deathRoot.AddComponent<RectTransform>();
+        deathRect.anchorMin = Vector2.zero;
+        deathRect.anchorMax = Vector2.one;
+        deathRect.offsetMin = deathRect.offsetMax = Vector2.zero;
+        var deathBackground = deathRoot.AddComponent<Image>();
+        deathBackground.color = new Color(0.04f, 0.015f, 0.015f, 0.94f);
+        var deathTitle = CreateText(deathRoot.transform, "تم القضاء على الجندي",
+            new Vector2(0f, 130f), 56, new Color(0.95f, 0.68f, 0.62f));
+        var retryButton = CreateButton(canvas, "إعادة المحاولة", new Vector2(0f, 35f), () => { });
+        var deathMenuButton = CreateButton(canvas, "القائمة الرئيسية", new Vector2(0f, -75f), () => { });
+        retryButton.transform.SetParent(deathRoot.transform, false);
+        deathMenuButton.transform.SetParent(deathRoot.transform, false);
+        var deathController = player.AddComponent<OmegaPlayerDeathController>();
+        deathController.enabled = false;
+        var deathSerialized = new SerializedObject(deathController);
+        deathSerialized.FindProperty("playerHealth").objectReferenceValue = player.GetComponent<SoldierHealth>();
+        deathSerialized.FindProperty("deathRoot").objectReferenceValue = deathRoot;
+        deathSerialized.FindProperty("deathText").objectReferenceValue = deathTitle;
+        var controls = deathSerialized.FindProperty("controlsToDisable");
+        controls.arraySize = 2;
+        controls.GetArrayElementAtIndex(0).objectReferenceValue = movement;
+        controls.GetArrayElementAtIndex(1).objectReferenceValue = mobileInput;
+        deathSerialized.ApplyModifiedPropertiesWithoutUndo();
+        retryButton.onClick.AddListener(deathController.RetryMission);
+        deathMenuButton.onClick.AddListener(deathController.ReturnToMainMenu);
+        deathController.enabled = true;
+        deathRoot.SetActive(false);
+
         CreateText(canvas, "المهمة 01 — تأمين القطاع", new Vector2(0f, 380f), 48, Color.white);
         CreateText(canvas, "اقضِ على المقاتل المعادي ثم أمّن منطقة القطاع",
             new Vector2(0f, -370f), 22, new Color(1f, 0.82f, 0.62f));

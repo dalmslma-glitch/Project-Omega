@@ -79,3 +79,20 @@ OnGameplayEntered respectively.
 
 OmegaAnimationDriver now attempts to find a CharacterController in its parent hierarchy
 when one is not assigned explicitly. Still verify the final prefab hierarchy in Unity.
+
+
+## Actual crouch capsule and automatic gameplay event hookup
+
+PlayerMovement now changes the CharacterController capsule height and center when crouch
+is pressed, and reduces movement speed while crouched. It restores the standing capsule
+when crouch is released. Jump is blocked while crouched and emits an onJump UnityEvent
+only when a grounded jump actually starts.
+
+OmegaAnimationEventBridge can auto-find PlayerMovement and WeaponController in its parent
+hierarchy. It subscribes to the movement jump event and weapon fire/reload events while
+enabled, then removes listeners when disabled. Put the bridge on the same player hierarchy
+as those components or assign references in the Inspector. MobileCombatInput forwards
+crouch to both PlayerMovement and the animation bridge.
+
+Unity Inspector references, Animator Controller parameters, rigged models, animation clips,
+and in-editor play testing are still required to validate the final assembled character.

@@ -64,7 +64,9 @@ public class SoldierFieldMedic : MonoBehaviour
                 continue;
 
             TeamMember team = health.GetComponentInParent<TeamMember>();
-            if (ownerTeam != null && (team == null || !ownerTeam.IsFriendlyTo(team)))
+            // Never treat an unknown-team target as an ally; missing team wiring
+            // must fail closed rather than allowing medical support on hostiles.
+            if (ownerTeam == null || team == null || !ownerTeam.IsFriendlyTo(team))
                 continue;
 
             float distance = (health.transform.position - transform.position).sqrMagnitude;

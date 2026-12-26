@@ -26,7 +26,7 @@ public class WeaponController : MonoBehaviour
     public UnityEvent onFire = new UnityEvent();
     public UnityEvent onReloadStarted = new UnityEvent();
     public UnityEvent onReloadFinished = new UnityEvent();
-    public UnityEvent<float> onAmmoChanged = new UnityEvent<float>();
+    public UnityEvent<float> onAmmoChanged = new UnityEvent<float>();\n    public UnityEvent<int> onReserveAmmoChanged = new UnityEvent<int>();
 
     private int ammo;
     private int reserveAmmo;

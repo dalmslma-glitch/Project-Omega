@@ -313,10 +313,15 @@ func _drive_active_vehicle(delta: float) -> void:
 	var throttle := -axes.y
 	var forward := -vehicle.global_transform.basis.z
 	var current_speed := Vector2(vehicle.velocity.x, vehicle.velocity.z).dot(Vector2(forward.x, forward.z))
-	var forward_limit := 8.5 if is_tank else 14.0
-	var reverse_limit := -4.0 if is_tank else -5.0
+	var is_armored_transport := bool(vehicle.get_meta("is_armored_transport", false))
+	var forward_limit := 8.5
+	var reverse_limit := -4.0
+	var acceleration := 3.8
+	if not is_tank:
+		forward_limit = 11.0 if is_armored_transport else 14.0
+		reverse_limit = -4.5 if is_armored_transport else -5.0
+		acceleration = 4.8 if is_armored_transport and absf(throttle) > 0.05 else (7.0 if is_armored_transport else (5.5 if absf(throttle) > 0.05 else 8.0))
 	var target_speed := forward_limit if throttle > 0.05 else (reverse_limit if throttle < -0.05 else 0.0)
-	var acceleration := 3.8 if is_tank else (5.5 if absf(throttle) > 0.05 else 8.0)
 	current_speed = move_toward(current_speed, target_speed, acceleration * delta)
 	if is_tank:
 		if absf(axes.x) > 0.05:
@@ -324,7 +329,8 @@ func _drive_active_vehicle(delta: float) -> void:
 			vehicle.rotation.y -= axes.x * turn_rate * (signf(current_speed) if absf(current_speed) > 0.35 else 1.0) * delta
 	else:
 		if absf(axes.x) > 0.05 and absf(current_speed) > 0.35:
-			var steering := 1.45 * clampf(absf(current_speed) / 5.0, 0.25, 1.0)
+			var steering_rate := 1.15 if is_armored_transport else 1.45
+			var steering := steering_rate * clampf(absf(current_speed) / 5.0, 0.25, 1.0)
 			vehicle.rotation.y -= axes.x * steering * signf(current_speed) * delta
 	forward = -vehicle.global_transform.basis.z
 	vehicle.velocity.x = forward.x * current_speed
@@ -334,8 +340,8 @@ func _drive_active_vehicle(delta: float) -> void:
 	else:
 		vehicle.velocity.y = minf(vehicle.velocity.y, 0.0)
 	vehicle.move_and_slide()
-	for part in vehicle.get_children():
-		if part is Node3D and part.is_in_group("vehicle_wheels"):
+	for part in vehicle.find_children("*", "Node3D", true, false):
+		if part.is_in_group("vehicle_wheels"):
 			part.rotate_object_local(Vector3.RIGHT, current_speed * delta / 0.42)
 	if is_tank:
 		_update_tank_turret(vehicle, delta)

@@ -17,6 +17,7 @@ public class OmegaAnimationDriver : MonoBehaviour
     [SerializeField] private string groundedParameter = "Grounded";
     [SerializeField] private string verticalSpeedParameter = "VerticalSpeed";
     [SerializeField] private string crouchParameter = "Crouch";
+    [SerializeField] private string downedParameter = "Downed";
     [SerializeField] private string aimParameter = "Aiming";
     [SerializeField] private string lobbyIdleParameter = "LobbyIdle";
     [SerializeField] private string fireTrigger = "Fire";
@@ -24,12 +25,14 @@ public class OmegaAnimationDriver : MonoBehaviour
     [SerializeField] private string jumpTrigger = "Jump";
     [SerializeField] private string hitTrigger = "Hit";
     [SerializeField] private string deathTrigger = "Death";
+    [SerializeField] private string reviveTrigger = "Revive";
 
     [Header("Smoothing")]
     [SerializeField, Min(0.01f)] private float speedDampTime = 0.12f;
 
     private Vector3 previousPosition;
     private bool crouching;
+    private bool downed;
     private bool aiming;
     private bool lobbyIdle = true;
 
@@ -55,11 +58,13 @@ public class OmegaAnimationDriver : MonoBehaviour
         SetFloatIfPresent(verticalSpeedParameter,
             characterController != null ? characterController.velocity.y : 0f, speedDampTime);
         SetBoolIfPresent(crouchParameter, crouching);
+        SetBoolIfPresent(downedParameter, downed);
         SetBoolIfPresent(aimParameter, aiming);
         SetBoolIfPresent(lobbyIdleParameter, lobbyIdle);
     }
 
     public void SetCrouching(bool value) => crouching = value;
+    public void SetDowned(bool value) => downed = value;
     public void SetAiming(bool value) => aiming = value;
     public void SetLobbyIdle(bool value) => lobbyIdle = value;
     public void PlayJump() => TriggerIfPresent(jumpTrigger);
@@ -67,6 +72,7 @@ public class OmegaAnimationDriver : MonoBehaviour
     public void PlayReload() => TriggerIfPresent(reloadTrigger);
     public void PlayHit() => TriggerIfPresent(hitTrigger);
     public void PlayDeath() => TriggerIfPresent(deathTrigger);
+    public void PlayRevive() => TriggerIfPresent(reviveTrigger);
 
     private bool HasParameter(string parameterName, AnimatorControllerParameterType type)
     {

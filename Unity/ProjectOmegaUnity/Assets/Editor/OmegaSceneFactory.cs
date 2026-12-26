@@ -243,7 +243,7 @@ public static class OmegaSceneFactory
             new Vector2(0f, 310f), 32, new Color(0.88f, 0.82f, 0.68f));
         CreateButton(canvas, "اختيار الصقر", new Vector2(-260f, -350f), roster.SelectSaqr);
         CreateButton(canvas, "اختيار البرق", new Vector2(260f, -350f), roster.SelectBarq);
-        CreateButton(canvas, "ابدأ المهمة", new Vector2(0f, -455f),
+        CreateButton(canvas, "ابدأ المهمة", new Vector2(0f, -350f),
             () => SceneManager.LoadScene("Mission_01"));
         Save("Lobby");
     }
@@ -392,14 +392,14 @@ public static class OmegaSceneFactory
 
         var canvas = CreateCanvas();
         CreateMissionTouchControls(canvas, mobileInput, pivot, player.transform);
-        CreateText(canvas, "المهمة 01 — تأمين القطاع", new Vector2(0f, 465f), 48, Color.white);
+        CreateText(canvas, "المهمة 01 — تأمين القطاع", new Vector2(0f, 380f), 48, Color.white);
         CreateText(canvas, "نسخة Greybox أولية: استبدل المجسمات المؤقتة بأصول اللعبة النهائية",
-            new Vector2(0f, -480f), 22, new Color(1f, 0.82f, 0.62f));
+            new Vector2(0f, -370f), 22, new Color(1f, 0.82f, 0.62f));
 
-        var healthLabel = CreateText(canvas, "الصحة: 100", new Vector2(-760f, 465f), 28, Color.white);
-        var magazineLabel = CreateText(canvas, "الذخيرة: 30", new Vector2(760f, 465f), 28, Color.white);
-        var reserveLabel = CreateText(canvas, "احتياطي: 90", new Vector2(760f, 420f), 24, Color.white);
-        var progressLabel = CreateText(canvas, "الأهداف: 0 / 1", new Vector2(0f, 405f), 28, Color.white);
+        var healthLabel = CreateText(canvas, "الصحة: 100", new Vector2(-760f, 380f), 28, Color.white);
+        var magazineLabel = CreateText(canvas, "الذخيرة: 30", new Vector2(760f, 380f), 28, Color.white);
+        var reserveLabel = CreateText(canvas, "احتياطي: 90", new Vector2(760f, 335f), 24, Color.white);
+        var progressLabel = CreateText(canvas, "الأهداف: 0 / 1", new Vector2(0f, 335f), 28, Color.white);
         var hudRoot = new GameObject("Omega HUD Controller");
         var hud = hudRoot.AddComponent<OmegaHUDController>();
         hud.enabled = false;
@@ -462,7 +462,7 @@ public static class OmegaSceneFactory
         completionController.enabled = true;
         completionRoot.SetActive(false);
 
-        CreateButton(canvas, "العودة للقائمة", new Vector2(0f, -390f),
+        CreateButton(canvas, "العودة للقائمة", new Vector2(0f, -350f),
             () => SceneManager.LoadScene("MainMenu"));
         Save("Mission_01");
     }
@@ -521,8 +521,8 @@ public static class OmegaSceneFactory
         var aimHold = aimButton.gameObject.AddComponent<OmegaUIHoldAction>();
         aimHold.onPressed.AddListener(input.AimDown);
         aimHold.onReleased.AddListener(input.AimUp);
-        CreateButton(canvas, "تلقيم", new Vector2(760f, -410f), input.ReloadPressed);
-        CreateButton(canvas, "قفز", new Vector2(520f, -410f), input.JumpPressed);
+        CreateButton(canvas, "تلقيم", new Vector2(760f, -340f), input.ReloadPressed);
+        CreateButton(canvas, "قفز", new Vector2(520f, -340f), input.JumpPressed);
         var crouchButton = CreateButton(canvas, "انحناء", new Vector2(520f, -300f), () => { });
         var crouchHold = crouchButton.gameObject.AddComponent<OmegaUIHoldAction>();
         crouchHold.onPressed.AddListener(input.CrouchDown);

@@ -70,7 +70,23 @@ public class VehicleSeat : MonoBehaviour
         }
 
         vehicleController?.ClearInput();
+        if (vehicleCamera != null) vehicleCamera.enabled = false;
         occupant = null;
+    }
+
+    private void OnDisable()
+    {
+        // If the vehicle or seat is disabled while occupied, return the player
+        // to the exit anchor and release the seat instead of leaving a stale owner.
+        if (occupant != null)
+            occupant.ExitVehicle();
+        else
+        {
+            mobileInput?.ReleaseAll();
+            vehicleController?.ClearInput();
+            if (mobileInput != null) mobileInput.enabled = false;
+            if (vehicleCamera != null) vehicleCamera.enabled = false;
+        }
     }
 
     private void OnDrawGizmosSelected()

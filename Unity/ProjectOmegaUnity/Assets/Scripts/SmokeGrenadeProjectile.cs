@@ -15,6 +15,7 @@ public class SmokeGrenadeProjectile : MonoBehaviour
 
     private Rigidbody body;
     private bool deployed;
+    private Transform ownerRoot;
 
     private void Awake()
     {
@@ -22,9 +23,17 @@ public class SmokeGrenadeProjectile : MonoBehaviour
         body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
     }
 
-    public void Launch(Vector3 direction)
+    public void Launch(Vector3 direction, Transform owner = null)
     {
         if (body == null) body = GetComponent<Rigidbody>();
+        ownerRoot = owner;
+        if (ownerRoot != null)
+        {
+            Collider grenadeCollider = GetComponent<Collider>();
+            foreach (Collider ownerCollider in ownerRoot.GetComponentsInChildren<Collider>())
+                if (ownerCollider != null && grenadeCollider != null)
+                    Physics.IgnoreCollision(grenadeCollider, ownerCollider, true);
+        }
         Vector3 launchDirection = direction.sqrMagnitude > 0.001f ? direction.normalized : transform.forward;
         body.AddForce(launchDirection * throwForce + Vector3.up * upwardForce, ForceMode.VelocityChange);
         Invoke(nameof(Deploy), fuseSeconds);

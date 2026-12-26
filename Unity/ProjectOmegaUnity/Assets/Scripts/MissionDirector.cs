@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using System.Collections.Generic;
 
 namespace ProjectOmega
 {
@@ -11,6 +12,7 @@ namespace ProjectOmega
         public UnityEvent OnMissionCompleted = new UnityEvent();
 
         private bool missionCompleted;
+        private readonly HashSet<string> completedObjectiveIds = new HashSet<string>();
 
         public int RequiredObjectives => requiredObjectives;
         public int CompletedObjectives => completedObjectives;
@@ -26,7 +28,15 @@ namespace ProjectOmega
 
         public void CompleteObjective()
         {
+            CompleteObjective(null);
+        }
+
+        /// <summary>Completes a uniquely identified objective once per mission run.</summary>
+        public void CompleteObjective(string objectiveId)
+        {
             if (missionCompleted) return;
+            if (!string.IsNullOrEmpty(objectiveId) &&
+                !completedObjectiveIds.Add(objectiveId)) return;
 
             completedObjectives = Mathf.Min(completedObjectives + 1, requiredObjectives);
             OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
@@ -41,6 +51,7 @@ namespace ProjectOmega
         public void ResetMission()
         {
             completedObjectives = 0;
+            completedObjectiveIds.Clear();
             missionCompleted = false;
             OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
         }

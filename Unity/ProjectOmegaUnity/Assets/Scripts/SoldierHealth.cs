@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Events;
 
 [DisallowMultipleComponent]
-public class SoldierHealth : MonoBehaviour
+public class SoldierHealth : MonoBehaviour, IDamageable
 {
     [Min(1f)] public float maxHealth = 100f;
     public UnityEvent onDamaged;
@@ -14,6 +14,11 @@ public class SoldierHealth : MonoBehaviour
     private void Awake()
     {
         CurrentHealth = maxHealth;
+    }
+
+    public void TakeDamage(float amount, Vector3 hitPoint)
+    {
+        ApplyDamage(amount);
     }
 
     public void ApplyDamage(float amount)

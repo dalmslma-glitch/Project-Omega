@@ -15,6 +15,8 @@ This folder is a separate Unity implementation scaffold. The original Godot proj
 - Open this folder (`Unity/ProjectOmegaUnity`) directly from Unity Hub.
 - Required Editor: **Unity 6.7 LTS, 6000.6.12f1** (pinned in `ProjectSettings/ProjectVersion.txt`).
 - For Android builds, install the matching **Android Build Support**, **Android SDK & NDK Tools**, and **OpenJDK** modules through Unity Hub.
+- After the first Editor import, run `PROJECT OMEGA > Android > Apply Android Build Settings` to configure landscape orientation, IL2CPP, ARM64, minimum API 26, automatic target API, and application ID `com.projectomega.game`.
+- The readiness audit now checks whether Android Build Support is installed and whether IL2CPP, ARM64 and landscape defaults are configured.
 - The package manifest pins Unity's official `com.unity.cloud.gltfast` package to **6.21.0**, which is listed as compatible with the 6000.6.12f1 editor release.
 - On first open, the Editor bootstrap stages source GLB/FBX/voice assets, performs a synchronous asset refresh, then creates the starter scenes if they are missing.
 - Run `PROJECT OMEGA > Diagnostics > Run Readiness Check` and resolve any reported blockers. The GLB importer must finish importing the models; copying a file alone does not prove that a prefab was generated.

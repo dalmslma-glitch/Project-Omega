@@ -72,7 +72,7 @@ namespace ProjectOmega
             {
                 missionCompleted = true;
                 if (countAsCompletedMission)
-                    OmegaSaveSystem.SetCompletedMissionCount(OmegaSaveSystem.CompletedMissionCount + 1);
+                    OmegaSaveSystem.CompleteMissionOnce(missionKey);
                 OnMissionCompleted.Invoke();
             }
         }
@@ -99,7 +99,7 @@ namespace ProjectOmega
             if (!wasCompleted && missionCompleted)
             {
                 if (countAsCompletedMission)
-                    OmegaSaveSystem.SetCompletedMissionCount(OmegaSaveSystem.CompletedMissionCount + 1);
+                    OmegaSaveSystem.CompleteMissionOnce(missionKey);
                 OnMissionCompleted.Invoke();
             }
         }

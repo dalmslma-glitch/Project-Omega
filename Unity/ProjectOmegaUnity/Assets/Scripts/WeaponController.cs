@@ -114,7 +114,8 @@ public class WeaponController : MonoBehaviour
         foreach (RaycastHit hit in hits)
         {
             if (IsOwnCollider(hit.collider)) continue;
-            if (preventFriendlyFire && IsFriendly(hit.collider)) continue;
+            // Keep the reticle on the first friendly obstruction instead of
+            // selecting an enemy behind a teammate that the weapon must not hit.
             point = hit.point;
             return true;
         }

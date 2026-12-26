@@ -24,6 +24,7 @@ Create a Unity 3D (URP recommended) project, then copy `Assets/Scripts` into its
 - [Soldier medical and revive system](README-SOLDIER-MEDICAL.md)
 - [Cover, hit zones and supplies](README-COVER-AND-DAMAGE.md)
 - [Weapon slots, reserve ammo HUD and enemy weapon setup](README-WEAPON-INVENTORY.md)
+- [Smoke concealment and field vehicle repair](README-SMOKE-AND-REPAIR.md)
 
 The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs`. It requires a real imported trailer VideoClip, configured Intro and MainMenu scenes, assigned Inspector references, and Android playback testing. The storyboard is a production plan, not a rendered video. No APK build or device test has been completed.
 
@@ -43,7 +44,8 @@ The intro playback controller is at `Assets/Scripts/OmegaIntroVideoController.cs
 - `CoverPoint` and `SoldierCoverController` add reservable cover positions and enemy cover-seeking when line of sight is blocked. Cover searches are throttled, and multi-occupant reservations track each soldier independently.
 - `SoldierDamageZone` supports per-hitbox damage multipliers. `SoldierFieldMedic` and `CombatSupplyPickup` add limited medical kits and ammunition supplies; `WeaponController` tracks magazine and reserve ammo and exposes separate HUD events.
 - `WeaponController` now skips its own colliders and friendly team members during hitscan target selection, exposes FireAt for AI aiming, and reports reserve-ammo changes. `WeaponInventory` provides selectable weapon slots; `MobileCombatInput` bridges next/previous/slot buttons and held automatic fire.
-- `VehicleHealth` implements `IDamageable`, allowing projectile direct and splash damage to affect vehicles when collider hierarchy and damage layers are configured.
+- `VehicleHealth` implements `IDamageable`, allowing projectile direct and splash damage to affect vehicles when collider hierarchy and damage layers are configured. `VehicleFieldRepair` restores damaged or disabled vehicles through a timed field-repair interaction, and repair-kit pickups replenish limited charges.
+- `SmokeGrenadeThrower`, `SmokeGrenadeProjectile` and `SmokeScreenVolume` provide a limited throwable concealment utility. Active smoke clouds block EnemyAI line-of-sight checks without applying damage; charge pickups restore inventory.
 - `TankTurretController` provides turret yaw, barrel elevation, touch-look input and a reload-gated projectile fire method.
 
 These are source-level foundations only. Unity compilation, scene wiring, gameplay balancing and Android device validation remain required.

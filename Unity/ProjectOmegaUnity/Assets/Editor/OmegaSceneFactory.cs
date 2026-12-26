@@ -602,6 +602,7 @@ public static class OmegaSceneFactory
         var hudSerialized = new SerializedObject(hud);
         hudSerialized.FindProperty("soldierHealth").objectReferenceValue = player.GetComponent<SoldierHealth>();
         hudSerialized.FindProperty("weapon").objectReferenceValue = weapon;
+        hudSerialized.FindProperty("weaponInventory").objectReferenceValue = inventory;
         hudSerialized.FindProperty("mission").objectReferenceValue = director;
         hudSerialized.FindProperty("healthText").objectReferenceValue = healthLabel;
         hudSerialized.FindProperty("magazineText").objectReferenceValue = magazineLabel;

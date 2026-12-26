@@ -105,23 +105,33 @@ public class MissionWaveSpawner : MonoBehaviour
         int amount = Mathf.Max(1, wave.enemyCount);
         for (int i = 0; i < amount; i++)
         {
-            SpawnEnemy(wave);
-            spawnedThisWave++;
-            onWaveProgress.Invoke(spawnedThisWave, amount);
+            if (SpawnEnemy(wave))
+            {
+                spawnedThisWave++;
+                onWaveProgress.Invoke(spawnedThisWave, amount);
+            }
 
             if (i < amount - 1 && wave.spawnInterval > 0f)
                 yield return new WaitForSeconds(wave.spawnInterval);
         }
 
         waveRoutine = null;
+        if (spawnedThisWave <= 0)
+        {
+            Debug.LogError("MissionWaveSpawner could not spawn any valid enemies. Check wave prefabs and spawn points.", this);
+            waveActive = false;
+            currentWaveIndex--;
+            return;
+        }
+
         if (!requireAllEnemiesDefeated || livingEnemies.Count == 0)
             CompleteCurrentWave();
     }
 
-    private void SpawnEnemy(WaveDefinition wave)
+    private bool SpawnEnemy(WaveDefinition wave)
     {
         GameObject prefab = PickPrefab(wave.enemyPrefabs);
-        if (prefab == null) return;
+        if (prefab == null) return false;
 
         Transform spawn = PickSpawnPoint();
         Vector3 position = spawn != null ? spawn.position :
@@ -134,13 +144,13 @@ public class MissionWaveSpawner : MonoBehaviour
         if (health == null)
         {
             Debug.LogWarning($"Enemy prefab '{prefab.name}' has no SoldierHealth; wave tracking cannot count its death.", enemy);
-            if (!requireAllEnemiesDefeated) return;
             Destroy(enemy);
-            return;
+            return false;
         }
 
         livingEnemies.Add(health);
         health.onDeath.AddListener(() => OnEnemyDefeated(health));
+        return true;
     }
 
     private void OnEnemyDefeated(SoldierHealth enemy)

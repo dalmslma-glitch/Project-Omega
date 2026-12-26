@@ -12,6 +12,9 @@ namespace ProjectOmega
         [SerializeField, Min(0)] private int completedObjectives;
         [SerializeField] private bool restoreProgressOnStart = true;
         [SerializeField] private bool countAsCompletedMission = true;
+        [SerializeField] private int missionExperienceReward = 100;
+        [SerializeField] private int missionCurrencyReward = 250;
+        [SerializeField] private OmegaProgressionSystem progressionSystem;
 
         public UnityEvent<int, int> OnProgressChanged = new UnityEvent<int, int>();
         public UnityEvent OnMissionCompleted = new UnityEvent();
@@ -71,10 +74,22 @@ namespace ProjectOmega
             if (completedObjectives >= requiredObjectives)
             {
                 missionCompleted = true;
-                if (countAsCompletedMission)
-                    OmegaSaveSystem.CompleteMissionOnce(missionKey);
+                AwardMissionRewardsOnce();
                 OnMissionCompleted.Invoke();
             }
+        }
+
+        private void AwardMissionRewardsOnce()
+        {
+            if (!countAsCompletedMission || !OmegaSaveSystem.CompleteMissionOnce(missionKey))
+                return;
+
+            if (progressionSystem != null)
+                progressionSystem.AwardExperience(missionExperienceReward);
+            else
+                OmegaSaveSystem.AddExperience(missionExperienceReward);
+
+            OmegaSaveSystem.AddCurrency(missionCurrencyReward);
         }
 
         public void ResetMission()
@@ -98,8 +113,7 @@ namespace ProjectOmega
             OnProgressChanged.Invoke(completedObjectives, requiredObjectives);
             if (!wasCompleted && missionCompleted)
             {
-                if (countAsCompletedMission)
-                    OmegaSaveSystem.CompleteMissionOnce(missionKey);
+                AwardMissionRewardsOnce();
                 OnMissionCompleted.Invoke();
             }
         }

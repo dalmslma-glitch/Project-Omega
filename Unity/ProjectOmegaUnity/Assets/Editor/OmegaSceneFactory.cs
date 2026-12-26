@@ -1,0 +1,307 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using UnityEngine.Video;
+using System.IO;
+using ProjectOmega;
+
+/// <summary>
+/// Creates the first playable Unity scene set from repository scripts.
+/// Run via PROJECT OMEGA > Build Starter Scenes. Scene art uses clearly-labelled
+/// greybox primitives until final licensed character, weapon, vehicle and map assets are assigned.
+/// </summary>
+public static class OmegaSceneFactory
+{
+    private const string Root = "Assets/Scenes/";
+
+    [MenuItem("PROJECT OMEGA/Build Starter Scenes")]
+    public static void BuildAll()
+    {
+        Directory.CreateDirectory(Root);
+        BuildIntro();
+        BuildMainMenu();
+        BuildLobby();
+        BuildMission();
+        AddScenesToBuildSettings();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        EditorUtility.DisplayDialog("PROJECT OMEGA",
+            "Created Intro, MainMenu, Lobby and Mission_01 scenes.\n\n" +
+            "Greybox geometry is included; replace it with final art assets before release.",
+            "OK");
+    }
+
+    private static void Begin(string name)
+    {
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        scene.name = name;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.28f, 0.30f, 0.33f);
+        RenderSettings.fog = true;
+        RenderSettings.fogColor = new Color(0.22f, 0.24f, 0.27f);
+        RenderSettings.fogDensity = 0.006f;
+        CreateLight();
+    }
+
+    private static void Save(string name)
+    {
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), Root + name + ".unity");
+    }
+
+    private static void CreateLight()
+    {
+        var go = new GameObject("OMEGA - Directional Sun");
+        var light = go.AddComponent<Light>();
+        light.type = LightType.Directional;
+        light.intensity = 1.15f;
+        go.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+    }
+
+    private static Camera CreateCamera(Vector3 position, Vector3 target, float fov = 60f)
+    {
+        var go = new GameObject("Main Camera");
+        go.tag = "MainCamera";
+        go.transform.position = position;
+        go.transform.LookAt(target);
+        var camera = go.AddComponent<Camera>();
+        camera.fieldOfView = fov;
+        camera.nearClipPlane = 0.1f;
+        camera.farClipPlane = 1500f;
+        go.AddComponent<AudioListener>();
+        return camera;
+    }
+
+    private static GameObject Cube(string name, Vector3 position, Vector3 scale, Color color)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.position = position;
+        go.transform.localScale = scale;
+        var shader = Shader.Find("Standard");
+        if (shader != null)
+        {
+            var material = new Material(shader);
+            material.color = color;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+        }
+        return go;
+    }
+
+    private static void CreateGround(float size = 240f)
+    {
+        Cube("Greybox terrain floor", new Vector3(0f, -0.35f, 0f),
+            new Vector3(size, 0.6f, size), new Color(0.20f, 0.25f, 0.20f));
+    }
+
+    private static void CreateText(Canvas canvas, string text, Vector2 pos, int size, Color color)
+    {
+        var go = new GameObject("UI - " + text);
+        go.transform.SetParent(canvas.transform, false);
+        var rect = go.AddComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = pos;
+        rect.sizeDelta = new Vector2(900f, 100f);
+        var label = go.AddComponent<Text>();
+        label.text = text;
+        label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        label.fontSize = size;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.color = color;
+        label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.verticalOverflow = VerticalWrapMode.Overflow;
+    }
+
+    private static Canvas CreateCanvas()
+    {
+        var go = new GameObject("OMEGA UI Canvas");
+        var canvas = go.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        go.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        go.GetComponent<CanvasScaler>().referenceResolution = new Vector2(1920, 1080);
+        go.AddComponent<GraphicRaycaster>();
+        if (Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
+        {
+            var es = new GameObject("EventSystem");
+            es.AddComponent<UnityEngine.EventSystems.EventSystem>();
+            es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+        }
+        return canvas;
+    }
+
+    private static void CreateButton(Canvas canvas, string caption, Vector2 pos, UnityEngine.Events.UnityAction action)
+    {
+        var go = new GameObject("Button - " + caption);
+        go.transform.SetParent(canvas.transform, false);
+        var rect = go.AddComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = pos;
+        rect.sizeDelta = new Vector2(440f, 88f);
+        var image = go.AddComponent<Image>();
+        image.color = new Color(0.10f, 0.16f, 0.17f, 0.94f);
+        var button = go.AddComponent<Button>();
+        button.onClick.AddListener(action);
+        var labelGo = new GameObject("Label");
+        labelGo.transform.SetParent(go.transform, false);
+        var labelRect = labelGo.AddComponent<RectTransform>();
+        labelRect.anchorMin = Vector2.zero;
+        labelRect.anchorMax = Vector2.one;
+        labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
+        var label = labelGo.AddComponent<Text>();
+        label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        label.text = caption;
+        label.fontSize = 34;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.color = Color.white;
+    }
+
+    private static void BuildIntro()
+    {
+        Begin("Intro");
+        CreateCamera(new Vector3(0f, 3f, -11f), new Vector3(0f, 2f, 0f), 48f);
+        Cube("PROJECT OMEGA metallic emblem placeholder", new Vector3(0f, 2.3f, 0f),
+            new Vector3(4.5f, 2.1f, 0.35f), new Color(0.38f, 0.40f, 0.43f));
+        var titleCanvas = CreateCanvas();
+        CreateText(titleCanvas, "PROJECT OMEGA", new Vector2(0f, 250f), 76, new Color(0.88f, 0.82f, 0.62f));
+        CreateText(titleCanvas, "الصقر  •  البرق", new Vector2(0f, -280f), 42, Color.white);
+        var player = new GameObject("Intro Video Flow");
+        var video = player.AddComponent<VideoPlayer>();
+        video.playOnAwake = false;
+        video.renderMode = VideoRenderMode.CameraNearPlane;
+        video.targetCamera = Camera.main;
+        var controller = player.AddComponent<OmegaIntroVideoController>();
+        // No video clip is bundled yet. Controller safely falls through to MainMenu.
+        Save("Intro");
+    }
+
+    private static void BuildMainMenu()
+    {
+        Begin("MainMenu");
+        CreateCamera(new Vector3(0f, 5f, -16f), new Vector3(0f, 2f, 0f), 52f);
+        CreateGround(100f);
+        Cube("Menu backdrop - command bunker", new Vector3(0f, 3f, 9f),
+            new Vector3(28f, 8f, 1f), new Color(0.12f, 0.15f, 0.16f));
+        Cube("Display platform", new Vector3(0f, 0.2f, 1f),
+            new Vector3(12f, 0.4f, 6f), new Color(0.23f, 0.25f, 0.26f));
+        var canvas = CreateCanvas();
+        CreateText(canvas, "PROJECT OMEGA", new Vector2(0f, 380f), 82, new Color(0.86f, 0.78f, 0.57f));
+        CreateText(canvas, "قيادة • تكتيك • ساحة معركة", new Vector2(0f, 300f), 32, Color.white);
+        CreateButton(canvas, "دخول ساحة الانتظار", new Vector2(0f, 80f),
+            () => SceneManager.LoadScene("Lobby"));
+        CreateButton(canvas, "بدء المهمة الأولى", new Vector2(0f, -30f),
+            () => SceneManager.LoadScene("Mission_01"));
+        CreateButton(canvas, "خروج", new Vector2(0f, -140f), () => Application.Quit());
+        Save("MainMenu");
+    }
+
+    private static void BuildLobby()
+    {
+        Begin("Lobby");
+        CreateCamera(new Vector3(0f, 4.5f, -13f), new Vector3(0f, 1.8f, 0f), 55f);
+        CreateGround(100f);
+        Cube("Hangar rear wall", new Vector3(0f, 5f, 12f), new Vector3(35f, 10f, 1f),
+            new Color(0.16f, 0.18f, 0.20f));
+        var saqr = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        saqr.name = "الصقر - greybox hero placeholder";
+        saqr.transform.position = new Vector3(-2.2f, 1.1f, 1f);
+        saqr.transform.localScale = new Vector3(1.05f, 1.15f, 1.05f);
+        var barq = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        barq.name = "البرق - greybox hero placeholder";
+        barq.transform.position = new Vector3(2.2f, 1.1f, 1f);
+        barq.transform.localScale = new Vector3(1.05f, 1.15f, 1.05f);
+        var rosterGo = new GameObject("Omega Character Roster");
+        var roster = rosterGo.AddComponent<OmegaCharacterRoster>();
+        roster.showAllCharactersInLobby = true;
+        roster.characters[0].characterRoot = saqr;
+        roster.characters[1].characterRoot = barq;
+        var canvas = CreateCanvas();
+        CreateText(canvas, "ساحة انتظار PROJECT OMEGA", new Vector2(0f, 390f), 54, Color.white);
+        CreateText(canvas, "الصقر — قائد الفريق          البرق — مساعد القائد",
+            new Vector2(0f, 310f), 32, new Color(0.88f, 0.82f, 0.68f));
+        CreateButton(canvas, "اختيار الصقر", new Vector2(-260f, -350f), roster.SelectSaqr);
+        CreateButton(canvas, "اختيار البرق", new Vector2(260f, -350f), roster.SelectBarq);
+        CreateButton(canvas, "ابدأ المهمة", new Vector2(0f, -455f),
+            () => SceneManager.LoadScene("Mission_01"));
+        Save("Lobby");
+    }
+
+    private static void BuildMission()
+    {
+        Begin("Mission_01");
+        CreateGround(300f);
+        CreateCamera(new Vector3(0f, 5f, -9f), new Vector3(0f, 1.5f, 0f), 65f);
+
+        // Greybox urban block: road, sidewalks, buildings, cover and objective marker.
+        Cube("Main asphalt road", new Vector3(0f, 0.01f, 25f), new Vector3(18f, 0.12f, 150f),
+            new Color(0.10f, 0.11f, 0.12f));
+        for (int i = 0; i < 12; i++)
+        {
+            float z = -45f + i * 13f;
+            Cube("Road centre marking " + i, new Vector3(0f, 0.09f, z),
+                new Vector3(0.22f, 0.02f, 5f), new Color(0.78f, 0.72f, 0.50f));
+        }
+        for (int i = 0; i < 14; i++)
+        {
+            float z = -55f + (i / 2) * 18f;
+            float x = (i % 2 == 0) ? -19f : 19f;
+            float height = 7f + (i % 4) * 2.5f;
+            Cube("Urban building block " + i, new Vector3(x, height * 0.5f, z),
+                new Vector3(16f, height, 14f), new Color(0.34f, 0.32f, 0.28f));
+            Cube("Building roof " + i, new Vector3(x, height + 0.12f, z),
+                new Vector3(16.4f, 0.25f, 14.4f), new Color(0.20f, 0.21f, 0.21f));
+        }
+        for (int i = 0; i < 8; i++)
+        {
+            float z = -24f + i * 12f;
+            Cube("Concrete cover " + i, new Vector3((i % 2 == 0) ? -7f : 7f, 0.8f, z),
+                new Vector3(2.4f, 1.6f, 1.1f), new Color(0.38f, 0.39f, 0.38f));
+        }
+
+        var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        player.name = "Player - temporary greybox soldier";
+        player.transform.position = new Vector3(0f, 1.05f, -35f);
+        var collider = player.GetComponent<CapsuleCollider>();
+        Object.DestroyImmediate(collider);
+        player.AddComponent<CharacterController>();
+        player.AddComponent<PlayerMovement>();
+        var pivot = new GameObject("Camera Pivot").transform;
+        pivot.SetParent(player.transform, false);
+        pivot.localPosition = new Vector3(0f, 1.4f, 0f);
+        var camera = Camera.main;
+        var cameraRig = new GameObject("Third Person Camera Rig");
+        cameraRig.transform.position = player.transform.position + new Vector3(0f, 3.2f, -5.8f);
+        cameraRig.transform.LookAt(player.transform.position + Vector3.up * 1.2f);
+        camera.transform.SetParent(cameraRig.transform, true);
+        var aim = cameraRig.AddComponent<ThirdPersonAimCamera>();
+        aim.playerCamera = camera;
+        aim.normalViewAnchor = cameraRig.transform;
+        aim.aimViewAnchor = cameraRig.transform;
+
+        var objective = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        objective.name = "Mission objective - capture zone marker";
+        objective.transform.position = new Vector3(0f, 0.12f, 45f);
+        objective.transform.localScale = new Vector3(4f, 0.12f, 4f);
+        var canvas = CreateCanvas();
+        CreateText(canvas, "المهمة 01 — تأمين القطاع", new Vector2(0f, 465f), 48, Color.white);
+        CreateText(canvas, "نسخة Greybox أولية: استبدل المجسمات المؤقتة بأصول اللعبة النهائية",
+            new Vector2(0f, -480f), 22, new Color(1f, 0.82f, 0.62f));
+        CreateButton(canvas, "العودة للقائمة", new Vector2(0f, -390f),
+            () => SceneManager.LoadScene("MainMenu"));
+        Save("Mission_01");
+    }
+
+    private static void AddScenesToBuildSettings()
+    {
+        var scenes = new[]
+        {
+            new EditorBuildSettingsScene(Root + "Intro.unity", true),
+            new EditorBuildSettingsScene(Root + "MainMenu.unity", true),
+            new EditorBuildSettingsScene(Root + "Lobby.unity", true),
+            new EditorBuildSettingsScene(Root + "Mission_01.unity", true)
+        };
+        EditorBuildSettings.scenes = scenes;
+    }
+}
+#endif

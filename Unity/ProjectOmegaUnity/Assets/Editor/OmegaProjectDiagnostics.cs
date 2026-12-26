@@ -105,10 +105,12 @@ public static class OmegaProjectDiagnostics
         }
 
         int importedAnimationClipCount = 0;
-        foreach (string guid in AssetDatabase.FindAssets("t:AnimationClip", new[] { "Assets/ProjectOmega/Animations" }))
+        foreach (string animationPath in AssetDatabase.GetAllAssetPaths())
         {
-            string clipPath = AssetDatabase.GUIDToAssetPath(guid);
-            importedAnimationClipCount += AssetDatabase.LoadAllAssetsAtPath(clipPath)
+            if (!animationPath.StartsWith("Assets/ProjectOmega/Animations/", StringComparison.OrdinalIgnoreCase) ||
+                !animationPath.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase))
+                continue;
+            importedAnimationClipCount += AssetDatabase.LoadAllAssetsAtPath(animationPath)
                 .OfType<AnimationClip>().Count();
         }
         Report("Soldier animation clips", importedAnimationClipCount.ToString(),

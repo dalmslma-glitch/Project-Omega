@@ -114,24 +114,40 @@ namespace ProjectOmega
         private void TryAcquireTarget()
         {
             if (string.IsNullOrEmpty(targetTag)) return;
-            GameObject candidate;
+            GameObject[] candidates;
             try
             {
-                candidate = GameObject.FindGameObjectWithTag(targetTag);
+                candidates = GameObject.FindGameObjectsWithTag(targetTag);
             }
             catch (UnityException)
             {
                 return;
             }
-            if (candidate == null || !IsValidTarget(candidate.transform)) return;
-            SoldierHealth candidateHealth = candidate.GetComponentInParent<SoldierHealth>();
-            if (candidateHealth != null && candidateHealth.IsDead) return;
 
-            Vector3 delta = candidate.transform.position - transform.position;
-            if (delta.sqrMagnitude > detectionRange * detectionRange) return;
-            if (!CheckLineOfSight(candidate.transform)) return;
+            Transform bestTarget = null;
+            float bestDistanceSquared = detectionRange * detectionRange;
+            foreach (GameObject candidate in candidates)
+            {
+                if (candidate == null || !IsValidTarget(candidate.transform))
+                    continue;
 
-            target = candidate.transform;
+                SoldierHealth candidateHealth = candidate.GetComponentInParent<SoldierHealth>();
+                if (candidateHealth != null && (candidateHealth.IsDead || candidateHealth.IsDowned))
+                    continue;
+
+                float distanceSquared = (candidate.transform.position - transform.position).sqrMagnitude;
+                if (distanceSquared > bestDistanceSquared)
+                    continue;
+
+                if (!CheckLineOfSight(candidate.transform))
+                    continue;
+
+                bestTarget = candidate.transform;
+                bestDistanceSquared = distanceSquared;
+            }
+
+            if (bestTarget == null) return;
+            target = bestTarget;
             hasLineOfSight = true;
             onTargetSpotted.Invoke();
         }

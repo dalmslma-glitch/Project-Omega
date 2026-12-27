@@ -206,6 +206,9 @@ if scene_factory.is_file():
     for token in ("Saqr_Character.prefab", "Barq_Character.prefab", "OmegaWeaponMount", "RightHandGrip", "LeftHandGrip", "visual.transform.SetParent(player.transform, false)"):
         if token not in source:
             errors.append(f"Scene factory character prefab / weapon rig integration is missing: {token}")
+    for token in ("heroAnimator.applyRootMotion = false", "animationDriver.SetLobbyIdle(true)", "GetComponentInChildren<Animator>(true)"):
+        if token not in source:
+            errors.append(f"Lobby hero Animator presentation setup is missing: {token}")
 
 scene_files = list(PROJECT.rglob("*.unity"))
 if not scene_files:

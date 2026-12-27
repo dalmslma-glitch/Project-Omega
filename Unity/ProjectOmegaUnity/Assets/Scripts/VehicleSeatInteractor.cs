@@ -31,6 +31,7 @@ public class VehicleSeatInteractor : MonoBehaviour
 
     public bool IsInsideVehicle => currentSeat != null;
     public VehicleSeat CurrentSeat => currentSeat;
+    public bool CanExitCurrentVehicle => currentSeat == null || currentSeat.CanExit;
 
     private void Awake()
     {
@@ -126,7 +127,7 @@ public class VehicleSeatInteractor : MonoBehaviour
 
     public void ExitVehicle()
     {
-        if (currentSeat == null) return;
+        if (currentSeat == null || !currentSeat.CanExit) return;
 
         VehicleSeat seat = currentSeat;
         Transform exit = seat.ExitAnchor;

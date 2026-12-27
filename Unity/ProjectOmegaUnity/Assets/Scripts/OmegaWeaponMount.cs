@@ -103,10 +103,18 @@ public class OmegaWeaponMount : MonoBehaviour
         Transform[] children = root.GetComponentsInChildren<Transform>(true);
         foreach (string markerName in markerNames)
         {
-            foreach (Transform child in children)
+            Transform[] matches = System.Array.FindAll(children, child =>
+                child != root &&
+                child.name.Equals(markerName, System.StringComparison.OrdinalIgnoreCase));
+
+            if (matches.Length == 1)
+                return matches[0];
+
+            if (matches.Length > 1)
             {
-                if (child.name.Equals(markerName, System.StringComparison.OrdinalIgnoreCase))
-                    return child;
+                Debug.LogWarning("PROJECT OMEGA: ambiguous weapon grip marker '" +
+                    markerName + "' matched " + matches.Length +
+                    " transforms; trying the next supported marker name.", root);
             }
         }
         return null;

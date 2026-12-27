@@ -213,6 +213,50 @@ glb_sources = list(ROOT.glob("*.glb")) + list((ROOT / "AssetsSource").rglob("*.g
 fbx_sources = list((ROOT / "AssetsSource").rglob("*.fbx"))
 print(f"Source 3D assets: {len(glb_sources)} GLB, {len(fbx_sources)} FBX")
 
+# Verify that the source files selected by the Saqr/Barq pipeline actually
+# exist in the repository and are copied into the Unity import folders.
+hero_glb_candidates = (
+    "field-officer.glb",
+    "desert-soldier.glb",
+    "infantry-soldier.glb",
+    "combat-engineer.glb",
+)
+missing_hero_models = [name for name in hero_glb_candidates if not (ROOT / name).is_file()]
+if missing_hero_models:
+    errors.append("Missing Saqr/Barq GLB source candidates: " + ", ".join(missing_hero_models))
+else:
+    print("Saqr/Barq source candidates present: " + ", ".join(hero_glb_candidates))
+
+main_character_source = ROOT / "AssetsSource" / "HumanSquad" / "Military_Male_01 (1).glb"
+if not main_character_source.is_file():
+    errors.append("Missing alternate Humanoid source: AssetsSource/HumanSquad/Military_Male_01 (1).glb")
+
+required_animation_sources = (
+    "Move_get_up_from_the_ground.fbx",
+    "Run_jog_forwards.fbx",
+    "Walk_forwards.fbx",
+)
+animation_source_folder = ROOT / "AssetsSource" / "HumanSquad" / "Animations"
+missing_animation_sources = [
+    name for name in required_animation_sources
+    if not (animation_source_folder / name).is_file()
+]
+if missing_animation_sources:
+    errors.append("Missing required animation source FBX files: " + ", ".join(missing_animation_sources))
+else:
+    print("Core animation FBX sources present: " + ", ".join(required_animation_sources))
+
+if asset_bootstrap.is_file():
+    bootstrap_source = asset_bootstrap.read_text(encoding="utf-8")
+    for token in (
+        'CopyFiles(modelSource, ModelDestination, "*.glb")',
+        'CopyNamedFile(characterSource,',
+        '"Military_Male_01 (1).glb"',
+        'CopyFiles(animationSource, AnimationDestination, "*.fbx")',
+    ):
+        if token not in bootstrap_source:
+            errors.append(f"Asset bootstrap does not stage required character/animation sources: {token}")
+
 if errors:
     print("\nSTRUCTURAL CHECK FAILED:")
     for item in errors:

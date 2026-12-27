@@ -186,7 +186,7 @@ if character_pipeline.is_file():
                   "required.Distinct().Count() != required.Length", "suffixMatches.Length == 1",
                   "ambiguous bone alias", "IsValidHumanoidHierarchy", "IsDescendantOf(spine, hips)",
                   "IsDescendantOf(leftHand, leftLowerArm)", "IsDescendantOf(rightFoot, rightLowerLeg)",
-                  "ambiguous exact bone alias"):
+                  "ambiguous exact bone alias", "Missing required bones:"):
         if token not in source:
             errors.append(f"Character asset pipeline is missing Humanoid retarget/prefab support: {token}")
 

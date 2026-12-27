@@ -408,8 +408,9 @@ if radio_bridge.is_file():
 day_night = PROJECT / "Assets" / "Scripts" / "DayNightCycle.cs"
 if day_night.is_file():
     source = day_night.read_text(encoding="utf-8")
-    for token in ("new Keyframe(0.25f, 0.78f)", "new Keyframe(0.5f, 1f)",
-                  "new Keyframe(0.75f, 0.78f)"):
+    for token in ("new Keyframe(0.25f, 0.02f)", "new Keyframe(0.35f, 0.55f)",
+                  "new Keyframe(0.5f, 1f)", "new Keyframe(0.65f, 0.55f)",
+                  "new Keyframe(0.75f, 0.02f)"):
         if token not in source:
             errors.append(f"Day/night sunlight curve is missing: {token}")
 

@@ -2,8 +2,9 @@ using UnityEngine;
 using ProjectOmega;
 
 /// <summary>
-/// Bridges actual movement and weapon events into the character Animator.
-/// Assign references in the Inspector or place this on the player hierarchy.
+/// Bridges movement, weapon and health events to the character Animator.
+/// References may live anywhere on the character hierarchy; camera references
+/// can be assigned explicitly when the camera is outside that hierarchy.
 /// </summary>
 public class OmegaAnimationEventBridge : MonoBehaviour
 {
@@ -13,22 +14,11 @@ public class OmegaAnimationEventBridge : MonoBehaviour
     [SerializeField] private WeaponController weaponController;
     [SerializeField] private SoldierHealth soldierHealth;
 
-    private void Awake()
-    {
-        if (animationDriver == null)
-            animationDriver = GetComponentInChildren<OmegaAnimationDriver>();
-        if (aimCamera == null)
-            aimCamera = GetComponentInParent<ThirdPersonAimCamera>();
-        if (playerMovement == null)
-            playerMovement = GetComponentInParent<PlayerMovement>();
-        if (weaponController == null)
-            weaponController = GetComponentInParent<WeaponController>();
-        if (soldierHealth == null)
-            soldierHealth = GetComponentInParent<SoldierHealth>();
-    }
+    private void Awake() => ResolveReferences();
 
     private void OnEnable()
     {
+        ResolveReferences();
         if (weaponController != null)
         {
             weaponController.onFire.AddListener(OnWeaponFired);
@@ -43,6 +33,24 @@ public class OmegaAnimationEventBridge : MonoBehaviour
             soldierHealth.onRevived.AddListener(OnSoldierRevived);
             soldierHealth.onDeath.AddListener(OnSoldierDied);
         }
+    }
+
+    private void ResolveReferences()
+    {
+        if (animationDriver == null)
+            animationDriver = GetComponentInChildren<OmegaAnimationDriver>(true);
+        if (aimCamera == null)
+            aimCamera = GetComponentInParent<ThirdPersonAimCamera>() ??
+                        GetComponentInChildren<ThirdPersonAimCamera>(true);
+        if (playerMovement == null)
+            playerMovement = GetComponentInParent<PlayerMovement>() ??
+                             GetComponentInChildren<PlayerMovement>(true);
+        if (weaponController == null)
+            weaponController = GetComponentInParent<WeaponController>() ??
+                               GetComponentInChildren<WeaponController>(true);
+        if (soldierHealth == null)
+            soldierHealth = GetComponentInParent<SoldierHealth>() ??
+                            GetComponentInChildren<SoldierHealth>(true);
     }
 
     private void OnDisable()
@@ -63,74 +71,32 @@ public class OmegaAnimationEventBridge : MonoBehaviour
         }
     }
 
-    public void OnWeaponFired()
-    {
-        if (animationDriver != null) animationDriver.PlayFire();
-    }
-
-    public void OnReloadStarted()
-    {
-        if (animationDriver != null) animationDriver.PlayReload();
-    }
-
-    public void OnJumpPressed()
-    {
-        if (animationDriver != null) animationDriver.PlayJump();
-    }
-
-    public void OnSoldierDamaged()
-    {
-        if (animationDriver != null) animationDriver.PlayHit();
-    }
-
-    public void OnSoldierDowned()
-    {
-        if (animationDriver != null) animationDriver.SetDowned(true);
-    }
+    public void OnWeaponFired() { if (animationDriver != null) animationDriver.PlayFire(); }
+    public void OnReloadStarted() { if (animationDriver != null) animationDriver.PlayReload(); }
+    public void OnJumpPressed() { if (animationDriver != null) animationDriver.PlayJump(); }
+    public void OnSoldierDamaged() { if (animationDriver != null) animationDriver.PlayHit(); }
+    public void OnSoldierDowned() { if (animationDriver != null) animationDriver.SetDowned(true); }
 
     public void OnSoldierRevived()
     {
-        if (animationDriver != null)
-        {
-            animationDriver.SetDowned(false);
-            animationDriver.PlayRevive();
-        }
+        if (animationDriver == null) return;
+        animationDriver.SetDowned(false);
+        animationDriver.PlayRevive();
     }
 
     public void OnSoldierDied()
     {
-        if (animationDriver != null) animationDriver.PlayDeath();
+        if (animationDriver == null) return;
+        animationDriver.SetDowned(false);
+        animationDriver.PlayDeath();
     }
 
-    public void OnAimPressed()
-    {
-        if (animationDriver != null) animationDriver.SetAiming(true);
-    }
-
-    public void OnAimReleased()
-    {
-        if (animationDriver != null) animationDriver.SetAiming(false);
-    }
-
-    public void OnCrouchPressed()
-    {
-        if (animationDriver != null) animationDriver.SetCrouching(true);
-    }
-
-    public void OnCrouchReleased()
-    {
-        if (animationDriver != null) animationDriver.SetCrouching(false);
-    }
-
-    public void OnLobbyShowcaseEntered()
-    {
-        if (animationDriver != null) animationDriver.SetLobbyIdle(true);
-    }
-
-    public void OnGameplayEntered()
-    {
-        if (animationDriver != null) animationDriver.SetLobbyIdle(false);
-    }
+    public void OnAimPressed() { if (animationDriver != null) animationDriver.SetAiming(true); }
+    public void OnAimReleased() { if (animationDriver != null) animationDriver.SetAiming(false); }
+    public void OnCrouchPressed() { if (animationDriver != null) animationDriver.SetCrouching(true); }
+    public void OnCrouchReleased() { if (animationDriver != null) animationDriver.SetCrouching(false); }
+    public void OnLobbyShowcaseEntered() { if (animationDriver != null) animationDriver.SetLobbyIdle(true); }
+    public void OnGameplayEntered() { if (animationDriver != null) animationDriver.SetLobbyIdle(false); }
 
     public void SyncAimState()
     {

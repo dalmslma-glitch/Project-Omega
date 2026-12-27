@@ -13,6 +13,7 @@ public sealed class OmegaRadioVoiceController : MonoBehaviour
     public enum VoiceLanguage { Arabic, Turkish, English }
     public enum RadioCue
     {
+        CommanderReady,
         EnemySpotted,
         TakingFire,
         NeedMedic,
@@ -117,6 +118,7 @@ public sealed class OmegaRadioVoiceController : MonoBehaviour
         return true;
     }
 
+    public void PlayCommanderReady() => PlayCue(RadioCue.CommanderReady, true);
     public void PlayEnemySpotted() => PlayCue(RadioCue.EnemySpotted);
     public void PlayTakingFire() => PlayCue(RadioCue.TakingFire);
     public void PlayNeedMedic() => PlayCue(RadioCue.NeedMedic, true);

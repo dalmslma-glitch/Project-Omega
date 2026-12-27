@@ -134,7 +134,8 @@ if medic.is_file():
 
 if anim_builder.is_file():
     source = anim_builder.read_text(encoding="utf-8")
-    for token in ("Downed", "Revive", "Move_get_up_from_the_ground", "AddOneShot(machine, \"Fire\"", "AddOneShot(machine, \"Reload\"", "iKPass = true", "procedural weapon recoil is driven by firing events", "procedural bolt feedback"):
+    for token in ("Downed", "Revive", "Move_get_up_from_the_ground", "AddOneShot(machine, \"Fire\"", "AddOneShot(machine, \"Reload\"", "iKPass = true", "procedural weapon recoil is driven by firing events", "procedural bolt feedback", "AnimatorState lobbyIdleState = machine.AddState(\"Lobby Idle\"", "enterLobbyIdle.AddCondition(AnimatorConditionMode.If, 0f, \"LobbyIdle\")", "leaveLobbyIdle.AddCondition(AnimatorConditionMode.IfNot, 0f, \"LobbyIdle\")"):
+
         if token not in source:
             errors.append(f"Animator builder is missing required clip or fallback marker: {token}")
 

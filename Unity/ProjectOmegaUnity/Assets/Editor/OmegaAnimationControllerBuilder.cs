@@ -43,8 +43,15 @@ public static class OmegaAnimationControllerBuilder
 
         AnimationClip FindClip(params string[] tokens)
         {
-            return clips.FirstOrDefault(clip =>
-                tokens.Any(token => clip.name.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0));
+            // Preserve caller priority: an exact, descriptive clip family such as
+            // Idle_relaxed must win over a broad fallback such as Idle_crouching.
+            foreach (string token in tokens)
+            {
+                AnimationClip match = clips.FirstOrDefault(clip =>
+                    clip.name.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0);
+                if (match != null) return match;
+            }
+            return null;
         }
 
         AnimationClip idle = FindClip("Idle_relaxed", "Idle");

@@ -2,8 +2,8 @@ using UnityEngine;
 using ProjectOmega;
 
 /// <summary>
-/// One enterable driver seat for a ground vehicle.
-/// Place this on the vehicle root and assign the seat and exit anchors.
+/// Shared driver seat for ground vehicles, helicopters and fixed-wing aircraft.
+/// Owns occupant state and enables only the matching mobile control systems.
 /// </summary>
 [DisallowMultipleComponent]
 public class VehicleSeat : MonoBehaviour
@@ -12,9 +12,17 @@ public class VehicleSeat : MonoBehaviour
     [SerializeField] private Transform seatAnchor;
     [SerializeField] private Transform exitAnchor;
 
-    [Header("Vehicle systems")]
+    [Header("Ground vehicle systems")]
     [SerializeField] private VehicleController vehicleController;
     [SerializeField] private VehicleMobileInput mobileInput;
+
+    [Header("Aircraft systems")]
+    [SerializeField] private HelicopterFlightController helicopterController;
+    [SerializeField] private AircraftFlightController aircraftController;
+    [SerializeField] private FlightMobileInput flightInput;
+
+    [Header("Shared vehicle systems")]
+    [SerializeField] private VehicleCombatInput combatInput;
     [SerializeField] private VehicleCameraRig vehicleCamera;
 
     private VehicleSeatInteractor occupant;
@@ -25,26 +33,57 @@ public class VehicleSeat : MonoBehaviour
     public Transform ExitAnchor => exitAnchor;
     public VehicleController Controller => vehicleController;
     public VehicleMobileInput MobileInput => mobileInput;
+    public FlightMobileInput FlightInput => flightInput;
+    public VehicleCombatInput CombatInput => combatInput;
     public VehicleCameraRig CameraRig => vehicleCamera;
+
+    public Transform VehicleRoot
+    {
+        get
+        {
+            if (vehicleController != null) return vehicleController.transform;
+            if (helicopterController != null) return helicopterController.transform;
+            if (aircraftController != null) return aircraftController.transform;
+            return null;
+        }
+    }
+
+    public bool CanOccupy =>
+        (vehicleController != null && mobileInput != null) ||
+        (flightInput != null && (helicopterController != null || aircraftController != null));
 
     private void Awake()
     {
-        if (vehicleController == null)
-            vehicleController = GetComponentInParent<VehicleController>();
+        if (vehicleController == null) vehicleController = GetComponentInParent<VehicleController>();
         if (mobileInput == null && vehicleController != null)
             mobileInput = vehicleController.GetComponent<VehicleMobileInput>();
+
+        if (helicopterController == null)
+            helicopterController = GetComponentInParent<HelicopterFlightController>();
+        if (aircraftController == null)
+            aircraftController = GetComponentInParent<AircraftFlightController>();
+        if (flightInput == null)
+        {
+            if (helicopterController != null)
+                flightInput = helicopterController.GetComponent<FlightMobileInput>();
+            if (flightInput == null && aircraftController != null)
+                flightInput = aircraftController.GetComponent<FlightMobileInput>();
+        }
+
+        if (combatInput == null && VehicleRoot != null)
+            combatInput = VehicleRoot.GetComponent<VehicleCombatInput>();
         if (vehicleCamera == null)
             vehicleCamera = GetComponentInChildren<VehicleCameraRig>(true);
 
-        if (mobileInput != null)
-        {
-            mobileInput.ReleaseAll();
-            mobileInput.enabled = false;
-        }
+        ClearAllInputs();
+        if (mobileInput != null) mobileInput.enabled = false;
+        if (flightInput != null) flightInput.enabled = false;
+        if (combatInput != null) combatInput.enabled = false;
+        if (vehicleCamera != null) vehicleCamera.enabled = false;
 
-        subscribedHealth = vehicleController != null
-            ? vehicleController.GetComponentInParent<VehicleHealth>()
-            : null;
+        subscribedHealth = GetComponent<VehicleHealth>();
+        if (subscribedHealth == null && VehicleRoot != null)
+            subscribedHealth = VehicleRoot.GetComponentInParent<VehicleHealth>();
         if (subscribedHealth != null)
             subscribedHealth.DisabledEvent.AddListener(HandleVehicleDisabled);
     }
@@ -57,32 +96,38 @@ public class VehicleSeat : MonoBehaviour
 
     private void HandleVehicleDisabled()
     {
-        // A disabled vehicle must not leave its driver trapped or keep
-        // accepting mobile input. ExitVehicle also releases this seat.
         if (occupant != null)
             occupant.ExitVehicle();
         else
         {
-            mobileInput?.ReleaseAll();
-            vehicleController?.ClearInput();
+            ClearAllInputs();
             if (mobileInput != null) mobileInput.enabled = false;
+            if (flightInput != null) flightInput.enabled = false;
+            if (combatInput != null) combatInput.enabled = false;
             if (vehicleCamera != null) vehicleCamera.enabled = false;
         }
     }
 
     public bool TryClaim(VehicleSeatInteractor player)
     {
-        VehicleHealth health = vehicleController != null
-            ? vehicleController.GetComponentInParent<VehicleHealth>()
-            : null;
-
+        VehicleHealth health = subscribedHealth;
         if (player == null || occupant != null || seatAnchor == null ||
-            exitAnchor == null || vehicleController == null ||
+            exitAnchor == null || !CanOccupy ||
             (health != null && health.IsDisabled))
             return false;
 
         occupant = player;
         if (mobileInput != null) mobileInput.enabled = true;
+        if (flightInput != null)
+        {
+            flightInput.SetControlsEnabled(true);
+            flightInput.enabled = true;
+        }
+        if (combatInput != null)
+        {
+            combatInput.SetControlsEnabled(true);
+            combatInput.enabled = true;
+        }
         if (vehicleCamera != null) vehicleCamera.enabled = true;
         return true;
     }
@@ -91,28 +136,45 @@ public class VehicleSeat : MonoBehaviour
     {
         if (occupant != player) return;
 
-        if (mobileInput != null)
+        ClearAllInputs();
+        if (mobileInput != null) mobileInput.enabled = false;
+        if (flightInput != null)
         {
-            mobileInput.ReleaseAll();
-            mobileInput.enabled = false;
+            flightInput.SetControlsEnabled(false);
+            flightInput.enabled = false;
         }
-
-        vehicleController?.ClearInput();
-        if (vehicleCamera != null) vehicleCamera.enabled = false;
+        if (combatInput != null)
+        {
+            combatInput.SetControlsEnabled(false);
+            combatInput.enabled = false;
+        }
+        if (vehicleCamera != null)
+        {
+            vehicleCamera.ClearLookInput();
+            vehicleCamera.enabled = false;
+        }
         occupant = null;
+    }
+
+    private void ClearAllInputs()
+    {
+        mobileInput?.ReleaseAll();
+        vehicleController?.ClearInput();
+        flightInput?.ClearAll();
+        combatInput?.ClearTurretAim();
+        combatInput?.SetControlsEnabled(false);
     }
 
     private void OnDisable()
     {
-        // If the vehicle or seat is disabled while occupied, return the player
-        // to the exit anchor and release the seat instead of leaving a stale owner.
         if (occupant != null)
             occupant.ExitVehicle();
         else
         {
-            mobileInput?.ReleaseAll();
-            vehicleController?.ClearInput();
+            ClearAllInputs();
             if (mobileInput != null) mobileInput.enabled = false;
+            if (flightInput != null) flightInput.enabled = false;
+            if (combatInput != null) combatInput.enabled = false;
             if (vehicleCamera != null) vehicleCamera.enabled = false;
         }
     }

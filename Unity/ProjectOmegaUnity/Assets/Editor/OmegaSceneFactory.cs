@@ -358,14 +358,10 @@ public static class OmegaSceneFactory
         CreateGround(100f);
         Cube("Hangar rear wall", new Vector3(0f, 5f, 12f), new Vector3(35f, 10f, 1f),
             new Color(0.16f, 0.18f, 0.20f));
-        var saqr = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        saqr.name = "الصقر - greybox hero placeholder";
-        saqr.transform.position = new Vector3(-2.2f, 1.1f, 1f);
-        saqr.transform.localScale = new Vector3(1.05f, 1.15f, 1.05f);
-        var barq = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        barq.name = "البرق - greybox hero placeholder";
-        barq.transform.position = new Vector3(2.2f, 1.1f, 1f);
-        barq.transform.localScale = new Vector3(1.05f, 1.15f, 1.05f);
+        var saqr = CreateLobbyCharacter("Saqr", "الصقر - greybox hero placeholder",
+            new Vector3(-2.2f, 0f, 1f));
+        var barq = CreateLobbyCharacter("Barq", "البرق - greybox hero placeholder",
+            new Vector3(2.2f, 0f, 1f));
         var rosterGo = new GameObject("Omega Character Roster");
         var roster = rosterGo.AddComponent<OmegaCharacterRoster>();
         roster.showAllCharactersInLobby = true;
@@ -415,11 +411,27 @@ public static class OmegaSceneFactory
         }
 
         var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        player.name = "Player - temporary greybox soldier";
+        player.name = "Player - Saqr character rig";
         player.tag = "Player";
         player.transform.position = new Vector3(0f, 1.05f, -35f);
         var collider = player.GetComponent<CapsuleCollider>();
         Object.DestroyImmediate(collider);
+        GameObject saqrPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/ProjectOmega/Characters/Saqr_Character.prefab");
+        if (saqrPrefab != null)
+        {
+            GameObject visual = PrefabUtility.InstantiatePrefab(saqrPrefab) as GameObject;
+            if (visual != null)
+            {
+                visual.name = "Saqr - Humanoid Visual Rig";
+                visual.transform.SetParent(player.transform, false);
+                visual.transform.localPosition = Vector3.zero;
+                visual.transform.localRotation = Quaternion.identity;
+                visual.transform.localScale = Vector3.one;
+                Object.DestroyImmediate(player.GetComponent<MeshRenderer>());
+                Object.DestroyImmediate(player.GetComponent<MeshFilter>());
+            }
+        }
         player.AddComponent<CharacterController>();
         player.AddComponent<PlayerMovement>();
         player.AddComponent<SoldierHealth>();
@@ -474,6 +486,31 @@ public static class OmegaSceneFactory
         weaponSerialized.FindProperty("muzzle").objectReferenceValue = muzzle;
         weaponSerialized.FindProperty("aimCamera").objectReferenceValue = camera;
         weaponSerialized.ApplyModifiedPropertiesWithoutUndo();
+        Animator soldierAnimator = player.GetComponentInChildren<Animator>(true);
+        if (soldierAnimator != null && soldierAnimator.isHuman)
+        {
+            OmegaWeaponMount weaponMount = soldierAnimator.GetComponent<OmegaWeaponMount>();
+            if (weaponMount == null) weaponMount = soldierAnimator.gameObject.AddComponent<OmegaWeaponMount>();
+            SerializedObject mountData = new SerializedObject(weaponMount);
+            mountData.FindProperty("animator").objectReferenceValue = soldierAnimator;
+            mountData.FindProperty("weaponRoot").objectReferenceValue = weaponRoot.transform;
+            mountData.ApplyModifiedPropertiesWithoutUndo();
+
+            OmegaAnimationEventBridge animationBridge =
+                soldierAnimator.GetComponentInParent<OmegaAnimationEventBridge>();
+            if (animationBridge != null)
+            {
+                SerializedObject bridgeData = new SerializedObject(animationBridge);
+                bridgeData.FindProperty("animationDriver").objectReferenceValue =
+                    soldierAnimator.GetComponent<OmegaAnimationDriver>();
+                bridgeData.FindProperty("aimCamera").objectReferenceValue = aim;
+                bridgeData.FindProperty("playerMovement").objectReferenceValue = movement;
+                bridgeData.FindProperty("weaponController").objectReferenceValue = weapon;
+                bridgeData.FindProperty("soldierHealth").objectReferenceValue = player.GetComponent<SoldierHealth>();
+                bridgeData.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
         var inventory = player.AddComponent<WeaponInventory>();
         var inventorySerialized = new SerializedObject(inventory);
         var weaponList = inventorySerialized.FindProperty("weapons");
@@ -731,6 +768,21 @@ public static class OmegaSceneFactory
         CreateButton(canvas, "تغيير المنظار", new Vector2(520f, -80f), input.NextOpticPressed);
         CreateButton(canvas, "تبديل سلاح", new Vector2(520f, -190f), input.NextWeaponPressed);
         CreateButton(canvas, "إسعاف", new Vector2(520f, -250f), input.UseMedicalKit);
+    }
+
+    private static GameObject CreateLobbyCharacter(string role, string placeholderName, Vector3 position)
+    {
+        string prefabPath = "Assets/ProjectOmega/Characters/" + role + "_Character.prefab";
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+        GameObject instance = prefab != null
+            ? PrefabUtility.InstantiatePrefab(prefab) as GameObject
+            : GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        if (instance == null) instance = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        instance.name = prefab != null ? (role == "Saqr" ? "الصقر" : "البرق") : placeholderName;
+        instance.transform.position = position;
+        if (prefab == null)
+            instance.transform.localScale = new Vector3(1.05f, 1.15f, 1.05f);
+        return instance;
     }
 
     private static void AddScenesToBuildSettings()

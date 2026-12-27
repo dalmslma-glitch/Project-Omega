@@ -28,6 +28,7 @@ required_scripts = [
     "Assets/Scripts/SoldierFieldMedic.cs",
     "Assets/Scripts/OmegaAnimationDriver.cs",
     "Assets/Scripts/OmegaAnimationEventBridge.cs",
+    "Assets/Scripts/OmegaWeaponMount.cs",
     "Assets/Scripts/TeamMember.cs",
     "Assets/Scripts/WeaponController.cs",
     "Assets/Scripts/EnemyAI.cs",
@@ -134,6 +135,30 @@ if anim_builder.is_file():
         if token not in source:
             errors.append(f"Animator builder is missing required downed/revive marker: {token}")
 
+bridge = PROJECT / "Assets" / "Scripts" / "OmegaAnimationEventBridge.cs"
+if bridge.is_file():
+    source = bridge.read_text(encoding="utf-8")
+    for token in ("GetComponentInChildren<SoldierHealth>(true)", "onDamaged.AddListener",
+                  "onDowned.AddListener", "onRevived.AddListener", "onDeath.AddListener",
+                  "PlayFire()", "PlayReload()", "PlayJump()"):
+        if token not in source:
+            errors.append(f"Animation event bridge hierarchy/event wiring is missing: {token}")
+
+animation_driver = PROJECT / "Assets" / "Scripts" / "OmegaAnimationDriver.cs"
+if animation_driver.is_file():
+    source = animation_driver.read_text(encoding="utf-8")
+    for token in ("characterController.velocity", "PlayDeath()", "PlayRevive()"):
+        if token not in source:
+            errors.append(f"Animation driver movement/death/revive support is missing: {token}")
+
+weapon_mount = PROJECT / "Assets" / "Scripts" / "OmegaWeaponMount.cs"
+if weapon_mount.is_file():
+    source = weapon_mount.read_text(encoding="utf-8")
+    for token in ("HumanBodyBones.RightHand", "GetBoneTransform(rightHandBone)",
+                  "weaponRoot.SetParent(hand, false)", "SetIKPosition(AvatarIKGoal.LeftHand"):
+        if token not in source:
+            errors.append(f"Humanoid weapon hand mounting / optional support-hand IK is missing: {token}")
+
 if asset_bootstrap.is_file():
     source = asset_bootstrap.read_text(encoding="utf-8")
     for token in ("ForceSynchronousImport", "Animations", "Models"):
@@ -145,6 +170,8 @@ if scene_factory.is_file():
     for scene in ("Intro", "MainMenu", "Lobby", "Mission_01"):
         if scene not in source:
             errors.append(f"Scene factory does not declare expected scene: {scene}")
+    if "greybox hero placeholder" not in source or "temporary greybox soldier" not in source:
+        errors.append("Scene must continue to label placeholder characters clearly until final art is integrated")
 
 scene_files = list(PROJECT.rglob("*.unity"))
 if not scene_files:

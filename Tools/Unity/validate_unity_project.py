@@ -189,6 +189,10 @@ if squad_awareness.is_file():
         if token not in source:
             errors.append(f"Enemy squad coordination is missing: {token}")
 
+squad_orders = PROJECT / "Assets" / "Scripts" / "SquadOrderController.cs"
+if squad_orders.is_file() and "if (squadLeader != null && squadMembers != null && squadMembers.Length > 0)" not in squad_orders.read_text(encoding="utf-8"):
+    errors.append("Squad command controller must initialize configured members into follow formation")
+
 vehicle_interactor = PROJECT / "Assets" / "Scripts" / "VehicleSeatInteractor.cs"
 if vehicle_interactor.is_file():
     source = vehicle_interactor.read_text(encoding="utf-8")
@@ -217,7 +221,9 @@ if scene_factory.is_file():
                   "weather.controlSunLighting = false", "AddComponent<OmegaRadioVoiceController>()",
                   "AddComponent<OmegaRadioEventBridge>()",
                   "OMEGA 6x6 Support Truck", "AddComponent<VehicleSeatInteractor>()",
-                  "truckInput.AccelerateDown", "truckInput.BrakeDown"):
+                  "truckInput.AccelerateDown", "truckInput.BrakeDown",
+                  "البرق - Squad Companion", "AddComponent<SquadTacticalMember>()",
+                  "squadOrders.OrderAttackNearestEnemy", "squadOrders.OrderFollow"):
         if token not in source:
             errors.append(f"Mission scene feature wiring is missing: {token}")
 

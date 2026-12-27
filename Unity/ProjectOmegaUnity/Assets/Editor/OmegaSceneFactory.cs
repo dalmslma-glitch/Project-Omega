@@ -873,6 +873,27 @@ public static class OmegaSceneFactory
         var pauseBackground = pauseRoot.AddComponent<Image>();
         pauseBackground.color = new Color(0.015f, 0.02f, 0.025f, 0.92f);
         CreateText(pauseRoot.transform, "إيقاف مؤقت", new Vector2(0f, 180f), 54, Color.white);
+
+        // Quick environment presets are available from the pause overlay for
+        // mission testing and replay variation.
+        var clearWeatherButton = CreateButton(canvas, "صحو", new Vector2(-400f, -170f),
+            () => weather.SetWeather(WorldWeatherController.WeatherType.Clear, 0f));
+        var rainWeatherButton = CreateButton(canvas, "مطر", new Vector2(-200f, -170f),
+            () => weather.SetWeather(WorldWeatherController.WeatherType.Rain, 0.65f));
+        var stormWeatherButton = CreateButton(canvas, "عاصفة", new Vector2(0f, -170f),
+            () => weather.SetWeather(WorldWeatherController.WeatherType.Storm, 0.9f));
+        var fogWeatherButton = CreateButton(canvas, "ضباب", new Vector2(200f, -170f),
+            () => weather.SetWeather(WorldWeatherController.WeatherType.Fog, 0.75f));
+        var snowWeatherButton = CreateButton(canvas, "ثلج", new Vector2(400f, -170f),
+            () => weather.SetWeather(WorldWeatherController.WeatherType.Snow, 0.7f));
+        var morningButton = CreateButton(canvas, "الصباح", new Vector2(-180f, -250f),
+            () => dayNight.SetTime(8f));
+        var nightButton = CreateButton(canvas, "الليل", new Vector2(180f, -250f),
+            () => dayNight.SetTime(21f));
+        foreach (Button environmentButton in new[] { clearWeatherButton, rainWeatherButton,
+                     stormWeatherButton, fogWeatherButton, snowWeatherButton, morningButton, nightButton })
+            environmentButton.transform.SetParent(pauseRoot.transform, false);
+
         var pauseController = new GameObject("Omega Pause Controller").AddComponent<OmegaPauseController>();
         var pauseSerialized = new SerializedObject(pauseController);
         pauseSerialized.FindProperty("pauseRoot").objectReferenceValue = pauseRoot;

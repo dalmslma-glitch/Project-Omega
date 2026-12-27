@@ -212,6 +212,16 @@ public static class OmegaCharacterAssetPipeline
             return false;
         }
 
+        if (!IsValidHumanoidHierarchy(hips, spine, head,
+                leftUpperArm, leftLowerArm, leftHand,
+                rightUpperArm, rightLowerArm, rightHand,
+                leftUpperLeg, leftLowerLeg, leftFoot,
+                rightUpperLeg, rightLowerLeg, rightFoot))
+        {
+            Debug.LogWarning("PROJECT OMEGA: required Humanoid bones do not form valid parent-child chains.");
+            return false;
+        }
+
         var humanBones = new System.Collections.Generic.List<HumanBone>();
         AddHumanBone(humanBones, "Hips", hips);
         AddHumanBone(humanBones, "Spine", spine);
@@ -259,15 +269,56 @@ public static class OmegaCharacterAssetPipeline
         return true;
     }
 
+    private static bool IsValidHumanoidHierarchy(
+        Transform hips, Transform spine, Transform head,
+        Transform leftUpperArm, Transform leftLowerArm, Transform leftHand,
+        Transform rightUpperArm, Transform rightLowerArm, Transform rightHand,
+        Transform leftUpperLeg, Transform leftLowerLeg, Transform leftFoot,
+        Transform rightUpperLeg, Transform rightLowerLeg, Transform rightFoot)
+    {
+        return IsDescendantOf(spine, hips) &&
+               IsDescendantOf(head, spine) &&
+               IsDescendantOf(leftUpperArm, spine) &&
+               IsDescendantOf(leftLowerArm, leftUpperArm) &&
+               IsDescendantOf(leftHand, leftLowerArm) &&
+               IsDescendantOf(rightUpperArm, spine) &&
+               IsDescendantOf(rightLowerArm, rightUpperArm) &&
+               IsDescendantOf(rightHand, rightLowerArm) &&
+               IsDescendantOf(leftUpperLeg, hips) &&
+               IsDescendantOf(leftLowerLeg, leftUpperLeg) &&
+               IsDescendantOf(leftFoot, leftLowerLeg) &&
+               IsDescendantOf(rightUpperLeg, hips) &&
+               IsDescendantOf(rightLowerLeg, rightUpperLeg) &&
+               IsDescendantOf(rightFoot, rightLowerLeg);
+    }
+
+    private static bool IsDescendantOf(Transform child, Transform ancestor)
+    {
+        if (child == null || ancestor == null || child == ancestor) return false;
+        Transform current = child.parent;
+        while (current != null)
+        {
+            if (current == ancestor) return true;
+            current = current.parent;
+        }
+        return false;
+    }
+
     private static Transform FindBone(Transform root, params string[] aliases)
     {
         Transform[] transforms = root.GetComponentsInChildren<Transform>(true);
         foreach (string alias in aliases)
         {
             string wanted = NormalizeBoneName(alias);
-            Transform exact = transforms.FirstOrDefault(transform =>
-                NormalizeBoneName(transform.name) == wanted);
-            if (exact != null) return exact;
+            Transform[] exactMatches = transforms.Where(transform =>
+                NormalizeBoneName(transform.name) == wanted).ToArray();
+            if (exactMatches.Length == 1) return exactMatches[0];
+            if (exactMatches.Length > 1)
+            {
+                Debug.LogWarning("PROJECT OMEGA: ambiguous exact bone alias '" + alias +
+                                 "' matched " + exactMatches.Length + " transforms.");
+                continue;
+            }
 
             // Names such as mixamorig:LeftArm are accepted only when the
             // suffix identifies exactly one Transform in the imported rig.

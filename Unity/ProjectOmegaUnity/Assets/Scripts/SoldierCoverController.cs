@@ -23,6 +23,7 @@ public class SoldierCoverController : MonoBehaviour
 
     [Header("Navigation")]
     [SerializeField, Min(0.25f)] private float pathFailureTimeout = 4f;
+    [SerializeField, Min(0.1f)] private float fallbackMoveSpeed = 3f;
 
     [Header("Behaviour")]
     [SerializeField] private bool stopAtCover = true;

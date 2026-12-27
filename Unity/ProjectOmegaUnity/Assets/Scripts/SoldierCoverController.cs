@@ -36,11 +36,20 @@ public class SoldierCoverController : MonoBehaviour
     private bool navMeshPathRequested;
     private float pathDeadline;
     private float nextSearchTime;
+    private float movementSpeedMultiplier = 1f;
+    private float originalAgentSpeed = 3.5f;
 
     private void Awake()
     {
         if (agent == null) agent = GetComponent<NavMeshAgent>();
+        if (agent != null) originalAgentSpeed = agent.speed;
         if (eyePoint == null) eyePoint = transform;
+    }
+
+    public void SetMovementSpeedMultiplier(float multiplier)
+    {
+        movementSpeedMultiplier = Mathf.Clamp(multiplier, 0.25f, 1f);
+        if (agent != null) agent.speed = originalAgentSpeed * movementSpeedMultiplier;
     }
 
     public bool SeekCover(Transform threat)
@@ -164,7 +173,7 @@ public class SoldierCoverController : MonoBehaviour
         if (fallbackMoving)
         {
             transform.position = Vector3.MoveTowards(transform.position,
-                fallbackDestination, 3f * Time.deltaTime);
+                fallbackDestination, fallbackMoveSpeed * movementSpeedMultiplier * Time.deltaTime);
             if (Vector3.Distance(transform.position, fallbackDestination) <= arrivalDistance)
             {
                 fallbackMoving = false;

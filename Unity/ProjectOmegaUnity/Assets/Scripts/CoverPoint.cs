@@ -5,6 +5,8 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class CoverPoint : MonoBehaviour
 {
+    private static readonly List<CoverPoint> activePoints = new List<CoverPoint>();
+
     [SerializeField] private Transform standPosition;
     [SerializeField, Min(0.5f)] private float reservationRadius = 1.2f;
     [Tooltip("When enabled, more than one soldier may reserve this point.")]
@@ -13,12 +15,30 @@ public class CoverPoint : MonoBehaviour
     private readonly HashSet<SoldierCoverController> occupants =
         new HashSet<SoldierCoverController>();
 
+    /// <summary>
+    /// Active scene cover points. The registry avoids allocating a new scene-wide
+    /// FindObjectsOfType result every time an AI soldier searches for cover.
+    /// </summary>
+    public static IReadOnlyList<CoverPoint> ActivePoints => activePoints;
+
     public Vector3 Position => standPosition != null ? standPosition.position : transform.position;
-    public bool IsAvailable => allowMultipleOccupants || occupants.Count == 0;
+    public bool IsUsable => isActiveAndEnabled;
+    public bool IsAvailable => IsUsable && (allowMultipleOccupants || occupants.Count == 0);
+
+    private void OnEnable()
+    {
+        if (!activePoints.Contains(this))
+            activePoints.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        activePoints.Remove(this);
+    }
 
     public bool TryClaim(SoldierCoverController requester)
     {
-        if (requester == null) return false;
+        if (requester == null || !IsUsable) return false;
         occupants.RemoveWhere(item => item == null);
 
         if (!allowMultipleOccupants)

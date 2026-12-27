@@ -1500,13 +1500,21 @@ public static class OmegaSceneFactory
         serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    private static void CreateHoldButton(Canvas canvas, string label, Vector2 position,
+    private static Button CreateHoldButton(Canvas canvas, string label, Vector2 position,
         UnityAction pressed, UnityAction released)
     {
         Button button = CreateButton(canvas, label, position, () => { });
         OmegaUIHoldAction hold = button.gameObject.AddComponent<OmegaUIHoldAction>();
         hold.onPressed.AddListener(pressed);
         hold.onReleased.AddListener(released);
+        return button;
+    }
+
+    private static void CreateVehicleHoldButton(Canvas canvas, Transform parent,
+        string label, Vector2 position, UnityAction pressed, UnityAction released)
+    {
+        Button button = CreateHoldButton(canvas, label, position, pressed, released);
+        button.transform.SetParent(parent, true);
     }
 
     private static void CreateMissionTouchControls(Canvas canvas, MobileCombatInput input,
@@ -1581,28 +1589,45 @@ public static class OmegaSceneFactory
         CreateHoldButton(canvas, "إنعاش", new Vector2(300f, -250f),
             input.RevivePressed, input.CancelRevive);
 
+        // Vehicle controls are grouped and hidden until a seat is occupied,
+        // so they never overlap the on-foot movement/combat touch interface.
+        var vehicleControlRoot = new GameObject("Vehicle Control Overlay");
+        vehicleControlRoot.transform.SetParent(canvas.transform, false);
+        var vehicleControlRect = vehicleControlRoot.AddComponent<RectTransform>();
+        vehicleControlRect.anchorMin = Vector2.zero;
+        vehicleControlRect.anchorMax = Vector2.one;
+        vehicleControlRect.offsetMin = vehicleControlRect.offsetMax = Vector2.zero;
+
+        var vehicleVisibility = canvas.gameObject.AddComponent<VehicleControlsVisibility>();
+        var visibilityData = new SerializedObject(vehicleVisibility);
+        visibilityData.FindProperty("seatInteractor").objectReferenceValue = seatInteractor;
+        visibilityData.FindProperty("controlRoot").objectReferenceValue = vehicleControlRoot;
+        visibilityData.ApplyModifiedPropertiesWithoutUndo();
+        vehicleControlRoot.SetActive(false);
+
         // One adaptive vehicle pad routes to the currently occupied seat.
-        CreateHoldButton(canvas, "تسارع", new Vector2(-430f, -245f),
+        CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "تسارع", new Vector2(-430f, -245f),
             vehicleRouter.AccelerateDown, vehicleRouter.AccelerateUp);
-        CreateHoldButton(canvas, "رجوع", new Vector2(-250f, -245f),
+        CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "رجوع", new Vector2(-250f, -245f),
             vehicleRouter.ReverseDown, vehicleRouter.ReverseUp);
-        CreateHoldButton(canvas, "يسار المركبة", new Vector2(-430f, -155f),
+        CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "يسار المركبة", new Vector2(-430f, -155f),
             vehicleRouter.SteerLeftDown, vehicleRouter.SteerLeftUp);
-        CreateHoldButton(canvas, "يمين المركبة", new Vector2(-250f, -155f),
+        CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "يمين المركبة", new Vector2(-250f, -155f),
             vehicleRouter.SteerRightDown, vehicleRouter.SteerRightUp);
-        CreateHoldButton(canvas, "فرامل", new Vector2(-340f, -65f),
+        CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "فرامل", new Vector2(-340f, -65f),
             vehicleRouter.BrakeDown, vehicleRouter.BrakeUp);
-        CreateButton(canvas, "إطلاق مركبة", new Vector2(-70f, -245f),
+        var fireVehicleButton = CreateButton(canvas, "إطلاق مركبة", new Vector2(-70f, -245f),
             vehicleRouter.FireSecondary);
-        CreateHoldButton(canvas, "ارتفاع", new Vector2(-430f, 20f),
+        fireVehicleButton.transform.SetParent(vehicleControlRoot.transform, true);
+        CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "ارتفاع", new Vector2(-430f, 20f),
             vehicleRouter.HoldAscend, vehicleRouter.ReleaseFlightVerticalOrThrottle);
-        CreateHoldButton(canvas, "انخفاض", new Vector2(-250f, 20f),
+        CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "انخفاض", new Vector2(-250f, 20f),
             vehicleRouter.HoldDescend, vehicleRouter.ReleaseFlightVerticalOrThrottle);
-        CreateHoldButton(canvas, "دفع الطائرة", new Vector2(-430f, 105f),
+        CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "دفع الطائرة", new Vector2(-430f, 105f),
             vehicleRouter.HoldThrottle, vehicleRouter.ReleaseFlightVerticalOrThrottle);
-        CreateHoldButton(canvas, "دوران يسار", new Vector2(-250f, 105f),
+        CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "دوران يسار", new Vector2(-250f, 105f),
             vehicleRouter.YawLeftDown, vehicleRouter.YawRelease);
-        CreateHoldButton(canvas, "دوران يمين", new Vector2(-70f, 105f),
+        CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "دوران يمين", new Vector2(-70f, 105f),
             vehicleRouter.YawRightDown, vehicleRouter.YawRelease);
     }
 

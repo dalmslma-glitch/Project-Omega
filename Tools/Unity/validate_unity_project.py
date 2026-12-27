@@ -29,6 +29,7 @@ required_scripts = [
     "Assets/Scripts/SoldierHealth.cs",
     "Assets/Scripts/SoldierFieldMedic.cs",
     "Assets/Scripts/OmegaAnimationDriver.cs",
+    "Assets/Scripts/OmegaLobbyCharacterPresentation.cs",
     "Assets/Scripts/OmegaAnimationEventBridge.cs",
     "Assets/Scripts/OmegaWeaponMount.cs",
     "Assets/Scripts/OmegaWeaponFeedback.cs",
@@ -151,9 +152,9 @@ if bridge.is_file():
 animation_driver = PROJECT / "Assets" / "Scripts" / "OmegaAnimationDriver.cs"
 if animation_driver.is_file():
     source = animation_driver.read_text(encoding="utf-8")
-    for token in ("characterController.velocity", "PlayDeath()", "PlayRevive()"):
+    for token in ("characterController.velocity", "PlayDeath()", "PlayRevive()", "private bool lobbyIdle;"):
         if token not in source:
-            errors.append(f"Animation driver movement/death/revive support is missing: {token}")
+            errors.append(f"Animation driver movement/death/revive/lobby support is missing: {token}")
 
 weapon_mount = PROJECT / "Assets" / "Scripts" / "OmegaWeaponMount.cs"
 if weapon_mount.is_file():
@@ -207,7 +208,7 @@ if scene_factory.is_file():
     for token in ("Saqr_Character.prefab", "Barq_Character.prefab", "OmegaWeaponMount", "RightHandGrip", "LeftHandGrip", "visual.transform.SetParent(player.transform, false)"):
         if token not in source:
             errors.append(f"Scene factory character prefab / weapon rig integration is missing: {token}")
-    for token in ("heroAnimator.applyRootMotion = false", "animationDriver.SetLobbyIdle(true)", "GetComponentInChildren<Animator>(true)"):
+    for token in ("heroAnimator.applyRootMotion = false", "OmegaLobbyCharacterPresentation", "GetComponentInChildren<Animator>(true)"):
         if token not in source:
             errors.append(f"Lobby hero Animator presentation setup is missing: {token}")
 

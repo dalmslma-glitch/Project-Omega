@@ -101,6 +101,20 @@ if len(editor_files) < 5:
     errors.append(f"Expected at least 5 editor automation scripts, found {len(editor_files)}")
 print(f"Source inventory: {len(script_files)} gameplay C# files, {len(editor_files)} editor C# files")
 
+required_source_assets = [
+    "battle-tank.glb",
+    "cargo-truck-6x6.glb",
+    "attack-helicopter.glb",
+    "jet-fighter.glb",
+    "infantry-soldier.glb",
+    "combat-engineer.glb",
+    "Content/Audio/Voice/Omega Commander Arabic Clean.wav",
+    "Content/Audio/Voice/Omega Commander Turkish Clean.wav",
+]
+for relative in required_source_assets:
+    if not (ROOT / relative).is_file():
+        errors.append(f"Required mission source asset is missing: {relative}")
+
 def csharp_delimiter_issues(source):
     """Check C# (), [] and {} nesting while ignoring comments and quoted literals."""
     pairs = {")": "(", "]": "[", "}": "{"}
@@ -499,6 +513,7 @@ if scene_factory.is_file():
                   "AddComponent<OmegaRadioEventBridge>()", "OmegaAssetBootstrap.PrepareAssets()",
                   "ConfigureCommanderReadyVoice(radioVoice)", "CreateRadioSubtitleUI(canvas, radioVoice)",
                   "Omega Commander Arabic Clean.wav", "Omega Commander Turkish Clean.wav",
+                  "battle-tank.glb", "cargo-truck-6x6.glb", "attack-helicopter.glb", "jet-fighter.glb",
                   "SetArabic(); radioVoice.PlayCommanderReady()",
                   "SetTurkish(); radioVoice.PlayCommanderReady()",
                   "SetEnglish(); radioVoice.PlayCommanderReady()", "AddComponent<SoldierInjuryEffects>()",

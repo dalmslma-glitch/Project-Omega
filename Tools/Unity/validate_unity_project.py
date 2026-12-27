@@ -172,8 +172,8 @@ if rig_setup.is_file():
 
 if character_pipeline.is_file():
     source = character_pipeline.read_text(encoding="utf-8")
-    for token in ("SaqrCandidates", "BarqCandidates", "RetargetAnimationPack", "ModelImporterAvatarSetup.CopyFromOther",
-                  "importer.sourceAvatar = targetAvatar", "Saqr_Character.prefab", "Barq_Character.prefab"):
+    for token in ("SaqrCandidates", "BarqCandidates", "RetargetAnimationPack", "ModelImporterAvatarSetup.CreateFromThisModel",
+                  "two distinct character models", "Saqr_Character.prefab", "Barq_Character.prefab"):
         if token not in source:
             errors.append(f"Character asset pipeline is missing Humanoid retarget/prefab support: {token}")
 
@@ -190,7 +190,7 @@ if scene_factory.is_file():
             errors.append(f"Scene factory does not declare expected scene: {scene}")
     if "greybox hero placeholder" not in source or "Player - Saqr character rig" not in source:
         errors.append("Scene must retain explicit greybox fallback labels until final character prefabs exist")
-    for token in ("Saqr_Character.prefab", "Barq_Character.prefab", "OmegaWeaponMount", "visual.transform.SetParent(player.transform, false)"):
+    for token in ("Saqr_Character.prefab", "Barq_Character.prefab", "OmegaWeaponMount", "RightHandGrip", "LeftHandGrip", "visual.transform.SetParent(player.transform, false)"):
         if token not in source:
             errors.append(f"Scene factory character prefab / weapon rig integration is missing: {token}")
 

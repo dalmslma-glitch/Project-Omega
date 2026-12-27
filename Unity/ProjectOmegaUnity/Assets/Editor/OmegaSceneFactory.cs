@@ -480,6 +480,15 @@ public static class OmegaSceneFactory
         var muzzle = new GameObject("Muzzle").transform;
         muzzle.SetParent(weaponRoot.transform, false);
         muzzle.localPosition = new Vector3(0f, 0f, 0.85f);
+
+        // Authored grip frames let the runtime mount align the rifle to the
+        // right palm and place the support-hand IK target on the foregrip.
+        var rightGrip = new GameObject("RightHandGrip").transform;
+        rightGrip.SetParent(weaponRoot.transform, false);
+        rightGrip.localPosition = new Vector3(0f, -0.035f, 0.055f);
+        var leftGrip = new GameObject("LeftHandGrip").transform;
+        leftGrip.SetParent(weaponRoot.transform, false);
+        leftGrip.localPosition = new Vector3(0f, -0.015f, 0.48f);
         var weapon = weaponRoot.AddComponent<WeaponController>();
         var weaponSerialized = new SerializedObject(weapon);
         weaponSerialized.FindProperty("aimOrigin").objectReferenceValue = pivot;

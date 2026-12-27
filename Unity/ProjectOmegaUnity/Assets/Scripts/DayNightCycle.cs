@@ -7,7 +7,12 @@ public class DayNightCycle : MonoBehaviour
     public bool runCycle = true;
     public Light sun;
     public Gradient sunlightColor;
-    public AnimationCurve sunlightIntensity = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+    public AnimationCurve sunlightIntensity = new AnimationCurve(
+        new Keyframe(0f, 0f),
+        new Keyframe(0.25f, 0.78f),
+        new Keyframe(0.5f, 1f),
+        new Keyframe(0.75f, 0.78f),
+        new Keyframe(1f, 0f));
     [Range(0f, 1f)] public float ambientMultiplier = 1f;
 
     private void Update()

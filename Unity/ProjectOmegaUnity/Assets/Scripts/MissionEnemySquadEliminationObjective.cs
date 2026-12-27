@@ -114,7 +114,15 @@ public sealed class MissionEnemySquadEliminationObjective : MonoBehaviour
         subscribedTargets.Clear();
     }
 
-    private void HandleTargetDeath() => EvaluateCompletion();
+    private void HandleTargetDeath()
+    {
+        // If the player eliminates an enemy before its squad can spot them,
+        // still start the scripted reinforcement wave so the final objective
+        // cannot become permanently blocked waiting for an alert that never came.
+        if (reinforcementSpawner != null && !reinforcementSpawner.AreAllWavesCompleted)
+            reinforcementSpawner.StartWaveOne();
+        EvaluateCompletion();
+    }
 
     private void EvaluateCompletion()
     {

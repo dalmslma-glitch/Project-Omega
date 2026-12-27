@@ -11,6 +11,8 @@ public class WorldWeatherController : MonoBehaviour
 
     [Header("Scene references")]
     public Light sun;
+    [Tooltip("Disable when DayNightCycle owns the sun intensity.")]
+    public bool controlSunLighting = true;
     public ParticleSystem rainParticles;
     public ParticleSystem snowParticles;
     public ParticleSystem fogParticles;
@@ -29,7 +31,7 @@ public class WorldWeatherController : MonoBehaviour
 
     private void Update()
     {
-        if (sun != null)
+        if (controlSunLighting && sun != null)
             sun.intensity = Mathf.MoveTowards(sun.intensity, targetLight, transitionSpeed * Time.deltaTime);
         RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, targetAmbient,
             Mathf.Clamp01(transitionSpeed * Time.deltaTime));

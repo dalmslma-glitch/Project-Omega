@@ -41,12 +41,18 @@ namespace ProjectOmega
         private SoldierHealth ownHealth;
         private CharacterController characterController;
         private float coverHoldUntilTime;
+        private Vector3 squadApproachOffset;
 
         public Transform Target => target;
         public bool HasLineOfSight => hasLineOfSight;
 
         public void SetInjurySpeedMultiplier(float multiplier) =>
             injurySpeedMultiplier = Mathf.Clamp(multiplier, 0.25f, 1f);
+
+        public void SetSquadApproachOffset(Vector3 localOffset)
+        {
+            squadApproachOffset = new Vector3(localOffset.x, 0f, localOffset.z);
+        }
 
         private void Awake()
         {
@@ -152,14 +158,28 @@ namespace ProjectOmega
                 }
             }
 
-            if (flatDirection.sqrMagnitude > 0.001f)
+            // Each soldier approaches a distinct side of the target. Once
+            // inside engagement range, they turn back toward the hostile
+            // target to fire rather than aiming at the flank point.
+            Vector3 approachPosition = target.position +
+                target.right * squadApproachOffset.x +
+                target.forward * squadApproachOffset.z;
+            Vector3 approachDirection = approachPosition - transform.position;
+            approachDirection.y = 0f;
+            float approachDistance = approachDirection.magnitude;
+            bool closingToFlank = squadApproachOffset.sqrMagnitude > 0.01f &&
+                approachDistance > Mathf.Max(stopDistance, attackRange);
+
+            Vector3 facingDirection = closingToFlank ? approachDirection : flatDirection;
+            if (facingDirection.sqrMagnitude > 0.001f)
             {
-                Quaternion desired = Quaternion.LookRotation(flatDirection.normalized);
+                Quaternion desired = Quaternion.LookRotation(facingDirection.normalized);
                 transform.rotation = Quaternion.Slerp(transform.rotation, desired,
                     turnSpeed * Time.deltaTime);
             }
 
-            if (distance > Mathf.Max(stopDistance, attackRange))
+            if (distance > Mathf.Max(stopDistance, attackRange) ||
+                closingToFlank)
             {
                 Vector3 movement = transform.forward * moveSpeed *
                     injurySpeedMultiplier * Time.deltaTime;

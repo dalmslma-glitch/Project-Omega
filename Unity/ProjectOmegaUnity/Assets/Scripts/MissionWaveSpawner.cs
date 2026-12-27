@@ -26,6 +26,9 @@ public class MissionWaveSpawner : MonoBehaviour
     [Header("Spawn points")]
     [SerializeField] private WorldSpawnPoint[] spawnPoints;
     [SerializeField] private Transform fallbackSpawnRoot;
+    [SerializeField, Min(0f)] private float minimumPlayerSpawnDistance = 18f;
+    [SerializeField] private string protectedPlayerTag = "Player";
+    [SerializeField] private bool rejectSpawnPointsNearPlayers = true;
 
     [Header("Events")]
     public UnityEvent<int> onWaveStarted = new UnityEvent<int>();
@@ -199,6 +202,11 @@ public class MissionWaveSpawner : MonoBehaviour
         if (prefab == null) return false;
 
         Transform spawn = PickSpawnPoint();
+        if (spawn == null && spawnPoints != null && spawnPoints.Length > 0)
+        {
+            Debug.LogWarning("MissionWaveSpawner found no safe enemy spawn point outside the player exclusion radius.", this);
+            return false;
+        }
         Vector3 position = spawn != null ? spawn.position :
             (fallbackSpawnRoot != null ? fallbackSpawnRoot.position : transform.position);
         Quaternion rotation = spawn != null ? spawn.rotation :
@@ -280,10 +288,41 @@ public class MissionWaveSpawner : MonoBehaviour
         {
             WorldSpawnPoint point = spawnPoints[(start + i) % spawnPoints.Length];
             if (point != null && point.available &&
-                point.kind == WorldSpawnPoint.SpawnKind.Enemy)
+                point.kind == WorldSpawnPoint.SpawnKind.Enemy &&
+                IsSpawnPointSafe(point.transform))
                 return point.transform;
         }
         return null;
+    }
+
+    private bool IsSpawnPointSafe(Transform candidate)
+    {
+        if (candidate == null) return false;
+        if (!rejectSpawnPointsNearPlayers || minimumPlayerSpawnDistance <= 0f)
+            return true;
+        if (string.IsNullOrEmpty(protectedPlayerTag)) return true;
+
+        GameObject[] players;
+        try
+        {
+            players = GameObject.FindGameObjectsWithTag(protectedPlayerTag);
+        }
+        catch (UnityException)
+        {
+            // An undefined tag should not silently disable mission spawning.
+            return true;
+        }
+
+        float minimumDistanceSquared = minimumPlayerSpawnDistance * minimumPlayerSpawnDistance;
+        foreach (GameObject player in players)
+        {
+            if (player == null) continue;
+            Vector3 offset = candidate.position - player.transform.position;
+            offset.y = 0f;
+            if (offset.sqrMagnitude < minimumDistanceSquared)
+                return false;
+        }
+        return true;
     }
 
     private static GameObject PickPrefab(GameObject[] prefabs)

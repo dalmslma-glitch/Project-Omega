@@ -128,7 +128,11 @@ public class SquadTacticalMember : MonoBehaviour
         if (HasLineOfSight(origin, targetPoint, distance) &&
             weapon != null && Time.time >= nextShotTime)
         {
-            weapon.Fire();
+            // Squad weapons must aim at the commanded target explicitly.
+            // Fire() follows the weapon's local/camera aim direction, which can
+            // diverge from the target when the soldier is moving or the muzzle
+            // is offset. FireAt keeps squad orders deterministic.
+            weapon.FireAt(targetPoint);
             nextShotTime = Time.time + fireInterval;
         }
     }

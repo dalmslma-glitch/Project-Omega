@@ -16,7 +16,7 @@ public class SquadOrderController : MonoBehaviour
         for (int i = 0; i < squadMembers.Length; i++)
         {
             Transform member = squadMembers[i];
-            if (member == null) continue;
+            if (member == null || !IsOperationalMember(member)) continue;
             Vector3 offset = new Vector3(
                 (i % 2 == 0 ? -1f : 1f) * followSpacing,
                 0f, -followSpacing * (1 + i / 2));
@@ -35,7 +35,7 @@ public class SquadOrderController : MonoBehaviour
         if (squadMembers == null) return;
         foreach (Transform member in squadMembers)
         {
-            if (member == null) continue;
+            if (member == null || !IsOperationalMember(member)) continue;
             GetTactics(member).IssueHold();
             SquadCompanion companion = member.GetComponent<SquadCompanion>();
             if (companion != null) companion.enabled = false;
@@ -50,7 +50,7 @@ public class SquadOrderController : MonoBehaviour
         if (squadMembers == null) return;
         foreach (Transform member in squadMembers)
         {
-            if (member == null) continue;
+            if (member == null || !IsOperationalMember(member)) continue;
             GetTactics(member).IssueDefend(member.position);
             SquadCompanion companion = member.GetComponent<SquadCompanion>();
             if (companion != null) companion.enabled = false;
@@ -64,12 +64,13 @@ public class SquadOrderController : MonoBehaviour
 
         int validMemberCount = 0;
         foreach (Transform member in squadMembers)
-            if (member != null) validMemberCount++;
+            if (member != null && IsOperationalMember(member)) validMemberCount++;
+
 
         int slot = 0;
         foreach (Transform member in squadMembers)
         {
-            if (member == null) continue;
+            if (member == null || !IsOperationalMember(member)) continue;
 
             // Spread attackers into parallel approach lanes around the target.
             // A two-person team naturally takes left/right positions; larger
@@ -117,6 +118,14 @@ public class SquadOrderController : MonoBehaviour
         }
 
         if (nearest != null) OrderAttackTarget(nearest);
+    }
+
+    private static bool IsOperationalMember(Transform member)
+    {
+        SoldierHealth health = member.GetComponent<SoldierHealth>() ??
+            member.GetComponentInChildren<SoldierHealth>(true) ??
+            member.GetComponentInParent<SoldierHealth>();
+        return health == null || (!health.IsDead && !health.IsDowned);
     }
 
     private static SquadTacticalMember GetTactics(Transform member)

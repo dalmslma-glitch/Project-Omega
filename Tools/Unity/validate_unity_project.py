@@ -41,7 +41,6 @@ required_scripts = [
     "Assets/Scripts/MobileVirtualJoystick.cs",
     "Assets/Scripts/SquadTacticalMember.cs",
     "Assets/Scripts/SquadOrderController.cs",
-    "Assets/Scripts/MissionWaveSpawner.cs",
 ]
 for relative in required_scripts:
     require_file(relative)

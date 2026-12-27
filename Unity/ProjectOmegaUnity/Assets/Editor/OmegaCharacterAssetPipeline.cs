@@ -392,7 +392,6 @@ public static class OmegaCharacterAssetPipeline
             ModelImporterClipAnimation[] clipSettings = importer.clipAnimations;
             if (clipSettings == null || clipSettings.Length == 0)
                 clipSettings = importer.defaultClipAnimations;
-            bool hasLoopableClip = false;
             for (int i = 0; i < clipSettings.Length; i++)
             {
                 ModelImporterClipAnimation clip = clipSettings[i];
@@ -402,7 +401,6 @@ public static class OmegaCharacterAssetPipeline
                                   clipName.IndexOf("run", StringComparison.OrdinalIgnoreCase) >= 0 ||
                                   clipName.IndexOf("jog", StringComparison.OrdinalIgnoreCase) >= 0 ||
                                   clipName.IndexOf("crouch", StringComparison.OrdinalIgnoreCase) >= 0;
-                if (shouldLoop) hasLoopableClip = true;
                 if (clip.loopTime != shouldLoop || (shouldLoop && !clip.loopPose))
                 {
                     clip.loopTime = shouldLoop;

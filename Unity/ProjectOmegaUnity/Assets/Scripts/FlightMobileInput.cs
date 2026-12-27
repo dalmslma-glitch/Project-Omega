@@ -16,7 +16,7 @@ public class FlightMobileInput : MonoBehaviour
     private float pitch;
     private float roll;
     private float yaw;
-    private bool controlsEnabled = true;
+    private bool controlsEnabled = false;
 
     private bool CanAcceptInput => isActiveAndEnabled && controlsEnabled;
 
@@ -32,6 +32,13 @@ public class FlightMobileInput : MonoBehaviour
         pitch = Mathf.Clamp(pitchAxis, -1f, 1f);
         roll = Mathf.Clamp(rollAxis, -1f, 1f);
         yaw = Mathf.Clamp(yawAxis, -1f, 1f);
+        Apply();
+    }
+
+    public void SetYaw(float value)
+    {
+        if (!CanAcceptInput) return;
+        yaw = Mathf.Clamp(value, -1f, 1f);
         Apply();
     }
 

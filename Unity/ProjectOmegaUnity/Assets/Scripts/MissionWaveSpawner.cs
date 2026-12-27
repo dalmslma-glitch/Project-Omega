@@ -209,6 +209,11 @@ public class MissionWaveSpawner : MonoBehaviour
         }
         Vector3 position = spawn != null ? spawn.position :
             (fallbackSpawnRoot != null ? fallbackSpawnRoot.position : transform.position);
+        if (spawn == null && !IsSpawnPositionSafe(position))
+        {
+            Debug.LogWarning("MissionWaveSpawner fallback location is inside the player exclusion radius; enemy spawn was skipped.", this);
+            return false;
+        }
         Quaternion rotation = spawn != null ? spawn.rotation :
             (fallbackSpawnRoot != null ? fallbackSpawnRoot.rotation : transform.rotation);
 
@@ -289,15 +294,14 @@ public class MissionWaveSpawner : MonoBehaviour
             WorldSpawnPoint point = spawnPoints[(start + i) % spawnPoints.Length];
             if (point != null && point.available &&
                 point.kind == WorldSpawnPoint.SpawnKind.Enemy &&
-                IsSpawnPointSafe(point.transform))
+                IsSpawnPositionSafe(point.transform.position))
                 return point.transform;
         }
         return null;
     }
 
-    private bool IsSpawnPointSafe(Transform candidate)
+    private bool IsSpawnPositionSafe(Vector3 candidatePosition)
     {
-        if (candidate == null) return false;
         if (!rejectSpawnPointsNearPlayers || minimumPlayerSpawnDistance <= 0f)
             return true;
         if (string.IsNullOrEmpty(protectedPlayerTag)) return true;
@@ -317,7 +321,7 @@ public class MissionWaveSpawner : MonoBehaviour
         foreach (GameObject player in players)
         {
             if (player == null) continue;
-            Vector3 offset = candidate.position - player.transform.position;
+            Vector3 offset = candidatePosition - player.transform.position;
             offset.y = 0f;
             if (offset.sqrMagnitude < minimumDistanceSquared)
                 return false;

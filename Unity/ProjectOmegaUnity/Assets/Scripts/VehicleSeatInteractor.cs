@@ -67,7 +67,7 @@ public class VehicleSeatInteractor : MonoBehaviour
             if (hit == null) continue;
             VehicleSeat seat = hit.GetComponentInParent<VehicleSeat>();
             if (seat == null || seat.IsOccupied || seat.SeatAnchor == null ||
-                seat.ExitAnchor == null || seat.Controller == null)
+                seat.ExitAnchor == null || !seat.CanOccupy)
                 continue;
 
             Vector3 toSeat = seat.SeatAnchor.position - interactionOrigin.position;
@@ -80,7 +80,7 @@ public class VehicleSeatInteractor : MonoBehaviour
                 QueryTriggerInteraction.Ignore))
             {
                 Transform hitTransform = obstruction.transform;
-                Transform vehicleRoot = seat.Controller.transform;
+                Transform vehicleRoot = seat.VehicleRoot;
                 bool hitPlayer = hitTransform == transform || hitTransform.IsChildOf(transform);
                 bool hitVehicle = hitTransform == vehicleRoot || hitTransform.IsChildOf(vehicleRoot);
                 if (!hitPlayer && !hitVehicle)
@@ -116,7 +116,7 @@ public class VehicleSeatInteractor : MonoBehaviour
 
         if (seat.CameraRig != null)
         {
-            seat.CameraRig.SetTarget(seat.Controller.transform);
+            seat.CameraRig.SetTarget(seat.VehicleRoot);
             seat.CameraRig.enabled = true;
         }
 

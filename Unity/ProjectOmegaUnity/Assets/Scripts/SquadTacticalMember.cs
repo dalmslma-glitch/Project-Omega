@@ -18,6 +18,7 @@ public class SquadTacticalMember : MonoBehaviour
     [Header("Combat")]
     [SerializeField] private WeaponController weapon;
     [SerializeField] private TeamMember teamMember;
+    [SerializeField] private SoldierCoverController coverController;
     [SerializeField, Min(1f)] private float engagementRange = 28f;
     [SerializeField, Min(0.1f)] private float fireInterval = 0.22f;
     [SerializeField] private LayerMask lineOfSightMask = ~0;
@@ -39,6 +40,7 @@ public class SquadTacticalMember : MonoBehaviour
         cachedPath = new NavMeshPath();
         if (navAgent == null) navAgent = GetComponent<NavMeshAgent>();
         if (weapon == null) weapon = GetComponentInChildren<WeaponController>();
+        if (coverController == null) coverController = GetComponent<SoldierCoverController>();
         if (teamMember == null)
             teamMember = GetComponent<TeamMember>() ??
                 GetComponentInChildren<TeamMember>(true) ??
@@ -119,6 +121,27 @@ public class SquadTacticalMember : MonoBehaviour
         Vector3 delta = targetPoint - origin;
         float distance = delta.magnitude;
 
+        bool canSeeTarget = HasLineOfSight(origin, targetPoint, distance);
+        if (!canSeeTarget)
+        {
+            // Squad members use the same reserved-cover system as enemy AI.
+            // Do not keep walking directly into an unseen threat; let the cover
+            // controller own movement while it searches or travels to cover.
+            if (coverController != null)
+            {
+                if (!coverController.HasCover && !coverController.SeekCover(attackTarget))
+                    StopMovement();
+            }
+            else
+            {
+                StopMovement();
+            }
+            return;
+        }
+
+        if (coverController != null && coverController.HasCover)
+            coverController.LeaveCover();
+
         if (distance > engagementRange)
         {
             MoveTo(attackTarget.position);
@@ -127,8 +150,7 @@ public class SquadTacticalMember : MonoBehaviour
 
         StopMovement();
         FaceTarget(delta);
-        if (HasLineOfSight(origin, targetPoint, distance) &&
-            weapon != null && Time.time >= nextShotTime)
+        if (weapon != null && Time.time >= nextShotTime)
         {
             // Squad weapons must aim at the commanded target explicitly.
             // Fire() follows the weapon's local/camera aim direction, which can

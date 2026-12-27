@@ -31,7 +31,7 @@ public class OmegaAnimationDriver : MonoBehaviour
     private bool crouching;
     private bool downed;
     private bool aiming;
-    private bool lobbyIdle = true;
+    private bool lobbyIdle;
 
     private void Awake()
     {

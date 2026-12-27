@@ -81,6 +81,9 @@ if squad_tactics.is_file():
     source = squad_tactics.read_text(encoding="utf-8")
     if "weapon.FireAt(targetPoint)" not in source:
         errors.append("Squad attack orders must fire toward the selected target with WeaponController.FireAt")
+    for token in ("NavMesh.SamplePosition", "navAgent.CalculatePath", "NavMeshPathStatus.PathComplete"):
+        if token not in source:
+            errors.append(f"Squad navigation must validate a complete NavMesh path: {token}")
 
 wave_spawner = PROJECT / "Assets" / "Scripts" / "MissionWaveSpawner.cs"
 if wave_spawner.is_file():

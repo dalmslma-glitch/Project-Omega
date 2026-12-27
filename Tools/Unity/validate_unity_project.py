@@ -210,6 +210,14 @@ if radio_bridge.is_file():
         if token not in source:
             errors.append(f"Localized radio event wiring is missing: {token}")
 
+day_night = PROJECT / "Assets" / "Scripts" / "DayNightCycle.cs"
+if day_night.is_file():
+    source = day_night.read_text(encoding="utf-8")
+    for token in ("new Keyframe(0.25f, 0.78f)", "new Keyframe(0.5f, 1f)",
+                  "new Keyframe(0.75f, 0.78f)"):
+        if token not in source:
+            errors.append(f"Day/night sunlight curve is missing: {token}")
+
 weather_controller = PROJECT / "Assets" / "Scripts" / "WorldWeatherController.cs"
 if weather_controller.is_file() and "controlSunLighting" not in weather_controller.read_text(encoding="utf-8"):
     errors.append("Weather must allow DayNightCycle to own sun intensity without competing writes")

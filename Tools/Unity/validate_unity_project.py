@@ -44,6 +44,7 @@ required_scripts = [
     "Assets/Scripts/DayNightCycle.cs",
     "Assets/Scripts/SoldierDamageZone.cs",
     "Assets/Scripts/SoldierInjuryEffects.cs",
+    "Assets/Scripts/SoldierCoverController.cs",
     "Assets/Scripts/SoldierBleedout.cs",
     "Assets/Scripts/SoldierReviveInteractor.cs",
     "Assets/Scripts/VehicleSeatInteractor.cs",
@@ -185,8 +186,7 @@ if squad_tactics.is_file():
     for token in ("NavMesh.SamplePosition", "navAgent.CalculatePath", "NavMeshPathStatus.PathComplete"):
         if token not in source:
             errors.append(f"Squad navigation must validate a complete NavMesh path: {token}")
-    for token in ("SoldierCoverController", "coverController.SeekCover(attackTarget)", "coverController.LeaveCover()",
-                  "SetMovementSpeedMultiplier", "fallbackMoveSpeed * movementSpeedMultiplier * Time.deltaTime"):
+    for token in ("SoldierCoverController", "coverController.SeekCover(attackTarget)", "coverController.LeaveCover()"):
         if token not in source:
             errors.append(f"Squad attack cover integration is missing: {token}")
     for token in ("IssueAttack(Transform target, Vector3 localApproachOffset)", "attackTarget.TransformPoint(attackApproachOffset)"):
@@ -208,6 +208,13 @@ if enemy_ai.is_file():
                   "injurySpeedMultiplier", "moveSpeed * injurySpeedMultiplier * Time.deltaTime"):
         if token not in source:
             errors.append(f"Enemy AI nested health/dead/downed target validation is missing: {token}")
+
+soldier_cover = PROJECT / "Assets" / "Scripts" / "SoldierCoverController.cs"
+if soldier_cover.is_file():
+    source = soldier_cover.read_text(encoding="utf-8")
+    for token in ("SetMovementSpeedMultiplier", "fallbackMoveSpeed * movementSpeedMultiplier * Time.deltaTime"):
+        if token not in source:
+            errors.append(f"Cover movement injury integration is missing: {token}")
 
 wave_spawner = PROJECT / "Assets" / "Scripts" / "MissionWaveSpawner.cs"
 if wave_spawner.is_file():

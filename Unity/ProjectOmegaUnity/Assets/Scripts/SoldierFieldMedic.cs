@@ -62,8 +62,10 @@ public class SoldierFieldMedic : MonoBehaviour
     {
         if (!isActiveAndEnabled || !ConsumeAvailableCheck()) return false;
         SoldierHealth target = FindNearestDownedAlly();
-        if (target == null || !ConsumeCharge()) return false;
+        if (target == null) return false;
+        // Spend the kit only after the health component confirms the revive.
         if (!target.Revive(reviveHealth)) return false;
+        if (!ConsumeCharge()) return false;
         onReviveUsed?.Invoke();
         return true;
     }

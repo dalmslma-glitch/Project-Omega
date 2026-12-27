@@ -469,10 +469,10 @@ public static class OmegaSceneFactory
         // tactical orders and a target-directed weapon.
         var barq = new GameObject("البرق - Squad Companion");
         barq.transform.position = new Vector3(-1.5f, 0f, -36.5f);
-        var barqCollider = barq.AddComponent<CapsuleCollider>();
-        barqCollider.center = new Vector3(0f, 0.9f, 0f);
-        barqCollider.height = 1.8f;
-        barqCollider.radius = 0.45f;
+        var barqController = barq.AddComponent<CharacterController>();
+        barqController.center = new Vector3(0f, 0.9f, 0f);
+        barqController.height = 1.8f;
+        barqController.radius = 0.45f;
         barq.AddComponent<SoldierBleedout>();
         var barqTeam = barq.AddComponent<TeamMember>();
         barqTeam.teamId = 1;
@@ -499,6 +499,7 @@ public static class OmegaSceneFactory
             barqPlaceholder.name = "Barq visual placeholder";
             barqPlaceholder.transform.SetParent(barq.transform, false);
             barqPlaceholder.transform.localPosition = Vector3.zero;
+            Object.DestroyImmediate(barqPlaceholder.GetComponent<Collider>());
         }
 
         var barqWeaponRoot = new GameObject("Barq Rifle");
@@ -805,6 +806,8 @@ public static class OmegaSceneFactory
         // One hostile target validates the damage pipeline in the greybox mission.
         var hostile = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         hostile.name = "Hostile target - combat test dummy";
+        Object.DestroyImmediate(hostile.GetComponent<CapsuleCollider>());
+        hostile.AddComponent<CharacterController>();
         hostile.transform.position = new Vector3(2.5f, 1f, -3f);
         hostile.AddComponent<SoldierHealth>();
         hostile.AddComponent<SoldierInjuryEffects>();
@@ -1012,6 +1015,8 @@ public static class OmegaSceneFactory
     {
         var hostile = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         hostile.name = objectName;
+        Object.DestroyImmediate(hostile.GetComponent<CapsuleCollider>());
+        hostile.AddComponent<CharacterController>();
         hostile.transform.position = position;
 
         hostile.AddComponent<SoldierHealth>();

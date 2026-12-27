@@ -3,7 +3,8 @@ using UnityEngine.AI;
 
 /// <summary>
 /// Finds and reserves cover positions that block a hostile target's line of fire.
-/// Searches are throttled so multiple enemies do not scan the entire level every frame.
+/// Uses a shared cover-point registry and validates NavMesh paths before keeping
+/// a reservation, so soldiers do not remain assigned to unreachable positions.
 /// </summary>
 [DisallowMultipleComponent]
 public class SoldierCoverController : MonoBehaviour
@@ -20,15 +21,20 @@ public class SoldierCoverController : MonoBehaviour
     [SerializeField] private LayerMask coverObstacleLayers = ~0;
     [SerializeField] private LayerMask navigationGroundLayers = ~0;
 
+    [Header("Navigation")]
+    [SerializeField, Min(0.25f)] private float pathFailureTimeout = 4f;
+
     [Header("Behaviour")]
     [SerializeField] private bool stopAtCover = true;
     [SerializeField] private bool releaseCoverWhenDisabled = true;
 
-    public bool HasCover => currentCover != null;
+    public bool HasCover => currentCover != null && currentCover.IsUsable;
     public bool IsAtCover { get; private set; }
 
     private Vector3 fallbackDestination;
     private bool fallbackMoving;
+    private bool navMeshPathRequested;
+    private float pathDeadline;
     private float nextSearchTime;
 
     private void Awake()
@@ -42,14 +48,20 @@ public class SoldierCoverController : MonoBehaviour
         if (threat == null || Time.time < nextSearchTime) return false;
         nextSearchTime = Time.time + searchCooldown;
 
-        CoverPoint[] points = FindObjectsOfType<CoverPoint>();
+        // CoverPoint maintains this list as objects enable/disable. This avoids
+        // repeated scene-wide object searches and their temporary array allocations.
+        var points = CoverPoint.ActivePoints;
         CoverPoint best = null;
         float bestScore = float.MaxValue;
         Vector3 threatPosition = threat.position + Vector3.up * 1.2f;
 
-        foreach (CoverPoint point in points)
+        for (int i = 0; i < points.Count; i++)
         {
-            if (point == null || (!point.IsAvailable && point != currentCover)) continue;
+            CoverPoint point = points[i];
+            if (point == null || !point.IsUsable ||
+                (!point.IsAvailable && point != currentCover))
+                continue;
+
             Vector3 candidate = point.Position;
             float distance = Vector3.Distance(transform.position, candidate);
             if (distance > searchRadius || !IsProtectedFrom(threatPosition, candidate))
@@ -66,7 +78,8 @@ public class SoldierCoverController : MonoBehaviour
         if (best == null) return false;
         if (best == currentCover)
         {
-            if (!IsAtCover) MoveToCover(best.Position);
+            if (!IsAtCover && !fallbackMoving && !navMeshPathRequested)
+                MoveToCover(best.Position);
             return true;
         }
         if (!best.TryClaim(this)) return false;
@@ -83,6 +96,7 @@ public class SoldierCoverController : MonoBehaviour
         ReleaseCurrentCover();
         IsAtCover = false;
         fallbackMoving = false;
+        navMeshPathRequested = false;
         if (agent != null && agent.enabled && agent.isOnNavMesh)
         {
             agent.isStopped = false;
@@ -102,20 +116,31 @@ public class SoldierCoverController : MonoBehaviour
 
     private void MoveToCover(Vector3 destination)
     {
-        if (agent != null && agent.enabled && agent.isOnNavMesh &&
-            NavMesh.SamplePosition(destination, out NavMeshHit navHit, 2f, agent.areaMask))
+        bool hasUsableAgent = agent != null && agent.enabled && agent.isOnNavMesh;
+        if (hasUsableAgent &&
+            NavMesh.SamplePosition(destination, out NavMeshHit navHit, 2f, agent.areaMask) &&
+            agent.SetDestination(navHit.position))
         {
             fallbackMoving = false;
+            navMeshPathRequested = true;
+            pathDeadline = Time.time + pathFailureTimeout;
             agent.isStopped = false;
-            agent.SetDestination(navHit.position);
             return;
         }
-        // Do not let an old NavMesh path fight the manual fallback movement.
+
+        BeginFallbackMovement(destination);
+    }
+
+    private void BeginFallbackMovement(Vector3 destination)
+    {
+        // Never let an old NavMesh path fight the manual fallback movement.
         if (agent != null && agent.enabled && agent.isOnNavMesh)
         {
             agent.isStopped = true;
             agent.ResetPath();
         }
+
+        navMeshPathRequested = false;
         fallbackDestination = destination;
         fallbackMoving = true;
         IsAtCover = false;
@@ -123,6 +148,19 @@ public class SoldierCoverController : MonoBehaviour
 
     private void Update()
     {
+        if (currentCover != null && !currentCover.IsUsable)
+        {
+            ReleaseCurrentCover();
+            IsAtCover = false;
+            fallbackMoving = false;
+            navMeshPathRequested = false;
+            if (agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.isStopped = false;
+                agent.ResetPath();
+            }
+        }
+
         if (fallbackMoving)
         {
             transform.position = Vector3.MoveTowards(transform.position,
@@ -134,15 +172,72 @@ public class SoldierCoverController : MonoBehaviour
             }
         }
 
-        if (currentCover == null || agent == null || !agent.enabled || !agent.isOnNavMesh)
+        if (currentCover == null || !navMeshPathRequested)
             return;
 
-        if (!agent.pathPending &&
-            (agent.remainingDistance <= Mathf.Max(arrivalDistance, agent.stoppingDistance)))
+        // If an agent is removed or detached from the NavMesh mid-move, retain
+        // the existing cover reservation and switch to the lightweight fallback.
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh)
         {
+            BeginFallbackMovement(currentCover.Position);
+            return;
+        }
+
+        if (agent.pathPending)
+        {
+            if (Time.time >= pathDeadline)
+                FailNavigationToCover();
+            return;
+        }
+
+        float arrivalThreshold = Mathf.Max(arrivalDistance, agent.stoppingDistance);
+        if (agent.hasPath)
+        {
+            if (agent.pathStatus != NavMeshPathStatus.PathComplete)
+            {
+                FailNavigationToCover();
+                return;
+            }
+
+            if (agent.remainingDistance <= arrivalThreshold)
+            {
+                navMeshPathRequested = false;
+                IsAtCover = true;
+                if (stopAtCover) agent.isStopped = true;
+            }
+            else if (Time.time >= pathDeadline)
+            {
+                FailNavigationToCover();
+            }
+            return;
+        }
+
+        // A completed agent path may be cleared by Unity on arrival. Confirm
+        // physical proximity before treating an empty path as a successful move.
+        if (Vector3.Distance(transform.position, currentCover.Position) <= arrivalThreshold)
+        {
+            navMeshPathRequested = false;
             IsAtCover = true;
             if (stopAtCover) agent.isStopped = true;
         }
+        else if (Time.time >= pathDeadline)
+        {
+            FailNavigationToCover();
+        }
+    }
+
+    private void FailNavigationToCover()
+    {
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = false;
+            agent.ResetPath();
+        }
+
+        navMeshPathRequested = false;
+        fallbackMoving = false;
+        IsAtCover = false;
+        ReleaseCurrentCover();
     }
 
     private void ReleaseCurrentCover()
@@ -155,6 +250,7 @@ public class SoldierCoverController : MonoBehaviour
     {
         if (releaseCoverWhenDisabled) ReleaseCurrentCover();
         fallbackMoving = false;
+        navMeshPathRequested = false;
         if (agent != null && agent.enabled && agent.isOnNavMesh)
         {
             agent.isStopped = false;

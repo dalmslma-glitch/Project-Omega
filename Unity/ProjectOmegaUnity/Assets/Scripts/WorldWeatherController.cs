@@ -21,11 +21,14 @@ public class WorldWeatherController : MonoBehaviour
     [Header("Lighting targets")]
     public float clearLight = 1.1f;
     public float stormLight = 0.35f;
+    [Min(0f)] public float clearFogDensity = 0.002f;
+    [Min(0f)] public float severeFogDensity = 0.028f;
     public Color clearAmbient = new Color(0.55f, 0.62f, 0.72f);
     public Color stormAmbient = new Color(0.18f, 0.2f, 0.24f);
 
     private float targetLight;
     private Color targetAmbient;
+    private float targetFogDensity;
 
     private void Start() { ApplyWeatherTargets(); }
 
@@ -35,6 +38,9 @@ public class WorldWeatherController : MonoBehaviour
             sun.intensity = Mathf.MoveTowards(sun.intensity, targetLight, transitionSpeed * Time.deltaTime);
         RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, targetAmbient,
             Mathf.Clamp01(transitionSpeed * Time.deltaTime));
+        RenderSettings.fog = true;
+        RenderSettings.fogDensity = Mathf.MoveTowards(RenderSettings.fogDensity,
+            targetFogDensity, transitionSpeed * 0.01f * Time.deltaTime);
     }
 
     public void SetWeather(WeatherType weather, float weatherIntensity = 0.5f)
@@ -50,6 +56,10 @@ public class WorldWeatherController : MonoBehaviour
                       currentWeather == WeatherType.Snow || currentWeather == WeatherType.Fog;
         targetLight = Mathf.Lerp(clearLight, stormLight, severe ? intensity : 0f);
         targetAmbient = Color.Lerp(clearAmbient, stormAmbient, severe ? intensity : 0f);
+        bool foggy = currentWeather == WeatherType.Fog || currentWeather == WeatherType.Storm;
+        targetFogDensity = foggy
+            ? Mathf.Lerp(clearFogDensity, severeFogDensity, intensity)
+            : clearFogDensity;
 
         SetParticle(rainParticles, currentWeather == WeatherType.Rain || currentWeather == WeatherType.Storm);
         SetParticle(snowParticles, currentWeather == WeatherType.Snow);

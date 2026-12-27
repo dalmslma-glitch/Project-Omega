@@ -47,6 +47,11 @@ required_scripts = [
     "Assets/Scripts/SoldierBleedout.cs",
     "Assets/Scripts/SoldierReviveInteractor.cs",
     "Assets/Scripts/VehicleSeatInteractor.cs",
+    "Assets/Scripts/VehicleSeat.cs",
+    "Assets/Scripts/VehicleSeatControlRouter.cs",
+    "Assets/Scripts/FlightMobileInput.cs",
+    "Assets/Scripts/VehicleCombatInput.cs",
+    "Assets/Scripts/VehicleMobileInput.cs",
     "Assets/Scripts/MissionDirector.cs",
     "Assets/Scripts/OmegaRadioVoiceController.cs",
     "Assets/Scripts/OmegaRadioEventBridge.cs",
@@ -222,10 +227,46 @@ if weapon_damage.is_file():
         if token not in source:
             errors.append(f"Weapon hitbox / injury integration is missing: {token}")
 
+helicopter = PROJECT / "Assets" / "Scripts" / "HelicopterFlightController.cs"
+if helicopter.is_file():
+    source = helicopter.read_text(encoding="utf-8")
+    for token in ("BeginEmergencyDescent()", "RunEmergencyDescent()",
+                  "IsEmergencyDescent", "IsSafelyLanded", "IsGrounded"):
+        if token not in source:
+            errors.append(f"Helicopter emergency landing is missing: {token}")
+
+fixed_wing = PROJECT / "Assets" / "Scripts" / "AircraftFlightController.cs"
+if fixed_wing.is_file():
+    source = fixed_wing.read_text(encoding="utf-8")
+    for token in ("BeginEmergencyGlide()", "RunEmergencyGlide()",
+                  "IsEmergencyGlide", "IsSafelyLanded", "IsGroundContact"):
+        if token not in source:
+            errors.append(f"Fixed-wing emergency glide is missing: {token}")
+
+vehicle_seat = PROJECT / "Assets" / "Scripts" / "VehicleSeat.cs"
+if vehicle_seat.is_file():
+    source = vehicle_seat.read_text(encoding="utf-8")
+    for token in ("helicopterController.BeginEmergencyDescent()",
+                  "aircraftController.BeginEmergencyGlide()",
+                  "helicopterController.IsEmergencyDescent",
+                  "aircraftController.IsEmergencyGlide",
+                  "public bool CanExit"):
+        if token not in source:
+            errors.append(f"Vehicle seat emergency egress safety is missing: {token}")
+
+vehicle_router = PROJECT / "Assets" / "Scripts" / "VehicleSeatControlRouter.cs"
+if vehicle_router.is_file():
+    source = vehicle_router.read_text(encoding="utf-8")
+    for token in ("ActiveSeat?.MobileInput", "ActiveSeat?.FlightInput",
+                  "ActiveSeat?.CombatInput", "HoldAscend()", "FireSecondary()"):
+        if token not in source:
+            errors.append(f"Active vehicle mobile-control routing is missing: {token}")
+
 vehicle_interactor = PROJECT / "Assets" / "Scripts" / "VehicleSeatInteractor.cs"
 if vehicle_interactor.is_file():
     source = vehicle_interactor.read_text(encoding="utf-8")
-    for token in ("playerAimCamera.enabled = false", "playerAimCamera.enabled = originalAimCameraEnabled"):
+    for token in ("playerAimCamera.enabled = false", "playerAimCamera.enabled = originalAimCameraEnabled",
+                  "seat.CanExit", "public bool CanExitCurrentVehicle"):
         if token not in source:
             errors.append(f"Vehicle camera handoff is missing: {token}")
 
@@ -291,6 +332,11 @@ if scene_factory.is_file():
                   "AddSoldierDamageHitboxes(hostile, true)",
                   "OMEGA 6x6 Support Truck", "AddComponent<VehicleSeatInteractor>()",
                   "truckInput.AccelerateDown", "truckInput.BrakeDown",
+                  "CreateTankVehicle(\"OMEGA Main Battle Tank\", \"battle-tank.glb\"",
+                  "CreateAirVehicle(\"OMEGA Attack Helicopter\", \"attack-helicopter.glb\"",
+                  "CreateAirVehicle(\"OMEGA Jet Fighter\", \"jet-fighter.glb\"",
+                  "CreateMissionTouchControls(canvas, mobileInput, pivot, player.transform, seatInteractor, seatControlRouter)",
+                  "vehicleRouter.HoldAscend", "vehicleRouter.FireSecondary",
                   "البرق - Squad Companion", "AddComponent<SquadTacticalMember>()", "AddComponent<EnemySquadAwareness>()",
                   "squadOrders.OrderAttackNearestEnemy", "squadOrders.OrderFollow",
                   "AddComponent<SoldierBleedout>()", "AddComponent<SoldierReviveInteractor>()",

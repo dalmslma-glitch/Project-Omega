@@ -38,6 +38,7 @@ required_scripts = [
     "Assets/Scripts/EnemyAI.cs",
     "Assets/Scripts/PlayerMovement.cs",
     "Assets/Scripts/MissionWaveSpawner.cs",
+    "Assets/Scripts/WorldSpawnPoint.cs",
     "Assets/Scripts/VehicleController.cs",
     "Assets/Scripts/HelicopterFlightController.cs",
     "Assets/Scripts/WorldWeatherController.cs",
@@ -365,7 +366,9 @@ if squad_awareness.is_file():
     source = squad_awareness.read_text(encoding="utf-8")
     for token in ("onTargetSpotted.AddListener", "member.SetTarget(target)",
                   "alertRadius", "isSharing || reporter == null", "FindObjectsOfType<EnemyAI>()", "HandleTargetSpotted(observer)",
-                  "member.SetSquadApproachOffset", "sideOffset = (i - (memberCount - 1) * 0.5f) * 4f"):
+                  "member.SetSquadApproachOffset", "sideOffset = (i - (memberCount - 1) * 0.5f) * 4f",
+                  "onReinforcementRequested", "onEnemySpawned.AddListener(RegisterReinforcement)",
+                  "RegisterReinforcement(GameObject enemyRoot)", "reinforcementSpawner.StartWaveOne()"):
         if token not in source:
             errors.append(f"Enemy squad coordination is missing: {token}")
 
@@ -492,7 +495,9 @@ if radio_bridge.is_file():
                   "radio.PlayEnemySpotted()", "hasStarted", "SubscribeListeners()",
                   "OnProgressChanged.AddListener(OnMissionProgressChanged)",
                   "OnMissionProgressChanged(int completed, int required)",
-                  "radio.PlayObjectiveUpdated()", "completed < required"):
+                  "radio.PlayObjectiveUpdated()", "completed < required",
+                  "onReinforcementRequested.AddListener(radio.PlayReinforcementsRequested)",
+                  "radio.PlayReinforcementsRequested"):
         if token not in source:
             errors.append(f"Localized radio event wiring is missing: {token}")
 
@@ -514,11 +519,21 @@ if weather_controller.is_file():
         if token not in source:
             errors.append(f"Weather fog blending is missing: {token}")
 
+mission_wave_spawner = PROJECT / "Assets" / "Scripts" / "MissionWaveSpawner.cs"
+if mission_wave_spawner.is_file():
+    source = mission_wave_spawner.read_text(encoding="utf-8")
+    for token in ("UnityEvent<GameObject> onEnemySpawned", "onEnemySpawned?.Invoke(enemy)",
+                  "StartWaveOne()", "AreAllWavesCompleted"):
+        if token not in source:
+            errors.append(f"Reinforcement wave spawn event is missing: {token}")
+
 squad_elimination = PROJECT / "Assets" / "Scripts" / "MissionEnemySquadEliminationObjective.cs"
 if squad_elimination.is_file():
     source = squad_elimination.read_text(encoding="utf-8")
     for token in ("SubscribeTargets()", "target.onDeath.AddListener(HandleTargetDeath)",
-                  "if (!target.IsDead) return", "missionDirector.CompleteObjective(objectiveId)"):
+                  "if (!target.IsDead) return", "missionDirector.CompleteObjective(objectiveId)",
+                  "RegisterTarget(SoldierHealth target)", "onAllWavesCompleted.AddListener(EvaluateCompletion)",
+                  "reinforcementSpawner.AreAllWavesCompleted"):
         if token not in source:
             errors.append(f"Full hostile fireteam elimination objective is missing: {token}")
 
@@ -567,7 +582,11 @@ if scene_factory.is_file():
                   "missionRoot.AddComponent<MissionEnemySquadEliminationObjective>()",
                   "eliminate_hostile_fireteam",
                   "missionRoot.AddComponent<EnemySquadAwareness>()",
-                  "lines.arraySize = 7", "SetRadioVoiceLine(lines, 1, OmegaRadioVoiceController.RadioCue.EnemySpotted",
+                  "lines.arraySize = 8", "SetRadioVoiceLine(lines, 1, OmegaRadioVoiceController.RadioCue.EnemySpotted",
+                  "RadioCue.ReinforcementsRequested", "CreateEnemySpawnPoint(",
+                  "EnsureHostileReinforcementPrefab(", "AddComponent<MissionWaveSpawner>()",
+                  "waveData.FindProperty(\"waves\")", "reinforcementSpawner.StartWaveOne",
+                  "squadElimination.SetReinforcementSpawner(reinforcementSpawner)",
                   "SetRadioVoiceLine(lines, 6, OmegaRadioVoiceController.RadioCue.MissionComplete",
                   "coverBlock.AddComponent<CoverPoint>()", "standPoint.localPosition",
                   "new Vector3(2.4f, 2.2f, 1.1f)",

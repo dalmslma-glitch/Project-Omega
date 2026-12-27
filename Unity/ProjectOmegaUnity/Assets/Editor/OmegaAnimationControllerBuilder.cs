@@ -9,7 +9,9 @@ using UnityEngine;
 /// Builds a starter Humanoid Animator Controller from the imported HumanSquad FBX clips.
 /// It creates the parameter names expected by OmegaAnimationDriver. It does not assign
 /// a character Avatar. Humanoid clips are imported from their source FBX rigs;
-/// firearm-specific shoot/reload clips are absent, so weapon feedback is procedural.
+/// firearm-specific shoot/reload clips are absent, so weapon feedback is procedural:
+/// procedural weapon recoil is driven by firing events, and procedural bolt feedback
+/// is available when a weapon prefab contains a bolt marker.
 /// </summary>
 public static class OmegaAnimationControllerBuilder
 {

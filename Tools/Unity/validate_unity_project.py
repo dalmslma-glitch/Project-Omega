@@ -520,6 +520,14 @@ if squad_elimination.is_file():
         if token not in source:
             errors.append(f"Full hostile fireteam elimination objective is missing: {token}")
 
+asset_bootstrap = PROJECT / "Assets" / "Editor" / "OmegaAssetBootstrap.cs"
+if asset_bootstrap.is_file():
+    source = asset_bootstrap.read_text(encoding="utf-8")
+    for token in ("requiredGameplayModels", "AssetDatabase.LoadAssetAtPath<GameObject>(assetPath)",
+                  "unavailableGameplayModels", "jet-fighter.glb", "battle-tank.glb"):
+        if token not in source:
+            errors.append(f"Unity gameplay model import diagnostics are missing: {token}")
+
 scene_factory = PROJECT / "Assets" / "Editor" / "OmegaSceneFactory.cs"
 if scene_factory.is_file():
     source = scene_factory.read_text(encoding="utf-8")

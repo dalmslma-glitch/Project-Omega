@@ -49,7 +49,10 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
         }
 
         if (missionDirector != null)
+        {
+            missionDirector.OnProgressChanged.AddListener(OnMissionProgressChanged);
             missionDirector.OnMissionCompleted.AddListener(radio.PlayMissionComplete);
+        }
 
         if (enemySquadAwareness != null)
             enemySquadAwareness.onSquadAlerted.AddListener(OnEnemySquadAlerted);
@@ -64,11 +67,21 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
             soldierHealth.onDamaged.RemoveListener(radio.PlayTakingFire);
         }
 
-        if (radio != null && missionDirector != null)
-            missionDirector.OnMissionCompleted.RemoveListener(radio.PlayMissionComplete);
+        if (missionDirector != null)
+        {
+            missionDirector.OnProgressChanged.RemoveListener(OnMissionProgressChanged);
+            if (radio != null)
+                missionDirector.OnMissionCompleted.RemoveListener(radio.PlayMissionComplete);
+        }
 
         if (enemySquadAwareness != null)
             enemySquadAwareness.onSquadAlerted.RemoveListener(OnEnemySquadAlerted);
+    }
+
+    private void OnMissionProgressChanged(int completed, int required)
+    {
+        if (completed > 0 && radio != null)
+            radio.PlayObjectiveUpdated();
     }
 
     private void OnEnemySquadAlerted(Transform target)

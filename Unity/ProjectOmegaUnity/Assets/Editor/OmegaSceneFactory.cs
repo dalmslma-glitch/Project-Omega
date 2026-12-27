@@ -414,7 +414,7 @@ public static class OmegaSceneFactory
         {
             float z = -24f + i * 12f;
             var coverBlock = Cube("Concrete cover " + i,
-                new Vector3((i % 2 == 0) ? -7f : 7f, 0.8f, z),
+                new Vector3((i % 2 == 0) ? -7f : 7f, 1.1f, z),
                 new Vector3(2.4f, 2.2f, 1.1f), new Color(0.38f, 0.39f, 0.38f));
 
             // Every concrete obstacle receives a reserved stand point on its

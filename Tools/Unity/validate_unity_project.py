@@ -101,11 +101,14 @@ if len(editor_files) < 5:
     errors.append(f"Expected at least 5 editor automation scripts, found {len(editor_files)}")
 print(f"Source inventory: {len(script_files)} gameplay C# files, {len(editor_files)} editor C# files")
 
-def csharp_brace_balance(source):
-    """Count C# braces while ignoring comments and quoted literals."""
-    depth = 0
+def csharp_delimiter_issues(source):
+    """Check C# (), [] and {} nesting while ignoring comments and quoted literals."""
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
     state = "code"
     i = 0
+    underflow = None
+
     while i < len(source):
         char = source[i]
         nxt = source[i + 1] if i + 1 < len(source) else ""
@@ -131,12 +134,16 @@ def csharp_brace_balance(source):
                 state = "char"
                 i += 1
                 continue
-            if char == "{":
-                depth += 1
-            elif char == "}":
-                depth -= 1
-                if depth < 0:
-                    return depth, True
+            if char in "([{":
+                stack.append((char, i))
+            elif char in ")]}":
+                if not stack:
+                    underflow = (char, i)
+                    break
+                opening, opening_index = stack.pop()
+                if opening != pairs[char]:
+                    underflow = (char, i, opening, opening_index)
+                    break
         elif state == "line_comment":
             if char == "\n":
                 state = "code"
@@ -164,18 +171,53 @@ def csharp_brace_balance(source):
             if char == "'":
                 state = "code"
         i += 1
-    return depth, False
+
+    unterminated = state in ("block_comment", "string", "verbatim_string", "char")
+    return stack, underflow, unterminated
+
+
+def csharp_preprocessor_issues(source):
+    """Verify #if/#endif and #region/#endregion directive nesting."""
+    stack = []
+    issues = []
+    for line_number, line in enumerate(source.splitlines(), start=1):
+        match = re.match(r"^\s*#\s*(if|endif|region|endregion)\b", line)
+        if not match:
+            continue
+        directive = match.group(1)
+        if directive in ("if", "region"):
+            stack.append((directive, line_number))
+        else:
+            expected = "if" if directive == "endif" else "region"
+            if not stack or stack[-1][0] != expected:
+                issues.append(f"unmatched #{directive} at line {line_number}")
+            else:
+                stack.pop()
+
+    for directive, line_number in stack:
+        closing = "endif" if directive == "if" else "endregion"
+        issues.append(f"unclosed #{directive} at line {line_number} (missing #{closing})")
+    return issues
 
 
 for source_path in script_files + editor_files:
     try:
         source_text = source_path.read_text(encoding="utf-8")
-        brace_depth, underflow = csharp_brace_balance(source_text)
-        if underflow or brace_depth != 0:
+        delimiter_stack, delimiter_error, unterminated = csharp_delimiter_issues(source_text)
+        relative_path = source_path.relative_to(PROJECT)
+        if delimiter_error is not None:
             errors.append(
-                f"C# brace structure is unbalanced in {source_path.relative_to(PROJECT)} "
-                f"(depth={brace_depth}, underflow={underflow})"
+                f"C# delimiter mismatch in {relative_path}: {delimiter_error}"
             )
+        if delimiter_stack:
+            errors.append(
+                f"C# delimiters left open in {relative_path}: {delimiter_stack[-3:]}"
+            )
+        if unterminated:
+            errors.append(f"Unterminated C# string or block comment in {relative_path}")
+
+        for issue in csharp_preprocessor_issues(source_text):
+            errors.append(f"C# preprocessor structure issue in {relative_path}: {issue}")
     except OSError as exc:
         errors.append(f"Could not read C# source {source_path}: {exc}")
 

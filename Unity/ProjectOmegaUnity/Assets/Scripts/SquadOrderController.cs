@@ -8,6 +8,12 @@ public class SquadOrderController : MonoBehaviour
     [Min(0.5f)] public float attackFlankSpacing = 2.2f;
     public bool holdPosition;
 
+    private void Start()
+    {
+        if (squadLeader != null && squadMembers != null && squadMembers.Length > 0)
+            OrderFollow();
+    }
+
     public void OrderFollow()
     {
         holdPosition = false;

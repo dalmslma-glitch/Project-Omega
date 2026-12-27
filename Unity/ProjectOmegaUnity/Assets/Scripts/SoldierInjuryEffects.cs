@@ -19,6 +19,8 @@ public sealed class SoldierInjuryEffects : MonoBehaviour
     [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private WeaponController weaponController;
     [SerializeField] private SquadTacticalMember squadTactics;
+    [SerializeField] private EnemyAI enemyAI;
+    [SerializeField] private SoldierCoverController coverController;
     [SerializeField] private SoldierHealth health;
 
     public UnityEvent<float> onArmInjuryChanged = new UnityEvent<float>();
@@ -38,7 +40,7 @@ public sealed class SoldierInjuryEffects : MonoBehaviour
         if (playerMovement == null) playerMovement = GetComponent<PlayerMovement>();
         if (weaponController == null)
             weaponController = GetComponentInChildren<WeaponController>(true);
-        if (squadTactics == null) squadTactics = GetComponent<SquadTacticalMember>();
+        ResolveLinkedSystems();
         ApplyPenalties();
     }
 
@@ -82,8 +84,23 @@ public sealed class SoldierInjuryEffects : MonoBehaviour
         ApplyPenalties();
     }
 
+    private void ResolveLinkedSystems()
+    {
+        // Scene bootstrap may add the weapon, AI and squad controllers after
+        // this component's Awake. Resolve again when damage is applied so
+        // injury effects never silently miss late-created gameplay systems.
+        if (health == null) health = GetComponent<SoldierHealth>();
+        if (playerMovement == null) playerMovement = GetComponent<PlayerMovement>();
+        if (weaponController == null)
+            weaponController = GetComponentInChildren<WeaponController>(true);
+        if (squadTactics == null) squadTactics = GetComponent<SquadTacticalMember>();
+        if (enemyAI == null) enemyAI = GetComponent<EnemyAI>();
+        if (coverController == null) coverController = GetComponent<SoldierCoverController>();
+    }
+
     private void ApplyPenalties()
     {
+        ResolveLinkedSystems();
         float armProgress = Mathf.Clamp01(armDamage / Mathf.Max(1f, armInjuryThreshold));
         float legProgress = Mathf.Clamp01(legDamage / Mathf.Max(1f, legInjuryThreshold));
 
@@ -96,5 +113,9 @@ public sealed class SoldierInjuryEffects : MonoBehaviour
             playerMovement.SetInjurySpeedMultiplier(movementMultiplier);
         if (squadTactics != null)
             squadTactics.SetInjurySpeedMultiplier(movementMultiplier);
+        if (enemyAI != null)
+            enemyAI.SetInjurySpeedMultiplier(movementMultiplier);
+        if (coverController != null)
+            coverController.SetMovementSpeedMultiplier(movementMultiplier);
     }
 }

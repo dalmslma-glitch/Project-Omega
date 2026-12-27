@@ -366,7 +366,7 @@ if squad_awareness.is_file():
     source = squad_awareness.read_text(encoding="utf-8")
     for token in ("onTargetSpotted.AddListener", "member.SetTarget(target)",
                   "alertRadius", "isSharing || reporter == null", "FindObjectsOfType<EnemyAI>()", "HandleTargetSpotted(observer)",
-                  "member.SetSquadApproachOffset", "sideOffset = (i - (memberCount - 1) * 0.5f) * 4f",
+                  "AssignApproachOffsets()", "sideOffset = (i - (memberCount - 1) * 0.5f) * 4f",
                   "onReinforcementRequested", "onEnemySpawned.AddListener(RegisterReinforcement)",
                   "reinforcementSpawner.StartWaveOne()", "reinforcementsRequested",
                   "RegisterReinforcement(GameObject enemyRoot)", "reinforcementSpawner.StartWaveOne()"):
@@ -587,8 +587,7 @@ if scene_factory.is_file():
                   "lines.arraySize = 8", "SetRadioVoiceLine(lines, 1, OmegaRadioVoiceController.RadioCue.EnemySpotted",
                   "RadioCue.ReinforcementsRequested", "CreateEnemySpawnPoint(",
                   "EnsureHostileReinforcementPrefab(", "AddComponent<MissionWaveSpawner>()",
-                  "CreateEnemySpawnPoint(\"Enemy Reinforcement West\"",
-                  "CreateEnemySpawnPoint(\"Enemy Reinforcement East\"",
+                  "CreateEnemySpawnPoint(", "Enemy Reinforcement West", "Enemy Reinforcement East",
                   "waveData.FindProperty(\"waves\")",
                   "firstWave.FindPropertyRelative(\"enemyCount\").intValue = 2",
                   "enemyPrefabs.GetArrayElementAtIndex(1).objectReferenceValue",

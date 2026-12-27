@@ -50,6 +50,7 @@ required_scripts = [
     "Assets/Scripts/MissionDirector.cs",
     "Assets/Scripts/OmegaRadioVoiceController.cs",
     "Assets/Scripts/OmegaRadioEventBridge.cs",
+    "Assets/Scripts/OmegaRadioSubtitleUI.cs",
     "Assets/Scripts/EnemySquadAwareness.cs",
     "Assets/Scripts/AircraftFlightController.cs",
     "Assets/Scripts/ThirdPersonAimCamera.cs",
@@ -228,6 +229,26 @@ if vehicle_interactor.is_file():
         if token not in source:
             errors.append(f"Vehicle camera handoff is missing: {token}")
 
+radio_voice = PROJECT / "Assets" / "Scripts" / "OmegaRadioVoiceController.cs"
+if radio_voice.is_file():
+    source = radio_voice.read_text(encoding="utf-8")
+    for token in ("CommanderReady", "PlayCommanderReady()", "SetArabic()", "SetTurkish()", "SetEnglish()"):
+        if token not in source:
+            errors.append(f"Localized commander radio cue support is missing: {token}")
+
+radio_subtitles = PROJECT / "Assets" / "Scripts" / "OmegaRadioSubtitleUI.cs"
+if radio_subtitles.is_file():
+    source = radio_subtitles.read_text(encoding="utf-8")
+    for token in ("onSubtitleChanged.AddListener(ShowSubtitle)",
+                  "onSubtitleChanged.RemoveListener(ShowSubtitle)",
+                  "HideAfterDelay()", "panel.alpha = 0f"):
+        if token not in source:
+            errors.append(f"Localized radio subtitle UI is missing: {token}")
+
+radio_event_bridge = PROJECT / "Assets" / "Scripts" / "OmegaRadioEventBridge.cs"
+if radio_event_bridge.is_file() and "radio.PlayCommanderReady();" not in radio_event_bridge.read_text(encoding="utf-8"):
+    errors.append("Mission start must play the authored commander readiness dialogue cue")
+
 radio_bridge = PROJECT / "Assets" / "Scripts" / "OmegaRadioEventBridge.cs"
 if radio_bridge.is_file():
     source = radio_bridge.read_text(encoding="utf-8")
@@ -260,7 +281,12 @@ if scene_factory.is_file():
     source = scene_factory.read_text(encoding="utf-8")
     for token in ("AddComponent<DayNightCycle>()", "AddComponent<WorldWeatherController>()",
                   "weather.controlSunLighting = false", "AddComponent<OmegaRadioVoiceController>()",
-                  "AddComponent<OmegaRadioEventBridge>()", "AddComponent<SoldierInjuryEffects>()",
+                  "AddComponent<OmegaRadioEventBridge>()", "OmegaAssetBootstrap.PrepareAssets()",
+                  "ConfigureCommanderReadyVoice(radioVoice)", "CreateRadioSubtitleUI(canvas, radioVoice)",
+                  "Omega Commander Arabic Clean.wav", "Omega Commander Turkish Clean.wav",
+                  "SetArabic(); radioVoice.PlayCommanderReady()",
+                  "SetTurkish(); radioVoice.PlayCommanderReady()",
+                  "SetEnglish(); radioVoice.PlayCommanderReady()", "AddComponent<SoldierInjuryEffects>()",
                   "AddSoldierDamageHitboxes(player, false)", "AddSoldierDamageHitboxes(barq, false)",
                   "AddSoldierDamageHitboxes(hostile, true)",
                   "OMEGA 6x6 Support Truck", "AddComponent<VehicleSeatInteractor>()",

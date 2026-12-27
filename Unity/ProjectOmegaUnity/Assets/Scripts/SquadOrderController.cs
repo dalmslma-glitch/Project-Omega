@@ -81,7 +81,15 @@ public class SquadOrderController : MonoBehaviour
         {
             if (candidate == null || !candidate.isActive ||
                 candidate.transform == squadLeader ||
+                candidate.transform.root == squadLeader.root ||
                 (leaderTeam != null && leaderTeam.IsFriendlyTo(candidate)))
+                continue;
+
+            // Do not let a nearby downed/dead unit mask the next valid enemy.
+            SoldierHealth health = candidate.GetComponent<SoldierHealth>() ??
+                candidate.GetComponentInParent<SoldierHealth>() ??
+                candidate.GetComponentInChildren<SoldierHealth>(true);
+            if (health != null && (health.IsDead || health.IsDowned))
                 continue;
 
             float distance = (candidate.transform.position - squadLeader.position).sqrMagnitude;

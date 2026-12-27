@@ -413,8 +413,19 @@ public static class OmegaSceneFactory
         for (int i = 0; i < 8; i++)
         {
             float z = -24f + i * 12f;
-            Cube("Concrete cover " + i, new Vector3((i % 2 == 0) ? -7f : 7f, 0.8f, z),
+            var coverBlock = Cube("Concrete cover " + i,
+                new Vector3((i % 2 == 0) ? -7f : 7f, 0.8f, z),
                 new Vector3(2.4f, 1.6f, 1.1f), new Color(0.38f, 0.39f, 0.38f));
+
+            // Every concrete obstacle receives a reserved stand point on its
+            // far side, giving both hostile AI and squad members real cover.
+            var standPoint = new GameObject("Cover stand position " + i).transform;
+            standPoint.SetParent(coverBlock.transform, false);
+            standPoint.localPosition = new Vector3(0f, -0.45f, 1.45f);
+            var coverPoint = coverBlock.AddComponent<CoverPoint>();
+            var coverData = new SerializedObject(coverPoint);
+            coverData.FindProperty("standPosition").objectReferenceValue = standPoint;
+            coverData.ApplyModifiedPropertiesWithoutUndo();
         }
 
         var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
@@ -443,7 +454,7 @@ public static class OmegaSceneFactory
         player.AddComponent<PlayerMovement>();
         var playerHealth = player.AddComponent<SoldierHealth>();
         player.AddComponent<SoldierInjuryEffects>();
-        AddSoldierDamageHitboxes(player, false);
+        AddSoldierDamageHitboxes(player, true);
         player.AddComponent<SoldierBleedout>();
         var reviveInteractor = player.AddComponent<SoldierReviveInteractor>();
         var radioVoice = player.AddComponent<OmegaRadioVoiceController>();
@@ -457,7 +468,7 @@ public static class OmegaSceneFactory
         // Barq joins Saqr as an actual squad member with health, team identity,
         // tactical orders and a target-directed weapon.
         var barq = new GameObject("البرق - Squad Companion");
-        barq.transform.position = new Vector3(-1.5f, 1.05f, -36.5f);
+        barq.transform.position = new Vector3(-1.5f, 0f, -36.5f);
         var barqCollider = barq.AddComponent<CapsuleCollider>();
         barqCollider.center = new Vector3(0f, 0.9f, 0f);
         barqCollider.height = 1.8f;

@@ -40,6 +40,17 @@ public class VehicleSeat : MonoBehaviour
     public VehicleCombatInput CombatInput => combatInput;
     public VehicleCameraRig CameraRig => vehicleCamera;
 
+    public float SpeedKph
+    {
+        get
+        {
+            if (vehicleController != null) return vehicleController.SpeedKph;
+            if (helicopterController != null) return helicopterController.HorizontalSpeedKph;
+            if (aircraftController != null) return aircraftController.SpeedKph;
+            return 0f;
+        }
+    }
+
     public Transform VehicleRoot
     {
         get

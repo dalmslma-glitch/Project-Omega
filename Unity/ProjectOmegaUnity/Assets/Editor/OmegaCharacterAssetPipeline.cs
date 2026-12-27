@@ -386,12 +386,40 @@ public static class OmegaCharacterAssetPipeline
                            importer.avatarSetup != ModelImporterAvatarSetup.CreateFromThisModel ||
                            !importer.importAnimation ||
                            importer.optimizeGameObjects;
+
+            // Locomotion clips must loop continuously; action clips such as
+            // jump, hit, reload and get-up remain one-shots.
+            ModelImporterClipAnimation[] clipSettings = importer.clipAnimations;
+            if (clipSettings == null || clipSettings.Length == 0)
+                clipSettings = importer.defaultClipAnimations;
+            bool hasLoopableClip = false;
+            for (int i = 0; i < clipSettings.Length; i++)
+            {
+                ModelImporterClipAnimation clip = clipSettings[i];
+                string clipName = clip.name ?? string.Empty;
+                bool shouldLoop = clipName.IndexOf("idle", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                  clipName.IndexOf("walk", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                  clipName.IndexOf("run", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                  clipName.IndexOf("jog", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                  clipName.IndexOf("crouch", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (shouldLoop) hasLoopableClip = true;
+                if (clip.loopTime != shouldLoop || (shouldLoop && !clip.loopPose))
+                {
+                    clip.loopTime = shouldLoop;
+                    clip.loopPose = shouldLoop;
+                    clipSettings[i] = clip;
+                    changed = true;
+                }
+            }
+
             if (!changed) continue;
 
             importer.animationType = ModelImporterAnimationType.Human;
             importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             importer.importAnimation = true;
             importer.optimizeGameObjects = false;
+            if (clipSettings.Length > 0)
+                importer.clipAnimations = clipSettings;
             importer.SaveAndReimport();
             configured++;
         }

@@ -52,9 +52,18 @@ public sealed class EnemySquadAwareness : MonoBehaviour
     {
         if (squadMembers == null) return;
 
-        foreach (EnemyAI member in squadMembers)
+        int memberCount = squadMembers.Length;
+        for (int i = 0; i < memberCount; i++)
         {
-            if (member == null || targetSpottedHandlers.ContainsKey(member))
+            EnemyAI member = squadMembers[i];
+            if (member == null) continue;
+
+            // Reserve three natural approach lanes (left, center, right) so
+            // alerted hostiles do not stack on one another behind one another.
+            float sideOffset = (i - (memberCount - 1) * 0.5f) * 4f;
+            member.SetSquadApproachOffset(new Vector3(sideOffset, 0f, 0f));
+
+            if (targetSpottedHandlers.ContainsKey(member))
                 continue;
 
             EnemyAI observer = member;

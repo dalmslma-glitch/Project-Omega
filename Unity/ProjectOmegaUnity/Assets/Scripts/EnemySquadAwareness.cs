@@ -34,6 +34,8 @@ public sealed class EnemySquadAwareness : MonoBehaviour
     {
         RefreshRosterIfEmpty();
         AttachListeners();
+        if (reinforcementSpawner != null)
+            reinforcementSpawner.onEnemySpawned.AddListener(RegisterReinforcement);
     }
 
     private void OnDisable()

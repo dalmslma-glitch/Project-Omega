@@ -23,6 +23,7 @@ asset_bootstrap = require_file("Assets/Editor/OmegaAssetBootstrap.cs")
 diagnostics = require_file("Assets/Editor/OmegaProjectDiagnostics.cs")
 anim_builder = require_file("Assets/Editor/OmegaAnimationControllerBuilder.cs")
 rig_setup = require_file("Assets/Editor/OmegaCharacterRigSetup.cs")
+character_pipeline = require_file("Assets/Editor/OmegaCharacterAssetPipeline.cs")
 
 required_scripts = [
     "Assets/Scripts/SoldierHealth.cs",
@@ -157,7 +158,7 @@ if weapon_mount.is_file():
     source = weapon_mount.read_text(encoding="utf-8")
     for token in ("HumanBodyBones.RightHand", "GetBoneTransform(rightHandBone)",
                   "weaponRoot.SetParent(hand, false)", "SetIKPosition(AvatarIKGoal.LeftHand",
-                  "LeftHandGrip", "leftHandGrip = child"):
+                  "LeftHandGrip", "leftHandGrip = child", "RightHandGrip", "gripLocalRotation", "FindGripMarker(weaponRoot"):
 
         if token not in source:
             errors.append(f"Humanoid weapon hand mounting / optional support-hand IK is missing: {token}")
@@ -168,6 +169,13 @@ if rig_setup.is_file():
 
         if token not in source:
             errors.append(f"Humanoid rig setup workflow is missing: {token}")
+
+if character_pipeline.is_file():
+    source = character_pipeline.read_text(encoding="utf-8")
+    for token in ("SaqrCandidates", "BarqCandidates", "RetargetAnimationPack", "ModelImporterAvatarSetup.CopyFromOther",
+                  "importer.sourceAvatar = targetAvatar", "Saqr_Character.prefab", "Barq_Character.prefab"):
+        if token not in source:
+            errors.append(f"Character asset pipeline is missing Humanoid retarget/prefab support: {token}")
 
 if asset_bootstrap.is_file():
     source = asset_bootstrap.read_text(encoding="utf-8")
@@ -180,8 +188,11 @@ if scene_factory.is_file():
     for scene in ("Intro", "MainMenu", "Lobby", "Mission_01"):
         if scene not in source:
             errors.append(f"Scene factory does not declare expected scene: {scene}")
-    if "greybox hero placeholder" not in source or "temporary greybox soldier" not in source:
-        errors.append("Scene must continue to label placeholder characters clearly until final art is integrated")
+    if "greybox hero placeholder" not in source or "Player - Saqr character rig" not in source:
+        errors.append("Scene must retain explicit greybox fallback labels until final character prefabs exist")
+    for token in ("Saqr_Character.prefab", "Barq_Character.prefab", "OmegaWeaponMount", "visual.transform.SetParent(player.transform, false)"):
+        if token not in source:
+            errors.append(f"Scene factory character prefab / weapon rig integration is missing: {token}")
 
 scene_files = list(PROJECT.rglob("*.unity"))
 if not scene_files:

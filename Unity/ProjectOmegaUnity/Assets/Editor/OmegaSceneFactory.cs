@@ -804,7 +804,8 @@ public static class OmegaSceneFactory
                 heroAnimator.GetComponent<OmegaAnimationDriver>();
             if (animationDriver == null)
                 animationDriver = heroAnimator.gameObject.AddComponent<OmegaAnimationDriver>();
-            animationDriver.SetLobbyIdle(true);
+            if (instance.GetComponent<OmegaLobbyCharacterPresentation>() == null)
+                instance.AddComponent<OmegaLobbyCharacterPresentation>();
         }
 
         return instance;

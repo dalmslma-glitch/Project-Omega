@@ -93,6 +93,13 @@ if squad_tactics.is_file():
         if token not in source:
             errors.append(f"Incapacitated squad member handling is missing: {token}")
 
+enemy_ai = PROJECT / "Assets" / "Scripts" / "EnemyAI.cs"
+if enemy_ai.is_file():
+    source = enemy_ai.read_text(encoding="utf-8")
+    for token in ("FindSoldierHealth(target)", "FindSoldierHealth(candidate.transform)", "health.IsDead || health.IsDowned"):
+        if token not in source:
+            errors.append(f"Enemy AI nested health/dead/downed target validation is missing: {token}")
+
 wave_spawner = PROJECT / "Assets" / "Scripts" / "MissionWaveSpawner.cs"
 if wave_spawner.is_file():
     source = wave_spawner.read_text(encoding="utf-8")
@@ -118,6 +125,8 @@ if medic.is_file():
     consume_at = source.find("if (!ConsumeCharge()) return false;", revive_at)
     if revive_at < 0 or consume_at < 0 or consume_at < revive_at:
         errors.append("Field medic must consume a charge only after a successful revive")
+    if "if (!CanProvideAid()" not in source or "ownerHealth.IsDowned" not in source:
+        errors.append("Field medic must be unable to treat while dead or downed")
 
 if anim_builder.is_file():
     source = anim_builder.read_text(encoding="utf-8")

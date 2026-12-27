@@ -161,7 +161,7 @@ if weapon_mount.is_file():
     source = weapon_mount.read_text(encoding="utf-8")
     for token in ("HumanBodyBones.RightHand", "GetBoneTransform(rightHandBone)",
                   "weaponRoot.SetParent(hand, false)", "SetIKPosition(AvatarIKGoal.LeftHand",
-                  "LeftHandGrip", "leftHandGrip = child", "RightHandGrip", "gripLocalRotation", "FindGripMarker(weaponRoot", "OmegaWeaponFeedback",
+                  "LeftHandGrip", "leftHandGrip = FindGripMarker(weaponRoot", "RightHandGrip", "gripLocalRotation", "FindGripMarker(weaponRoot", "OmegaWeaponFeedback",
                   "Transform[] matches = System.Array.FindAll(children", "ambiguous weapon grip marker"):
 
         if token not in source:

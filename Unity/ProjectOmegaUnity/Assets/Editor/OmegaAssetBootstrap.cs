@@ -57,11 +57,40 @@ public static class OmegaAssetBootstrap
                 unimportedGlb++;
         }
 
+        string[] requiredGameplayModels =
+        {
+            "battle-tank.glb",
+            "cargo-truck-6x6.glb",
+            "attack-helicopter.glb",
+            "jet-fighter.glb",
+            "infantry-soldier.glb",
+            "combat-engineer.glb"
+        };
+
+        int unavailableGameplayModels = 0;
+        foreach (string modelFile in requiredGameplayModels)
+        {
+            string assetPath = ModelDestination + "/" + modelFile;
+            if (!File.Exists(assetPath))
+            {
+                unavailableGameplayModels++;
+                Debug.LogError("PROJECT OMEGA required model source is missing: " + assetPath);
+                continue;
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(assetPath) == null)
+            {
+                unavailableGameplayModels++;
+                Debug.LogWarning("PROJECT OMEGA model is present but did not import as a GameObject: " +
+                    assetPath + ". Check the glTF importer and its console output.");
+            }
+        }
+
         Debug.Log($"PROJECT OMEGA asset preparation: {copiedModels} vehicle/prop GLB models, " +
-                  $"{copiedCharacters} main soldier character model, and " +
+                  $"{copiedCharacters} main soldier character model, " +
                   $"{copiedAnimations} FBX animations, and {copiedVoice} voice audio files copied. " +
-                  $"{unimportedGlb} GLB files currently have no Unity importer. " +
-                  "Install a Unity-compatible glTF importer before using those models.");
+                  $"{unimportedGlb} GLB files currently have no Unity importer; " +
+                  $"{unavailableGameplayModels} required gameplay models are missing or unimported.");
     }
 
     private static int CopyNamedFile(string sourceDirectory, string fileName, string destinationDirectory)

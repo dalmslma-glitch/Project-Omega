@@ -497,8 +497,8 @@ if radio_bridge.is_file():
                   "OnProgressChanged.AddListener(OnMissionProgressChanged)",
                   "OnMissionProgressChanged(int completed, int required)",
                   "radio.PlayObjectiveUpdated()", "completed < required",
-                  "onReinforcementRequested.AddListener(radio.PlayReinforcementsRequested)",
-                  "radio.PlayReinforcementsRequested"):
+                  "reinforcementSpawner.onWaveStarted.AddListener(OnReinforcementWaveStarted)",
+                  "FindObjectOfType<MissionWaveSpawner>()", "radio.PlayReinforcementsRequested();"):
         if token not in source:
             errors.append(f"Localized radio event wiring is missing: {token}")
 
@@ -535,7 +535,8 @@ if squad_elimination.is_file():
                   "if (!target.IsDead) return", "missionDirector.CompleteObjective(objectiveId)",
                   "RegisterTarget(SoldierHealth target)", "onAllWavesCompleted.AddListener(EvaluateCompletion)",
                   "reinforcementSpawner.AreAllWavesCompleted", "RegisterSpawnedEnemy",
-                  "reinforcementSpawner.onEnemySpawned.AddListener(RegisterSpawnedEnemy)"):
+                  "reinforcementSpawner.onEnemySpawned.AddListener(RegisterSpawnedEnemy)",
+                  "reinforcementSpawner.StartWaveOne()"):
         if token not in source:
             errors.append(f"Full hostile fireteam elimination objective is missing: {token}")
 

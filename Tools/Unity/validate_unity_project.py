@@ -266,7 +266,9 @@ if wave_spawner.is_file():
     source = wave_spawner.read_text(encoding="utf-8")
     for token in ("minimumPlayerSpawnDistance = 18f",
                   "rejectSpawnPointsNearPlayers = true",
-                  "IsSpawnPointSafe(point.transform)",
+                  "IsSpawnPositionSafe(point.transform.position)",
+                  "IsSpawnPositionSafe(position)",
+                  "fallback location is inside the player exclusion radius",
                   "offset.sqrMagnitude < minimumDistanceSquared",
                   "found no safe enemy spawn point"):
         if token not in source:

@@ -28,6 +28,7 @@ public class VehicleSeatInteractor : MonoBehaviour
     private VehicleSeat currentSeat;
     private bool originalControllerEnabled;
     private bool originalMovementEnabled;
+    private bool originalPlayerCameraEnabled;
 
     public bool IsInsideVehicle => currentSeat != null;
     public VehicleSeat CurrentSeat => currentSeat;
@@ -106,6 +107,7 @@ public class VehicleSeatInteractor : MonoBehaviour
         originalMovementEnabled = playerMovement != null &&
             playerMovement.enabled;
         originalAimCameraEnabled = playerAimCamera != null && playerAimCamera.enabled;
+        originalPlayerCameraEnabled = playerCamera != null && playerCamera.enabled;
 
         if (playerMovement != null) playerMovement.enabled = false;
         if (playerAimCamera != null) playerAimCamera.enabled = false;
@@ -155,7 +157,7 @@ public class VehicleSeatInteractor : MonoBehaviour
         if (playerCamera != null)
         {
             playerCamera.SetTarget(transform);
-            playerCamera.enabled = true;
+            playerCamera.enabled = originalPlayerCameraEnabled;
         }
         if (playerAimCamera != null)
             playerAimCamera.enabled = originalAimCameraEnabled;

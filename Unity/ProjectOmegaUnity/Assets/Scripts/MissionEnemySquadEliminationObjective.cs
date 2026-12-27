@@ -12,18 +12,74 @@ public sealed class MissionEnemySquadEliminationObjective : MonoBehaviour
 {
     [SerializeField] private SoldierHealth[] targets = new SoldierHealth[0];
     [SerializeField] private MissionDirector missionDirector;
+    [SerializeField] private MissionWaveSpawner reinforcementSpawner;
     [SerializeField] private string objectiveId = "eliminate_hostile_fireteam";
 
     private readonly HashSet<SoldierHealth> subscribedTargets = new HashSet<SoldierHealth>();
     private bool completed;
+    private bool waveListenerAttached;
 
     private void OnEnable()
     {
         SubscribeTargets();
+        SubscribeWaveSpawner();
         EvaluateCompletion();
     }
 
-    private void OnDisable() => UnsubscribeTargets();
+    private void OnDisable()
+    {
+        UnsubscribeTargets();
+        UnsubscribeWaveSpawner();
+    }
+
+    public void SetReinforcementSpawner(MissionWaveSpawner spawner)
+    {
+        if (reinforcementSpawner == spawner) return;
+        UnsubscribeWaveSpawner();
+        reinforcementSpawner = spawner;
+        if (isActiveAndEnabled) SubscribeWaveSpawner();
+        EvaluateCompletion();
+    }
+
+    private void SubscribeWaveSpawner()
+    {
+        if (reinforcementSpawner == null || waveListenerAttached) return;
+        reinforcementSpawner.onEnemySpawned.AddListener(RegisterSpawnedEnemy);
+        reinforcementSpawner.onAllWavesCompleted.AddListener(EvaluateCompletion);
+        waveListenerAttached = true;
+    }
+
+    private void UnsubscribeWaveSpawner()
+    {
+        if (reinforcementSpawner == null || !waveListenerAttached) return;
+        reinforcementSpawner.onEnemySpawned.RemoveListener(RegisterSpawnedEnemy);
+        reinforcementSpawner.onAllWavesCompleted.RemoveListener(EvaluateCompletion);
+        waveListenerAttached = false;
+    }
+
+    private void RegisterSpawnedEnemy(GameObject enemyRoot)
+    {
+        if (enemyRoot == null) return;
+        SoldierHealth spawnedHealth = enemyRoot.GetComponentInChildren<SoldierHealth>(true);
+        RegisterTarget(spawnedHealth);
+    }
+
+    public void RegisterTarget(SoldierHealth target)
+    {
+        if (target == null || subscribedTargets.Contains(target)) return;
+
+        var expanded = new List<SoldierHealth>();
+        if (targets != null)
+            foreach (SoldierHealth existing in targets)
+                if (existing != null && !expanded.Contains(existing))
+                    expanded.Add(existing);
+        expanded.Add(target);
+        targets = expanded.ToArray();
+
+        subscribedTargets.Add(target);
+        target.onDeath.AddListener(HandleTargetDeath);
+        EvaluateCompletion();
+    }
 
     public void Configure(SoldierHealth[] newTargets, MissionDirector director, string id)
     {
@@ -63,6 +119,8 @@ public sealed class MissionEnemySquadEliminationObjective : MonoBehaviour
     private void EvaluateCompletion()
     {
         if (completed || missionDirector == null || targets == null || targets.Length == 0)
+            return;
+        if (reinforcementSpawner != null && !reinforcementSpawner.AreAllWavesCompleted)
             return;
 
         int validTargets = 0;

@@ -33,12 +33,16 @@ public class WeaponController : MonoBehaviour
     private int reserveAmmo;
     private float nextShotTime;
     private bool reloading;
+    private float injuryFireRateMultiplier = 1f;
     private TeamMember ownerTeam;
 
     public int CurrentAmmo => ammo;
     public int MagazineSize => magazineSize;
     public int ReserveAmmo => reserveAmmo;
     public bool IsReloading => reloading;
+
+    public void SetInjuryFireRateMultiplier(float multiplier) =>
+        injuryFireRateMultiplier = Mathf.Clamp(multiplier, 0.25f, 1f);
 
     private void Awake()
     {
@@ -91,7 +95,7 @@ public class WeaponController : MonoBehaviour
 
         if (direction.sqrMagnitude < 0.001f) return;
 
-        nextShotTime = Time.time + 1f / shotsPerSecond;
+        nextShotTime = Time.time + 1f / Mathf.Max(0.01f, shotsPerSecond * injuryFireRateMultiplier);
         ammo--;
         onAmmoChanged?.Invoke(ammo);
 
@@ -132,22 +136,79 @@ public class WeaponController : MonoBehaviour
     private void ApplyHitscan(Vector3 origin, Vector3 direction)
     {
         RaycastHit[] hits = Physics.RaycastAll(origin, direction, range,
-            hitLayers, QueryTriggerInteraction.Ignore);
+            hitLayers, QueryTriggerInteraction.Collide);
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
-        foreach (RaycastHit hit in hits)
+        for (int i = 0; i < hits.Length; i++)
         {
-            if (IsOwnCollider(hit.collider)) continue;
+            RaycastHit hit = hits[i];
+            if (hit.collider == null || IsOwnCollider(hit.collider)) continue;
+
+            SoldierDamageZone directZone = hit.collider.GetComponentInParent<SoldierDamageZone>();
+            // Ignore interaction triggers (pickups, mission zones) for bullets.
+            if (hit.collider.isTrigger && directZone == null) continue;
 
             // A teammate is a physical obstruction: never let a hitscan round
             // pass through an ally and damage an enemy standing behind them.
             if (preventFriendlyFire && IsFriendly(hit.collider))
                 break;
 
+            if (directZone != null)
+            {
+                directZone.TakeDamage(damage, hit.point);
+                break;
+            }
+
+            SoldierHealth soldierHealth = hit.collider.GetComponentInParent<SoldierHealth>();
+            if (soldierHealth != null)
+            {
+                // The CharacterController/body collider may be hit before a
+                // smaller trigger hitbox contained inside it. Prefer the
+                // matching authored body zone from the same soldier.
+                SoldierDamageZone matchingZone = FindMatchingZoneBehindBodyHit(
+                    hits, i + 1, soldierHealth);
+                if (matchingZone != null)
+                    matchingZone.TakeDamage(damage, hit.point);
+                else
+                    soldierHealth.ApplyDamage(damage);
+                break;
+            }
+
             IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
-            if (target != null) target.TakeDamage(damage, hit.point);
-            break; // The first valid obstruction stops a hitscan round.
+            if (target != null)
+            {
+                target.TakeDamage(damage, hit.point);
+                break;
+            }
+
+            if (!hit.collider.isTrigger)
+                break; // A real wall/prop blocks the shot; do not shoot through it.
         }
+    }
+
+    private static SoldierDamageZone FindMatchingZoneBehindBodyHit(
+        RaycastHit[] hits, int startIndex, SoldierHealth health)
+    {
+        if (hits == null || health == null) return null;
+        Transform soldierRoot = health.transform.root;
+
+        for (int i = startIndex; i < hits.Length; i++)
+        {
+            Collider candidate = hits[i].collider;
+            if (candidate == null) continue;
+
+            SoldierDamageZone zone = candidate.GetComponentInParent<SoldierDamageZone>();
+            if (zone != null && zone.Health == health)
+                return zone;
+
+            // Only look through other colliders belonging to the same soldier.
+            // A world obstruction between characters must remain opaque.
+            if (candidate.transform.root != soldierRoot)
+                break;
+        }
+
+        return null;
+    }
     }
 
     private bool IsOwnCollider(Collider candidate)

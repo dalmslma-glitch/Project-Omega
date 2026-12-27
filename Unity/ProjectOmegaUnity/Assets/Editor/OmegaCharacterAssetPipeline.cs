@@ -6,8 +6,8 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Batch-imports the repository soldier animation pack, retargets FBX clips to
-/// each available Humanoid Avatar, and creates named Saqr/Barq prefab assets.
+/// Batch-imports the repository soldier animation pack as Humanoid clips and
+/// creates named Saqr/Barq prefabs from two distinct Humanoid character models.
 /// It deliberately refuses to label a non-Humanoid model as fully rigged.
 /// </summary>
 public static class OmegaCharacterAssetPipeline
@@ -24,7 +24,7 @@ public static class OmegaCharacterAssetPipeline
 
     private static readonly string[] BarqCandidates =
     {
-        "infantry-soldier.glb", "combat-engineer.glb", "Military_Male_01 (1).glb"
+        "infantry-soldier.glb", "combat-engineer.glb"
     };
 
     [MenuItem("PROJECT OMEGA/Characters/Build Saqr and Barq Assets")]
@@ -44,11 +44,13 @@ public static class OmegaCharacterAssetPipeline
         GameObject saqrModel = FindFirstHumanoidModel(SaqrCandidates, "Saqr");
         GameObject barqModel = FindFirstHumanoidModel(BarqCandidates, "Barq");
 
-        if (saqrModel == null || barqModel == null)
+        if (saqrModel == null || barqModel == null ||
+            AssetDatabase.GetAssetPath(saqrModel) == AssetDatabase.GetAssetPath(barqModel))
         {
             string missing = (saqrModel == null ? "Saqr" : "") +
                              (saqrModel == null && barqModel == null ? " and " : "") +
-                             (barqModel == null ? "Barq" : "");
+                             (barqModel == null ? "Barq" : "") +
+                             (saqrModel != null && barqModel != null ? "two distinct character models" : "");
             EditorUtility.DisplayDialog("PROJECT OMEGA",
                 "Could not create fully rigged prefabs for " + missing + ".\n\n" +
                 "A model must import with a valid Humanoid Avatar. The source GLB files are present, " +
@@ -61,8 +63,8 @@ public static class OmegaCharacterAssetPipeline
 
         Animator saqrAnimator = saqrModel.GetComponentInChildren<Animator>(true);
         Animator barqAnimator = barqModel.GetComponentInChildren<Animator>(true);
-        int saqrClips = RetargetAnimationPack(saqrAnimator.avatar);
-        int barqClips = RetargetAnimationPack(barqAnimator.avatar);
+        int saqrClips = PrepareHumanoidAnimationPack(saqrAnimator.avatar);
+        int barqClips = PrepareHumanoidAnimationPack(barqAnimator.avatar);
 
         RuntimeAnimatorController controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ControllerPath);
         if (controller == null)
@@ -87,7 +89,7 @@ public static class OmegaCharacterAssetPipeline
             "Character asset pipeline finished.\n" +
             "Saqr prefab: " + (saqrSaved ? "created" : "failed") + "\n" +
             "Barq prefab: " + (barqSaved ? "created" : "failed") + "\n" +
-            "Retargeted animation FBX files: Saqr " + saqrClips + ", Barq " + barqClips + "\n\n" +
+            "Humanoid FBX animation imports configured: " + Math.Max(saqrClips, barqClips) + "\n\n" +
             "Verify Avatar mapping, clip preview, and weapon grip markers in Unity before release.",
             "OK");
     }
@@ -96,9 +98,9 @@ public static class OmegaCharacterAssetPipeline
     {
         foreach (string candidate in candidates)
         {
-            string[] paths = AssetDatabase.FindAssets(Path.GetFileNameWithoutExtension(candidate) + " t:Model")
-                .Select(AssetDatabase.GUIDToAssetPath)
-                .Where(path => path.EndsWith(candidate, StringComparison.OrdinalIgnoreCase))
+            string[] paths = AssetDatabase.GetAllAssetPaths()
+                .Where(path => path.StartsWith(ModelFolder + "/", StringComparison.OrdinalIgnoreCase) &&
+                               Path.GetFileName(path).Equals(candidate, StringComparison.OrdinalIgnoreCase))
                 .ToArray();
 
             foreach (string path in paths)
@@ -117,12 +119,12 @@ public static class OmegaCharacterAssetPipeline
         return null;
     }
 
-    private static int RetargetAnimationPack(Avatar targetAvatar)
+    private static int PrepareHumanoidAnimationPack(Avatar targetAvatar)
     {
         if (targetAvatar == null || !targetAvatar.isHuman) return 0;
-        string[] paths = AssetDatabase.FindAssets("t:Model", new[] { AnimationFolder })
-            .Select(AssetDatabase.GUIDToAssetPath)
-            .Where(path => path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase))
+        string[] paths = AssetDatabase.GetAllAssetPaths()
+            .Where(path => path.StartsWith(AnimationFolder + "/", StringComparison.OrdinalIgnoreCase) &&
+                           path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase))
             .ToArray();
 
         int configured = 0;
@@ -131,15 +133,13 @@ public static class OmegaCharacterAssetPipeline
             ModelImporter importer = AssetImporter.GetAtPath(path) as ModelImporter;
             if (importer == null) continue;
             bool changed = importer.animationType != ModelImporterAnimationType.Human ||
-                           importer.avatarSetup != ModelImporterAvatarSetup.CopyFromOther ||
-                           importer.sourceAvatar != targetAvatar ||
+                           importer.avatarSetup != ModelImporterAvatarSetup.CreateFromThisModel ||
                            !importer.importAnimation ||
                            importer.optimizeGameObjects;
             if (!changed) continue;
 
             importer.animationType = ModelImporterAnimationType.Human;
-            importer.avatarSetup = ModelImporterAvatarSetup.CopyFromOther;
-            importer.sourceAvatar = targetAvatar;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             importer.importAnimation = true;
             importer.optimizeGameObjects = false;
             importer.SaveAndReimport();

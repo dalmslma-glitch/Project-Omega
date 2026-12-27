@@ -2,8 +2,9 @@ using UnityEngine;
 using ProjectOmega;
 
 /// <summary>
-/// Connects gameplay events to localized radio voice playback.
-/// Voice clips and translated subtitles are authored in the Inspector.
+/// Connects mission and soldier gameplay events to localized radio playback.
+/// References are resolved at Start as well as OnEnable because the scene
+/// bootstrap creates some mission objects after the player object.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class OmegaRadioEventBridge : MonoBehaviour
@@ -11,12 +12,19 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
     [SerializeField] private OmegaRadioVoiceController radio;
     [SerializeField] private SoldierHealth soldierHealth;
     [SerializeField] private MissionDirector missionDirector;
+    [SerializeField] private EnemySquadAwareness enemySquadAwareness;
     [SerializeField] private bool playOpeningCommanderLine = true;
+
+    private bool hasStarted;
 
     private void Awake() => ResolveReferences();
 
     private void Start()
     {
+        hasStarted = true;
+        ResolveReferences();
+        SubscribeListeners();
+
         if (playOpeningCommanderLine && radio != null)
             radio.PlayCommanderReady();
     }
@@ -24,18 +32,30 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
     private void OnEnable()
     {
         ResolveReferences();
+        if (hasStarted) SubscribeListeners();
+    }
+
+    private void OnDisable() => UnsubscribeListeners();
+
+    private void SubscribeListeners()
+    {
         if (radio == null) return;
+
         if (soldierHealth != null)
         {
             soldierHealth.onDowned.AddListener(radio.PlayNeedMedic);
             soldierHealth.onRevived.AddListener(radio.PlayRevive);
             soldierHealth.onDamaged.AddListener(radio.PlayTakingFire);
         }
+
         if (missionDirector != null)
             missionDirector.OnMissionCompleted.AddListener(radio.PlayMissionComplete);
+
+        if (enemySquadAwareness != null)
+            enemySquadAwareness.onSquadAlerted.AddListener(OnEnemySquadAlerted);
     }
 
-    private void OnDisable()
+    private void UnsubscribeListeners()
     {
         if (radio != null && soldierHealth != null)
         {
@@ -43,8 +63,18 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
             soldierHealth.onRevived.RemoveListener(radio.PlayRevive);
             soldierHealth.onDamaged.RemoveListener(radio.PlayTakingFire);
         }
+
         if (radio != null && missionDirector != null)
             missionDirector.OnMissionCompleted.RemoveListener(radio.PlayMissionComplete);
+
+        if (enemySquadAwareness != null)
+            enemySquadAwareness.onSquadAlerted.RemoveListener(OnEnemySquadAlerted);
+    }
+
+    private void OnEnemySquadAlerted(Transform target)
+    {
+        if (target != null && radio != null)
+            radio.PlayEnemySpotted();
     }
 
     private void ResolveReferences()
@@ -52,5 +82,7 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
         if (radio == null) radio = GetComponent<OmegaRadioVoiceController>();
         if (soldierHealth == null) soldierHealth = GetComponentInParent<SoldierHealth>();
         if (missionDirector == null) missionDirector = FindObjectOfType<MissionDirector>();
+        if (enemySquadAwareness == null)
+            enemySquadAwareness = FindObjectOfType<EnemySquadAwareness>();
     }
 }

@@ -551,7 +551,9 @@ public static class OmegaSceneFactory
         vehicleCamera.enabled = false;
         var seatInteractor = player.AddComponent<VehicleSeatInteractor>();
         var seatControlRouter = player.AddComponent<VehicleSeatControlRouter>();
-        seatControlRouter.SetSeatInteractor(seatInteractor);
+        var routerData = new SerializedObject(seatControlRouter);
+        routerData.FindProperty("seatInteractor").objectReferenceValue = seatInteractor;
+        routerData.ApplyModifiedPropertiesWithoutUndo();
         var interactorData = new SerializedObject(seatInteractor);
         interactorData.FindProperty("playerCamera").objectReferenceValue = null;
         interactorData.FindProperty("playerAimCamera").objectReferenceValue = aim;

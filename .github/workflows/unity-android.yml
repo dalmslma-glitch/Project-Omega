@@ -45,16 +45,20 @@ jobs:
     if: github.event_name != 'pull_request'
     env:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
     steps:
-      - name: Explain missing Unity license
-        if: env.UNITY_LICENSE == ''
+      - name: Explain missing Unity Personal activation secrets
+        if: env.UNITY_LICENSE == '' || env.UNITY_EMAIL == '' || env.UNITY_PASSWORD == ''
         run: |
-          echo "::notice title=Unity build skipped::Add a valid Unity license file as the repository secret UNITY_LICENSE to enable the licensed Unity Android build."
+          echo "::notice title=Unity build needs activation::Add UNITY_LICENSE, UNITY_EMAIL, and UNITY_PASSWORD as repository Actions secrets after activating Unity Personal. No credentials are printed."
       - name: Build Android APK with Unity
-        if: env.UNITY_LICENSE != ''
+        if: env.UNITY_LICENSE != '' && env.UNITY_EMAIL != '' && env.UNITY_PASSWORD != ''
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: Unity/ProjectOmegaUnity
           unityVersion: 6000.6.12f1
@@ -63,7 +67,7 @@ jobs:
           buildsPath: build
           allowDirtyBuild: true
       - name: Upload Android build output
-        if: ${{ env.UNITY_LICENSE != '' && always() }}
+        if: ${{ env.UNITY_LICENSE != '' && env.UNITY_EMAIL != '' && env.UNITY_PASSWORD != '' && always() }}
         uses: actions/upload-artifact@v4
         with:
           name: PROJECT-OMEGA-Android

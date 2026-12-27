@@ -44,6 +44,7 @@ required_scripts = [
     "Assets/Scripts/DayNightCycle.cs",
     "Assets/Scripts/SoldierDamageZone.cs",
     "Assets/Scripts/SoldierBleedout.cs",
+    "Assets/Scripts/SoldierReviveInteractor.cs",
     "Assets/Scripts/VehicleSeatInteractor.cs",
     "Assets/Scripts/MissionDirector.cs",
     "Assets/Scripts/OmegaRadioVoiceController.cs",
@@ -237,6 +238,8 @@ if scene_factory.is_file():
                   "truckInput.AccelerateDown", "truckInput.BrakeDown",
                   "البرق - Squad Companion", "AddComponent<SquadTacticalMember>()",
                   "squadOrders.OrderAttackNearestEnemy", "squadOrders.OrderFollow",
+                  "AddComponent<SoldierBleedout>()", "AddComponent<SoldierReviveInteractor>()",
+                  "input.RevivePressed", "input.CancelRevive",
                   "weather.SetWeather(WorldWeatherController.WeatherType.Storm",
                   "dayNight.SetTime(21f)"):
         if token not in source:

@@ -99,6 +99,84 @@ if len(editor_files) < 5:
     errors.append(f"Expected at least 5 editor automation scripts, found {len(editor_files)}")
 print(f"Source inventory: {len(script_files)} gameplay C# files, {len(editor_files)} editor C# files")
 
+def csharp_brace_balance(source):
+    """Count C# braces while ignoring comments and quoted literals."""
+    depth = 0
+    state = "code"
+    i = 0
+    while i < len(source):
+        char = source[i]
+        nxt = source[i + 1] if i + 1 < len(source) else ""
+
+        if state == "code":
+            if char == "/" and nxt == "/":
+                state = "line_comment"
+                i += 2
+                continue
+            if char == "/" and nxt == "*":
+                state = "block_comment"
+                i += 2
+                continue
+            if char == "@" and nxt == '"':
+                state = "verbatim_string"
+                i += 2
+                continue
+            if char == '"':
+                state = "string"
+                i += 1
+                continue
+            if char == "'":
+                state = "char"
+                i += 1
+                continue
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+                if depth < 0:
+                    return depth, True
+        elif state == "line_comment":
+            if char == "\n":
+                state = "code"
+        elif state == "block_comment":
+            if char == "*" and nxt == "/":
+                state = "code"
+                i += 2
+                continue
+        elif state == "string":
+            if char == "\\":
+                i += 2
+                continue
+            if char == '"':
+                state = "code"
+        elif state == "verbatim_string":
+            if char == '"' and nxt == '"':
+                i += 2
+                continue
+            if char == '"':
+                state = "code"
+        elif state == "char":
+            if char == "\\":
+                i += 2
+                continue
+            if char == "'":
+                state = "code"
+        i += 1
+    return depth, False
+
+
+for source_path in script_files + editor_files:
+    try:
+        source_text = source_path.read_text(encoding="utf-8")
+        brace_depth, underflow = csharp_brace_balance(source_text)
+        if underflow or brace_depth != 0:
+            errors.append(
+                f"C# brace structure is unbalanced in {source_path.relative_to(PROJECT)} "
+                f"(depth={brace_depth}, underflow={underflow})"
+            )
+    except OSError as exc:
+        errors.append(f"Could not read C# source {source_path}: {exc}")
+
 squad_tactics = PROJECT / "Assets" / "Scripts" / "SquadTacticalMember.cs"
 if squad_tactics.is_file():
     source = squad_tactics.read_text(encoding="utf-8")
@@ -320,7 +398,10 @@ if radio_bridge.is_file():
                   "OnMissionCompleted.AddListener(radio.PlayMissionComplete)",
                   "enemySquadAwareness.onSquadAlerted.AddListener(OnEnemySquadAlerted)",
                   "FindObjectOfType<EnemySquadAwareness>()",
-                  "radio.PlayEnemySpotted()", "hasStarted", "SubscribeListeners()"):
+                  "radio.PlayEnemySpotted()", "hasStarted", "SubscribeListeners()",
+                  "OnProgressChanged.AddListener(OnMissionProgressChanged)",
+                  "OnMissionProgressChanged(int completed, int required)",
+                  "radio.PlayObjectiveUpdated()"):
         if token not in source:
             errors.append(f"Localized radio event wiring is missing: {token}")
 

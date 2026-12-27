@@ -182,7 +182,9 @@ if character_pipeline.is_file():
     source = character_pipeline.read_text(encoding="utf-8")
     for token in ("SaqrCandidates", "BarqCandidates", "PrepareHumanoidAnimationPack", "ModelImporterAvatarSetup.CreateFromThisModel",
                   "two distinct character models", "Saqr_Character.prefab", "Barq_Character.prefab",
-                  "AvatarBuilder.BuildHumanAvatar", "TryBuildHumanDescription", "HumanBone"):
+                  "AvatarBuilder.BuildHumanAvatar", "TryBuildHumanDescription", "HumanBone",
+                  "required.Distinct().Count() != required.Length", "suffixMatches.Length == 1",
+                  "ambiguous bone alias"):
         if token not in source:
             errors.append(f"Character asset pipeline is missing Humanoid retarget/prefab support: {token}")
 

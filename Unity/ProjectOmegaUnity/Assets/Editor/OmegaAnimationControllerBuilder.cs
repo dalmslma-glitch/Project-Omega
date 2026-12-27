@@ -109,6 +109,18 @@ public static class OmegaAnimationControllerBuilder
         locomotionState.motion = locomotion;
         machine.defaultState = locomotionState;
 
+        // Dedicated lobby presentation state: relaxed idle until gameplay begins.
+        AnimatorState lobbyIdleState = machine.AddState("Lobby Idle", new Vector3(280f, -100f, 0f));
+        lobbyIdleState.motion = idle;
+        AnimatorStateTransition enterLobbyIdle = locomotionState.AddTransition(lobbyIdleState);
+        enterLobbyIdle.hasExitTime = false;
+        enterLobbyIdle.duration = 0.18f;
+        enterLobbyIdle.AddCondition(AnimatorConditionMode.If, 0f, "LobbyIdle");
+        AnimatorStateTransition leaveLobbyIdle = lobbyIdleState.AddTransition(locomotionState);
+        leaveLobbyIdle.hasExitTime = false;
+        leaveLobbyIdle.duration = 0.18f;
+        leaveLobbyIdle.AddCondition(AnimatorConditionMode.IfNot, 0f, "LobbyIdle");
+
         if (crouch != null)
         {
             AnimatorState crouchState = machine.AddState("Crouch", new Vector3(280f, 240f, 0f));

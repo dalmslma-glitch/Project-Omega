@@ -291,7 +291,13 @@ public class SquadTacticalMember : MonoBehaviour
         Vector3 flat = destination - transform.position;
         flat.y = 0f;
         if (flat.magnitude <= arrivalDistance) return;
-        transform.position = Vector3.MoveTowards(transform.position, destination,
+
+        // The no-NavMesh fallback is planar ground movement. Keep the
+        // companion's authored root height instead of interpolating toward
+        // a leader's pivot height and making the soldier hover above terrain.
+        Vector3 fallbackDestination = destination;
+        fallbackDestination.y = transform.position.y;
+        transform.position = Vector3.MoveTowards(transform.position, fallbackDestination,
             fallbackMoveSpeed * injurySpeedMultiplier * Time.deltaTime);
         FaceTarget(flat);
     }

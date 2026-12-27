@@ -5,6 +5,7 @@ public class SquadOrderController : MonoBehaviour
     public Transform squadLeader;
     public Transform[] squadMembers = new Transform[0];
     [Min(0.5f)] public float followSpacing = 2.5f;
+    [Min(0.5f)] public float attackFlankSpacing = 2.2f;
     public bool holdPosition;
 
     public void OrderFollow()
@@ -60,10 +61,25 @@ public class SquadOrderController : MonoBehaviour
     {
         if (target == null || squadMembers == null) return;
         holdPosition = false;
+
+        int validMemberCount = 0;
+        foreach (Transform member in squadMembers)
+            if (member != null) validMemberCount++;
+
+        int slot = 0;
         foreach (Transform member in squadMembers)
         {
             if (member == null) continue;
-            GetTactics(member).IssueAttack(target);
+
+            // Spread attackers into parallel approach lanes around the target.
+            // A two-person team naturally takes left/right positions; larger
+            // teams fan out evenly without changing their assigned target.
+            float sideOffset = (slot - (validMemberCount - 1) * 0.5f) *
+                Mathf.Max(0.5f, attackFlankSpacing);
+            Vector3 approachOffset = new Vector3(sideOffset, 0f, -1.5f);
+            GetTactics(member).IssueAttack(target, approachOffset);
+            slot++;
+
             SquadCompanion companion = member.GetComponent<SquadCompanion>();
             if (companion != null) companion.enabled = false;
         }

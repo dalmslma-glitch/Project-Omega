@@ -184,7 +184,9 @@ if character_pipeline.is_file():
                   "two distinct character models", "Saqr_Character.prefab", "Barq_Character.prefab",
                   "AvatarBuilder.BuildHumanAvatar", "TryBuildHumanDescription", "HumanBone",
                   "required.Distinct().Count() != required.Length", "suffixMatches.Length == 1",
-                  "ambiguous bone alias"):
+                  "ambiguous bone alias", "IsValidHumanoidHierarchy", "IsDescendantOf(spine, hips)",
+                  "IsDescendantOf(leftHand, leftLowerArm)", "IsDescendantOf(rightFoot, rightLowerLeg)",
+                  "ambiguous exact bone alias"):
         if token not in source:
             errors.append(f"Character asset pipeline is missing Humanoid retarget/prefab support: {token}")
 

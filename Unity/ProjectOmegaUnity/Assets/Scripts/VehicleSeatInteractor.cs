@@ -32,6 +32,7 @@ public class VehicleSeatInteractor : MonoBehaviour
     public bool IsInsideVehicle => currentSeat != null;
     public VehicleSeat CurrentSeat => currentSeat;
     public bool CanExitCurrentVehicle => currentSeat == null || currentSeat.CanExit;
+    public bool IsEmergencyLandingInProgress => currentSeat != null && !currentSeat.CanExit;
 
     private void Awake()
     {

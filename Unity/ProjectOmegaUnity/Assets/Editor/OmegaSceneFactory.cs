@@ -573,6 +573,8 @@ public static class OmegaSceneFactory
         // Drivable 6x6 support truck: use the imported GLB when its importer is
         // available; keep a clearly named greybox fallback for structural tests.
         var truck = new GameObject("OMEGA 6x6 Support Truck");
+        var truckTeam = truck.AddComponent<TeamMember>();
+        truckTeam.teamId = 1;
         truck.transform.position = new Vector3(2.7f, 0.9f, -32f);
         var truckBody = truck.AddComponent<BoxCollider>();
         truckBody.center = new Vector3(0f, 0.15f, 0f);
@@ -1108,6 +1110,8 @@ public static class OmegaSceneFactory
         Vector3 position, VehicleCameraRig cameraRig, RocketProjectile projectilePrefab)
     {
         var tank = new GameObject(objectName);
+        var tankTeam = tank.AddComponent<TeamMember>();
+        tankTeam.teamId = 1;
         tank.transform.position = position;
 
         var collider = tank.AddComponent<BoxCollider>();
@@ -1212,6 +1216,8 @@ public static class OmegaSceneFactory
         bool helicopter, VehicleCameraRig cameraRig, RocketProjectile missilePrefab)
     {
         var aircraft = new GameObject(objectName);
+        var aircraftTeam = aircraft.AddComponent<TeamMember>();
+        aircraftTeam.teamId = 1;
         aircraft.transform.position = position;
 
         var collider = aircraft.AddComponent<BoxCollider>();

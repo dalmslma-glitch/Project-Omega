@@ -185,7 +185,8 @@ if squad_tactics.is_file():
     for token in ("NavMesh.SamplePosition", "navAgent.CalculatePath", "NavMeshPathStatus.PathComplete"):
         if token not in source:
             errors.append(f"Squad navigation must validate a complete NavMesh path: {token}")
-    for token in ("SoldierCoverController", "coverController.SeekCover(attackTarget)", "coverController.LeaveCover()"):
+    for token in ("SoldierCoverController", "coverController.SeekCover(attackTarget)", "coverController.LeaveCover()",
+                  "SetMovementSpeedMultiplier", "fallbackMoveSpeed * movementSpeedMultiplier * Time.deltaTime"):
         if token not in source:
             errors.append(f"Squad attack cover integration is missing: {token}")
     for token in ("IssueAttack(Transform target, Vector3 localApproachOffset)", "attackTarget.TransformPoint(attackApproachOffset)"):
@@ -203,7 +204,8 @@ if squad_tactics.is_file():
 enemy_ai = PROJECT / "Assets" / "Scripts" / "EnemyAI.cs"
 if enemy_ai.is_file():
     source = enemy_ai.read_text(encoding="utf-8")
-    for token in ("FindSoldierHealth(target)", "FindSoldierHealth(candidate.transform)", "health.IsDead || health.IsDowned"):
+    for token in ("FindSoldierHealth(target)", "FindSoldierHealth(candidate.transform)", "health.IsDead || health.IsDowned",
+                  "injurySpeedMultiplier", "moveSpeed * injurySpeedMultiplier * Time.deltaTime"):
         if token not in source:
             errors.append(f"Enemy AI nested health/dead/downed target validation is missing: {token}")
 
@@ -291,6 +293,8 @@ if injury_effects.is_file():
     source = injury_effects.read_text(encoding="utf-8")
     for token in ("ApplyZoneDamage(SoldierDamageZone.BodyZone zone",
                   "SetInjuryFireRateMultiplier", "SetInjurySpeedMultiplier",
+                  "ResolveLinkedSystems()", "enemyAI.SetInjurySpeedMultiplier",
+                  "coverController.SetMovementSpeedMultiplier",
                   "health.onRevived.AddListener(ResetInjuries)"):
         if token not in source:
             errors.append(f"Soldier injury effects integration is missing: {token}")

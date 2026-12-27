@@ -186,7 +186,7 @@ squad_awareness = PROJECT / "Assets" / "Scripts" / "EnemySquadAwareness.cs"
 if squad_awareness.is_file():
     source = squad_awareness.read_text(encoding="utf-8")
     for token in ("onTargetSpotted.AddListener", "member.SetTarget(target)",
-                  "alertRadius", "if (isSharing) return"):
+                  "alertRadius", "if (isSharing) return", "FindObjectsOfType<EnemyAI>()"):
         if token not in source:
             errors.append(f"Enemy squad coordination is missing: {token}")
 
@@ -236,7 +236,7 @@ if scene_factory.is_file():
                   "AddComponent<OmegaRadioEventBridge>()",
                   "OMEGA 6x6 Support Truck", "AddComponent<VehicleSeatInteractor>()",
                   "truckInput.AccelerateDown", "truckInput.BrakeDown",
-                  "البرق - Squad Companion", "AddComponent<SquadTacticalMember>()",
+                  "البرق - Squad Companion", "AddComponent<SquadTacticalMember>()", "AddComponent<EnemySquadAwareness>()",
                   "squadOrders.OrderAttackNearestEnemy", "squadOrders.OrderFollow",
                   "AddComponent<SoldierBleedout>()", "AddComponent<SoldierReviveInteractor>()",
                   "input.RevivePressed", "input.CancelRevive",

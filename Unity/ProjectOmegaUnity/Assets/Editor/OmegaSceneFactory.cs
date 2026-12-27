@@ -791,6 +791,7 @@ public static class OmegaSceneFactory
         hostileAISerialized.FindProperty("detectionRange").floatValue = 38f;
         hostileAISerialized.FindProperty("attackRange").floatValue = 16f;
         hostileAISerialized.ApplyModifiedPropertiesWithoutUndo();
+        missionRoot.AddComponent<EnemySquadAwareness>();
         var eliminationObjective = hostile.AddComponent<MissionEnemyEliminationObjective>();
         var eliminationSerialized = new SerializedObject(eliminationObjective);
         eliminationSerialized.FindProperty("targetHealth").objectReferenceValue =

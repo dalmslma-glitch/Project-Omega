@@ -115,10 +115,166 @@ public static class OmegaCharacterAssetPipeline
                     Debug.Log("PROJECT OMEGA: " + role + " Humanoid model selected: " + path);
                     return model;
                 }
-                Debug.LogWarning("PROJECT OMEGA: " + role + " candidate has no Humanoid Avatar: " + path);
+
+                GameObject generatedRig = TryGenerateHumanoidSourcePrefab(model, role);
+                if (generatedRig != null)
+                {
+                    Debug.Log("PROJECT OMEGA: generated Humanoid Avatar for " + role + " from skeleton names in " + path);
+                    return generatedRig;
+                }
+                Debug.LogWarning("PROJECT OMEGA: " + role + " candidate could not produce a valid Humanoid Avatar: " + path);
             }
         }
         return null;
+    }
+
+    private static GameObject TryGenerateHumanoidSourcePrefab(GameObject model, string role)
+    {
+        GameObject instance = PrefabUtility.InstantiatePrefab(model) as GameObject;
+        if (instance == null) instance = UnityEngine.Object.Instantiate(model);
+        if (instance == null) return null;
+        instance.name = role + "_RigSource";
+
+        Animator animator = instance.GetComponentInChildren<Animator>(true);
+        if (animator == null) animator = Undo.AddComponent<Animator>(instance);
+
+        HumanDescription description;
+        if (!TryBuildHumanDescription(instance.transform, out description))
+        {
+            UnityEngine.Object.DestroyImmediate(instance);
+            return null;
+        }
+
+        Avatar generatedAvatar = AvatarBuilder.BuildHumanAvatar(instance, description);
+        if (generatedAvatar == null || !generatedAvatar.isValid || !generatedAvatar.isHuman)
+        {
+            if (generatedAvatar != null) UnityEngine.Object.DestroyImmediate(generatedAvatar);
+            UnityEngine.Object.DestroyImmediate(instance);
+            return null;
+        }
+
+        string avatarPath = PrefabFolder + "/" + role + "_Avatar.asset";
+        if (AssetDatabase.LoadAssetAtPath<Avatar>(avatarPath) != null)
+            AssetDatabase.DeleteAsset(avatarPath);
+        AssetDatabase.CreateAsset(generatedAvatar, avatarPath);
+        AssetDatabase.SaveAssets();
+        animator.avatar = AssetDatabase.LoadAssetAtPath<Avatar>(avatarPath);
+        animator.applyRootMotion = false;
+
+        string sourcePrefabPath = PrefabFolder + "/" + role + "_RigSource.prefab";
+        GameObject saved = PrefabUtility.SaveAsPrefabAsset(instance, sourcePrefabPath);
+        UnityEngine.Object.DestroyImmediate(instance);
+        return saved != null ? AssetDatabase.LoadAssetAtPath<GameObject>(sourcePrefabPath) : null;
+    }
+
+    private static bool TryBuildHumanDescription(Transform root, out HumanDescription description)
+    {
+        description = new HumanDescription();
+        Transform hips = FindBone(root, "hips", "hip", "pelvis");
+        Transform spine = FindBone(root, "spine", "spine1", "spine_01");
+        Transform head = FindBone(root, "head");
+        Transform leftUpperArm = FindBone(root, "leftarm", "leftupperarm", "upperarm_l", "left_arm");
+        Transform leftLowerArm = FindBone(root, "leftforearm", "leftlowerarm", "lowerarm_l", "forearm_l");
+        Transform leftHand = FindBone(root, "lefthand", "hand_l", "left_hand");
+        Transform rightUpperArm = FindBone(root, "rightarm", "rightupperarm", "upperarm_r", "right_arm");
+        Transform rightLowerArm = FindBone(root, "rightforearm", "rightlowerarm", "lowerarm_r", "forearm_r");
+        Transform rightHand = FindBone(root, "righthand", "hand_r", "right_hand");
+        Transform leftUpperLeg = FindBone(root, "leftupleg", "leftthigh", "thigh_l", "upperleg_l", "leftupperleg");
+        Transform leftLowerLeg = FindBone(root, "leftleg", "leftcalf", "calf_l", "shin_l", "lowerleg_l");
+        Transform leftFoot = FindBone(root, "leftfoot", "foot_l", "left_foot");
+        Transform rightUpperLeg = FindBone(root, "rightupleg", "rightthigh", "thigh_r", "upperleg_r", "rightupperleg");
+        Transform rightLowerLeg = FindBone(root, "rightleg", "rightcalf", "calf_r", "shin_r", "lowerleg_r");
+        Transform rightFoot = FindBone(root, "rightfoot", "foot_r", "right_foot");
+
+        Transform[] required =
+        {
+            hips, spine, head, leftUpperArm, leftLowerArm, leftHand,
+            rightUpperArm, rightLowerArm, rightHand, leftUpperLeg,
+            leftLowerLeg, leftFoot, rightUpperLeg, rightLowerLeg, rightFoot
+        };
+        if (required.Any(bone => bone == null)) return false;
+
+        var humanBones = new System.Collections.Generic.List<HumanBone>();
+        AddHumanBone(humanBones, "Hips", hips);
+        AddHumanBone(humanBones, "Spine", spine);
+        AddHumanBone(humanBones, "Head", head);
+        AddHumanBone(humanBones, "LeftUpperArm", leftUpperArm);
+        AddHumanBone(humanBones, "LeftLowerArm", leftLowerArm);
+        AddHumanBone(humanBones, "LeftHand", leftHand);
+        AddHumanBone(humanBones, "RightUpperArm", rightUpperArm);
+        AddHumanBone(humanBones, "RightLowerArm", rightLowerArm);
+        AddHumanBone(humanBones, "RightHand", rightHand);
+        AddHumanBone(humanBones, "LeftUpperLeg", leftUpperLeg);
+        AddHumanBone(humanBones, "LeftLowerLeg", leftLowerLeg);
+        AddHumanBone(humanBones, "LeftFoot", leftFoot);
+        AddHumanBone(humanBones, "RightUpperLeg", rightUpperLeg);
+        AddHumanBone(humanBones, "RightLowerLeg", rightLowerLeg);
+        AddHumanBone(humanBones, "RightFoot", rightFoot);
+
+        AddHumanBoneIfFound(humanBones, "Chest", FindBone(root, "chest", "spine2", "spine_02"));
+        AddHumanBoneIfFound(humanBones, "Neck", FindBone(root, "neck"));
+        AddHumanBoneIfFound(humanBones, "LeftShoulder", FindBone(root, "leftshoulder", "clavicle_l", "shoulder_l"));
+        AddHumanBoneIfFound(humanBones, "RightShoulder", FindBone(root, "rightshoulder", "clavicle_r", "shoulder_r"));
+        AddHumanBoneIfFound(humanBones, "LeftToes", FindBone(root, "lefttoes", "toe_l", "lefttoe"));
+        AddHumanBoneIfFound(humanBones, "RightToes", FindBone(root, "righttoes", "toe_r", "righttoe"));
+
+        Transform[] transforms = root.GetComponentsInChildren<Transform>(true);
+        var skeleton = transforms.Select(transform => new SkeletonBone
+        {
+            name = transform.name,
+            position = transform.localPosition,
+            rotation = transform.localRotation,
+            scale = transform.localScale
+        }).ToArray();
+
+        description.human = humanBones.ToArray();
+        description.skeleton = skeleton;
+        description.upperArmTwist = 0.5f;
+        description.lowerArmTwist = 0.5f;
+        description.upperLegTwist = 0.5f;
+        description.lowerLegTwist = 0.5f;
+        description.armStretch = 0.05f;
+        description.legStretch = 0.05f;
+        description.feetSpacing = 0f;
+        description.globalScale = 1f;
+        description.hasTranslationDoF = false;
+        return true;
+    }
+
+    private static Transform FindBone(Transform root, params string[] aliases)
+    {
+        Transform[] transforms = root.GetComponentsInChildren<Transform>(true);
+        foreach (string alias in aliases)
+        {
+            string wanted = NormalizeBoneName(alias);
+            Transform match = transforms.FirstOrDefault(transform =>
+            {
+                string actual = NormalizeBoneName(transform.name);
+                return actual == wanted || actual.EndsWith(wanted, StringComparison.Ordinal);
+            });
+            if (match != null) return match;
+        }
+        return null;
+    }
+
+    private static string NormalizeBoneName(string value)
+    {
+        return new string(value.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+    }
+
+    private static void AddHumanBone(List<HumanBone> bones, string humanName, Transform transform)
+    {
+        bones.Add(new HumanBone
+        {
+            humanName = humanName,
+            boneName = transform.name,
+            limit = new HumanLimit { useDefaultValues = true }
+        });
+    }
+
+    private static void AddHumanBoneIfFound(List<HumanBone> bones, string humanName, Transform transform)
+    {
+        if (transform != null) AddHumanBone(bones, humanName, transform);
     }
 
     private static int PrepareHumanoidAnimationPack(Avatar targetAvatar)

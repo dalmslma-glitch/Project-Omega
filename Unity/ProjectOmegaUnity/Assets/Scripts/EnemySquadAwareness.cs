@@ -29,10 +29,18 @@ public sealed class EnemySquadAwareness : MonoBehaviour
             if (member != null) member.onTargetSpotted.RemoveListener(HandleTargetSpotted);
     }
 
+    private bool isSharing;
+
     private void HandleTargetSpotted()
     {
+        if (isSharing) return;
+        isSharing = true;
         EnemyAI reporter = FindReporter();
-        if (reporter == null || reporter.Target == null) return;
+        if (reporter == null || reporter.Target == null)
+        {
+            isSharing = false;
+            return;
+        }
 
         Transform target = reporter.Target;
         TeamMember reporterTeam = reporter.GetComponentInParent<TeamMember>();
@@ -56,6 +64,7 @@ public sealed class EnemySquadAwareness : MonoBehaviour
         }
 
         onSquadAlerted?.Invoke(target);
+        isSharing = false;
     }
 
     private EnemyAI FindReporter()

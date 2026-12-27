@@ -48,6 +48,7 @@ public sealed class OmegaRadioVoiceController : MonoBehaviour
     public UnityEvent onVoiceLineStarted = new UnityEvent();
     public UnityEvent onVoiceLineUnavailable = new UnityEvent();
 
+    private const string VoiceLanguagePreferenceKey = "PROJECT_OMEGA_VOICE_LANGUAGE";
     private AudioSource source;
 
     public VoiceLanguage Language => language;
@@ -59,11 +60,17 @@ public sealed class OmegaRadioVoiceController : MonoBehaviour
         source.playOnAwake = false;
         source.spatialBlend = 0f;
         source.volume = volume;
+
+        int savedLanguage = PlayerPrefs.GetInt(VoiceLanguagePreferenceKey, (int)language);
+        if (savedLanguage >= 0 && savedLanguage <= (int)VoiceLanguage.English)
+            language = (VoiceLanguage)savedLanguage;
     }
 
     public void SetLanguage(VoiceLanguage newLanguage)
     {
         language = newLanguage;
+        PlayerPrefs.SetInt(VoiceLanguagePreferenceKey, (int)language);
+        PlayerPrefs.Save();
     }
 
     public void SetArabic() => SetLanguage(VoiceLanguage.Arabic);

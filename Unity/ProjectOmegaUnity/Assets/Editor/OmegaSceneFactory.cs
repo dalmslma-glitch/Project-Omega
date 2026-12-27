@@ -16,6 +16,8 @@ using ProjectOmega;
 public static class OmegaSceneFactory
 {
     private const string Root = "Assets/Scenes/";
+    private const string SaqrCharacterPrefabPath = "Assets/ProjectOmega/Characters/Saqr_Character.prefab";
+    private const string BarqCharacterPrefabPath = "Assets/ProjectOmega/Characters/Barq_Character.prefab";
 
     [MenuItem("PROJECT OMEGA/Build Starter Scenes")]
     public static void BuildAll()
@@ -781,7 +783,7 @@ public static class OmegaSceneFactory
 
     private static GameObject CreateLobbyCharacter(string role, string placeholderName, Vector3 position)
     {
-        string prefabPath = "Assets/ProjectOmega/Characters/" + role + "_Character.prefab";
+        string prefabPath = role == "Saqr" ? SaqrCharacterPrefabPath : BarqCharacterPrefabPath;
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
         GameObject instance = prefab != null
             ? PrefabUtility.InstantiatePrefab(prefab) as GameObject

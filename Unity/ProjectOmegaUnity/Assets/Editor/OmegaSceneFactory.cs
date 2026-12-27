@@ -823,6 +823,7 @@ public static class OmegaSceneFactory
         hostileWeaponSerialized.FindProperty("magazineSize").intValue = 60;
         hostileWeaponSerialized.FindProperty("startingReserveAmmo").intValue = 240;
         hostileWeaponSerialized.ApplyModifiedPropertiesWithoutUndo();
+        hostile.AddComponent<SoldierCoverController>();
         var hostileAI = hostile.AddComponent<EnemyAI>();
         var hostileAISerialized = new SerializedObject(hostileAI);
         hostileAISerialized.FindProperty("rangedWeapon").objectReferenceValue = hostileWeapon;

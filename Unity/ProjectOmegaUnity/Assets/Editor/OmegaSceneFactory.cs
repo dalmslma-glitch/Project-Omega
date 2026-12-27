@@ -818,6 +818,13 @@ public static class OmegaSceneFactory
         hostileAISerialized.FindProperty("detectionRange").floatValue = 38f;
         hostileAISerialized.FindProperty("attackRange").floatValue = 16f;
         hostileAISerialized.ApplyModifiedPropertiesWithoutUndo();
+        // Add two additional riflemen so the shared-alert logic operates
+        // across a real three-soldier hostile fireteam rather than one dummy.
+        CreateHostileRifleman("Hostile Squad - Bravo", "infantry-soldier.glb",
+            new Vector3(-5f, 1f, 2f), 2, 9f, 1.05f);
+        CreateHostileRifleman("Hostile Squad - Charlie", "combat-engineer.glb",
+            new Vector3(7f, 1f, 8f), 2, 7f, 0.85f);
+
         missionRoot.AddComponent<EnemySquadAwareness>();
         var eliminationObjective = hostile.AddComponent<MissionEnemyEliminationObjective>();
         var eliminationSerialized = new SerializedObject(eliminationObjective);
@@ -975,6 +982,77 @@ public static class OmegaSceneFactory
         completionRoot.SetActive(false);
 
         Save("Mission_01");
+    }
+
+    private static GameObject CreateHostileRifleman(string objectName, string modelFile,
+        Vector3 position, int teamId, float damage, float shotsPerSecond)
+    {
+        var hostile = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        hostile.name = objectName;
+        hostile.transform.position = position;
+
+        var health = hostile.AddComponent<SoldierHealth>();
+        hostile.AddComponent<SoldierInjuryEffects>();
+        AddSoldierDamageHitboxes(hostile, true);
+
+        var team = hostile.AddComponent<TeamMember>();
+        team.teamId = teamId;
+        team.callSign = objectName;
+
+        GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/ProjectOmega/Models/" + modelFile);
+        if (modelAsset != null)
+        {
+            GameObject visual = PrefabUtility.InstantiatePrefab(modelAsset) as GameObject;
+            if (visual != null)
+            {
+                visual.name = "Imported hostile soldier visual";
+                visual.transform.SetParent(hostile.transform, false);
+                visual.transform.localPosition = Vector3.zero;
+                visual.transform.localRotation = Quaternion.identity;
+                visual.transform.localScale = Vector3.one;
+                Object.DestroyImmediate(hostile.GetComponent<MeshRenderer>());
+                Object.DestroyImmediate(hostile.GetComponent<MeshFilter>());
+            }
+        }
+
+        var weaponRoot = new GameObject("Hostile Rifle");
+        weaponRoot.transform.SetParent(hostile.transform, false);
+        weaponRoot.transform.localPosition = new Vector3(0.25f, 1.1f, 0.4f);
+
+        var receiver = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        receiver.name = "Hostile rifle receiver";
+        receiver.transform.SetParent(weaponRoot.transform, false);
+        receiver.transform.localPosition = new Vector3(0f, 0f, 0.25f);
+        receiver.transform.localScale = new Vector3(0.15f, 0.16f, 0.6f);
+        Object.DestroyImmediate(receiver.GetComponent<Collider>());
+
+        var muzzle = new GameObject("Muzzle").transform;
+        muzzle.SetParent(weaponRoot.transform, false);
+        muzzle.localPosition = new Vector3(0f, 0f, 0.75f);
+
+        var weapon = weaponRoot.AddComponent<WeaponController>();
+        var weaponData = new SerializedObject(weapon);
+        weaponData.FindProperty("aimOrigin").objectReferenceValue = hostile.transform;
+        weaponData.FindProperty("muzzle").objectReferenceValue = muzzle;
+        weaponData.FindProperty("damage").floatValue = damage;
+        weaponData.FindProperty("shotsPerSecond").floatValue = shotsPerSecond;
+        weaponData.FindProperty("magazineSize").intValue = 45;
+        weaponData.FindProperty("startingReserveAmmo").intValue = 225;
+        weaponData.ApplyModifiedPropertiesWithoutUndo();
+
+        var cover = hostile.AddComponent<SoldierCoverController>();
+        var ai = hostile.AddComponent<EnemyAI>();
+        var aiData = new SerializedObject(ai);
+        aiData.FindProperty("rangedWeapon").objectReferenceValue = weapon;
+        aiData.FindProperty("detectionRange").floatValue = 52f;
+        aiData.FindProperty("attackRange").floatValue = 18f;
+        aiData.FindProperty("stopDistance").floatValue = 11f;
+        aiData.FindProperty("moveSpeed").floatValue = 1.9f;
+        aiData.FindProperty("attackInterval").floatValue = 1.8f;
+        aiData.ApplyModifiedPropertiesWithoutUndo();
+
+        return hostile;
     }
 
     private static RocketProjectile EnsureRocketProjectilePrefab()

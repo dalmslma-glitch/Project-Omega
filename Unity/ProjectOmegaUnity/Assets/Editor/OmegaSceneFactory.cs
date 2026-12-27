@@ -436,7 +436,9 @@ public static class OmegaSceneFactory
         }
         player.AddComponent<CharacterController>();
         player.AddComponent<PlayerMovement>();
-        player.AddComponent<SoldierHealth>();
+        var playerHealth = player.AddComponent<SoldierHealth>();
+        player.AddComponent<OmegaRadioVoiceController>();
+        player.AddComponent<OmegaRadioEventBridge>();
         var fieldMedic = player.AddComponent<SoldierFieldMedic>();
         var playerTeam = player.AddComponent<TeamMember>();
         playerTeam.teamId = 1;
@@ -551,6 +553,58 @@ public static class OmegaSceneFactory
         directorSerialized.FindProperty("requiredObjectives").intValue = 2;
         directorSerialized.FindProperty("restoreProgressOnStart").boolValue = false;
         directorSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        // Unified environment stack: the day/night cycle owns sun intensity,
+        // while weather blends ambient light and controls precipitation/audio.
+        var sun = Object.FindObjectOfType<Light>();
+        var dayNight = missionRoot.AddComponent<DayNightCycle>();
+        dayNight.sun = sun;
+        dayNight.timeOfDay = 9.5f;
+        dayNight.fullDayLengthMinutes = 24f;
+        dayNight.runCycle = true;
+
+        var weather = missionRoot.AddComponent<WorldWeatherController>();
+        weather.sun = sun;
+        weather.controlSunLighting = false;
+        var weatherAudio = missionRoot.AddComponent<AudioSource>();
+        weatherAudio.playOnAwake = false;
+        weather.weatherAudio = weatherAudio;
+
+        var rainObject = new GameObject("Weather - Rain Volume");
+        rainObject.transform.SetParent(missionRoot.transform, false);
+        rainObject.transform.position = new Vector3(0f, 18f, 0f);
+        var rainParticles = rainObject.AddComponent<ParticleSystem>();
+        var rainMain = rainParticles.main;
+        rainMain.loop = true;
+        rainMain.startLifetime = 1.2f;
+        rainMain.startSpeed = 22f;
+        rainMain.startSize = 0.035f;
+        rainMain.maxParticles = 1600;
+        rainMain.simulationSpace = ParticleSystemSimulationSpace.World;
+        var rainEmission = rainParticles.emission;
+        rainEmission.rateOverTime = 0f;
+        var rainShape = rainParticles.shape;
+        rainShape.shapeType = ParticleSystemShapeType.Box;
+        rainShape.scale = new Vector3(120f, 1f, 120f);
+        weather.rainParticles = rainParticles;
+
+        var snowObject = new GameObject("Weather - Snow Volume");
+        snowObject.transform.SetParent(missionRoot.transform, false);
+        snowObject.transform.position = new Vector3(0f, 16f, 0f);
+        var snowParticles = snowObject.AddComponent<ParticleSystem>();
+        var snowMain = snowParticles.main;
+        snowMain.loop = true;
+        snowMain.startLifetime = 5f;
+        snowMain.startSpeed = 2.5f;
+        snowMain.startSize = 0.08f;
+        snowMain.maxParticles = 900;
+        snowMain.simulationSpace = ParticleSystemSimulationSpace.World;
+        var snowEmission = snowParticles.emission;
+        snowEmission.rateOverTime = 0f;
+        var snowShape = snowParticles.shape;
+        snowShape.shapeType = ParticleSystemShapeType.Box;
+        snowShape.scale = new Vector3(120f, 1f, 120f);
+        weather.snowParticles = snowParticles;
 
         var objective = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         objective.name = "Mission objective - capture zone";

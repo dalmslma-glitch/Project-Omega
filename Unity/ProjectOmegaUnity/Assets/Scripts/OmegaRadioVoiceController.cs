@@ -69,7 +69,9 @@ public sealed class OmegaRadioVoiceController : MonoBehaviour
     public void SetTurkish() => SetLanguage(VoiceLanguage.Turkish);
     public void SetEnglish() => SetLanguage(VoiceLanguage.English);
 
-    public bool PlayCue(RadioCue cue)
+    public bool PlayCue(RadioCue cue) => PlayCue(cue, false);
+
+    private bool PlayCue(RadioCue cue, bool force)
     {
         if (source == null) source = GetComponent<AudioSource>();
         if (source == null || voiceLines == null)
@@ -105,7 +107,7 @@ public sealed class OmegaRadioVoiceController : MonoBehaviour
             return false;
         }
 
-        if (source.isPlaying && !interruptCurrentLine)
+        if (source.isPlaying && !interruptCurrentLine && !force)
             return false;
 
         source.Stop();
@@ -117,11 +119,11 @@ public sealed class OmegaRadioVoiceController : MonoBehaviour
 
     public void PlayEnemySpotted() => PlayCue(RadioCue.EnemySpotted);
     public void PlayTakingFire() => PlayCue(RadioCue.TakingFire);
-    public void PlayNeedMedic() => PlayCue(RadioCue.NeedMedic);
-    public void PlayRevive() => PlayCue(RadioCue.Revive);
+    public void PlayNeedMedic() => PlayCue(RadioCue.NeedMedic, true);
+    public void PlayRevive() => PlayCue(RadioCue.Revive, true);
     public void PlayReloading() => PlayCue(RadioCue.Reloading);
     public void PlayObjectiveUpdated() => PlayCue(RadioCue.ObjectiveUpdated);
-    public void PlayMissionComplete() => PlayCue(RadioCue.MissionComplete);
+    public void PlayMissionComplete() => PlayCue(RadioCue.MissionComplete, true);
     public void PlayRegroup() => PlayCue(RadioCue.Regroup);
     public void PlayHoldPosition() => PlayCue(RadioCue.HoldPosition);
     public void PlayAttackTarget() => PlayCue(RadioCue.AttackTarget);

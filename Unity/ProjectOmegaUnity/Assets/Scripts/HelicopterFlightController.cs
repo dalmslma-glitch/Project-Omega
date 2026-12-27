@@ -141,6 +141,9 @@ public class HelicopterFlightController : MonoBehaviour
                 emergencyHorizontalDamping * Time.fixedDeltaTime);
             body.angularVelocity = Vector3.MoveTowards(body.angularVelocity,
                 Vector3.zero, emergencyAngularDamping * Time.fixedDeltaTime);
+            Vector3 groundLevelTorque = Vector3.Cross(transform.up, Vector3.up);
+            body.AddTorque(groundLevelTorque * (autoLevelStrength + 5f),
+                ForceMode.Acceleration);
 
             if (planar.magnitude <= safeLandingHorizontalSpeed &&
                 Mathf.Abs(verticalSpeed) <= safeLandingVerticalSpeed &&

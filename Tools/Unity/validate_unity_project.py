@@ -41,6 +41,7 @@ required_scripts = [
     "Assets/Scripts/MobileVirtualJoystick.cs",
     "Assets/Scripts/SquadTacticalMember.cs",
     "Assets/Scripts/SquadOrderController.cs",
+    "Assets/Scripts/MissionWaveSpawner.cs",
 ]
 for relative in required_scripts:
     require_file(relative)
@@ -80,6 +81,13 @@ if squad_tactics.is_file():
     source = squad_tactics.read_text(encoding="utf-8")
     if "weapon.FireAt(targetPoint)" not in source:
         errors.append("Squad attack orders must fire toward the selected target with WeaponController.FireAt")
+
+wave_spawner = PROJECT / "Assets" / "Scripts" / "MissionWaveSpawner.cs"
+if wave_spawner.is_file():
+    source = wave_spawner.read_text(encoding="utf-8")
+    for token in ("PruneDestroyedEnemies()", "enemyWaveIndices.Remove(enemy)", "CompleteCurrentWave()"):
+        if token not in source:
+            errors.append(f"Mission wave despawn recovery is missing: {token}")
 
 squad_orders = PROJECT / "Assets" / "Scripts" / "SquadOrderController.cs"
 if squad_orders.is_file():

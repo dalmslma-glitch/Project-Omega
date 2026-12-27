@@ -7,6 +7,7 @@ namespace ProjectOmega
     public class PlayerMovement : MonoBehaviour
     {
         [SerializeField] private float moveSpeed = 5.5f;
+        [SerializeField, Range(0.25f, 1f)] private float injurySpeedMultiplier = 1f;
         [SerializeField] private float sprintMultiplier = 1.5f;
         [SerializeField] private float gravity = -20f;
         [SerializeField] private float jumpHeight = 1.4f;
@@ -36,6 +37,9 @@ namespace ProjectOmega
             mobileMoveInput = Vector2.ClampMagnitude(input, 1f);
 
         public void SetSprint(bool sprinting) => mobileSprint = sprinting;
+
+        public void SetInjurySpeedMultiplier(float multiplier) =>
+            injurySpeedMultiplier = Mathf.Clamp(multiplier, 0.25f, 1f);
 
         public void SetCrouch(bool value)
         {
@@ -102,7 +106,8 @@ namespace ProjectOmega
                 transform.rotation = Quaternion.Slerp(transform.rotation,
                     Quaternion.LookRotation(move), 12f * Time.deltaTime);
 
-            float speed = moveSpeed * (mobileSprint ? sprintMultiplier : 1f) *
+            float speed = moveSpeed * injurySpeedMultiplier *
+                (mobileSprint ? sprintMultiplier : 1f) *
                 (crouching ? crouchSpeedMultiplier : 1f);
             controller.Move(move * speed * Time.deltaTime);
 

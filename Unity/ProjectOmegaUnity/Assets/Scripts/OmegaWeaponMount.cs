@@ -114,9 +114,18 @@ public class OmegaWeaponMount : MonoBehaviour
 
     private void OnAnimatorIK(int layerIndex)
     {
-        if (!useLeftHandIk || !IsConfigured || animator == null ||
-            !animator.isHuman || leftHandGrip == null)
+        if (animator == null || !animator.isHuman)
             return;
+
+        // IK weights are supplied per Animator IK pass. Explicitly clear them
+        // when the optional support-hand target is unavailable so stale weights
+        // cannot keep pulling the left hand toward an obsolete target.
+        if (!useLeftHandIk || !IsConfigured || leftHandGrip == null)
+        {
+            animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0f);
+            animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, 0f);
+            return;
+        }
 
         animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, leftHandPositionWeight);
         animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, leftHandRotationWeight);

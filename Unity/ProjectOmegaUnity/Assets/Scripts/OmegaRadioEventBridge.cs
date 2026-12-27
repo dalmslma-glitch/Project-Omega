@@ -17,6 +17,7 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
     private void OnEnable()
     {
         ResolveReferences();
+        if (radio == null) return;
         if (soldierHealth != null)
         {
             soldierHealth.onDowned.AddListener(radio.PlayNeedMedic);
@@ -29,13 +30,13 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
 
     private void OnDisable()
     {
-        if (soldierHealth != null)
+        if (radio != null && soldierHealth != null)
         {
             soldierHealth.onDowned.RemoveListener(radio.PlayNeedMedic);
             soldierHealth.onRevived.RemoveListener(radio.PlayRevive);
             soldierHealth.onDamaged.RemoveListener(radio.PlayTakingFire);
         }
-        if (missionDirector != null)
+        if (radio != null && missionDirector != null)
             missionDirector.OnMissionCompleted.RemoveListener(radio.PlayMissionComplete);
     }
 

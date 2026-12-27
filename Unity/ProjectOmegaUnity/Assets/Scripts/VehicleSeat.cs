@@ -160,7 +160,7 @@ public class VehicleSeat : MonoBehaviour
     {
         mobileInput?.ReleaseAll();
         vehicleController?.ClearInput();
-        flightInput?.ClearAll();
+        flightInput?.SetControlsEnabled(false);
         combatInput?.ClearTurretAim();
         combatInput?.SetControlsEnabled(false);
     }

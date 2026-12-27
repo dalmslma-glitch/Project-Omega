@@ -457,7 +457,7 @@ if radio_bridge.is_file():
                   "radio.PlayEnemySpotted()", "hasStarted", "SubscribeListeners()",
                   "OnProgressChanged.AddListener(OnMissionProgressChanged)",
                   "OnMissionProgressChanged(int completed, int required)",
-                  "radio.PlayObjectiveUpdated()"):
+                  "radio.PlayObjectiveUpdated()", "completed < required"):
         if token not in source:
             errors.append(f"Localized radio event wiring is missing: {token}")
 
@@ -492,6 +492,7 @@ if scene_factory.is_file():
     source = scene_factory.read_text(encoding="utf-8")
     for token in ("AddComponent<DayNightCycle>()", "AddComponent<WorldWeatherController>()",
                   "weather.controlSunLighting = false",
+                  'GameObject.Find("OMEGA - Directional Sun")',
                   "rainObject.transform.localRotation = Quaternion.Euler(90f, 0f, 0f)",
                   "snowObject.transform.localRotation = Quaternion.Euler(90f, 0f, 0f)",
                   "snowMain.gravityModifier = 0.35f", "AddComponent<OmegaRadioVoiceController>()",

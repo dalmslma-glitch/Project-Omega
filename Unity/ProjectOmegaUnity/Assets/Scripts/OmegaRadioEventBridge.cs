@@ -55,7 +55,10 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
         }
 
         if (enemySquadAwareness != null)
+        {
             enemySquadAwareness.onSquadAlerted.AddListener(OnEnemySquadAlerted);
+            enemySquadAwareness.onReinforcementRequested.AddListener(radio.PlayReinforcementsRequested);
+        }
     }
 
     private void UnsubscribeListeners()
@@ -75,7 +78,11 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
         }
 
         if (enemySquadAwareness != null)
+        {
             enemySquadAwareness.onSquadAlerted.RemoveListener(OnEnemySquadAlerted);
+            if (radio != null)
+                enemySquadAwareness.onReinforcementRequested.RemoveListener(radio.PlayReinforcementsRequested);
+        }
     }
 
     private void OnMissionProgressChanged(int completed, int required)

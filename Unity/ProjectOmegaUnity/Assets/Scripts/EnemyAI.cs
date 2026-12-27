@@ -15,6 +15,7 @@ namespace ProjectOmega
         [SerializeField] private string targetTag = "Player";
         [SerializeField, Min(1f)] private float detectionRange = 32f;
         [SerializeField, Min(1f)] private float attackRange = 12f;
+        [SerializeField, Min(0.05f)] private float targetSearchInterval = 0.35f;
         [SerializeField] private LayerMask lineOfSightBlockers = ~0;
         [SerializeField] private WeaponController rangedWeapon;
         [SerializeField, Min(0f)] private float weaponAimHeight = 1f;
@@ -31,6 +32,7 @@ namespace ProjectOmega
         public UnityEvent onAttackRequested = new UnityEvent();
 
         private float nextAttackTime;
+        private float nextTargetSearchTime;
         private bool hasLineOfSight;
         private SoldierCoverController coverController;
         private TeamMember ownTeam;
@@ -51,7 +53,11 @@ namespace ProjectOmega
         {
             if (target == null)
             {
-                TryAcquireTarget();
+                if (Time.time >= nextTargetSearchTime)
+                {
+                    nextTargetSearchTime = Time.time + targetSearchInterval;
+                    TryAcquireTarget();
+                }
                 return;
             }
 
@@ -216,6 +222,7 @@ namespace ProjectOmega
 
             bool changed = target != newTarget;
             target = newTarget;
+            if (target != null) nextTargetSearchTime = Time.time + targetSearchInterval;
             hasLineOfSight = false;
             if (changed && target != null) onTargetSpotted.Invoke();
         }

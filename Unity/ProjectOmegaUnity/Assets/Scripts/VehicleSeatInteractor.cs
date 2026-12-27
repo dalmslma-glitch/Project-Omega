@@ -18,6 +18,8 @@ public class VehicleSeatInteractor : MonoBehaviour
     [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private CharacterController characterController;
     [SerializeField] private VehicleCameraRig playerCamera;
+    [SerializeField] private ThirdPersonAimCamera playerAimCamera;
+    private bool originalAimCameraEnabled;
 
     [Header("Interaction")]
     [SerializeField] private bool requireLineOfSight = true;
@@ -36,6 +38,9 @@ public class VehicleSeatInteractor : MonoBehaviour
             characterController = GetComponent<CharacterController>();
         if (playerMovement == null)
             playerMovement = GetComponent<PlayerMovement>();
+        if (playerAimCamera == null)
+            playerAimCamera = GetComponentInChildren<ThirdPersonAimCamera>(true) ??
+                              GetComponentInParent<ThirdPersonAimCamera>();
         if (interactionOrigin == null)
             interactionOrigin = transform;
     }
@@ -98,8 +103,10 @@ public class VehicleSeatInteractor : MonoBehaviour
             characterController.enabled;
         originalMovementEnabled = playerMovement != null &&
             playerMovement.enabled;
+        originalAimCameraEnabled = playerAimCamera != null && playerAimCamera.enabled;
 
         if (playerMovement != null) playerMovement.enabled = false;
+        if (playerAimCamera != null) playerAimCamera.enabled = false;
         if (characterController != null) characterController.enabled = false;
 
         currentSeat = seat;
@@ -148,6 +155,8 @@ public class VehicleSeatInteractor : MonoBehaviour
             playerCamera.SetTarget(transform);
             playerCamera.enabled = true;
         }
+        if (playerAimCamera != null)
+            playerAimCamera.enabled = originalAimCameraEnabled;
     }
 
     private void OnDisable()

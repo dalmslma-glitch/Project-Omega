@@ -749,6 +749,7 @@ public static class OmegaSceneFactory
         var rainObject = new GameObject("Weather - Rain Volume");
         rainObject.transform.SetParent(player.transform, false);
         rainObject.transform.localPosition = new Vector3(0f, 18f, 0f);
+        rainObject.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         var rainParticles = rainObject.AddComponent<ParticleSystem>();
         var rainMain = rainParticles.main;
         rainMain.loop = true;
@@ -767,12 +768,14 @@ public static class OmegaSceneFactory
         var snowObject = new GameObject("Weather - Snow Volume");
         snowObject.transform.SetParent(player.transform, false);
         snowObject.transform.localPosition = new Vector3(0f, 16f, 0f);
+        snowObject.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         var snowParticles = snowObject.AddComponent<ParticleSystem>();
         var snowMain = snowParticles.main;
         snowMain.loop = true;
         snowMain.startLifetime = 5f;
         snowMain.startSpeed = 2.5f;
         snowMain.startSize = 0.08f;
+        snowMain.gravityModifier = 0.35f;
         snowMain.maxParticles = 900;
         snowMain.simulationSpace = ParticleSystemSimulationSpace.World;
         var snowEmission = snowParticles.emission;

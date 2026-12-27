@@ -89,6 +89,9 @@ if squad_tactics.is_file():
     for token in ("IssueAttack(Transform target, Vector3 localApproachOffset)", "attackTarget.TransformPoint(attackApproachOffset)"):
         if token not in source:
             errors.append(f"Squad coordinated attack approach is missing: {token}")
+    for token in ("soldierHealth.IsDead || soldierHealth.IsDowned", "coverController.LeaveCover()", "IsOperational()"):
+        if token not in source:
+            errors.append(f"Incapacitated squad member handling is missing: {token}")
 
 wave_spawner = PROJECT / "Assets" / "Scripts" / "MissionWaveSpawner.cs"
 if wave_spawner.is_file():
@@ -105,6 +108,16 @@ if squad_orders.is_file():
     for token in ("attackFlankSpacing", "GetTactics(member).IssueAttack(target, approachOffset)"):
         if token not in source:
             errors.append(f"Squad controller does not assign coordinated attack lanes: {token}")
+    if "IsOperationalMember(member)" not in source:
+        errors.append("Squad orders must exclude dead and downed members")
+
+medic = PROJECT / "Assets" / "Scripts" / "SoldierFieldMedic.cs"
+if medic.is_file():
+    source = medic.read_text(encoding="utf-8")
+    revive_at = source.find("if (!target.Revive(reviveHealth)) return false;")
+    consume_at = source.find("if (!ConsumeCharge()) return false;", revive_at)
+    if revive_at < 0 or consume_at < 0 or consume_at < revive_at:
+        errors.append("Field medic must consume a charge only after a successful revive")
 
 if anim_builder.is_file():
     source = anim_builder.read_text(encoding="utf-8")

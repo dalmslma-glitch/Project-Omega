@@ -219,8 +219,13 @@ if day_night.is_file():
             errors.append(f"Day/night sunlight curve is missing: {token}")
 
 weather_controller = PROJECT / "Assets" / "Scripts" / "WorldWeatherController.cs"
-if weather_controller.is_file() and "controlSunLighting" not in weather_controller.read_text(encoding="utf-8"):
-    errors.append("Weather must allow DayNightCycle to own sun intensity without competing writes")
+if weather_controller.is_file():
+    source = weather_controller.read_text(encoding="utf-8")
+    if "controlSunLighting" not in source:
+        errors.append("Weather must allow DayNightCycle to own sun intensity without competing writes")
+    for token in ("targetFogDensity", "RenderSettings.fogDensity", "severeFogDensity"):
+        if token not in source:
+            errors.append(f"Weather fog blending is missing: {token}")
 
 scene_factory = PROJECT / "Assets" / "Editor" / "OmegaSceneFactory.cs"
 if scene_factory.is_file():

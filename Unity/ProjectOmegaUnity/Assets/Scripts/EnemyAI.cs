@@ -19,6 +19,7 @@ namespace ProjectOmega
         [SerializeField] private LayerMask lineOfSightBlockers = ~0;
         [SerializeField] private WeaponController rangedWeapon;
         [SerializeField, Min(0f)] private float weaponAimHeight = 1f;
+        [SerializeField, Min(0f)] private float coverHoldAfterDamage = 4f;
 
         [Header("Movement")]
         [SerializeField, Min(0f)] private float moveSpeed = 2.2f;
@@ -37,6 +38,8 @@ namespace ProjectOmega
         private bool hasLineOfSight;
         private SoldierCoverController coverController;
         private TeamMember ownTeam;
+        private SoldierHealth ownHealth;
+        private float coverHoldUntilTime;
 
         public Transform Target => target;
         public bool HasLineOfSight => hasLineOfSight;
@@ -47,14 +50,51 @@ namespace ProjectOmega
         private void Awake()
         {
             coverController = GetComponent<SoldierCoverController>();
+            ownHealth = GetComponent<SoldierHealth>() ??
+                GetComponentInChildren<SoldierHealth>(true) ??
+                GetComponentInParent<SoldierHealth>();
             ownTeam = GetComponent<TeamMember>() ??
                 GetComponentInChildren<TeamMember>(true) ??
                 GetComponentInParent<TeamMember>();
             if (rangedWeapon == null) rangedWeapon = GetComponentInChildren<WeaponController>();
         }
 
+        private void OnEnable()
+        {
+            if (ownHealth == null)
+                ownHealth = GetComponent<SoldierHealth>() ??
+                    GetComponentInChildren<SoldierHealth>(true) ??
+                    GetComponentInParent<SoldierHealth>();
+            if (ownHealth != null)
+                ownHealth.onDamaged.AddListener(HandleSelfDamaged);
+        }
+
+        private void OnDisable()
+        {
+            if (ownHealth != null)
+                ownHealth.onDamaged.RemoveListener(HandleSelfDamaged);
+            if (coverController != null)
+                coverController.LeaveCover();
+        }
+
+        private void HandleSelfDamaged()
+        {
+            if (ownHealth == null || ownHealth.IsDead || ownHealth.IsDowned ||
+                target == null || coverController == null)
+                return;
+
+            if (coverController.SeekCover(target))
+                coverHoldUntilTime = Time.time + coverHoldAfterDamage;
+        }
+
         private void Update()
         {
+            if (ownHealth != null && (ownHealth.IsDead || ownHealth.IsDowned))
+            {
+                if (coverController != null) coverController.LeaveCover();
+                return;
+            }
+
             if (target == null)
             {
                 if (Time.time >= nextTargetSearchTime)
@@ -97,7 +137,18 @@ namespace ProjectOmega
             }
 
             if (coverController != null && coverController.HasCover)
-                coverController.LeaveCover();
+            {
+                // After taking a hit, keep the reserved position while moving
+                // into cover and for a short firing window once safely there.
+                if (Time.time < coverHoldUntilTime)
+                {
+                    if (!coverController.IsAtCover) return;
+                }
+                else
+                {
+                    coverController.LeaveCover();
+                }
+            }
 
             if (flatDirection.sqrMagnitude > 0.001f)
             {

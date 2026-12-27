@@ -11,8 +11,15 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
     [SerializeField] private OmegaRadioVoiceController radio;
     [SerializeField] private SoldierHealth soldierHealth;
     [SerializeField] private MissionDirector missionDirector;
+    [SerializeField] private bool playOpeningCommanderLine = true;
 
     private void Awake() => ResolveReferences();
+
+    private void Start()
+    {
+        if (playOpeningCommanderLine && radio != null)
+            radio.PlayCommanderReady();
+    }
 
     private void OnEnable()
     {

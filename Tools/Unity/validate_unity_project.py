@@ -139,6 +139,8 @@ if anim_builder.is_file():
 
         if token not in source:
             errors.append(f"Animator builder is missing required clip or fallback marker: {token}")
+    if "foreach (string token in tokens)" not in source or "if (match != null) return match;" not in source:
+        errors.append("Animator clip lookup must honor specific-name priority before broad fallback tokens")
 
 bridge = PROJECT / "Assets" / "Scripts" / "OmegaAnimationEventBridge.cs"
 if bridge.is_file():

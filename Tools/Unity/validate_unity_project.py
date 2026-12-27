@@ -331,7 +331,7 @@ if scene_factory.is_file():
                   "AddSoldierDamageHitboxes(player, false)", "AddSoldierDamageHitboxes(barq, false)",
                   "AddSoldierDamageHitboxes(hostile, true)",
                   "OMEGA 6x6 Support Truck", "AddComponent<VehicleSeatInteractor>()",
-                  "truckInput.AccelerateDown", "truckInput.BrakeDown",
+                  "vehicleRouter.AccelerateDown", "vehicleRouter.BrakeDown",
                   "CreateTankVehicle(\"OMEGA Main Battle Tank\", \"battle-tank.glb\"",
                   "CreateAirVehicle(\"OMEGA Attack Helicopter\", \"attack-helicopter.glb\"",
                   "CreateAirVehicle(\"OMEGA Jet Fighter\", \"jet-fighter.glb\"",

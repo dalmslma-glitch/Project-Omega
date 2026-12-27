@@ -186,7 +186,7 @@ squad_awareness = PROJECT / "Assets" / "Scripts" / "EnemySquadAwareness.cs"
 if squad_awareness.is_file():
     source = squad_awareness.read_text(encoding="utf-8")
     for token in ("onTargetSpotted.AddListener", "member.SetTarget(target)",
-                  "alertRadius", "if (isSharing) return", "FindObjectsOfType<EnemyAI>()"):
+                  "alertRadius", "isSharing || reporter == null", "FindObjectsOfType<EnemyAI>()", "HandleTargetSpotted(observer)"):
         if token not in source:
             errors.append(f"Enemy squad coordination is missing: {token}")
 

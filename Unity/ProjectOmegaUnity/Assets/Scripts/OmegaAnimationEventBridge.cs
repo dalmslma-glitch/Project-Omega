@@ -13,6 +13,7 @@ public class OmegaAnimationEventBridge : MonoBehaviour
     [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private WeaponController weaponController;
     [SerializeField] private SoldierHealth soldierHealth;
+    [SerializeField] private OmegaWeaponFeedback weaponFeedback;
 
     private void Awake() => ResolveReferences();
 
@@ -78,8 +79,21 @@ public class OmegaAnimationEventBridge : MonoBehaviour
         }
     }
 
-    public void OnWeaponFired() { if (animationDriver != null) animationDriver.PlayFire(); }
-    public void OnReloadStarted() { if (animationDriver != null) animationDriver.PlayReload(); }
+    public void OnWeaponFired()
+    {
+        if (animationDriver != null) animationDriver.PlayFire();
+        if (weaponFeedback == null)
+            weaponFeedback = GetComponentInChildren<OmegaWeaponFeedback>(true);
+        if (weaponFeedback != null) weaponFeedback.PlayFire();
+    }
+
+    public void OnReloadStarted()
+    {
+        if (animationDriver != null) animationDriver.PlayReload();
+        if (weaponFeedback == null)
+            weaponFeedback = GetComponentInChildren<OmegaWeaponFeedback>(true);
+        if (weaponFeedback != null) weaponFeedback.PlayReload();
+    }
     public void OnJumpPressed() { if (animationDriver != null) animationDriver.PlayJump(); }
     public void OnSoldierDamaged() { if (animationDriver != null) animationDriver.PlayHit(); }
     public void OnSoldierDowned() { if (animationDriver != null) animationDriver.SetDowned(true); }

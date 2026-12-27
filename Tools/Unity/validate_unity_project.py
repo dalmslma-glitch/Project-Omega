@@ -50,6 +50,7 @@ required_scripts = [
     "Assets/Scripts/VehicleSeat.cs",
     "Assets/Scripts/VehicleSeatControlRouter.cs",
     "Assets/Scripts/VehicleSeatStatusUI.cs",
+    "Assets/Scripts/VehicleControlsVisibility.cs",
     "Assets/Scripts/FlightMobileInput.cs",
     "Assets/Scripts/VehicleCombatInput.cs",
     "Assets/Scripts/VehicleMobileInput.cs",
@@ -255,6 +256,13 @@ if vehicle_seat.is_file():
         if token not in source:
             errors.append(f"Vehicle seat emergency egress safety is missing: {token}")
 
+vehicle_visibility = PROJECT / "Assets" / "Scripts" / "VehicleControlsVisibility.cs"
+if vehicle_visibility.is_file():
+    source = vehicle_visibility.read_text(encoding="utf-8")
+    for token in ("seatInteractor.IsInsideVehicle", "controlRoot.SetActive(shouldBeVisible)"):
+        if token not in source:
+            errors.append(f"Vehicle-only control visibility is missing: {token}")
+
 vehicle_status = PROJECT / "Assets" / "Scripts" / "VehicleSeatStatusUI.cs"
 if vehicle_status.is_file():
     source = vehicle_status.read_text(encoding="utf-8")
@@ -348,6 +356,8 @@ if scene_factory.is_file():
                   "CreateAirVehicle(\"OMEGA Jet Fighter\", \"jet-fighter.glb\"",
                   "CreateMissionTouchControls(canvas, mobileInput, pivot, player.transform, seatInteractor, seatControlRouter)",
                   "CreateVehicleSeatStatusUI(canvas, seatInteractor)", "VehicleSeatStatusUI",
+                  "Vehicle Control Overlay", "AddComponent<VehicleControlsVisibility>()",
+                  "CreateVehicleHoldButton(canvas, vehicleControlRoot.transform", "vehicleControlRoot.SetActive(false)",
                   "vehicleRouter.HoldAscend", "vehicleRouter.FireSecondary",
                   "CreateHostileRifleman(\"Hostile Squad - Bravo\", \"infantry-soldier.glb\"",
                   "CreateHostileRifleman(\"Hostile Squad - Charlie\", \"combat-engineer.glb\"",

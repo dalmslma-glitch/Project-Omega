@@ -192,6 +192,9 @@ if character_pipeline.is_file():
                   "ambiguous exact bone alias", "Missing required bones:"):
         if token not in source:
             errors.append(f"Character asset pipeline is missing Humanoid retarget/prefab support: {token}")
+    for token in ("animator.runtimeAnimatorController = controller", "animator.avatar == null || !animator.isHuman", "animator.applyRootMotion = false", "PrefabUtility.SaveAsPrefabAsset(instance, path)", 'bridgeData.FindProperty("animationDriver")'):
+        if token not in source:
+            errors.append(f"Character prefab generation is missing runtime Animator validation/wiring: {token}")
 
 if asset_bootstrap.is_file():
     source = asset_bootstrap.read_text(encoding="utf-8")

@@ -231,7 +231,9 @@ if scene_factory.is_file():
                   "OMEGA 6x6 Support Truck", "AddComponent<VehicleSeatInteractor>()",
                   "truckInput.AccelerateDown", "truckInput.BrakeDown",
                   "البرق - Squad Companion", "AddComponent<SquadTacticalMember>()",
-                  "squadOrders.OrderAttackNearestEnemy", "squadOrders.OrderFollow"):
+                  "squadOrders.OrderAttackNearestEnemy", "squadOrders.OrderFollow",
+                  "weather.SetWeather(WorldWeatherController.WeatherType.Storm",
+                  "dayNight.SetTime(21f)"):
         if token not in source:
             errors.append(f"Mission scene feature wiring is missing: {token}")
 

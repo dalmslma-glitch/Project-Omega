@@ -438,6 +438,8 @@ public static class OmegaSceneFactory
         player.AddComponent<CharacterController>();
         player.AddComponent<PlayerMovement>();
         var playerHealth = player.AddComponent<SoldierHealth>();
+        player.AddComponent<SoldierInjuryEffects>();
+        AddSoldierDamageHitboxes(player, false);
         player.AddComponent<SoldierBleedout>();
         var reviveInteractor = player.AddComponent<SoldierReviveInteractor>();
         player.AddComponent<OmegaRadioVoiceController>();
@@ -459,6 +461,8 @@ public static class OmegaSceneFactory
         var barqTeam = barq.AddComponent<TeamMember>();
         barqTeam.teamId = 1;
         var barqHealth = barq.AddComponent<SoldierHealth>();
+        barq.AddComponent<SoldierInjuryEffects>();
+        AddSoldierDamageHitboxes(barq, false);
         var barqPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/ProjectOmega/Characters/Barq_Character.prefab");
         if (barqPrefab != null)
@@ -763,6 +767,8 @@ public static class OmegaSceneFactory
         hostile.name = "Hostile target - combat test dummy";
         hostile.transform.position = new Vector3(2.5f, 1f, -3f);
         hostile.AddComponent<SoldierHealth>();
+        hostile.AddComponent<SoldierInjuryEffects>();
+        AddSoldierDamageHitboxes(hostile, true);
         var hostileTeam = hostile.AddComponent<TeamMember>();
         hostileTeam.teamId = 2;
         var hostileWeaponRoot = new GameObject("Hostile Rifle");
@@ -944,6 +950,47 @@ public static class OmegaSceneFactory
         completionRoot.SetActive(false);
 
         Save("Mission_01");
+    }
+
+    private static void AddSoldierDamageHitboxes(GameObject soldier, bool centeredPivot)
+    {
+        if (soldier == null) return;
+
+        float headY = centeredPivot ? 0.72f : 1.78f;
+        float torsoY = centeredPivot ? 0.05f : 1.12f;
+        float armY = centeredPivot ? 0.10f : 1.20f;
+        float legY = centeredPivot ? -0.52f : 0.48f;
+
+        AddDamageHitbox(soldier, "Hitbox - Head", new Vector3(0f, headY, 0f),
+            0.22f, SoldierDamageZone.BodyZone.Head, 2.2f);
+        AddDamageHitbox(soldier, "Hitbox - Torso", new Vector3(0f, torsoY, 0f),
+            0.34f, SoldierDamageZone.BodyZone.Torso, 1f);
+        AddDamageHitbox(soldier, "Hitbox - Left Arm", new Vector3(-0.49f, armY, 0f),
+            0.18f, SoldierDamageZone.BodyZone.Arm, 0.85f);
+        AddDamageHitbox(soldier, "Hitbox - Right Arm", new Vector3(0.49f, armY, 0f),
+            0.18f, SoldierDamageZone.BodyZone.Arm, 0.85f);
+        AddDamageHitbox(soldier, "Hitbox - Left Leg", new Vector3(-0.15f, legY, 0f),
+            0.19f, SoldierDamageZone.BodyZone.Leg, 0.75f);
+        AddDamageHitbox(soldier, "Hitbox - Right Leg", new Vector3(0.15f, legY, 0f),
+            0.19f, SoldierDamageZone.BodyZone.Leg, 0.75f);
+    }
+
+    private static void AddDamageHitbox(GameObject soldier, string objectName,
+        Vector3 localPosition, float radius, SoldierDamageZone.BodyZone zone, float multiplier)
+    {
+        var hitbox = new GameObject(objectName);
+        hitbox.transform.SetParent(soldier.transform, false);
+        hitbox.transform.localPosition = localPosition;
+
+        var collider = hitbox.AddComponent<SphereCollider>();
+        collider.radius = radius;
+        collider.isTrigger = true;
+
+        var damageZone = hitbox.AddComponent<SoldierDamageZone>();
+        var data = new SerializedObject(damageZone);
+        data.FindProperty("bodyZone").enumValueIndex = (int)zone;
+        data.FindProperty("damageMultiplier").floatValue = multiplier;
+        data.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void CreateHoldButton(Canvas canvas, string label, Vector2 position,

@@ -438,6 +438,8 @@ public static class OmegaSceneFactory
         player.AddComponent<CharacterController>();
         player.AddComponent<PlayerMovement>();
         var playerHealth = player.AddComponent<SoldierHealth>();
+        player.AddComponent<SoldierBleedout>();
+        var reviveInteractor = player.AddComponent<SoldierReviveInteractor>();
         player.AddComponent<OmegaRadioVoiceController>();
         player.AddComponent<OmegaRadioEventBridge>();
         var fieldMedic = player.AddComponent<SoldierFieldMedic>();
@@ -448,7 +450,12 @@ public static class OmegaSceneFactory
         // Barq joins Saqr as an actual squad member with health, team identity,
         // tactical orders and a target-directed weapon.
         var barq = new GameObject("البرق - Squad Companion");
-        barq.transform.position = new Vector3(-2f, 1.05f, -38f);
+        barq.transform.position = new Vector3(-1.5f, 1.05f, -36.5f);
+        var barqCollider = barq.AddComponent<CapsuleCollider>();
+        barqCollider.center = new Vector3(0f, 0.9f, 0f);
+        barqCollider.height = 1.8f;
+        barqCollider.radius = 0.45f;
+        barq.AddComponent<SoldierBleedout>();
         var barqTeam = barq.AddComponent<TeamMember>();
         barqTeam.teamId = 1;
         var barqHealth = barq.AddComponent<SoldierHealth>();
@@ -667,6 +674,9 @@ public static class OmegaSceneFactory
         mobileInput.weaponController = weapon;
         mobileInput.weaponInventory = inventory;
         mobileInput.fieldMedic = fieldMedic;
+        var mobileInputData = new SerializedObject(mobileInput);
+        mobileInputData.FindProperty("reviveInteractor").objectReferenceValue = reviveInteractor;
+        mobileInputData.ApplyModifiedPropertiesWithoutUndo();
 
         // A nearby medical supply pickup exercises the field-medic inventory loop.
         var medicalPickup = GameObject.CreatePrimitive(PrimitiveType.Cylinder);

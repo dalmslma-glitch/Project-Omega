@@ -29,6 +29,7 @@ public class MissionWaveSpawner : MonoBehaviour
 
     [Header("Events")]
     public UnityEvent<int> onWaveStarted = new UnityEvent<int>();
+    public UnityEvent<GameObject> onEnemySpawned = new UnityEvent<GameObject>();
     public UnityEvent<int, int> onWaveProgress = new UnityEvent<int, int>();
     public UnityEvent<int> onWaveCompleted = new UnityEvent<int>();
     public UnityEvent onAllWavesCompleted = new UnityEvent();
@@ -218,6 +219,7 @@ public class MissionWaveSpawner : MonoBehaviour
         UnityAction deathHandler = () => OnEnemyDefeated(health);
         deathHandlers.Add(health, deathHandler);
         health.onDeath.AddListener(deathHandler);
+        onEnemySpawned?.Invoke(enemy);
         return true;
     }
 

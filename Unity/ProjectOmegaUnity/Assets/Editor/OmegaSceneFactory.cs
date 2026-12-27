@@ -882,6 +882,9 @@ public static class OmegaSceneFactory
 
         var enemyAwareness = missionRoot.AddComponent<EnemySquadAwareness>();
         enemyAwareness.SetReinforcementSpawner(reinforcementSpawner);
+        var awarenessData = new SerializedObject(enemyAwareness);
+        awarenessData.FindProperty("reinforcementSpawner").objectReferenceValue = reinforcementSpawner;
+        awarenessData.ApplyModifiedPropertiesWithoutUndo();
 
         // The objective includes the original fireteam and dynamically adds
         // reinforcement soldiers; it cannot complete before the wave is cleared.
@@ -893,6 +896,9 @@ public static class OmegaSceneFactory
             hostileCharlie.GetComponent<SoldierHealth>()
         }, director, "eliminate_hostile_fireteam");
         squadElimination.SetReinforcementSpawner(reinforcementSpawner);
+        var eliminationData = new SerializedObject(squadElimination);
+        eliminationData.FindProperty("reinforcementSpawner").objectReferenceValue = reinforcementSpawner;
+        eliminationData.ApplyModifiedPropertiesWithoutUndo();
 
         var canvas = CreateCanvas();
         CreateRadioSubtitleUI(canvas, radioVoice);

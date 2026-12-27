@@ -177,7 +177,7 @@ radio_voice = PROJECT / "Assets" / "Scripts" / "OmegaRadioVoiceController.cs"
 if radio_voice.is_file():
     source = radio_voice.read_text(encoding="utf-8")
     for token in ("VoiceLanguage.Arabic", "VoiceLanguage.Turkish", "VoiceLanguage.English",
-                  "PlayCue(RadioCue cue)", "onSubtitleChanged"):
+                  "PlayCue(RadioCue cue)", "onSubtitleChanged", "PlayNeedMedic() => PlayCue(RadioCue.NeedMedic, true)", "PlayRevive() => PlayCue(RadioCue.Revive, true)"):
         if token not in source:
             errors.append(f"Localized radio voice framework is missing: {token}")
 

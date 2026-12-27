@@ -829,6 +829,7 @@ public static class OmegaSceneFactory
 
         var canvas = CreateCanvas();
         CreateRadioSubtitleUI(canvas, radioVoice);
+        CreateVehicleSeatStatusUI(canvas, seatInteractor);
         CreateButton(canvas, "الفريق: اتبعني", new Vector2(-430f, 335f),
             squadOrders.OrderFollow);
         CreateButton(canvas, "الفريق: تمركز", new Vector2(-430f, 270f),
@@ -1312,6 +1313,40 @@ public static class OmegaSceneFactory
 
         if (arabic == null || turkish == null)
             Debug.LogWarning("PROJECT OMEGA: Commander opening WAVs were not imported; run Prepare Source Assets and rebuild scenes.");
+    }
+
+    private static void CreateVehicleSeatStatusUI(Canvas canvas,
+        VehicleSeatInteractor seatInteractor)
+    {
+        var root = new GameObject("OMEGA Vehicle Status Panel");
+        root.transform.SetParent(canvas.transform, false);
+
+        var rect = root.AddComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.88f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(960f, 74f);
+
+        var background = root.AddComponent<Image>();
+        background.color = new Color(0.015f, 0.025f, 0.03f, 0.88f);
+        background.raycastTarget = false;
+
+        var group = root.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+        group.interactable = false;
+        group.blocksRaycasts = false;
+
+        Text status = CreateText(root.transform, string.Empty, Vector2.zero,
+            25, Color.white);
+        status.rectTransform.sizeDelta = new Vector2(920f, 64f);
+        status.raycastTarget = false;
+
+        var controller = root.AddComponent<VehicleSeatStatusUI>();
+        var serialized = new SerializedObject(controller);
+        serialized.FindProperty("seatInteractor").objectReferenceValue = seatInteractor;
+        serialized.FindProperty("statusText").objectReferenceValue = status;
+        serialized.FindProperty("panel").objectReferenceValue = group;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void CreateRadioSubtitleUI(Canvas canvas, OmegaRadioVoiceController radio)

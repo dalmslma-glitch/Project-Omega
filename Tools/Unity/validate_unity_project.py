@@ -328,7 +328,8 @@ helicopter = PROJECT / "Assets" / "Scripts" / "HelicopterFlightController.cs"
 if helicopter.is_file():
     source = helicopter.read_text(encoding="utf-8")
     for token in ("BeginEmergencyDescent()", "RunEmergencyDescent()",
-                  "IsEmergencyDescent", "IsSafelyLanded", "IsGrounded"):
+                  "IsEmergencyDescent", "IsSafelyLanded", "IsGrounded",
+                  "groundLevelTorque * (autoLevelStrength + 5f)"):
         if token not in source:
             errors.append(f"Helicopter emergency landing is missing: {token}")
 
@@ -336,7 +337,8 @@ fixed_wing = PROJECT / "Assets" / "Scripts" / "AircraftFlightController.cs"
 if fixed_wing.is_file():
     source = fixed_wing.read_text(encoding="utf-8")
     for token in ("BeginEmergencyGlide()", "RunEmergencyGlide()",
-                  "IsEmergencyGlide", "IsSafelyLanded", "IsGroundContact"):
+                  "IsEmergencyGlide", "IsSafelyLanded", "IsGroundContact",
+                  "body.AddTorque(groundLevelTorque * 5f, ForceMode.Acceleration)"):
         if token not in source:
             errors.append(f"Fixed-wing emergency glide is missing: {token}")
 

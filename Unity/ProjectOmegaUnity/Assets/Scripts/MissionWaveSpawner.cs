@@ -88,8 +88,16 @@ public class MissionWaveSpawner : MonoBehaviour
             return;
         }
 
+        WaveDefinition nextWave = waves[currentWaveIndex];
+        if (nextWave == null)
+        {
+            Debug.LogError($"MissionWaveSpawner has no definition for wave {CurrentWaveNumber}.", this);
+            currentWaveIndex--;
+            return;
+        }
+
         if (waveRoutine != null) StopCoroutine(waveRoutine);
-        waveRoutine = StartCoroutine(SpawnWaveRoutine(waves[currentWaveIndex]));
+        waveRoutine = StartCoroutine(SpawnWaveRoutine(nextWave));
     }
 
     public void StartWaveOne() 
@@ -115,7 +123,9 @@ public class MissionWaveSpawner : MonoBehaviour
             if (SpawnEnemy(wave))
             {
                 spawnedThisWave++;
-                onWaveProgress.Invoke(defeatedThisWave, amount);
+                // Progress always reports defeated / successfully spawned enemies.
+                // The second value therefore never switches between planned and actual counts.
+                onWaveProgress.Invoke(defeatedThisWave, spawnedThisWave);
             }
 
             if (i < amount - 1 && wave.spawnInterval > 0f)
@@ -231,7 +241,17 @@ public class MissionWaveSpawner : MonoBehaviour
     private static GameObject PickPrefab(GameObject[] prefabs)
     {
         if (prefabs == null || prefabs.Length == 0) return null;
-        return prefabs[Random.Range(0, prefabs.Length)];
+
+        // Start at a random slot, but skip empty entries instead of allowing
+        // a null prefab to randomly waste a spawn attempt.
+        int start = Random.Range(0, prefabs.Length);
+        for (int i = 0; i < prefabs.Length; i++)
+        {
+            GameObject candidate = prefabs[(start + i) % prefabs.Length];
+            if (candidate != null) return candidate;
+        }
+
+        return null;
     }
 
     public void ResetWaves()

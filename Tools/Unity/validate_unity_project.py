@@ -261,6 +261,17 @@ if squad_tactics.is_file():
         if token not in source:
             errors.append(f"Incapacitated squad member handling is missing: {token}")
 
+wave_spawner = PROJECT / "Assets" / "Scripts" / "MissionWaveSpawner.cs"
+if wave_spawner.is_file():
+    source = wave_spawner.read_text(encoding="utf-8")
+    for token in ("minimumPlayerSpawnDistance = 18f",
+                  "rejectSpawnPointsNearPlayers = true",
+                  "IsSpawnPointSafe(point.transform)",
+                  "offset.sqrMagnitude < minimumDistanceSquared",
+                  "found no safe enemy spawn point"):
+        if token not in source:
+            errors.append(f"Enemy wave spawn safety is missing: {token}")
+
 enemy_ai = PROJECT / "Assets" / "Scripts" / "EnemyAI.cs"
 if enemy_ai.is_file():
     source = enemy_ai.read_text(encoding="utf-8")

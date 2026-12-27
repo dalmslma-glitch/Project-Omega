@@ -22,6 +22,7 @@ namespace ProjectOmega
 
         [Header("Movement")]
         [SerializeField, Min(0f)] private float moveSpeed = 2.2f;
+        [SerializeField, Range(0.25f, 1f)] private float injurySpeedMultiplier = 1f;
         [SerializeField, Min(0f)] private float turnSpeed = 6f;
         [SerializeField, Min(0f)] private float stopDistance = 8f;
 
@@ -39,6 +40,9 @@ namespace ProjectOmega
 
         public Transform Target => target;
         public bool HasLineOfSight => hasLineOfSight;
+
+        public void SetInjurySpeedMultiplier(float multiplier) =>
+            injurySpeedMultiplier = Mathf.Clamp(multiplier, 0.25f, 1f);
 
         private void Awake()
         {
@@ -104,7 +108,7 @@ namespace ProjectOmega
 
             if (distance > Mathf.Max(stopDistance, attackRange))
             {
-                transform.position += transform.forward * moveSpeed * Time.deltaTime;
+                transform.position += transform.forward * moveSpeed * injurySpeedMultiplier * Time.deltaTime;
                 return;
             }
 

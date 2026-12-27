@@ -251,7 +251,9 @@ if squad_tactics.is_file():
             errors.append(f"Squad coordinated attack approach is missing: {token}")
     for token in ("Vector3 fallbackDestination = destination",
                   "fallbackDestination.y = transform.position.y",
-                  "fallbackMoveSpeed * injurySpeedMultiplier * Time.deltaTime"):
+                  "fallbackMoveSpeed * injurySpeedMultiplier * Time.deltaTime",
+                  "private CharacterController characterController",
+                  "characterController.Move(movementDelta)"):
         if token not in source:
             errors.append(f"Squad ground-level fallback movement is missing: {token}")
     for token in ("soldierHealth.IsDead || soldierHealth.IsDowned", "coverController.LeaveCover()", "IsOperational()"):
@@ -267,14 +269,18 @@ if enemy_ai.is_file():
                   "ownHealth.onDamaged.AddListener(HandleSelfDamaged)",
                   "ownHealth.onDamaged.RemoveListener(HandleSelfDamaged)",
                   "coverController.SeekCover(target)", "coverHoldUntilTime",
-                  "if (!coverController.IsAtCover) return"):
+                  "if (!coverController.IsAtCover) return",
+                  "characterController.Move(movement)"):
         if token not in source:
             errors.append(f"Enemy AI nested health/dead/downed target validation is missing: {token}")
 
 soldier_cover = PROJECT / "Assets" / "Scripts" / "SoldierCoverController.cs"
 if soldier_cover.is_file():
     source = soldier_cover.read_text(encoding="utf-8")
-    for token in ("private float fallbackMoveSpeed = 3f", "SetMovementSpeedMultiplier", "fallbackMoveSpeed * movementSpeedMultiplier * Time.deltaTime"):
+    for token in ("private float fallbackMoveSpeed = 3f", "SetMovementSpeedMultiplier",
+                  "fallbackMoveSpeed * movementSpeedMultiplier * Time.deltaTime",
+                  "private CharacterController characterController",
+                  "characterController.Move(movementDelta)"):
         if token not in source:
             errors.append(f"Cover movement injury integration is missing: {token}")
 
@@ -557,6 +563,9 @@ if scene_factory.is_file():
                   "new Vector3(2.4f, 2.2f, 1.1f)",
                   "new Vector3((i % 2 == 0) ? -7f : 7f, 1.1f, z)",
                   "AddSoldierDamageHitboxes(player, true)", "barq.transform.position = new Vector3(-1.5f, 0f, -36.5f)",
+                  "barq.AddComponent<CharacterController>()",
+                  'hostile.AddComponent<CharacterController>()',
+
                   "البرق - Squad Companion", "AddComponent<SquadTacticalMember>()", "AddComponent<EnemySquadAwareness>()",
                   "squadOrders.OrderAttackNearestEnemy", "squadOrders.OrderFollow",
                   "AddComponent<SoldierBleedout>()", "AddComponent<SoldierReviveInteractor>()",

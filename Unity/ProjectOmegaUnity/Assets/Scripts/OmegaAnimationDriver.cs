@@ -95,8 +95,26 @@ public class OmegaAnimationDriver : MonoBehaviour
     public void PlayFire() { if (!downed) TriggerIfPresent(fireTrigger); }
     public void PlayReload() { if (!downed) TriggerIfPresent(reloadTrigger); }
     public void PlayHit() { if (!downed) TriggerIfPresent(hitTrigger); }
-    public void PlayDeath() => TriggerIfPresent(deathTrigger);
-    public void PlayRevive() => TriggerIfPresent(reviveTrigger);
+    public void PlayDeath()
+    {
+        // Death must take precedence over any buffered one-shot combat action.
+        ResetTriggerIfPresent(jumpTrigger);
+        ResetTriggerIfPresent(fireTrigger);
+        ResetTriggerIfPresent(reloadTrigger);
+        ResetTriggerIfPresent(hitTrigger);
+        ResetTriggerIfPresent(reviveTrigger);
+        TriggerIfPresent(deathTrigger);
+    }
+
+    public void PlayRevive()
+    {
+        ResetTriggerIfPresent(jumpTrigger);
+        ResetTriggerIfPresent(fireTrigger);
+        ResetTriggerIfPresent(reloadTrigger);
+        ResetTriggerIfPresent(hitTrigger);
+        ResetTriggerIfPresent(deathTrigger);
+        TriggerIfPresent(reviveTrigger);
+    }
 
     private bool HasParameter(string parameterName, AnimatorControllerParameterType type)
     {

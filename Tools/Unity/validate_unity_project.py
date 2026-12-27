@@ -132,14 +132,14 @@ if medic.is_file():
 
 if anim_builder.is_file():
     source = anim_builder.read_text(encoding="utf-8")
-    for token in ("Downed", "Revive", "Move_get_up_from_the_ground"):
+    for token in ("Downed", "Revive", "Move_get_up_from_the_ground", "AddOneShot(machine, \"Fire\"", "AddOneShot(machine, \"Reload\"", "iKPass = true"):
         if token not in source:
             errors.append(f"Animator builder is missing required downed/revive marker: {token}")
 
 bridge = PROJECT / "Assets" / "Scripts" / "OmegaAnimationEventBridge.cs"
 if bridge.is_file():
     source = bridge.read_text(encoding="utf-8")
-    for token in ("GetComponentInChildren<SoldierHealth>(true)", "onDamaged.AddListener",
+    for token in ("GetComponentInChildren<SoldierHealth>(true)", "playerMovement.IsCrouching", "aimCamera.IsAiming", "onDamaged.AddListener",
                   "onDowned.AddListener", "onRevived.AddListener", "onDeath.AddListener",
                   "PlayFire()", "PlayReload()", "PlayJump()"):
         if token not in source:
@@ -156,13 +156,16 @@ weapon_mount = PROJECT / "Assets" / "Scripts" / "OmegaWeaponMount.cs"
 if weapon_mount.is_file():
     source = weapon_mount.read_text(encoding="utf-8")
     for token in ("HumanBodyBones.RightHand", "GetBoneTransform(rightHandBone)",
-                  "weaponRoot.SetParent(hand, false)", "SetIKPosition(AvatarIKGoal.LeftHand"):
+                  "weaponRoot.SetParent(hand, false)", "SetIKPosition(AvatarIKGoal.LeftHand",
+                  "LeftHandGrip", "leftHandGrip = child"):
+
         if token not in source:
             errors.append(f"Humanoid weapon hand mounting / optional support-hand IK is missing: {token}")
 
 if rig_setup.is_file():
     source = rig_setup.read_text(encoding="utf-8")
-    for token in ("ModelImporterAnimationType.Human", "ModelImporterAvatarSetup.CreateFromThisModel", "PrepareSelectedSoldier", "OmegaWeaponMount"):
+    for token in ("ModelImporterAnimationType.Human", "ModelImporterAvatarSetup.CreateFromThisModel", "PrepareSelectedSoldier", "animator.GetComponent<OmegaWeaponMount>()", "animator.gameObject"):
+
         if token not in source:
             errors.append(f"Humanoid rig setup workflow is missing: {token}")
 

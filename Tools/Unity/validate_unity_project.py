@@ -134,7 +134,7 @@ if medic.is_file():
 
 if anim_builder.is_file():
     source = anim_builder.read_text(encoding="utf-8")
-    for token in ("Downed", "Revive", "Move_get_up_from_the_ground", "AddOneShot(machine, \"Fire\"", "AddOneShot(machine, \"Reload\"", "iKPass = true", "procedural weapon recoil", "procedural bolt feedback"):
+    for token in ("Downed", "Revive", "Move_get_up_from_the_ground", "AddOneShot(machine, \"Fire\"", "AddOneShot(machine, \"Reload\"", "iKPass = true", "procedural weapon recoil (no firearm FBX clip)", "procedural bolt feedback when a bolt marker exists"):
         if token not in source:
             errors.append(f"Animator builder is missing required downed/revive marker: {token}")
 

@@ -75,8 +75,8 @@ public static class OmegaCharacterRigSetup
         WeaponController weapon = root.GetComponentInChildren<WeaponController>(true);
         if (weapon != null)
         {
-            OmegaWeaponMount mount = root.GetComponent<OmegaWeaponMount>();
-            if (mount == null) mount = Undo.AddComponent<OmegaWeaponMount>(root);
+            OmegaWeaponMount mount = animator.GetComponent<OmegaWeaponMount>();
+            if (mount == null) mount = Undo.AddComponent<OmegaWeaponMount>(animator.gameObject);
             SerializedObject mountData = new SerializedObject(mount);
             mountData.FindProperty("animator").objectReferenceValue = animator;
             mountData.FindProperty("weaponRoot").objectReferenceValue = weapon.transform;

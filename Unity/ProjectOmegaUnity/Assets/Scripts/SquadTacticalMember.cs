@@ -42,6 +42,10 @@ public class SquadTacticalMember : MonoBehaviour
         if (navAgent == null) navAgent = GetComponent<NavMeshAgent>();
         if (weapon == null) weapon = GetComponentInChildren<WeaponController>();
         if (coverController == null) coverController = GetComponent<SoldierCoverController>();
+        if (soldierHealth == null)
+            soldierHealth = GetComponent<SoldierHealth>() ??
+                GetComponentInChildren<SoldierHealth>(true) ??
+                GetComponentInParent<SoldierHealth>();
         if (teamMember == null)
             teamMember = GetComponent<TeamMember>() ??
                 GetComponentInChildren<TeamMember>(true) ??
@@ -50,6 +54,15 @@ public class SquadTacticalMember : MonoBehaviour
 
     private void Update()
     {
+        // Incapacitated squad members retain their assigned order, but never
+        // move, seek cover, or fire until a medic revives them.
+        if (soldierHealth != null && (soldierHealth.IsDead || soldierHealth.IsDowned))
+        {
+            StopMovement();
+            if (coverController != null) coverController.LeaveCover();
+            return;
+        }
+
         switch (currentOrder)
         {
             case Order.Follow: UpdateFollow(); break;
@@ -61,6 +74,7 @@ public class SquadTacticalMember : MonoBehaviour
 
     public void IssueFollow(Transform leader, Vector3 offset)
     {
+        if (!IsOperational()) return;
         formationLeader = leader;
         formationOffset = offset;
         attackTarget = null;
@@ -73,6 +87,7 @@ public class SquadTacticalMember : MonoBehaviour
 
     public void IssueHold()
     {
+        if (!IsOperational()) return;
         attackTarget = null;
         attackApproachOffset = Vector3.zero;
         if (coverController != null) coverController.LeaveCover();
@@ -83,6 +98,7 @@ public class SquadTacticalMember : MonoBehaviour
 
     public void IssueDefend(Vector3 position)
     {
+        if (!IsOperational()) return;
         defendPosition = position;
         attackTarget = null;
         attackApproachOffset = Vector3.zero;
@@ -99,6 +115,7 @@ public class SquadTacticalMember : MonoBehaviour
 
     public void IssueAttack(Transform target, Vector3 localApproachOffset)
     {
+        if (!IsOperational()) return;
         if (target == null || !IsValidAttackTarget(target)) return;
         attackTarget = target;
         attackApproachOffset = localApproachOffset;
@@ -175,6 +192,11 @@ public class SquadTacticalMember : MonoBehaviour
             weapon.FireAt(targetPoint);
             nextShotTime = Time.time + fireInterval;
         }
+    }
+
+    private bool IsOperational()
+    {
+        return soldierHealth == null || (!soldierHealth.IsDead && !soldierHealth.IsDowned);
     }
 
     private bool IsValidAttackTarget(Transform candidate)

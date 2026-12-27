@@ -67,7 +67,7 @@ namespace ProjectOmega
                 return;
             }
 
-            SoldierHealth targetHealth = target.GetComponentInParent<SoldierHealth>();
+            SoldierHealth targetHealth = FindSoldierHealth(target);
             if (targetHealth != null && (targetHealth.IsDead || targetHealth.IsDowned))
             {
                 LoseTarget();
@@ -137,7 +137,7 @@ namespace ProjectOmega
                 if (candidate == null || !IsValidTarget(candidate.transform))
                     continue;
 
-                SoldierHealth candidateHealth = candidate.GetComponentInParent<SoldierHealth>();
+                SoldierHealth candidateHealth = FindSoldierHealth(candidate.transform);
                 if (candidateHealth != null && (candidateHealth.IsDead || candidateHealth.IsDowned))
                     continue;
 
@@ -156,6 +156,14 @@ namespace ProjectOmega
             target = bestTarget;
             hasLineOfSight = true;
             onTargetSpotted.Invoke();
+        }
+
+        private static SoldierHealth FindSoldierHealth(Transform candidate)
+        {
+            if (candidate == null) return null;
+            return candidate.GetComponent<SoldierHealth>() ??
+                candidate.GetComponentInParent<SoldierHealth>() ??
+                candidate.GetComponentInChildren<SoldierHealth>(true);
         }
 
         private bool CheckLineOfSight(Transform candidate)
@@ -217,7 +225,9 @@ namespace ProjectOmega
 
         public void SetTarget(Transform newTarget)
         {
-            if (newTarget != null && !IsValidTarget(newTarget))
+            if (newTarget != null && (!IsValidTarget(newTarget) ||
+                (FindSoldierHealth(newTarget) is SoldierHealth health &&
+                 (health.IsDead || health.IsDowned))))
                 newTarget = null;
 
             bool changed = target != newTarget;

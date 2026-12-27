@@ -43,6 +43,7 @@ required_scripts = [
     "Assets/Scripts/WorldWeatherController.cs",
     "Assets/Scripts/DayNightCycle.cs",
     "Assets/Scripts/SoldierDamageZone.cs",
+    "Assets/Scripts/SoldierInjuryEffects.cs",
     "Assets/Scripts/SoldierBleedout.cs",
     "Assets/Scripts/SoldierReviveInteractor.cs",
     "Assets/Scripts/VehicleSeatInteractor.cs",
@@ -194,6 +195,32 @@ squad_orders = PROJECT / "Assets" / "Scripts" / "SquadOrderController.cs"
 if squad_orders.is_file() and "if (squadLeader != null && squadMembers != null && squadMembers.Length > 0)" not in squad_orders.read_text(encoding="utf-8"):
     errors.append("Squad command controller must initialize configured members into follow formation")
 
+injury_effects = PROJECT / "Assets" / "Scripts" / "SoldierInjuryEffects.cs"
+if injury_effects.is_file():
+    source = injury_effects.read_text(encoding="utf-8")
+    for token in ("ApplyZoneDamage(SoldierDamageZone.BodyZone zone",
+                  "SetInjuryFireRateMultiplier", "SetInjurySpeedMultiplier",
+                  "health.onRevived.AddListener(ResetInjuries)"):
+        if token not in source:
+            errors.append(f"Soldier injury effects integration is missing: {token}")
+
+damage_zones = PROJECT / "Assets" / "Scripts" / "SoldierDamageZone.cs"
+if damage_zones.is_file():
+    source = damage_zones.read_text(encoding="utf-8")
+    for token in ("BodyZone { Head, Torso, Arm, Leg }",
+                  "injuryEffects.ApplyZoneDamage(bodyZone, applied)",
+                  "public SoldierHealth Health => health"):
+        if token not in source:
+            errors.append(f"Soldier body damage zone support is missing: {token}")
+
+weapon_damage = PROJECT / "Assets" / "Scripts" / "WeaponController.cs"
+if weapon_damage.is_file():
+    source = weapon_damage.read_text(encoding="utf-8")
+    for token in ("QueryTriggerInteraction.Collide",
+                  "FindMatchingZoneBehindBodyHit", "SetInjuryFireRateMultiplier"):
+        if token not in source:
+            errors.append(f"Weapon hitbox / injury integration is missing: {token}")
+
 vehicle_interactor = PROJECT / "Assets" / "Scripts" / "VehicleSeatInteractor.cs"
 if vehicle_interactor.is_file():
     source = vehicle_interactor.read_text(encoding="utf-8")
@@ -233,7 +260,9 @@ if scene_factory.is_file():
     source = scene_factory.read_text(encoding="utf-8")
     for token in ("AddComponent<DayNightCycle>()", "AddComponent<WorldWeatherController>()",
                   "weather.controlSunLighting = false", "AddComponent<OmegaRadioVoiceController>()",
-                  "AddComponent<OmegaRadioEventBridge>()",
+                  "AddComponent<OmegaRadioEventBridge>()", "AddComponent<SoldierInjuryEffects>()",
+                  "AddSoldierDamageHitboxes(player, false)", "AddSoldierDamageHitboxes(barq, false)",
+                  "AddSoldierDamageHitboxes(hostile, true)",
                   "OMEGA 6x6 Support Truck", "AddComponent<VehicleSeatInteractor>()",
                   "truckInput.AccelerateDown", "truckInput.BrakeDown",
                   "البرق - Squad Companion", "AddComponent<SquadTacticalMember>()", "AddComponent<EnemySquadAwareness>()",

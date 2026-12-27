@@ -14,12 +14,16 @@ public sealed class EnemySquadAwareness : MonoBehaviour
     [SerializeField] private EnemyAI[] squadMembers = new EnemyAI[0];
     [SerializeField, Min(1f)] private float alertRadius = 24f;
     [SerializeField] private bool shareOnlyWithSameTeam = true;
+    [SerializeField] private bool requestReinforcementsOnFirstAlert = true;
 
     public UnityEvent<Transform> onSquadAlerted = new UnityEvent<Transform>();
+    public UnityEvent onReinforcementRequested = new UnityEvent();
 
     private readonly Dictionary<EnemyAI, UnityAction> targetSpottedHandlers =
         new Dictionary<EnemyAI, UnityAction>();
     private bool isSharing;
+    private bool reinforcementsRequested;
+    private MissionWaveSpawner reinforcementSpawner;
 
     private void Awake()
     {
@@ -34,6 +38,9 @@ public sealed class EnemySquadAwareness : MonoBehaviour
 
     private void OnDisable()
     {
+        if (reinforcementSpawner != null)
+            reinforcementSpawner.onEnemySpawned.RemoveListener(RegisterReinforcement);
+
         foreach (KeyValuePair<EnemyAI, UnityAction> pair in targetSpottedHandlers)
         {
             if (pair.Key != null)
@@ -52,16 +59,12 @@ public sealed class EnemySquadAwareness : MonoBehaviour
     {
         if (squadMembers == null) return;
 
+        AssignApproachOffsets();
         int memberCount = squadMembers.Length;
         for (int i = 0; i < memberCount; i++)
         {
             EnemyAI member = squadMembers[i];
             if (member == null) continue;
-
-            // Reserve three natural approach lanes (left, center, right) so
-            // alerted hostiles do not stack on one another behind one another.
-            float sideOffset = (i - (memberCount - 1) * 0.5f) * 4f;
-            member.SetSquadApproachOffset(new Vector3(sideOffset, 0f, 0f));
 
             if (targetSpottedHandlers.ContainsKey(member))
                 continue;
@@ -70,6 +73,48 @@ public sealed class EnemySquadAwareness : MonoBehaviour
             UnityAction handler = () => HandleTargetSpotted(observer);
             targetSpottedHandlers.Add(observer, handler);
             observer.onTargetSpotted.AddListener(handler);
+        }
+    }
+
+    public void SetReinforcementSpawner(MissionWaveSpawner spawner)
+    {
+        if (reinforcementSpawner == spawner) return;
+        if (reinforcementSpawner != null)
+            reinforcementSpawner.onEnemySpawned.RemoveListener(RegisterReinforcement);
+
+        reinforcementSpawner = spawner;
+        if (isActiveAndEnabled && reinforcementSpawner != null)
+            reinforcementSpawner.onEnemySpawned.AddListener(RegisterReinforcement);
+    }
+
+    private void RegisterReinforcement(GameObject enemyRoot)
+    {
+        if (enemyRoot == null) return;
+        EnemyAI[] spawnedMembers = enemyRoot.GetComponentsInChildren<EnemyAI>(true);
+        if (spawnedMembers == null || spawnedMembers.Length == 0) return;
+
+        var roster = new List<EnemyAI>();
+        if (squadMembers != null)
+            foreach (EnemyAI member in squadMembers)
+                if (member != null && !roster.Contains(member)) roster.Add(member);
+
+        foreach (EnemyAI member in spawnedMembers)
+            if (member != null && !roster.Contains(member)) roster.Add(member);
+
+        squadMembers = roster.ToArray();
+        AssignApproachOffsets();
+        AttachListeners();
+    }
+
+    private void AssignApproachOffsets()
+    {
+        if (squadMembers == null) return;
+        int memberCount = squadMembers.Length;
+        for (int i = 0; i < memberCount; i++)
+        {
+            if (squadMembers[i] == null) continue;
+            float sideOffset = (i - (memberCount - 1) * 0.5f) * 4f;
+            squadMembers[i].SetSquadApproachOffset(new Vector3(sideOffset, 0f, 0f));
         }
     }
 
@@ -108,6 +153,13 @@ public sealed class EnemySquadAwareness : MonoBehaviour
             }
 
             onSquadAlerted?.Invoke(target);
+            if (requestReinforcementsOnFirstAlert && !reinforcementsRequested)
+            {
+                reinforcementsRequested = true;
+                onReinforcementRequested?.Invoke();
+                if (reinforcementSpawner != null)
+                    reinforcementSpawner.StartWaveOne();
+            }
         }
         finally
         {

@@ -332,6 +332,14 @@ if squad_tactics.is_file():
     if "private SoldierHealth soldierHealth;" not in source:
         errors.append("Squad tactical member must cache SoldierHealth for downed/dead behavior")
 
+injury_namespace = PROJECT / "Assets" / "Scripts" / "SoldierInjuryEffects.cs"
+if injury_namespace.is_file() and "using ProjectOmega;" not in injury_namespace.read_text(encoding="utf-8"):
+    errors.append("Soldier injury effects must import ProjectOmega for EnemyAI references")
+
+squad_objective_namespace = PROJECT / "Assets" / "Scripts" / "MissionEnemySquadEliminationObjective.cs"
+if squad_objective_namespace.is_file() and "using ProjectOmega;" not in squad_objective_namespace.read_text(encoding="utf-8"):
+    errors.append("Squad elimination objective must import ProjectOmega for MissionDirector references")
+
 radio_voice = PROJECT / "Assets" / "Scripts" / "OmegaRadioVoiceController.cs"
 if radio_voice.is_file():
     source = radio_voice.read_text(encoding="utf-8")

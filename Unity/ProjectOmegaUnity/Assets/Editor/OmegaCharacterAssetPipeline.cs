@@ -146,7 +146,16 @@ public static class OmegaCharacterAssetPipeline
             return null;
         }
 
-        Avatar generatedAvatar = AvatarBuilder.BuildHumanAvatar(instance, description);
+        Avatar generatedAvatar = null;
+        try
+        {
+            generatedAvatar = AvatarBuilder.BuildHumanAvatar(instance, description);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("PROJECT OMEGA: AvatarBuilder rejected " + role + " skeleton: " + exception.Message);
+        }
+
         if (generatedAvatar == null || !generatedAvatar.isValid || !generatedAvatar.isHuman)
         {
             if (generatedAvatar != null) UnityEngine.Object.DestroyImmediate(generatedAvatar);

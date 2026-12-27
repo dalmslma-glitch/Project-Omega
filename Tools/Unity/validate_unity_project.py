@@ -534,7 +534,8 @@ if squad_elimination.is_file():
     for token in ("SubscribeTargets()", "target.onDeath.AddListener(HandleTargetDeath)",
                   "if (!target.IsDead) return", "missionDirector.CompleteObjective(objectiveId)",
                   "RegisterTarget(SoldierHealth target)", "onAllWavesCompleted.AddListener(EvaluateCompletion)",
-                  "reinforcementSpawner.AreAllWavesCompleted"):
+                  "reinforcementSpawner.AreAllWavesCompleted", "RegisterSpawnedEnemy",
+                  "reinforcementSpawner.onEnemySpawned.AddListener(RegisterSpawnedEnemy)"):
         if token not in source:
             errors.append(f"Full hostile fireteam elimination objective is missing: {token}")
 
@@ -593,6 +594,8 @@ if scene_factory.is_file():
                   "enemyPrefabs.GetArrayElementAtIndex(1).objectReferenceValue",
                   "squadElimination.SetReinforcementSpawner(reinforcementSpawner)",
                   "waveData.FindProperty(\"waves\")", "enemyAwareness.SetReinforcementSpawner(reinforcementSpawner)",
+                  "awarenessData.FindProperty(\"reinforcementSpawner\").objectReferenceValue = reinforcementSpawner",
+                  "eliminationData.FindProperty(\"reinforcementSpawner\").objectReferenceValue = reinforcementSpawner",
                   "squadElimination.SetReinforcementSpawner(reinforcementSpawner)",
                   "SetRadioVoiceLine(lines, 6, OmegaRadioVoiceController.RadioCue.MissionComplete",
                   "coverBlock.AddComponent<CoverPoint>()", "standPoint.localPosition",

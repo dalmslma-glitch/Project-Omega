@@ -16,6 +16,13 @@ public class OmegaAnimationEventBridge : MonoBehaviour
 
     private void Awake() => ResolveReferences();
 
+    private void LateUpdate()
+    {
+        if (animationDriver == null) return;
+        if (aimCamera != null) animationDriver.SetAiming(aimCamera.IsAiming);
+        if (playerMovement != null) animationDriver.SetCrouching(playerMovement.IsCrouching);
+    }
+
     private void OnEnable()
     {
         ResolveReferences();

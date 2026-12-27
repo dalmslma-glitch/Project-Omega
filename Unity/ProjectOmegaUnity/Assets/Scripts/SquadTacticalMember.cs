@@ -8,6 +8,7 @@ public class SquadTacticalMember : MonoBehaviour
 
     [Header("Movement")]
     [SerializeField] private NavMeshAgent navAgent;
+    [SerializeField] private CharacterController characterController;
     [SerializeField, Min(0.1f)] private float fallbackMoveSpeed = 3.5f;
     [SerializeField, Range(0.25f, 1f)] private float injurySpeedMultiplier = 1f;
     [SerializeField, Min(0.1f)] private float arrivalDistance = 1.4f;
@@ -48,6 +49,7 @@ public class SquadTacticalMember : MonoBehaviour
     {
         cachedPath = new NavMeshPath();
         if (navAgent == null) navAgent = GetComponent<NavMeshAgent>();
+        if (characterController == null) characterController = GetComponent<CharacterController>();
         if (navAgent != null) navAgent.speed = fallbackMoveSpeed * injurySpeedMultiplier;
         if (weapon == null) weapon = GetComponentInChildren<WeaponController>();
         if (coverController == null) coverController = GetComponent<SoldierCoverController>();
@@ -297,8 +299,13 @@ public class SquadTacticalMember : MonoBehaviour
         // a leader's pivot height and making the soldier hover above terrain.
         Vector3 fallbackDestination = destination;
         fallbackDestination.y = transform.position.y;
-        transform.position = Vector3.MoveTowards(transform.position, fallbackDestination,
-            fallbackMoveSpeed * injurySpeedMultiplier * Time.deltaTime);
+        Vector3 nextPosition = Vector3.MoveTowards(transform.position,
+            fallbackDestination, fallbackMoveSpeed * injurySpeedMultiplier * Time.deltaTime);
+        Vector3 movementDelta = nextPosition - transform.position;
+        if (characterController != null && characterController.enabled)
+            characterController.Move(movementDelta);
+        else
+            transform.position = nextPosition;
         FaceTarget(flat);
     }
 

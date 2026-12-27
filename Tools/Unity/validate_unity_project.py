@@ -113,6 +113,11 @@ if squad_tactics.is_file():
     for token in ("IssueAttack(Transform target, Vector3 localApproachOffset)", "attackTarget.TransformPoint(attackApproachOffset)"):
         if token not in source:
             errors.append(f"Squad coordinated attack approach is missing: {token}")
+    for token in ("Vector3 fallbackDestination = destination",
+                  "fallbackDestination.y = transform.position.y",
+                  "fallbackMoveSpeed * injurySpeedMultiplier * Time.deltaTime"):
+        if token not in source:
+            errors.append(f"Squad ground-level fallback movement is missing: {token}")
     for token in ("soldierHealth.IsDead || soldierHealth.IsDowned", "coverController.LeaveCover()", "IsOperational()"):
         if token not in source:
             errors.append(f"Incapacitated squad member handling is missing: {token}")
@@ -365,6 +370,8 @@ if scene_factory.is_file():
                   "lines.arraySize = 7", "SetRadioVoiceLine(lines, 1, OmegaRadioVoiceController.RadioCue.EnemySpotted",
                   "SetRadioVoiceLine(lines, 6, OmegaRadioVoiceController.RadioCue.MissionComplete",
                   "coverBlock.AddComponent<CoverPoint>()", "standPoint.localPosition",
+                  "new Vector3(2.4f, 2.2f, 1.1f)",
+                  "new Vector3((i % 2 == 0) ? -7f : 7f, 1.1f, z)",
                   "AddSoldierDamageHitboxes(player, true)", "barq.transform.position = new Vector3(-1.5f, 0f, -36.5f)",
                   "البرق - Squad Companion", "AddComponent<SquadTacticalMember>()", "AddComponent<EnemySquadAwareness>()",
                   "squadOrders.OrderAttackNearestEnemy", "squadOrders.OrderFollow",

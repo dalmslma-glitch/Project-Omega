@@ -39,6 +39,7 @@ required_scripts = [
     "Assets/Scripts/ThirdPersonAimCamera.cs",
     "Assets/Scripts/MobileCombatInput.cs",
     "Assets/Scripts/MobileVirtualJoystick.cs",
+    "Assets/Scripts/SquadTacticalMember.cs",
 ]
 for relative in required_scripts:
     require_file(relative)
@@ -72,6 +73,12 @@ if len(script_files) < 50:
 if len(editor_files) < 5:
     errors.append(f"Expected at least 5 editor automation scripts, found {len(editor_files)}")
 print(f"Source inventory: {len(script_files)} gameplay C# files, {len(editor_files)} editor C# files")
+
+squad_tactics = PROJECT / "Assets" / "Scripts" / "SquadTacticalMember.cs"
+if squad_tactics.is_file():
+    source = squad_tactics.read_text(encoding="utf-8")
+    if "weapon.FireAt(targetPoint)" not in source:
+        errors.append("Squad attack orders must fire toward the selected target with WeaponController.FireAt")
 
 if anim_builder.is_file():
     source = anim_builder.read_text(encoding="utf-8")

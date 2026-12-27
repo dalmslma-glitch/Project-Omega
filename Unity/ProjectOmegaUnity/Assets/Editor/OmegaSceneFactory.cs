@@ -793,6 +793,20 @@ public static class OmegaSceneFactory
         instance.transform.position = position;
         if (prefab == null)
             instance.transform.localScale = new Vector3(1.05f, 1.15f, 1.05f);
+
+        // Lobby heroes should enter their presentation state immediately rather
+        // than waiting for a gameplay movement/health event to touch the driver.
+        Animator heroAnimator = instance.GetComponentInChildren<Animator>(true);
+        if (heroAnimator != null)
+        {
+            heroAnimator.applyRootMotion = false;
+            OmegaAnimationDriver animationDriver =
+                heroAnimator.GetComponent<OmegaAnimationDriver>();
+            if (animationDriver == null)
+                animationDriver = heroAnimator.gameObject.AddComponent<OmegaAnimationDriver>();
+            animationDriver.SetLobbyIdle(true);
+        }
+
         return instance;
     }
 

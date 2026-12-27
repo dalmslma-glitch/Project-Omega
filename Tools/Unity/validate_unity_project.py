@@ -86,6 +86,9 @@ if squad_tactics.is_file():
     for token in ("SoldierCoverController", "coverController.SeekCover(attackTarget)", "coverController.LeaveCover()"):
         if token not in source:
             errors.append(f"Squad attack cover integration is missing: {token}")
+    for token in ("IssueAttack(Transform target, Vector3 localApproachOffset)", "attackTarget.TransformPoint(attackApproachOffset)"):
+        if token not in source:
+            errors.append(f"Squad coordinated attack approach is missing: {token}")
 
 wave_spawner = PROJECT / "Assets" / "Scripts" / "MissionWaveSpawner.cs"
 if wave_spawner.is_file():
@@ -99,6 +102,9 @@ if squad_orders.is_file():
     source = squad_orders.read_text(encoding="utf-8")
     if "health.IsDead || health.IsDowned" not in source:
         errors.append("Nearest-enemy squad orders must skip dead and downed targets")
+    for token in ("attackFlankSpacing", "GetTactics(member).IssueAttack(target, approachOffset)"):
+        if token not in source:
+            errors.append(f"Squad controller does not assign coordinated attack lanes: {token}")
 
 if anim_builder.is_file():
     source = anim_builder.read_text(encoding="utf-8")

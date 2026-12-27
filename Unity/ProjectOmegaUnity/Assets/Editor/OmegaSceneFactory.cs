@@ -466,6 +466,73 @@ public static class OmegaSceneFactory
         aim.playerCamera = camera;
         aim.normalViewAnchor = normalAnchor;
         aim.aimViewAnchor = aimAnchor;
+
+        // A separate vehicle camera driver takes over only while seated.
+        var vehicleCamera = camera.gameObject.AddComponent<VehicleCameraRig>();
+        vehicleCamera.enabled = false;
+        var seatInteractor = player.AddComponent<VehicleSeatInteractor>();
+        var interactorData = new SerializedObject(seatInteractor);
+        interactorData.FindProperty("playerCamera").objectReferenceValue = null;
+        interactorData.FindProperty("playerAimCamera").objectReferenceValue = aim;
+        interactorData.ApplyModifiedPropertiesWithoutUndo();
+
+        // Drivable 6x6 support truck: use the imported GLB when its importer is
+        // available; keep a clearly named greybox fallback for structural tests.
+        var truck = new GameObject("OMEGA 6x6 Support Truck");
+        truck.transform.position = new Vector3(13f, 0.9f, -25f);
+        var truckBody = truck.AddComponent<BoxCollider>();
+        truckBody.center = new Vector3(0f, 0.15f, 0f);
+        truckBody.size = new Vector3(2.5f, 1.8f, 4.8f);
+        var truckRigidbody = truck.AddComponent<Rigidbody>();
+        truckRigidbody.mass = 4200f;
+        truckRigidbody.drag = 0.12f;
+        truckRigidbody.angularDrag = 1.8f;
+        var truckHealth = truck.AddComponent<VehicleHealth>();
+        var truckController = truck.AddComponent<VehicleController>();
+        var truckInput = truck.AddComponent<VehicleMobileInput>();
+        var truckVisual = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/ProjectOmega/Models/cargo-truck-6x6.glb");
+        if (truckVisual != null)
+        {
+            GameObject model = PrefabUtility.InstantiatePrefab(truckVisual) as GameObject;
+            if (model != null)
+            {
+                model.name = "Imported cargo-truck-6x6 visual";
+                model.transform.SetParent(truck.transform, false);
+                model.transform.localPosition = Vector3.zero;
+                model.transform.localRotation = Quaternion.identity;
+                model.transform.localScale = Vector3.one;
+            }
+        }
+        else
+        {
+            var fallback = Cube("Truck visual placeholder - replace with imported 6x6 model",
+                truck.transform.position + new Vector3(0f, 0.35f, 0f),
+                new Vector3(2.3f, 1.25f, 4.3f), new Color(0.22f, 0.27f, 0.20f));
+            fallback.transform.SetParent(truck.transform, true);
+            Object.DestroyImmediate(fallback.GetComponent<Collider>());
+        }
+
+        var seatAnchor = new GameObject("Driver Seat Anchor").transform;
+        seatAnchor.SetParent(truck.transform, false);
+        seatAnchor.localPosition = new Vector3(0f, 0.8f, 0.35f);
+        var exitAnchor = new GameObject("Driver Exit Anchor").transform;
+        exitAnchor.SetParent(truck.transform, false);
+        exitAnchor.localPosition = new Vector3(-2f, 0.15f, 0f);
+        var truckSeat = truck.AddComponent<VehicleSeat>();
+        var seatData = new SerializedObject(truckSeat);
+        seatData.FindProperty("seatAnchor").objectReferenceValue = seatAnchor;
+        seatData.FindProperty("exitAnchor").objectReferenceValue = exitAnchor;
+        seatData.FindProperty("vehicleController").objectReferenceValue = truckController;
+        seatData.FindProperty("mobileInput").objectReferenceValue = truckInput;
+        seatData.FindProperty("vehicleCamera").objectReferenceValue = vehicleCamera;
+        seatData.ApplyModifiedPropertiesWithoutUndo();
+
+        var truckInteract = new SerializedObject(seatInteractor);
+        truckInteract.FindProperty("interactionRadius").floatValue = 4.5f;
+        truckInteract.FindProperty("vehicleLayers").intValue = ~0;
+        truckInteract.FindProperty("requireLineOfSight").boolValue = false;
+        truckInteract.ApplyModifiedPropertiesWithoutUndo();
         // A starter rifle is wired into the weapon inventory and mobile HUD controls.
         var weaponRoot = new GameObject("Starter Rifle - greybox");
         weaponRoot.transform.SetParent(player.transform, false);
@@ -660,7 +727,19 @@ public static class OmegaSceneFactory
         eliminationSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         var canvas = CreateCanvas();
+        CreateButton(canvas, "دخول / خروج المركبة", new Vector2(-430f, -340f),
+            seatInteractor.EnterOrExit);
         CreateMissionTouchControls(canvas, mobileInput, pivot, player.transform);
+        CreateHoldButton(canvas, "تسارع", new Vector2(-430f, -245f),
+            truckInput.AccelerateDown, truckInput.AccelerateUp);
+        CreateHoldButton(canvas, "رجوع", new Vector2(-250f, -245f),
+            truckInput.ReverseDown, truckInput.ReverseUp);
+        CreateHoldButton(canvas, "يسار", new Vector2(-430f, -155f),
+            truckInput.LeftDown, truckInput.LeftUp);
+        CreateHoldButton(canvas, "يمين", new Vector2(-250f, -155f),
+            truckInput.RightDown, truckInput.RightUp);
+        CreateHoldButton(canvas, "فرامل", new Vector2(-340f, -65f),
+            truckInput.BrakeDown, truckInput.BrakeUp);
 
         var deathRoot = new GameObject("Player Defeated Overlay");
         deathRoot.transform.SetParent(canvas.transform, false);
@@ -764,6 +843,15 @@ public static class OmegaSceneFactory
         completionRoot.SetActive(false);
 
         Save("Mission_01");
+    }
+
+    private static void CreateHoldButton(Canvas canvas, string label, Vector2 position,
+        UnityAction pressed, UnityAction released)
+    {
+        Button button = CreateButton(canvas, label, position, () => { });
+        OmegaUIHoldAction hold = button.gameObject.AddComponent<OmegaUIHoldAction>();
+        hold.onPressed.AddListener(pressed);
+        hold.onReleased.AddListener(released);
     }
 
     private static void CreateMissionTouchControls(Canvas canvas, MobileCombatInput input,

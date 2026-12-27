@@ -732,7 +732,10 @@ public static class OmegaSceneFactory
 
         // Unified environment stack: the day/night cycle owns sun intensity,
         // while weather blends ambient light and controls precipitation/audio.
-        var sun = Object.FindObjectOfType<Light>();
+        GameObject sunObject = GameObject.Find("OMEGA - Directional Sun");
+        var sun = sunObject != null
+            ? sunObject.GetComponent<Light>()
+            : Object.FindObjectOfType<Light>();
         var dayNight = missionRoot.AddComponent<DayNightCycle>();
         dayNight.sun = sun;
         dayNight.timeOfDay = 9.5f;

@@ -164,7 +164,7 @@ if weapon_mount.is_file():
 
 if rig_setup.is_file():
     source = rig_setup.read_text(encoding="utf-8")
-    for token in ("ModelImporterAnimationType.Human", "ModelImporterAvatarSetup.CreateFromThisModel", "PrepareSelectedSoldier", "animator.GetComponent<OmegaWeaponMount>()", "animator.gameObject"):
+    for token in ("ModelImporterAnimationType.Human", "ModelImporterAvatarSetup.CreateFromThisModel", "PrepareSelectedSoldier", "animator.GetComponent<OmegaWeaponMount>()", "animator.gameObject", "ThirdPersonAimCamera>()"):
 
         if token not in source:
             errors.append(f"Humanoid rig setup workflow is missing: {token}")

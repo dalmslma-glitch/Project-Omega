@@ -68,7 +68,7 @@ namespace ProjectOmega
             }
 
             SoldierHealth targetHealth = target.GetComponentInParent<SoldierHealth>();
-            if (targetHealth != null && targetHealth.IsDead)
+            if (targetHealth != null && (targetHealth.IsDead || targetHealth.IsDowned))
             {
                 LoseTarget();
                 return;

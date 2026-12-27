@@ -69,6 +69,8 @@ public class OmegaWeaponMount : MonoBehaviour
             "RightHandGrip", "RightHandIK", "RightHandTarget", "hand_r");
         weaponRoot.SetParent(hand, false);
         weaponRoot.localScale = weaponLocalScale;
+        if (weaponRoot.GetComponent<OmegaWeaponFeedback>() == null)
+            weaponRoot.gameObject.AddComponent<OmegaWeaponFeedback>();
 
         // If the weapon asset supplies an authored grip marker, align that marker
         // to the palm frame. Otherwise retain the per-prefab calibrated fallback.

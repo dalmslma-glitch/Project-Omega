@@ -111,12 +111,36 @@ public sealed class EnemySquadAwareness : MonoBehaviour
     private void AssignApproachOffsets()
     {
         if (squadMembers == null) return;
-        int memberCount = squadMembers.Length;
-        for (int i = 0; i < memberCount; i++)
+
+        // Build independent flank lanes for each team. Other hostile groups
+        // elsewhere in a large mission must not shift this squad's formation.
+        var membersByTeam = new Dictionary<int, List<EnemyAI>>();
+        foreach (EnemyAI member in squadMembers)
         {
-            if (squadMembers[i] == null) continue;
-            float sideOffset = (i - (memberCount - 1) * 0.5f) * 4f;
-            squadMembers[i].SetSquadApproachOffset(new Vector3(sideOffset, 0f, 0f));
+            if (member == null) continue;
+            TeamMember team = member.GetComponent<TeamMember>() ??
+                member.GetComponentInParent<TeamMember>() ??
+                member.GetComponentInChildren<TeamMember>(true);
+            int teamId = team != null ? team.teamId : int.MinValue;
+            if (!membersByTeam.TryGetValue(teamId, out List<EnemyAI> teamMembers))
+            {
+                teamMembers = new List<EnemyAI>();
+                membersByTeam.Add(teamId, teamMembers);
+            }
+            if (!teamMembers.Contains(member))
+                teamMembers.Add(member);
+        }
+
+        foreach (KeyValuePair<int, List<EnemyAI>> group in membersByTeam)
+        {
+            List<EnemyAI> teamMembers = group.Value;
+            teamMembers.Sort((left, right) => left.GetInstanceID().CompareTo(right.GetInstanceID()));
+            int memberCount = teamMembers.Count;
+            for (int i = 0; i < memberCount; i++)
+            {
+                float sideOffset = (i - (memberCount - 1) * 0.5f) * 4f;
+                teamMembers[i].SetSquadApproachOffset(new Vector3(sideOffset, 0f, 0f));
+            }
         }
     }
 

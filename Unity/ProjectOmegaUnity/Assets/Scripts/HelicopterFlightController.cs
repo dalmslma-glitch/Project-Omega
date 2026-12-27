@@ -134,7 +134,7 @@ public class HelicopterFlightController : MonoBehaviour
     {
         float verticalSpeed = Vector3.Dot(body.velocity, Vector3.up);
 
-        if (IsSafelyLanded)
+        if (IsGrounded)
         {
             Vector3 planar = Vector3.ProjectOnPlane(body.velocity, Vector3.up);
             body.velocity = Vector3.MoveTowards(body.velocity, Vector3.zero,

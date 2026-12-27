@@ -11,6 +11,7 @@ public class SoldierCoverController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private NavMeshAgent agent;
+    [SerializeField] private CharacterController characterController;
     [SerializeField] private Transform eyePoint;
     [SerializeField] private CoverPoint currentCover;
 
@@ -43,6 +44,7 @@ public class SoldierCoverController : MonoBehaviour
     private void Awake()
     {
         if (agent == null) agent = GetComponent<NavMeshAgent>();
+        if (characterController == null) characterController = GetComponent<CharacterController>();
         if (agent != null) originalAgentSpeed = agent.speed;
         if (eyePoint == null) eyePoint = transform;
     }
@@ -173,8 +175,13 @@ public class SoldierCoverController : MonoBehaviour
 
         if (fallbackMoving)
         {
-            transform.position = Vector3.MoveTowards(transform.position,
+            Vector3 nextPosition = Vector3.MoveTowards(transform.position,
                 fallbackDestination, fallbackMoveSpeed * movementSpeedMultiplier * Time.deltaTime);
+            Vector3 movementDelta = nextPosition - transform.position;
+            if (characterController != null && characterController.enabled)
+                characterController.Move(movementDelta);
+            else
+                transform.position = nextPosition;
             if (Vector3.Distance(transform.position, fallbackDestination) <= arrivalDistance)
             {
                 fallbackMoving = false;

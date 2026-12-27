@@ -39,6 +39,10 @@ public static class OmegaSceneFactory
     private static void BuildAllInternal(bool showDialog)
     {
         Directory.CreateDirectory(Root);
+        // Stage GLB, FBX and the real localized voice source files before scenes
+        // are authored so their AudioClip references can be serialized safely.
+        OmegaAssetBootstrap.PrepareAssets();
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         BuildIntro();
         BuildMainMenu();
         BuildLobby();
@@ -442,7 +446,8 @@ public static class OmegaSceneFactory
         AddSoldierDamageHitboxes(player, false);
         player.AddComponent<SoldierBleedout>();
         var reviveInteractor = player.AddComponent<SoldierReviveInteractor>();
-        player.AddComponent<OmegaRadioVoiceController>();
+        var radioVoice = player.AddComponent<OmegaRadioVoiceController>();
+        ConfigureCommanderReadyVoice(radioVoice);
         player.AddComponent<OmegaRadioEventBridge>();
         var fieldMedic = player.AddComponent<SoldierFieldMedic>();
         var playerTeam = player.AddComponent<TeamMember>();
@@ -807,6 +812,7 @@ public static class OmegaSceneFactory
         eliminationSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         var canvas = CreateCanvas();
+        CreateRadioSubtitleUI(canvas, radioVoice);
         CreateButton(canvas, "الفريق: اتبعني", new Vector2(-430f, 335f),
             squadOrders.OrderFollow);
         CreateButton(canvas, "الفريق: تمركز", new Vector2(-430f, 270f),
@@ -911,6 +917,18 @@ public static class OmegaSceneFactory
                      stormWeatherButton, fogWeatherButton, snowWeatherButton, morningButton, nightButton })
             environmentButton.transform.SetParent(pauseRoot.transform, false);
 
+        CreateText(pauseRoot.transform, "لغة الاتصالات اللاسلكية",
+            new Vector2(0f, -315f), 26, Color.white);
+        var arabicVoiceButton = CreateButton(canvas, "العربية", new Vector2(-220f, -390f),
+            () => { radioVoice.SetArabic(); radioVoice.PlayCommanderReady(); });
+        var turkishVoiceButton = CreateButton(canvas, "Türkçe", new Vector2(0f, -390f),
+            () => { radioVoice.SetTurkish(); radioVoice.PlayCommanderReady(); });
+        var englishVoiceButton = CreateButton(canvas, "English", new Vector2(220f, -390f),
+            () => { radioVoice.SetEnglish(); radioVoice.PlayCommanderReady(); });
+        arabicVoiceButton.transform.SetParent(pauseRoot.transform, false);
+        turkishVoiceButton.transform.SetParent(pauseRoot.transform, false);
+        englishVoiceButton.transform.SetParent(pauseRoot.transform, false);
+
         var pauseController = new GameObject("Omega Pause Controller").AddComponent<OmegaPauseController>();
         var pauseSerialized = new SerializedObject(pauseController);
         pauseSerialized.FindProperty("pauseRoot").objectReferenceValue = pauseRoot;
@@ -991,6 +1009,70 @@ public static class OmegaSceneFactory
         data.FindProperty("bodyZone").enumValueIndex = (int)zone;
         data.FindProperty("damageMultiplier").floatValue = multiplier;
         data.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void ConfigureCommanderReadyVoice(OmegaRadioVoiceController radio)
+    {
+        if (radio == null) return;
+
+        AudioClip arabic = AssetDatabase.LoadAssetAtPath<AudioClip>(
+            "Assets/ProjectOmega/Audio/Voice/Omega Commander Arabic Clean.wav");
+        AudioClip turkish = AssetDatabase.LoadAssetAtPath<AudioClip>(
+            "Assets/ProjectOmega/Audio/Voice/Omega Commander Turkish Clean.wav");
+
+        var serialized = new SerializedObject(radio);
+        var lines = serialized.FindProperty("voiceLines");
+        lines.arraySize = 1;
+        var line = lines.GetArrayElementAtIndex(0);
+        line.FindPropertyRelative("cue").enumValueIndex =
+            (int)OmegaRadioVoiceController.RadioCue.CommanderReady;
+        line.FindPropertyRelative("arabicSubtitle").stringValue =
+            "أسمعك بوضوح. الفريق جاهز، وننتظر الإشارة.";
+        line.FindPropertyRelative("turkishSubtitle").stringValue =
+            "Seni net duyuyorum. Ekip hazır, işareti bekliyoruz.";
+        line.FindPropertyRelative("englishSubtitle").stringValue =
+            "Loud and clear. The team is ready and standing by.";
+        line.FindPropertyRelative("arabic").objectReferenceValue = arabic;
+        line.FindPropertyRelative("turkish").objectReferenceValue = turkish;
+        // No English take is committed yet. Keep this null rather than
+        // substituting Arabic or Turkish audio.
+        line.FindPropertyRelative("english").objectReferenceValue = null;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+
+        if (arabic == null || turkish == null)
+            Debug.LogWarning("PROJECT OMEGA: Commander opening WAVs were not imported; run Prepare Source Assets and rebuild scenes.");
+    }
+
+    private static void CreateRadioSubtitleUI(Canvas canvas, OmegaRadioVoiceController radio)
+    {
+        var root = new GameObject("Omega Radio Subtitle Panel");
+        root.transform.SetParent(canvas.transform, false);
+        var rect = root.AddComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.08f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(1040f, 112f);
+
+        var background = root.AddComponent<Image>();
+        background.color = new Color(0.015f, 0.025f, 0.03f, 0.82f);
+        background.raycastTarget = false;
+
+        var group = root.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+        group.interactable = false;
+        group.blocksRaycasts = false;
+
+        Text subtitle = CreateText(root.transform, string.Empty, Vector2.zero,
+            30, Color.white);
+        subtitle.rectTransform.sizeDelta = new Vector2(980f, 96f);
+        subtitle.raycastTarget = false;
+
+        var controller = root.AddComponent<OmegaRadioSubtitleUI>();
+        var serialized = new SerializedObject(controller);
+        serialized.FindProperty("radio").objectReferenceValue = radio;
+        serialized.FindProperty("subtitleText").objectReferenceValue = subtitle;
+        serialized.FindProperty("panel").objectReferenceValue = group;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void CreateHoldButton(Canvas canvas, string label, Vector2 position,

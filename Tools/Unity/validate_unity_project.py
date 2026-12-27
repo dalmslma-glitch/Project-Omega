@@ -40,6 +40,14 @@ required_scripts = [
     "Assets/Scripts/MissionWaveSpawner.cs",
     "Assets/Scripts/VehicleController.cs",
     "Assets/Scripts/HelicopterFlightController.cs",
+    "Assets/Scripts/WorldWeatherController.cs",
+    "Assets/Scripts/DayNightCycle.cs",
+    "Assets/Scripts/SoldierDamageZone.cs",
+    "Assets/Scripts/SoldierBleedout.cs",
+    "Assets/Scripts/VehicleSeatInteractor.cs",
+    "Assets/Scripts/MissionDirector.cs",
+    "Assets/Scripts/OmegaRadioVoiceController.cs",
+    "Assets/Scripts/EnemySquadAwareness.cs",
     "Assets/Scripts/AircraftFlightController.cs",
     "Assets/Scripts/ThirdPersonAimCamera.cs",
     "Assets/Scripts/MobileCombatInput.cs",
@@ -157,6 +165,28 @@ if animation_driver.is_file():
     for token in ("characterController.velocity", "PlayDeath()", "PlayRevive()", "private bool lobbyIdle;", "ResetTriggerIfPresent(jumpTrigger)", "ResetTriggerIfPresent(fireTrigger)", "ResetTriggerIfPresent(reloadTrigger)", "if (!downed) TriggerIfPresent(fireTrigger)", "public void PlayRevive()", "ResetTriggerIfPresent(deathTrigger)", "ResetTriggerIfPresent(reviveTrigger)", "TriggerIfPresent(deathTrigger)", "ResetTriggerIfPresent(hitTrigger)"):
         if token not in source:
             errors.append(f"Animation driver movement/death/revive/lobby support is missing: {token}")
+
+squad_tactics = PROJECT / "Assets" / "Scripts" / "SquadTacticalMember.cs"
+if squad_tactics.is_file():
+    source = squad_tactics.read_text(encoding="utf-8")
+    if "private SoldierHealth soldierHealth;" not in source:
+        errors.append("Squad tactical member must cache SoldierHealth for downed/dead behavior")
+
+radio_voice = PROJECT / "Assets" / "Scripts" / "OmegaRadioVoiceController.cs"
+if radio_voice.is_file():
+    source = radio_voice.read_text(encoding="utf-8")
+    for token in ("VoiceLanguage.Arabic", "VoiceLanguage.Turkish", "VoiceLanguage.English",
+                  "PlayCue(RadioCue cue)", "onSubtitleChanged"):
+        if token not in source:
+            errors.append(f"Localized radio voice framework is missing: {token}")
+
+squad_awareness = PROJECT / "Assets" / "Scripts" / "EnemySquadAwareness.cs"
+if squad_awareness.is_file():
+    source = squad_awareness.read_text(encoding="utf-8")
+    for token in ("onTargetSpotted.AddListener", "member.SetTarget(target)",
+                  "alertRadius", "if (isSharing) return"):
+        if token not in source:
+            errors.append(f"Enemy squad coordination is missing: {token}")
 
 weapon_mount = PROJECT / "Assets" / "Scripts" / "OmegaWeaponMount.cs"
 if weapon_mount.is_file():

@@ -47,6 +47,7 @@ required_scripts = [
     "Assets/Scripts/VehicleSeatInteractor.cs",
     "Assets/Scripts/MissionDirector.cs",
     "Assets/Scripts/OmegaRadioVoiceController.cs",
+    "Assets/Scripts/OmegaRadioEventBridge.cs",
     "Assets/Scripts/EnemySquadAwareness.cs",
     "Assets/Scripts/AircraftFlightController.cs",
     "Assets/Scripts/ThirdPersonAimCamera.cs",
@@ -187,6 +188,29 @@ if squad_awareness.is_file():
                   "alertRadius", "if (isSharing) return"):
         if token not in source:
             errors.append(f"Enemy squad coordination is missing: {token}")
+
+radio_bridge = PROJECT / "Assets" / "Scripts" / "OmegaRadioEventBridge.cs"
+if radio_bridge.is_file():
+    source = radio_bridge.read_text(encoding="utf-8")
+    for token in ("onDowned.AddListener(radio.PlayNeedMedic)",
+                  "onRevived.AddListener(radio.PlayRevive)",
+                  "OnMissionCompleted.AddListener(radio.PlayMissionComplete)",
+                  "if (radio == null) return"):
+        if token not in source:
+            errors.append(f"Localized radio event wiring is missing: {token}")
+
+weather_controller = PROJECT / "Assets" / "Scripts" / "WorldWeatherController.cs"
+if weather_controller.is_file() and "controlSunLighting" not in weather_controller.read_text(encoding="utf-8"):
+    errors.append("Weather must allow DayNightCycle to own sun intensity without competing writes")
+
+scene_factory = PROJECT / "Assets" / "Editor" / "OmegaSceneFactory.cs"
+if scene_factory.is_file():
+    source = scene_factory.read_text(encoding="utf-8")
+    for token in ("AddComponent<DayNightCycle>()", "AddComponent<WorldWeatherController>()",
+                  "weather.controlSunLighting = false", "AddComponent<OmegaRadioVoiceController>()",
+                  "AddComponent<OmegaRadioEventBridge>()"):
+        if token not in source:
+            errors.append(f"Mission scene feature wiring is missing: {token}")
 
 weapon_mount = PROJECT / "Assets" / "Scripts" / "OmegaWeaponMount.cs"
 if weapon_mount.is_file():

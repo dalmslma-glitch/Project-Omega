@@ -29,12 +29,14 @@ public class SquadTacticalMember : MonoBehaviour
     private float nextDestinationRefreshTime;
     private Vector3 lastDestination;
     private bool hasDestination;
+    private NavMeshPath cachedPath;
 
     public Order CurrentOrder => currentOrder;
     public Transform AttackTarget => attackTarget;
 
     private void Awake()
     {
+        cachedPath = new NavMeshPath();
         if (navAgent == null) navAgent = GetComponent<NavMeshAgent>();
         if (weapon == null) weapon = GetComponentInChildren<WeaponController>();
         if (teamMember == null)
@@ -191,12 +193,27 @@ public class SquadTacticalMember : MonoBehaviour
 
             if (destinationChanged || Time.time >= nextDestinationRefreshTime)
             {
-                navAgent.isStopped = false;
-                if (navAgent.SetDestination(destination))
+                nextDestinationRefreshTime = Time.time + destinationRefreshInterval;
+
+                // Formation offsets and moving targets can land outside the
+                // baked NavMesh. Resolve a nearby navigable point and verify a
+                // complete path before sending the agent there.
+                bool hasNavDestination =
+                    NavMesh.SamplePosition(destination, out NavMeshHit hit, 3f, navAgent.areaMask) &&
+                    navAgent.CalculatePath(hit.position, cachedPath) &&
+                    cachedPath.status == NavMeshPathStatus.PathComplete;
+
+                if (hasNavDestination && navAgent.SetDestination(hit.position))
                 {
-                    lastDestination = destination;
+                    navAgent.isStopped = false;
+                    lastDestination = hit.position;
                     hasDestination = true;
-                    nextDestinationRefreshTime = Time.time + destinationRefreshInterval;
+                }
+                else
+                {
+                    navAgent.isStopped = true;
+                    navAgent.ResetPath();
+                    hasDestination = false;
                 }
             }
             return;

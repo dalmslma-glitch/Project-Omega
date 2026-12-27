@@ -991,7 +991,7 @@ public static class OmegaSceneFactory
         hostile.name = objectName;
         hostile.transform.position = position;
 
-        var health = hostile.AddComponent<SoldierHealth>();
+        hostile.AddComponent<SoldierHealth>();
         hostile.AddComponent<SoldierInjuryEffects>();
         AddSoldierDamageHitboxes(hostile, true);
 
@@ -1041,7 +1041,7 @@ public static class OmegaSceneFactory
         weaponData.FindProperty("startingReserveAmmo").intValue = 225;
         weaponData.ApplyModifiedPropertiesWithoutUndo();
 
-        var cover = hostile.AddComponent<SoldierCoverController>();
+        hostile.AddComponent<SoldierCoverController>();
         var ai = hostile.AddComponent<EnemyAI>();
         var aiData = new SerializedObject(ai);
         aiData.FindProperty("rangedWeapon").objectReferenceValue = weapon;

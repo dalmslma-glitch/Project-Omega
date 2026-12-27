@@ -29,7 +29,9 @@ public class VehicleSeat : MonoBehaviour
     private VehicleHealth subscribedHealth;
 
     public bool IsOccupied => occupant != null;
-    public bool CanExit => helicopterController == null || !helicopterController.IsEmergencyDescent;
+    public bool CanExit =>
+        (helicopterController == null || !helicopterController.IsEmergencyDescent) &&
+        (aircraftController == null || !aircraftController.IsEmergencyGlide);
     public Transform SeatAnchor => seatAnchor;
     public Transform ExitAnchor => exitAnchor;
     public VehicleController Controller => vehicleController;
@@ -99,11 +101,17 @@ public class VehicleSeat : MonoBehaviour
     {
         if (occupant != null)
         {
-            if (helicopterController != null && !helicopterController.IsSafelyLanded)
+            bool needsEmergencyLanding =
+                (helicopterController != null && !helicopterController.IsSafelyLanded) ||
+                (aircraftController != null && !aircraftController.IsSafelyLanded);
+
+            if (needsEmergencyLanding)
             {
-                // Keep the pilot seated while the damaged helicopter performs
-                // an autonomous descent. All pilot weapon/flight input is cut.
-                helicopterController.BeginEmergencyDescent();
+                // Do not eject the pilot in the air. The helicopter autorotates
+                // down, while the fixed-wing aircraft performs a controlled glide.
+                if (helicopterController != null) helicopterController.BeginEmergencyDescent();
+                if (aircraftController != null) aircraftController.BeginEmergencyGlide();
+
                 if (flightInput != null)
                 {
                     flightInput.SetControlsEnabled(false);

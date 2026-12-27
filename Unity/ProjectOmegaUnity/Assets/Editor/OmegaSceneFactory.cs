@@ -832,19 +832,22 @@ public static class OmegaSceneFactory
         hostileAISerialized.ApplyModifiedPropertiesWithoutUndo();
         // Add two additional riflemen so the shared-alert logic operates
         // across a real three-soldier hostile fireteam rather than one dummy.
-        CreateHostileRifleman("Hostile Squad - Bravo", "infantry-soldier.glb",
-            new Vector3(-5f, 1f, 2f), 2, 9f, 1.05f);
-        CreateHostileRifleman("Hostile Squad - Charlie", "combat-engineer.glb",
-            new Vector3(7f, 1f, 8f), 2, 7f, 0.85f);
+        GameObject hostileBravo = CreateHostileRifleman("Hostile Squad - Bravo",
+            "infantry-soldier.glb", new Vector3(-5f, 1f, 2f), 2, 9f, 1.05f);
+        GameObject hostileCharlie = CreateHostileRifleman("Hostile Squad - Charlie",
+            "combat-engineer.glb", new Vector3(7f, 1f, 8f), 2, 7f, 0.85f);
 
         missionRoot.AddComponent<EnemySquadAwareness>();
-        var eliminationObjective = hostile.AddComponent<MissionEnemyEliminationObjective>();
-        var eliminationSerialized = new SerializedObject(eliminationObjective);
-        eliminationSerialized.FindProperty("targetHealth").objectReferenceValue =
-            hostile.GetComponent<SoldierHealth>();
-        eliminationSerialized.FindProperty("missionDirector").objectReferenceValue = director;
-        eliminationSerialized.FindProperty("objectiveId").stringValue = "eliminate_hostile_alpha";
-        eliminationSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        // One elimination objective is complete only when the lead hostile
+        // and both squadmates have been defeated.
+        var squadElimination = missionRoot.AddComponent<MissionEnemySquadEliminationObjective>();
+        squadElimination.Configure(new[]
+        {
+            hostile.GetComponent<SoldierHealth>(),
+            hostileBravo.GetComponent<SoldierHealth>(),
+            hostileCharlie.GetComponent<SoldierHealth>()
+        }, director, "eliminate_hostile_fireteam");
 
         var canvas = CreateCanvas();
         CreateRadioSubtitleUI(canvas, radioVoice);

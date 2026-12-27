@@ -64,6 +64,7 @@ public static class OmegaCharacterRigSetup
 
         SerializedObject bridgeData = new SerializedObject(bridge);
         bridgeData.FindProperty("animationDriver").objectReferenceValue = driver;
+        bridgeData.FindProperty("aimCamera").objectReferenceValue = Object.FindObjectOfType<ThirdPersonAimCamera>();
         bridgeData.FindProperty("playerMovement").objectReferenceValue =
             root.GetComponentInChildren<ProjectOmega.PlayerMovement>(true);
         bridgeData.FindProperty("weaponController").objectReferenceValue =

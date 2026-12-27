@@ -1372,25 +1372,55 @@ public static class OmegaSceneFactory
 
         var serialized = new SerializedObject(radio);
         var lines = serialized.FindProperty("voiceLines");
-        lines.arraySize = 1;
-        var line = lines.GetArrayElementAtIndex(0);
-        line.FindPropertyRelative("cue").enumValueIndex =
-            (int)OmegaRadioVoiceController.RadioCue.CommanderReady;
-        line.FindPropertyRelative("arabicSubtitle").stringValue =
-            "أسمعك بوضوح. الفريق جاهز، وننتظر الإشارة.";
-        line.FindPropertyRelative("turkishSubtitle").stringValue =
-            "Seni net duyuyorum. Ekip hazır, işareti bekliyoruz.";
-        line.FindPropertyRelative("englishSubtitle").stringValue =
-            "Loud and clear. The team is ready and standing by.";
-        line.FindPropertyRelative("arabic").objectReferenceValue = arabic;
-        line.FindPropertyRelative("turkish").objectReferenceValue = turkish;
-        // No English take is committed yet. Keep this null rather than
-        // substituting Arabic or Turkish audio.
-        line.FindPropertyRelative("english").objectReferenceValue = null;
+        lines.arraySize = 7;
+
+        SetRadioVoiceLine(lines, 0, OmegaRadioVoiceController.RadioCue.CommanderReady,
+            "أسمعك بوضوح. الفريق جاهز، وننتظر الإشارة.",
+            "Seni net duyuyorum. Ekip hazır, işareti bekliyoruz.",
+            "Loud and clear. The team is ready and standing by.", arabic, turkish, null);
+        SetRadioVoiceLine(lines, 1, OmegaRadioVoiceController.RadioCue.EnemySpotted,
+            "رُصدت عناصر معادية أمامنا. استعدوا.",
+            "Önümüzde düşman unsurları tespit edildi. Hazır olun.",
+            "Hostile units spotted ahead. Stay alert.");
+        SetRadioVoiceLine(lines, 2, OmegaRadioVoiceController.RadioCue.TakingFire,
+            "نتعرض لإطلاق نار! اتخذوا ساتراً.",
+            "Ateş altındayız! Siper alın.",
+            "We're taking fire! Get to cover.");
+        SetRadioVoiceLine(lines, 3, OmegaRadioVoiceController.RadioCue.NeedMedic,
+            "أحتاج إلى مسعف. أنا مصاب.",
+            "Sıhhi destek lazım. Yaralandım.",
+            "I need a medic. I'm wounded.");
+        SetRadioVoiceLine(lines, 4, OmegaRadioVoiceController.RadioCue.Revive,
+            "عدت إلى القتال. شكراً.",
+            "Tekrar savaşa döndüm. Teşekkürler.",
+            "I'm back in the fight. Thank you.");
+        SetRadioVoiceLine(lines, 5, OmegaRadioVoiceController.RadioCue.ObjectiveUpdated,
+            "تم تحديث هدف المهمة. تابعوا التقدم.",
+            "Görev hedefi güncellendi. İlerlemeye devam edin.",
+            "Mission objective updated. Keep moving.");
+        SetRadioVoiceLine(lines, 6, OmegaRadioVoiceController.RadioCue.MissionComplete,
+            "تم تأمين القطاع بنجاح.",
+            "Bölge başarıyla güvence altına alındı.",
+            "Sector secured successfully.");
+
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
         if (arabic == null || turkish == null)
             Debug.LogWarning("PROJECT OMEGA: Commander opening WAVs were not imported; run Prepare Source Assets and rebuild scenes.");
+    }
+
+    private static void SetRadioVoiceLine(SerializedProperty lines, int index,
+        OmegaRadioVoiceController.RadioCue cue, string arabic, string turkish, string english,
+        AudioClip arabicClip = null, AudioClip turkishClip = null, AudioClip englishClip = null)
+    {
+        var line = lines.GetArrayElementAtIndex(index);
+        line.FindPropertyRelative("cue").enumValueIndex = (int)cue;
+        line.FindPropertyRelative("arabicSubtitle").stringValue = arabic;
+        line.FindPropertyRelative("turkishSubtitle").stringValue = turkish;
+        line.FindPropertyRelative("englishSubtitle").stringValue = english;
+        line.FindPropertyRelative("arabic").objectReferenceValue = arabicClip;
+        line.FindPropertyRelative("turkish").objectReferenceValue = turkishClip;
+        line.FindPropertyRelative("english").objectReferenceValue = englishClip;
     }
 
     private static void CreateVehicleSeatStatusUI(Canvas canvas,

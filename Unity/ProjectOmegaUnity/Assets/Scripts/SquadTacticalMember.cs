@@ -9,6 +9,7 @@ public class SquadTacticalMember : MonoBehaviour
     [Header("Movement")]
     [SerializeField] private NavMeshAgent navAgent;
     [SerializeField, Min(0.1f)] private float fallbackMoveSpeed = 3.5f;
+    [SerializeField, Range(0.25f, 1f)] private float injurySpeedMultiplier = 1f;
     [SerializeField, Min(0.1f)] private float arrivalDistance = 1.4f;
     [SerializeField] private Transform formationLeader;
     [SerializeField] private Vector3 formationOffset;
@@ -37,10 +38,17 @@ public class SquadTacticalMember : MonoBehaviour
     public Order CurrentOrder => currentOrder;
     public Transform AttackTarget => attackTarget;
 
+    public void SetInjurySpeedMultiplier(float multiplier)
+    {
+        injurySpeedMultiplier = Mathf.Clamp(multiplier, 0.25f, 1f);
+        if (navAgent != null) navAgent.speed = fallbackMoveSpeed * injurySpeedMultiplier;
+    }
+
     private void Awake()
     {
         cachedPath = new NavMeshPath();
         if (navAgent == null) navAgent = GetComponent<NavMeshAgent>();
+        if (navAgent != null) navAgent.speed = fallbackMoveSpeed * injurySpeedMultiplier;
         if (weapon == null) weapon = GetComponentInChildren<WeaponController>();
         if (coverController == null) coverController = GetComponent<SoldierCoverController>();
         if (soldierHealth == null)
@@ -284,7 +292,7 @@ public class SquadTacticalMember : MonoBehaviour
         flat.y = 0f;
         if (flat.magnitude <= arrivalDistance) return;
         transform.position = Vector3.MoveTowards(transform.position, destination,
-            fallbackMoveSpeed * Time.deltaTime);
+            fallbackMoveSpeed * injurySpeedMultiplier * Time.deltaTime);
         FaceTarget(flat);
     }
 

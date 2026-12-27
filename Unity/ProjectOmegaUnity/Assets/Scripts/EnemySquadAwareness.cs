@@ -31,6 +31,12 @@ public sealed class EnemySquadAwareness : MonoBehaviour
 
     private bool isSharing;
 
+    private void Awake()
+    {
+        if (squadMembers == null || squadMembers.Length == 0)
+            squadMembers = FindObjectsOfType<EnemyAI>();
+    }
+
     private void HandleTargetSpotted()
     {
         if (isSharing) return;

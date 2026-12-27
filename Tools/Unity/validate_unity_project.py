@@ -269,7 +269,7 @@ if enemy_ai.is_file():
 soldier_cover = PROJECT / "Assets" / "Scripts" / "SoldierCoverController.cs"
 if soldier_cover.is_file():
     source = soldier_cover.read_text(encoding="utf-8")
-    for token in ("SetMovementSpeedMultiplier", "fallbackMoveSpeed * movementSpeedMultiplier * Time.deltaTime"):
+    for token in ("private float fallbackMoveSpeed = 3f", "SetMovementSpeedMultiplier", "fallbackMoveSpeed * movementSpeedMultiplier * Time.deltaTime"):
         if token not in source:
             errors.append(f"Cover movement injury integration is missing: {token}")
 

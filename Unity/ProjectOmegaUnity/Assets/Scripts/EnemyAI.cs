@@ -39,6 +39,7 @@ namespace ProjectOmega
         private SoldierCoverController coverController;
         private TeamMember ownTeam;
         private SoldierHealth ownHealth;
+        private CharacterController characterController;
         private float coverHoldUntilTime;
 
         public Transform Target => target;
@@ -50,6 +51,7 @@ namespace ProjectOmega
         private void Awake()
         {
             coverController = GetComponent<SoldierCoverController>();
+            characterController = GetComponent<CharacterController>();
             ownHealth = GetComponent<SoldierHealth>() ??
                 GetComponentInChildren<SoldierHealth>(true) ??
                 GetComponentInParent<SoldierHealth>();
@@ -159,7 +161,12 @@ namespace ProjectOmega
 
             if (distance > Mathf.Max(stopDistance, attackRange))
             {
-                transform.position += transform.forward * moveSpeed * injurySpeedMultiplier * Time.deltaTime;
+                Vector3 movement = transform.forward * moveSpeed *
+                    injurySpeedMultiplier * Time.deltaTime;
+                if (characterController != null && characterController.enabled)
+                    characterController.Move(movement);
+                else
+                    transform.position += movement;
                 return;
             }
 

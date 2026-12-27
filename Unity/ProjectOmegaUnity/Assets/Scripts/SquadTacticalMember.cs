@@ -25,6 +25,7 @@ public class SquadTacticalMember : MonoBehaviour
 
     private Order currentOrder = Order.Follow;
     private Transform attackTarget;
+    private Vector3 attackApproachOffset;
     private Vector3 defendPosition;
     private float nextShotTime;
     private float nextDestinationRefreshTime;
@@ -63,6 +64,8 @@ public class SquadTacticalMember : MonoBehaviour
         formationLeader = leader;
         formationOffset = offset;
         attackTarget = null;
+        attackApproachOffset = Vector3.zero;
+        if (coverController != null) coverController.LeaveCover();
         currentOrder = Order.Follow;
         InvalidateDestination();
         ResumeMovement();
@@ -71,6 +74,8 @@ public class SquadTacticalMember : MonoBehaviour
     public void IssueHold()
     {
         attackTarget = null;
+        attackApproachOffset = Vector3.zero;
+        if (coverController != null) coverController.LeaveCover();
         currentOrder = Order.Hold;
         InvalidateDestination();
         StopMovement();
@@ -80,6 +85,8 @@ public class SquadTacticalMember : MonoBehaviour
     {
         defendPosition = position;
         attackTarget = null;
+        attackApproachOffset = Vector3.zero;
+        if (coverController != null) coverController.LeaveCover();
         currentOrder = Order.Defend;
         InvalidateDestination();
         MoveTo(defendPosition);
@@ -87,8 +94,14 @@ public class SquadTacticalMember : MonoBehaviour
 
     public void IssueAttack(Transform target)
     {
+        IssueAttack(target, Vector3.zero);
+    }
+
+    public void IssueAttack(Transform target, Vector3 localApproachOffset)
+    {
         if (target == null || !IsValidAttackTarget(target)) return;
         attackTarget = target;
+        attackApproachOffset = localApproachOffset;
         currentOrder = Order.Attack;
         InvalidateDestination();
         ResumeMovement();
@@ -144,7 +157,10 @@ public class SquadTacticalMember : MonoBehaviour
 
         if (distance > engagementRange)
         {
-            MoveTo(attackTarget.position);
+            // Each squad member receives a separate approach lane around the
+            // target, reducing the tendency for Saqr and Barq to stack on one
+            // another while closing in.
+            MoveTo(attackTarget.TransformPoint(attackApproachOffset));
             return;
         }
 

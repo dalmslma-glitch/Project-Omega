@@ -368,6 +368,7 @@ if squad_awareness.is_file():
                   "alertRadius", "isSharing || reporter == null", "FindObjectsOfType<EnemyAI>()", "HandleTargetSpotted(observer)",
                   "member.SetSquadApproachOffset", "sideOffset = (i - (memberCount - 1) * 0.5f) * 4f",
                   "onReinforcementRequested", "onEnemySpawned.AddListener(RegisterReinforcement)",
+                  "reinforcementSpawner.StartWaveOne()", "reinforcementsRequested",
                   "RegisterReinforcement(GameObject enemyRoot)", "reinforcementSpawner.StartWaveOne()"):
         if token not in source:
             errors.append(f"Enemy squad coordination is missing: {token}")
@@ -585,7 +586,13 @@ if scene_factory.is_file():
                   "lines.arraySize = 8", "SetRadioVoiceLine(lines, 1, OmegaRadioVoiceController.RadioCue.EnemySpotted",
                   "RadioCue.ReinforcementsRequested", "CreateEnemySpawnPoint(",
                   "EnsureHostileReinforcementPrefab(", "AddComponent<MissionWaveSpawner>()",
-                  "waveData.FindProperty(\"waves\")", "reinforcementSpawner.StartWaveOne",
+                  "CreateEnemySpawnPoint(\"Enemy Reinforcement West\"",
+                  "CreateEnemySpawnPoint(\"Enemy Reinforcement East\"",
+                  "waveData.FindProperty(\"waves\")",
+                  "firstWave.FindPropertyRelative(\"enemyCount\").intValue = 2",
+                  "enemyPrefabs.GetArrayElementAtIndex(1).objectReferenceValue",
+                  "squadElimination.SetReinforcementSpawner(reinforcementSpawner)",
+                  "waveData.FindProperty(\"waves\")", "enemyAwareness.SetReinforcementSpawner(reinforcementSpawner)",
                   "squadElimination.SetReinforcementSpawner(reinforcementSpawner)",
                   "SetRadioVoiceLine(lines, 6, OmegaRadioVoiceController.RadioCue.MissionComplete",
                   "coverBlock.AddComponent<CoverPoint>()", "standPoint.localPosition",

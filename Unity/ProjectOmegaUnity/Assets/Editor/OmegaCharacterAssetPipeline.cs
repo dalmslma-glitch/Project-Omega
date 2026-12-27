@@ -66,8 +66,7 @@ public static class OmegaCharacterAssetPipeline
 
         Animator saqrAnimator = saqrModel.GetComponentInChildren<Animator>(true);
         Animator barqAnimator = barqModel.GetComponentInChildren<Animator>(true);
-        int saqrClips = PrepareHumanoidAnimationPack(saqrAnimator.avatar);
-        int barqClips = PrepareHumanoidAnimationPack(barqAnimator.avatar);
+        int configuredAnimationClips = PrepareHumanoidAnimationPack();
 
         RuntimeAnimatorController controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ControllerPath);
         if (controller == null)
@@ -92,7 +91,7 @@ public static class OmegaCharacterAssetPipeline
             "Character asset pipeline finished.\n" +
             "Saqr prefab: " + (saqrSaved ? "created" : "failed") + "\n" +
             "Barq prefab: " + (barqSaved ? "created" : "failed") + "\n" +
-            "Humanoid FBX animation imports configured: " + Math.Max(saqrClips, barqClips) + "\n\n" +
+            "Humanoid FBX animation imports configured: " + configuredAnimationClips + "\n\n" +
             "Verify Avatar mapping, clip preview, and weapon grip markers in Unity before release.",
             "OK");
     }
@@ -287,9 +286,8 @@ public static class OmegaCharacterAssetPipeline
         if (transform != null) AddHumanBone(bones, humanName, transform);
     }
 
-    private static int PrepareHumanoidAnimationPack(Avatar targetAvatar)
+    private static int PrepareHumanoidAnimationPack()
     {
-        if (targetAvatar == null || !targetAvatar.isHuman) return 0;
         string[] paths = AssetDatabase.GetAllAssetPaths()
             .Where(path => path.StartsWith(AnimationFolder + "/", StringComparison.OrdinalIgnoreCase) &&
                            path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase))

@@ -264,7 +264,7 @@ enemy_ai = PROJECT / "Assets" / "Scripts" / "EnemyAI.cs"
 if enemy_ai.is_file():
     source = enemy_ai.read_text(encoding="utf-8")
     for token in ("FindSoldierHealth(target)", "FindSoldierHealth(candidate.transform)", "health.IsDead || health.IsDowned",
-                  "injurySpeedMultiplier", "moveSpeed * injurySpeedMultiplier * Time.deltaTime",
+                  "injurySpeedMultiplier", "characterController.Move(movement)",
                   "ownHealth.IsDead || ownHealth.IsDowned",
                   "ownHealth.onDamaged.AddListener(HandleSelfDamaged)",
                   "ownHealth.onDamaged.RemoveListener(HandleSelfDamaged)",

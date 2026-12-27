@@ -41,6 +41,23 @@ public class OmegaWeaponMount : MonoBehaviour
             return false;
         }
 
+        if (leftHandGrip == null && weaponRoot != null)
+        {
+            string[] gripNames = { "LeftHandGrip", "LeftHandIK", "LeftHandTarget", "hand_l" };
+            Transform[] children = weaponRoot.GetComponentsInChildren<Transform>(true);
+            foreach (string gripName in gripNames)
+            {
+                foreach (Transform child in children)
+                {
+                    if (!child.name.Equals(gripName, System.StringComparison.OrdinalIgnoreCase)) continue;
+                    leftHandGrip = child;
+                    useLeftHandIk = true;
+                    break;
+                }
+                if (leftHandGrip != null) break;
+            }
+        }
+
         Transform hand = animator.GetBoneTransform(rightHandBone);
         if (hand == null)
         {

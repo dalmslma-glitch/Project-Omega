@@ -134,9 +134,9 @@ if medic.is_file():
 
 if anim_builder.is_file():
     source = anim_builder.read_text(encoding="utf-8")
-    for token in ("Downed", "Revive", "Move_get_up_from_the_ground", "AddOneShot(machine, \"Fire\"", "AddOneShot(machine, \"Reload\"", "iKPass = true", "procedural weapon recoil (no firearm FBX clip)", "procedural bolt feedback when a bolt marker exists"):
+    for token in ("Downed", "Revive", "Move_get_up_from_the_ground", "AddOneShot(machine, \"Fire\"", "AddOneShot(machine, \"Reload\"", "iKPass = true", "procedural weapon recoil is driven by firing events", "procedural bolt feedback"):
         if token not in source:
-            errors.append(f"Animator builder is missing required downed/revive marker: {token}")
+            errors.append(f"Animator builder is missing required clip or fallback marker: {token}")
 
 bridge = PROJECT / "Assets" / "Scripts" / "OmegaAnimationEventBridge.cs"
 if bridge.is_file():

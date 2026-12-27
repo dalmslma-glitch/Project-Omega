@@ -264,7 +264,8 @@ enemy_ai = PROJECT / "Assets" / "Scripts" / "EnemyAI.cs"
 if enemy_ai.is_file():
     source = enemy_ai.read_text(encoding="utf-8")
     for token in ("FindSoldierHealth(target)", "FindSoldierHealth(candidate.transform)", "health.IsDead || health.IsDowned",
-                  "injurySpeedMultiplier", "characterController.Move(movement)",
+                  "injurySpeedMultiplier", "characterController.Move(movement)", "SetSquadApproachOffset",
+                  "closingToFlank", "approachPosition", "target.right * squadApproachOffset.x",
                   "ownHealth.IsDead || ownHealth.IsDowned",
                   "ownHealth.onDamaged.AddListener(HandleSelfDamaged)",
                   "ownHealth.onDamaged.RemoveListener(HandleSelfDamaged)",
@@ -363,7 +364,8 @@ squad_awareness = PROJECT / "Assets" / "Scripts" / "EnemySquadAwareness.cs"
 if squad_awareness.is_file():
     source = squad_awareness.read_text(encoding="utf-8")
     for token in ("onTargetSpotted.AddListener", "member.SetTarget(target)",
-                  "alertRadius", "isSharing || reporter == null", "FindObjectsOfType<EnemyAI>()", "HandleTargetSpotted(observer)"):
+                  "alertRadius", "isSharing || reporter == null", "FindObjectsOfType<EnemyAI>()", "HandleTargetSpotted(observer)",
+                  "member.SetSquadApproachOffset", "sideOffset = (i - (memberCount - 1) * 0.5f) * 4f"):
         if token not in source:
             errors.append(f"Enemy squad coordination is missing: {token}")
 

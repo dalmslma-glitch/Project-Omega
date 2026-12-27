@@ -550,6 +550,8 @@ public static class OmegaSceneFactory
         var vehicleCamera = camera.gameObject.AddComponent<VehicleCameraRig>();
         vehicleCamera.enabled = false;
         var seatInteractor = player.AddComponent<VehicleSeatInteractor>();
+        var seatControlRouter = player.AddComponent<VehicleSeatControlRouter>();
+        seatControlRouter.SetSeatInteractor(seatInteractor);
         var interactorData = new SerializedObject(seatInteractor);
         interactorData.FindProperty("playerCamera").objectReferenceValue = null;
         interactorData.FindProperty("playerAimCamera").objectReferenceValue = aim;
@@ -558,7 +560,7 @@ public static class OmegaSceneFactory
         // Drivable 6x6 support truck: use the imported GLB when its importer is
         // available; keep a clearly named greybox fallback for structural tests.
         var truck = new GameObject("OMEGA 6x6 Support Truck");
-        truck.transform.position = new Vector3(13f, 0.9f, -25f);
+        truck.transform.position = new Vector3(2.7f, 0.9f, -32f);
         var truckBody = truck.AddComponent<BoxCollider>();
         truckBody.center = new Vector3(0f, 0.15f, 0f);
         truckBody.size = new Vector3(2.5f, 1.8f, 4.8f);
@@ -612,6 +614,18 @@ public static class OmegaSceneFactory
         truckInteract.FindProperty("vehicleLayers").intValue = ~0;
         truckInteract.FindProperty("requireLineOfSight").boolValue = false;
         truckInteract.ApplyModifiedPropertiesWithoutUndo();
+
+        // Add the main battle tank, attack helicopter and jet fighter using
+        // the repository's imported models, mobile flight/weapon controls and
+        // the same safe seat-claim lifecycle as the support truck.
+        RocketProjectile sharedRocket = EnsureRocketProjectilePrefab();
+        CreateTankVehicle("OMEGA Main Battle Tank", "battle-tank.glb",
+            new Vector3(-18f, 0.95f, -16f), vehicleCamera, sharedRocket);
+        CreateAirVehicle("OMEGA Attack Helicopter", "attack-helicopter.glb",
+            new Vector3(24f, 1.2f, 2f), true, vehicleCamera, sharedRocket);
+        CreateAirVehicle("OMEGA Jet Fighter", "jet-fighter.glb",
+            new Vector3(-30f, 1.0f, 28f), false, vehicleCamera, sharedRocket);
+
         // A starter rifle is wired into the weapon inventory and mobile HUD controls.
         var weaponRoot = new GameObject("Starter Rifle - greybox");
         weaponRoot.transform.SetParent(player.transform, false);
@@ -821,17 +835,7 @@ public static class OmegaSceneFactory
             squadOrders.OrderAttackNearestEnemy);
         CreateButton(canvas, "دخول / خروج المركبة", new Vector2(-430f, -340f),
             seatInteractor.EnterOrExit);
-        CreateMissionTouchControls(canvas, mobileInput, pivot, player.transform);
-        CreateHoldButton(canvas, "تسارع", new Vector2(-430f, -245f),
-            truckInput.AccelerateDown, truckInput.AccelerateUp);
-        CreateHoldButton(canvas, "رجوع", new Vector2(-250f, -245f),
-            truckInput.ReverseDown, truckInput.ReverseUp);
-        CreateHoldButton(canvas, "يسار", new Vector2(-430f, -155f),
-            truckInput.LeftDown, truckInput.LeftUp);
-        CreateHoldButton(canvas, "يمين", new Vector2(-250f, -155f),
-            truckInput.RightDown, truckInput.RightUp);
-        CreateHoldButton(canvas, "فرامل", new Vector2(-340f, -65f),
-            truckInput.BrakeDown, truckInput.BrakeUp);
+        CreateMissionTouchControls(canvas, mobileInput, pivot, player.transform, seatInteractor, seatControlRouter);
 
         var deathRoot = new GameObject("Player Defeated Overlay");
         deathRoot.transform.SetParent(canvas.transform, false);
@@ -970,6 +974,271 @@ public static class OmegaSceneFactory
         Save("Mission_01");
     }
 
+    private static RocketProjectile EnsureRocketProjectilePrefab()
+    {
+        const string folder = "Assets/ProjectOmega/Prefabs";
+        const string path = folder + "/Omega_Rocket.prefab";
+        if (!AssetDatabase.IsValidFolder(folder))
+            AssetDatabase.CreateFolder("Assets/ProjectOmega", "Prefabs");
+
+        GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (existing != null)
+        {
+            RocketProjectile existingProjectile = existing.GetComponent<RocketProjectile>();
+            if (existingProjectile != null) return existingProjectile;
+        }
+
+        GameObject rocket = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        rocket.name = "OMEGA Guided Rocket";
+        rocket.transform.localScale = Vector3.one * 0.28f;
+        var body = rocket.AddComponent<Rigidbody>();
+        body.useGravity = false;
+        body.mass = 12f;
+        body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        var projectile = rocket.AddComponent<RocketProjectile>();
+        GameObject prefab = PrefabUtility.SaveAsPrefabAsset(rocket, path);
+        Object.DestroyImmediate(rocket);
+        AssetDatabase.Refresh();
+        return prefab != null ? prefab.GetComponent<RocketProjectile>() : projectile;
+    }
+
+    private static void CreateTankVehicle(string objectName, string modelFile,
+        Vector3 position, VehicleCameraRig cameraRig, RocketProjectile projectilePrefab)
+    {
+        var tank = new GameObject(objectName);
+        tank.transform.position = position;
+
+        var collider = tank.AddComponent<BoxCollider>();
+        collider.center = new Vector3(0f, 0.65f, 0f);
+        collider.size = new Vector3(3.5f, 1.7f, 7.2f);
+
+        var body = tank.AddComponent<Rigidbody>();
+        body.mass = 32000f;
+        body.drag = 0.18f;
+        body.angularDrag = 2.2f;
+
+        var health = tank.AddComponent<VehicleHealth>();
+        var healthData = new SerializedObject(health);
+        healthData.FindProperty("maximumHealth").floatValue = 1800f;
+        healthData.ApplyModifiedPropertiesWithoutUndo();
+
+        var vehicle = tank.AddComponent<VehicleController>();
+        var vehicleData = new SerializedObject(vehicle);
+        vehicleData.FindProperty("acceleration").floatValue = 11f;
+        vehicleData.FindProperty("maxSpeed").floatValue = 15f;
+        vehicleData.FindProperty("steeringSpeed").floatValue = 30f;
+        vehicleData.FindProperty("braking").floatValue = 38f;
+        vehicleData.ApplyModifiedPropertiesWithoutUndo();
+
+        var mobileInput = tank.AddComponent<VehicleMobileInput>();
+
+        GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/ProjectOmega/Models/" + modelFile);
+        GameObject model = null;
+        if (modelAsset != null)
+        {
+            model = PrefabUtility.InstantiatePrefab(modelAsset) as GameObject;
+            if (model != null)
+            {
+                model.name = "Imported battle tank visual";
+                model.transform.SetParent(tank.transform, false);
+                model.transform.localPosition = Vector3.zero;
+                model.transform.localRotation = Quaternion.identity;
+                model.transform.localScale = Vector3.one;
+            }
+        }
+
+        Transform searchRoot = model != null ? model.transform : tank.transform;
+        Transform turret = FindNamedDescendant(searchRoot, "turret", "tower");
+        if (turret == null)
+        {
+            turret = new GameObject("Turret Yaw Pivot").transform;
+            turret.SetParent(searchRoot, false);
+            turret.localPosition = new Vector3(0f, 1.25f, 0f);
+        }
+
+        Transform barrel = FindNamedDescendant(turret, "barrel", "cannon", "main_gun");
+        if (barrel == null)
+        {
+            barrel = new GameObject("Cannon Barrel Pitch Pivot").transform;
+            barrel.SetParent(turret, false);
+            barrel.localPosition = new Vector3(0f, 0.35f, 1.1f);
+        }
+
+        Transform muzzle = FindNamedDescendant(barrel, "muzzle", "barrel_end");
+        if (muzzle == null)
+        {
+            muzzle = new GameObject("Cannon Muzzle").transform;
+            muzzle.SetParent(barrel, false);
+            muzzle.localPosition = new Vector3(0f, 0f, 3.2f);
+        }
+
+        var turretController = tank.AddComponent<TankTurretController>();
+        var turretData = new SerializedObject(turretController);
+        turretData.FindProperty("turretYawPivot").objectReferenceValue = turret;
+        turretData.FindProperty("barrelPitchPivot").objectReferenceValue = barrel;
+        turretData.FindProperty("muzzle").objectReferenceValue = muzzle;
+        turretData.FindProperty("projectilePrefab").objectReferenceValue = projectilePrefab;
+        turretData.ApplyModifiedPropertiesWithoutUndo();
+
+        var combatInput = tank.AddComponent<VehicleCombatInput>();
+        var combatData = new SerializedObject(combatInput);
+        combatData.FindProperty("tankCannon").objectReferenceValue = turretController;
+        combatData.ApplyModifiedPropertiesWithoutUndo();
+        combatInput.SetControlsEnabled(false);
+        combatInput.enabled = false;
+
+        var seatAnchor = new GameObject("Tank Driver Seat Anchor").transform;
+        seatAnchor.SetParent(tank.transform, false);
+        seatAnchor.localPosition = new Vector3(0f, 1.45f, -0.55f);
+        var exitAnchor = new GameObject("Tank Driver Exit Anchor").transform;
+        exitAnchor.SetParent(tank.transform, false);
+        exitAnchor.localPosition = new Vector3(-2.6f, 0.1f, 0f);
+
+        var seat = tank.AddComponent<VehicleSeat>();
+        var seatData = new SerializedObject(seat);
+        seatData.FindProperty("seatAnchor").objectReferenceValue = seatAnchor;
+        seatData.FindProperty("exitAnchor").objectReferenceValue = exitAnchor;
+        seatData.FindProperty("vehicleController").objectReferenceValue = vehicle;
+        seatData.FindProperty("mobileInput").objectReferenceValue = mobileInput;
+        seatData.FindProperty("combatInput").objectReferenceValue = combatInput;
+        seatData.FindProperty("vehicleCamera").objectReferenceValue = cameraRig;
+        seatData.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void CreateAirVehicle(string objectName, string modelFile, Vector3 position,
+        bool helicopter, VehicleCameraRig cameraRig, RocketProjectile missilePrefab)
+    {
+        var aircraft = new GameObject(objectName);
+        aircraft.transform.position = position;
+
+        var collider = aircraft.AddComponent<BoxCollider>();
+        collider.center = new Vector3(0f, 0.5f, 0f);
+        collider.size = helicopter
+            ? new Vector3(3.5f, 2.2f, 8.5f)
+            : new Vector3(4.5f, 1.5f, 10f);
+
+        var body = aircraft.AddComponent<Rigidbody>();
+        body.mass = helicopter ? 7800f : 12500f;
+        body.drag = 0.08f;
+        body.angularDrag = 1.8f;
+
+        var health = aircraft.AddComponent<VehicleHealth>();
+        var healthData = new SerializedObject(health);
+        healthData.FindProperty("maximumHealth").floatValue = helicopter ? 1500f : 1300f;
+        healthData.ApplyModifiedPropertiesWithoutUndo();
+
+        HelicopterFlightController helicopterController = null;
+        AircraftFlightController aircraftController = null;
+        FlightMobileInput flightInput = aircraft.AddComponent<FlightMobileInput>();
+        if (helicopter)
+            helicopterController = aircraft.AddComponent<HelicopterFlightController>();
+        else
+            aircraftController = aircraft.AddComponent<AircraftFlightController>();
+
+        var flightData = new SerializedObject(flightInput);
+        flightData.FindProperty("aircraftType").enumValueIndex =
+            helicopter ? (int)FlightMobileInput.AircraftType.Helicopter :
+                         (int)FlightMobileInput.AircraftType.FixedWing;
+        flightData.FindProperty("helicopter").objectReferenceValue = helicopterController;
+        flightData.FindProperty("fixedWing").objectReferenceValue = aircraftController;
+        flightData.ApplyModifiedPropertiesWithoutUndo();
+        flightInput.SetControlsEnabled(false);
+        flightInput.enabled = false;
+
+        GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/ProjectOmega/Models/" + modelFile);
+        GameObject model = null;
+        if (modelAsset != null)
+        {
+            model = PrefabUtility.InstantiatePrefab(modelAsset) as GameObject;
+            if (model != null)
+            {
+                model.name = "Imported " + (helicopter ? "helicopter" : "jet fighter") + " visual";
+                model.transform.SetParent(aircraft.transform, false);
+                model.transform.localPosition = Vector3.zero;
+                model.transform.localRotation = Quaternion.identity;
+                model.transform.localScale = Vector3.one;
+            }
+        }
+
+        if (helicopter && model != null)
+        {
+            Transform rotor = FindNamedDescendant(model.transform, "main_rotor", "rotor", "propeller");
+            if (rotor != null)
+            {
+                var rotorAnimator = aircraft.AddComponent<RotorVisualAnimator>();
+                var rotorData = new SerializedObject(rotorAnimator);
+                var rotors = rotorData.FindProperty("rotors");
+                rotors.arraySize = 1;
+                var rotorEntry = rotors.GetArrayElementAtIndex(0);
+                rotorEntry.FindPropertyRelative("transform").objectReferenceValue = rotor;
+                rotorEntry.FindPropertyRelative("localAxis").vector3Value = Vector3.up;
+                rotorEntry.FindPropertyRelative("degreesPerSecond").floatValue = 1450f;
+                rotorData.FindProperty("aircraftBody").objectReferenceValue = body;
+                rotorData.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        var muzzleLeft = new GameObject("Missile Muzzle Left").transform;
+        muzzleLeft.SetParent(aircraft.transform, false);
+        muzzleLeft.localPosition = new Vector3(-1.25f, 0.25f, 2f);
+        var muzzleRight = new GameObject("Missile Muzzle Right").transform;
+        muzzleRight.SetParent(aircraft.transform, false);
+        muzzleRight.localPosition = new Vector3(1.25f, 0.25f, 2f);
+
+        var weaponBay = aircraft.AddComponent<AircraftWeaponBay>();
+        var weaponData = new SerializedObject(weaponBay);
+        weaponData.FindProperty("missilePrefab").objectReferenceValue = missilePrefab;
+        var muzzles = weaponData.FindProperty("missileMuzzles");
+        muzzles.arraySize = 2;
+        muzzles.GetArrayElementAtIndex(0).objectReferenceValue = muzzleLeft;
+        muzzles.GetArrayElementAtIndex(1).objectReferenceValue = muzzleRight;
+        weaponData.ApplyModifiedPropertiesWithoutUndo();
+
+        var combatInput = aircraft.AddComponent<VehicleCombatInput>();
+        var combatData = new SerializedObject(combatInput);
+        combatData.FindProperty("aircraftWeaponBay").objectReferenceValue = weaponBay;
+        combatData.ApplyModifiedPropertiesWithoutUndo();
+        combatInput.SetControlsEnabled(false);
+        combatInput.enabled = false;
+
+        var seatAnchor = new GameObject("Aircraft Pilot Seat Anchor").transform;
+        seatAnchor.SetParent(aircraft.transform, false);
+        seatAnchor.localPosition = new Vector3(0f, 0.8f, -0.2f);
+        var exitAnchor = new GameObject("Aircraft Pilot Exit Anchor").transform;
+        exitAnchor.SetParent(aircraft.transform, false);
+        exitAnchor.localPosition = new Vector3(-3f, 0f, 0f);
+
+        var seat = aircraft.AddComponent<VehicleSeat>();
+        var seatData = new SerializedObject(seat);
+        seatData.FindProperty("seatAnchor").objectReferenceValue = seatAnchor;
+        seatData.FindProperty("exitAnchor").objectReferenceValue = exitAnchor;
+        seatData.FindProperty(helicopter ? "helicopterController" : "aircraftController")
+            .objectReferenceValue = helicopter ? (Object)helicopterController : aircraftController;
+        seatData.FindProperty("flightInput").objectReferenceValue = flightInput;
+        seatData.FindProperty("combatInput").objectReferenceValue = combatInput;
+        seatData.FindProperty("vehicleCamera").objectReferenceValue = cameraRig;
+        seatData.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static Transform FindNamedDescendant(Transform root, params string[] nameFragments)
+    {
+        if (root == null || nameFragments == null) return null;
+        Transform[] transforms = root.GetComponentsInChildren<Transform>(true);
+        foreach (Transform candidate in transforms)
+        {
+            string candidateName = candidate.name.ToLowerInvariant();
+            foreach (string fragment in nameFragments)
+            {
+                if (!string.IsNullOrEmpty(fragment) &&
+                    candidateName.Contains(fragment.ToLowerInvariant()))
+                    return candidate;
+            }
+        }
+        return null;
+    }
+
     private static void AddSoldierDamageHitboxes(GameObject soldier, bool centeredPivot)
     {
         if (soldier == null) return;
@@ -1085,7 +1354,8 @@ public static class OmegaSceneFactory
     }
 
     private static void CreateMissionTouchControls(Canvas canvas, MobileCombatInput input,
-        Transform cameraPivot, Transform playerBody)
+        Transform cameraPivot, Transform playerBody, VehicleSeatInteractor seatInteractor,
+        VehicleSeatControlRouter vehicleRouter)
     {
         // Left-side movement pad.
         var pad = new GameObject("Touch Joystick Area");
@@ -1126,6 +1396,7 @@ public static class OmegaSceneFactory
         var lookSerialized = new SerializedObject(lookDrag);
         lookSerialized.FindProperty("cameraPivot").objectReferenceValue = cameraPivot;
         lookSerialized.FindProperty("playerBody").objectReferenceValue = playerBody;
+        lookSerialized.FindProperty("vehicleSeatInteractor").objectReferenceValue = seatInteractor;
         lookSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         // Bring controls above the transparent look surface.
@@ -1153,6 +1424,30 @@ public static class OmegaSceneFactory
         CreateButton(canvas, "إسعاف", new Vector2(520f, -250f), input.UseMedicalKit);
         CreateHoldButton(canvas, "إنعاش", new Vector2(300f, -250f),
             input.RevivePressed, input.CancelRevive);
+
+        // One adaptive vehicle pad routes to the currently occupied seat.
+        CreateHoldButton(canvas, "تسارع", new Vector2(-430f, -245f),
+            vehicleRouter.AccelerateDown, vehicleRouter.AccelerateUp);
+        CreateHoldButton(canvas, "رجوع", new Vector2(-250f, -245f),
+            vehicleRouter.ReverseDown, vehicleRouter.ReverseUp);
+        CreateHoldButton(canvas, "يسار المركبة", new Vector2(-430f, -155f),
+            vehicleRouter.SteerLeftDown, vehicleRouter.SteerLeftUp);
+        CreateHoldButton(canvas, "يمين المركبة", new Vector2(-250f, -155f),
+            vehicleRouter.SteerRightDown, vehicleRouter.SteerRightUp);
+        CreateHoldButton(canvas, "فرامل", new Vector2(-340f, -65f),
+            vehicleRouter.BrakeDown, vehicleRouter.BrakeUp);
+        CreateButton(canvas, "إطلاق مركبة", new Vector2(-70f, -245f),
+            vehicleRouter.FireSecondary);
+        CreateHoldButton(canvas, "ارتفاع", new Vector2(-430f, 20f),
+            vehicleRouter.HoldAscend, vehicleRouter.ReleaseFlightVerticalOrThrottle);
+        CreateHoldButton(canvas, "انخفاض", new Vector2(-250f, 20f),
+            vehicleRouter.HoldDescend, vehicleRouter.ReleaseFlightVerticalOrThrottle);
+        CreateHoldButton(canvas, "دفع الطائرة", new Vector2(-430f, 105f),
+            vehicleRouter.HoldThrottle, vehicleRouter.ReleaseFlightVerticalOrThrottle);
+        CreateHoldButton(canvas, "دوران يسار", new Vector2(-250f, 105f),
+            vehicleRouter.YawLeftDown, vehicleRouter.YawRelease);
+        CreateHoldButton(canvas, "دوران يمين", new Vector2(-70f, 105f),
+            vehicleRouter.YawRightDown, vehicleRouter.YawRelease);
     }
 
     private static GameObject CreateLobbyCharacter(string role, string placeholderName, Vector3 position)

@@ -15,6 +15,7 @@ public sealed class OmegaRadioVoiceController : MonoBehaviour
     {
         CommanderReady,
         EnemySpotted,
+        ReinforcementsRequested,
         TakingFire,
         NeedMedic,
         Revive,
@@ -127,6 +128,7 @@ public sealed class OmegaRadioVoiceController : MonoBehaviour
 
     public void PlayCommanderReady() => PlayCue(RadioCue.CommanderReady, true);
     public void PlayEnemySpotted() => PlayCue(RadioCue.EnemySpotted);
+    public void PlayReinforcementsRequested() => PlayCue(RadioCue.ReinforcementsRequested, true);
     public void PlayTakingFire() => PlayCue(RadioCue.TakingFire);
     public void PlayNeedMedic() => PlayCue(RadioCue.NeedMedic, true);
     public void PlayRevive() => PlayCue(RadioCue.Revive, true);

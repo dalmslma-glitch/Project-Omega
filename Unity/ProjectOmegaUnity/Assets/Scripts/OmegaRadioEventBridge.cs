@@ -13,6 +13,7 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
     [SerializeField] private SoldierHealth soldierHealth;
     [SerializeField] private MissionDirector missionDirector;
     [SerializeField] private EnemySquadAwareness enemySquadAwareness;
+    [SerializeField] private MissionWaveSpawner reinforcementSpawner;
     [SerializeField] private bool playOpeningCommanderLine = true;
 
     private bool hasStarted;
@@ -55,10 +56,9 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
         }
 
         if (enemySquadAwareness != null)
-        {
             enemySquadAwareness.onSquadAlerted.AddListener(OnEnemySquadAlerted);
-            enemySquadAwareness.onReinforcementRequested.AddListener(radio.PlayReinforcementsRequested);
-        }
+        if (reinforcementSpawner != null)
+            reinforcementSpawner.onWaveStarted.AddListener(OnReinforcementWaveStarted);
     }
 
     private void UnsubscribeListeners()
@@ -78,11 +78,15 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
         }
 
         if (enemySquadAwareness != null)
-        {
             enemySquadAwareness.onSquadAlerted.RemoveListener(OnEnemySquadAlerted);
-            if (radio != null)
-                enemySquadAwareness.onReinforcementRequested.RemoveListener(radio.PlayReinforcementsRequested);
-        }
+        if (reinforcementSpawner != null)
+            reinforcementSpawner.onWaveStarted.RemoveListener(OnReinforcementWaveStarted);
+    }
+
+    private void OnReinforcementWaveStarted(int waveNumber)
+    {
+        if (radio != null)
+            radio.PlayReinforcementsRequested();
     }
 
     private void OnMissionProgressChanged(int completed, int required)
@@ -104,5 +108,7 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
         if (missionDirector == null) missionDirector = FindObjectOfType<MissionDirector>();
         if (enemySquadAwareness == null)
             enemySquadAwareness = FindObjectOfType<EnemySquadAwareness>();
+        if (reinforcementSpawner == null)
+            reinforcementSpawner = FindObjectOfType<MissionWaveSpawner>();
     }
 }

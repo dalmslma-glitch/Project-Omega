@@ -96,7 +96,7 @@ public class OmegaAnimationDriver : MonoBehaviour
     public void PlayReload() { if (!downed) TriggerIfPresent(reloadTrigger); }
     public void PlayHit() { if (!downed) TriggerIfPresent(hitTrigger); }
     public void PlayDeath() => TriggerIfPresent(deathTrigger);
-    public void PlayRevive() { if (downed) TriggerIfPresent(reviveTrigger); }
+    public void PlayRevive() => TriggerIfPresent(reviveTrigger);
 
     private bool HasParameter(string parameterName, AnimatorControllerParameterType type)
     {

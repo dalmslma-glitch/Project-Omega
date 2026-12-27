@@ -848,10 +848,43 @@ public static class OmegaSceneFactory
         GameObject hostileCharlie = CreateHostileRifleman("Hostile Squad - Charlie",
             "combat-engineer.glb", new Vector3(7f, 1f, 8f), 2, 7f, 0.85f);
 
-        missionRoot.AddComponent<EnemySquadAwareness>();
+        // Two distant spawn lanes deliver a single reinforcement wave after
+        // the hostile fireteam confirms the player's position.
+        WorldSpawnPoint reinforcementWest = CreateEnemySpawnPoint(
+            "Enemy Reinforcement West", new Vector3(-48f, 1f, 25f), 2);
+        WorldSpawnPoint reinforcementEast = CreateEnemySpawnPoint(
+            "Enemy Reinforcement East", new Vector3(48f, 1f, 25f), 2);
 
-        // One elimination objective is complete only when the lead hostile
-        // and both squadmates have been defeated.
+        GameObject reinforcementPrefabA = EnsureHostileReinforcementPrefab(
+            "Enemy_Reinforcement_Infantry", "infantry-soldier.glb", 8f, 1f);
+        GameObject reinforcementPrefabB = EnsureHostileReinforcementPrefab(
+            "Enemy_Reinforcement_Engineer", "combat-engineer.glb", 7f, 0.9f);
+
+        var reinforcementSpawner = missionRoot.AddComponent<MissionWaveSpawner>();
+        var waveData = new SerializedObject(reinforcementSpawner);
+        waveData.FindProperty("startFirstWaveOnEnable").boolValue = false;
+        waveData.FindProperty("requireAllEnemiesDefeated").boolValue = true;
+        var spawnPointsData = waveData.FindProperty("spawnPoints");
+        spawnPointsData.arraySize = 2;
+        spawnPointsData.GetArrayElementAtIndex(0).objectReferenceValue = reinforcementWest;
+        spawnPointsData.GetArrayElementAtIndex(1).objectReferenceValue = reinforcementEast;
+        var waves = waveData.FindProperty("waves");
+        waves.arraySize = 1;
+        var firstWave = waves.GetArrayElementAtIndex(0);
+        firstWave.FindPropertyRelative("enemyCount").intValue = 2;
+        firstWave.FindPropertyRelative("spawnInterval").floatValue = 2f;
+        firstWave.FindPropertyRelative("delayBeforeWave").floatValue = 4f;
+        var enemyPrefabs = firstWave.FindPropertyRelative("enemyPrefabs");
+        enemyPrefabs.arraySize = 2;
+        enemyPrefabs.GetArrayElementAtIndex(0).objectReferenceValue = reinforcementPrefabA;
+        enemyPrefabs.GetArrayElementAtIndex(1).objectReferenceValue = reinforcementPrefabB;
+        waveData.ApplyModifiedPropertiesWithoutUndo();
+
+        var enemyAwareness = missionRoot.AddComponent<EnemySquadAwareness>();
+        enemyAwareness.SetReinforcementSpawner(reinforcementSpawner);
+
+        // The objective includes the original fireteam and dynamically adds
+        // reinforcement soldiers; it cannot complete before the wave is cleared.
         var squadElimination = missionRoot.AddComponent<MissionEnemySquadEliminationObjective>();
         squadElimination.Configure(new[]
         {
@@ -859,6 +892,7 @@ public static class OmegaSceneFactory
             hostileBravo.GetComponent<SoldierHealth>(),
             hostileCharlie.GetComponent<SoldierHealth>()
         }, director, "eliminate_hostile_fireteam");
+        squadElimination.SetReinforcementSpawner(reinforcementSpawner);
 
         var canvas = CreateCanvas();
         CreateRadioSubtitleUI(canvas, radioVoice);
@@ -1008,6 +1042,41 @@ public static class OmegaSceneFactory
         completionRoot.SetActive(false);
 
         Save("Mission_01");
+    }
+
+    private static WorldSpawnPoint CreateEnemySpawnPoint(string spawnName,
+        Vector3 position, int teamId)
+    {
+        var spawnRoot = new GameObject(spawnName);
+        spawnRoot.transform.position = position;
+        var point = spawnRoot.AddComponent<WorldSpawnPoint>();
+        point.kind = WorldSpawnPoint.SpawnKind.Enemy;
+        point.spawnId = spawnName.Replace(" ", "_").ToLowerInvariant();
+        point.teamId = teamId;
+        point.available = true;
+        return point;
+    }
+
+    private static GameObject EnsureHostileReinforcementPrefab(string prefabName,
+        string modelFile, float damage, float shotsPerSecond)
+    {
+        const string folder = "Assets/ProjectOmega/Prefabs";
+        if (!AssetDatabase.IsValidFolder(folder))
+            AssetDatabase.CreateFolder("Assets/ProjectOmega", "Prefabs");
+
+        string path = folder + "/" + prefabName + ".prefab";
+        GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (existing != null) return existing;
+
+        GameObject preview = CreateHostileRifleman(prefabName, modelFile,
+            Vector3.zero, 2, damage, shotsPerSecond);
+        GameObject prefab = PrefabUtility.SaveAsPrefabAsset(preview, path);
+        Object.DestroyImmediate(preview);
+        AssetDatabase.Refresh();
+
+        if (prefab == null)
+            Debug.LogError("PROJECT OMEGA failed to create reinforcement prefab: " + path);
+        return prefab;
     }
 
     private static GameObject CreateHostileRifleman(string objectName, string modelFile,
@@ -1404,7 +1473,7 @@ public static class OmegaSceneFactory
 
         var serialized = new SerializedObject(radio);
         var lines = serialized.FindProperty("voiceLines");
-        lines.arraySize = 7;
+        lines.arraySize = 8;
 
         SetRadioVoiceLine(lines, 0, OmegaRadioVoiceController.RadioCue.CommanderReady,
             "أسمعك بوضوح. الفريق جاهز، وننتظر الإشارة.",
@@ -1434,6 +1503,10 @@ public static class OmegaSceneFactory
             "تم تأمين القطاع بنجاح.",
             "Bölge başarıyla güvence altına alındı.",
             "Sector secured successfully.");
+        SetRadioVoiceLine(lines, 7, OmegaRadioVoiceController.RadioCue.ReinforcementsRequested,
+            "تم طلب التعزيزات. اصمدوا حتى وصولها.",
+            "Takviye istendi. Gelene kadar dayanın.",
+            "Reinforcements requested. Hold until they arrive.");
 
         serialized.ApplyModifiedPropertiesWithoutUndo();
 

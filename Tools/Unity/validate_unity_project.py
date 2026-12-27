@@ -347,7 +347,7 @@ if scene_factory.is_file():
                   "SetArabic(); radioVoice.PlayCommanderReady()",
                   "SetTurkish(); radioVoice.PlayCommanderReady()",
                   "SetEnglish(); radioVoice.PlayCommanderReady()", "AddComponent<SoldierInjuryEffects>()",
-                  "AddSoldierDamageHitboxes(player, false)", "AddSoldierDamageHitboxes(barq, false)",
+                  "AddSoldierDamageHitboxes(player, true)", "AddSoldierDamageHitboxes(barq, false)",
                   "AddSoldierDamageHitboxes(hostile, true)",
                   "OMEGA 6x6 Support Truck", "AddComponent<VehicleSeatInteractor>()",
                   "vehicleRouter.AccelerateDown", "vehicleRouter.BrakeDown",

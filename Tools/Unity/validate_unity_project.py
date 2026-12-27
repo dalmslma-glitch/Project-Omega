@@ -305,7 +305,9 @@ if radio_bridge.is_file():
     for token in ("onDowned.AddListener(radio.PlayNeedMedic)",
                   "onRevived.AddListener(radio.PlayRevive)",
                   "OnMissionCompleted.AddListener(radio.PlayMissionComplete)",
-                  "if (radio == null) return"):
+                  "enemySquadAwareness.onSquadAlerted.AddListener(OnEnemySquadAlerted)",
+                  "FindObjectOfType<EnemySquadAwareness>()",
+                  "radio.PlayEnemySpotted()", "hasStarted", "SubscribeListeners()"):
         if token not in source:
             errors.append(f"Localized radio event wiring is missing: {token}")
 
@@ -347,6 +349,13 @@ if scene_factory.is_file():
                   "CreateMissionTouchControls(canvas, mobileInput, pivot, player.transform, seatInteractor, seatControlRouter)",
                   "CreateVehicleSeatStatusUI(canvas, seatInteractor)", "VehicleSeatStatusUI",
                   "vehicleRouter.HoldAscend", "vehicleRouter.FireSecondary",
+                  "CreateHostileRifleman(\"Hostile Squad - Bravo\", \"infantry-soldier.glb\"",
+                  "CreateHostileRifleman(\"Hostile Squad - Charlie\", \"combat-engineer.glb\"",
+                  "missionRoot.AddComponent<EnemySquadAwareness>()",
+                  "lines.arraySize = 7", "SetRadioVoiceLine(lines, 1, OmegaRadioVoiceController.RadioCue.EnemySpotted",
+                  "SetRadioVoiceLine(lines, 6, OmegaRadioVoiceController.RadioCue.MissionComplete",
+                  "coverBlock.AddComponent<CoverPoint>()", "standPoint.localPosition",
+                  "AddSoldierDamageHitboxes(player, true)", "barq.transform.position = new Vector3(-1.5f, 0f, -36.5f)",
                   "البرق - Squad Companion", "AddComponent<SquadTacticalMember>()", "AddComponent<EnemySquadAwareness>()",
                   "squadOrders.OrderAttackNearestEnemy", "squadOrders.OrderFollow",
                   "AddComponent<SoldierBleedout>()", "AddComponent<SoldierReviveInteractor>()",

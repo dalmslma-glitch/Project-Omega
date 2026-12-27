@@ -262,7 +262,12 @@ enemy_ai = PROJECT / "Assets" / "Scripts" / "EnemyAI.cs"
 if enemy_ai.is_file():
     source = enemy_ai.read_text(encoding="utf-8")
     for token in ("FindSoldierHealth(target)", "FindSoldierHealth(candidate.transform)", "health.IsDead || health.IsDowned",
-                  "injurySpeedMultiplier", "moveSpeed * injurySpeedMultiplier * Time.deltaTime"):
+                  "injurySpeedMultiplier", "moveSpeed * injurySpeedMultiplier * Time.deltaTime",
+                  "ownHealth.IsDead || ownHealth.IsDowned",
+                  "ownHealth.onDamaged.AddListener(HandleSelfDamaged)",
+                  "ownHealth.onDamaged.RemoveListener(HandleSelfDamaged)",
+                  "coverController.SeekCover(target)", "coverHoldUntilTime",
+                  "if (!coverController.IsAtCover) return"):
         if token not in source:
             errors.append(f"Enemy AI nested health/dead/downed target validation is missing: {token}")
 

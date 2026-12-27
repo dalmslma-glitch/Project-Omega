@@ -37,7 +37,7 @@ public class SoldierFieldMedic : MonoBehaviour
 
     public void UseOnSelf()
     {
-        if (ownerHealth == null || ownerHealth.IsDead || ownerHealth.IsDowned)
+        if (!CanProvideAid() || ownerHealth == null)
             return;
         if (ownerHealth.CurrentHealth >= ownerHealth.maxHealth) return;
         if (!ConsumeCharge()) return;
@@ -48,7 +48,7 @@ public class SoldierFieldMedic : MonoBehaviour
 
     public void TreatNearestAlly()
     {
-        if (!ConsumeAvailableCheck()) return;
+        if (!CanProvideAid() || !ConsumeAvailableCheck()) return;
         SoldierHealth target = FindNearestTreatableAlly();
         if (target == null) return;
         if (!ConsumeCharge()) return;
@@ -60,7 +60,7 @@ public class SoldierFieldMedic : MonoBehaviour
     /// <summary>Revives the nearest downed teammate within treatment range.</summary>
     public bool ReviveNearestAlly()
     {
-        if (!isActiveAndEnabled || !ConsumeAvailableCheck()) return false;
+        if (!CanProvideAid() || !ConsumeAvailableCheck()) return false;
         SoldierHealth target = FindNearestDownedAlly();
         if (target == null) return false;
         // Spend the kit only after the health component confirms the revive.
@@ -125,6 +125,13 @@ public class SoldierFieldMedic : MonoBehaviour
             }
         }
         return best;
+    }
+
+    private bool CanProvideAid()
+    {
+        // A dead or incapacitated medic cannot perform field treatment.
+        return isActiveAndEnabled &&
+            (ownerHealth == null || (!ownerHealth.IsDead && !ownerHealth.IsDowned));
     }
 
     private bool ConsumeAvailableCheck()

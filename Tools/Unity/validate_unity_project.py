@@ -49,6 +49,7 @@ required_scripts = [
     "Assets/Scripts/VehicleSeatInteractor.cs",
     "Assets/Scripts/VehicleSeat.cs",
     "Assets/Scripts/VehicleSeatControlRouter.cs",
+    "Assets/Scripts/VehicleSeatStatusUI.cs",
     "Assets/Scripts/FlightMobileInput.cs",
     "Assets/Scripts/VehicleCombatInput.cs",
     "Assets/Scripts/VehicleMobileInput.cs",
@@ -254,6 +255,14 @@ if vehicle_seat.is_file():
         if token not in source:
             errors.append(f"Vehicle seat emergency egress safety is missing: {token}")
 
+vehicle_status = PROJECT / "Assets" / "Scripts" / "VehicleSeatStatusUI.cs"
+if vehicle_status.is_file():
+    source = vehicle_status.read_text(encoding="utf-8")
+    for token in ("IsEmergencyLandingInProgress",
+                  "هبوط اضطراري جارٍ", "seat.SpeedKph", "SetVisible(true)"):
+        if token not in source:
+            errors.append(f"Vehicle status and emergency warning UI is missing: {token}")
+
 vehicle_router = PROJECT / "Assets" / "Scripts" / "VehicleSeatControlRouter.cs"
 if vehicle_router.is_file():
     source = vehicle_router.read_text(encoding="utf-8")
@@ -336,6 +345,7 @@ if scene_factory.is_file():
                   "CreateAirVehicle(\"OMEGA Attack Helicopter\", \"attack-helicopter.glb\"",
                   "CreateAirVehicle(\"OMEGA Jet Fighter\", \"jet-fighter.glb\"",
                   "CreateMissionTouchControls(canvas, mobileInput, pivot, player.transform, seatInteractor, seatControlRouter)",
+                  "CreateVehicleSeatStatusUI(canvas, seatInteractor)", "VehicleSeatStatusUI",
                   "vehicleRouter.HoldAscend", "vehicleRouter.FireSecondary",
                   "البرق - Squad Companion", "AddComponent<SquadTacticalMember>()", "AddComponent<EnemySquadAwareness>()",
                   "squadOrders.OrderAttackNearestEnemy", "squadOrders.OrderFollow",

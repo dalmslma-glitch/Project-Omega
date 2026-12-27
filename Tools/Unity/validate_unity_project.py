@@ -462,7 +462,8 @@ if vehicle_router.is_file():
 vehicle_interactor = PROJECT / "Assets" / "Scripts" / "VehicleSeatInteractor.cs"
 if vehicle_interactor.is_file():
     source = vehicle_interactor.read_text(encoding="utf-8")
-    for token in ("playerAimCamera.enabled = false", "playerAimCamera.enabled = originalAimCameraEnabled",
+    for token in ("playerAimCamera.enabled = false", "playerAimCamera.enabled = originalAimCameraEnabled", "originalPlayerCameraEnabled = playerCamera != null && playerCamera.enabled",
+                  "playerCamera.enabled = originalPlayerCameraEnabled",
                   "currentSeat.CanExit", "public bool CanExitCurrentVehicle"):
         if token not in source:
             errors.append(f"Vehicle camera handoff is missing: {token}")

@@ -56,6 +56,7 @@ required_scripts = [
     "Assets/Scripts/VehicleCombatInput.cs",
     "Assets/Scripts/VehicleMobileInput.cs",
     "Assets/Scripts/MissionDirector.cs",
+    "Assets/Scripts/MissionEnemySquadEliminationObjective.cs",
     "Assets/Scripts/OmegaRadioVoiceController.cs",
     "Assets/Scripts/OmegaRadioEventBridge.cs",
     "Assets/Scripts/OmegaRadioSubtitleUI.cs",
@@ -434,6 +435,14 @@ if weather_controller.is_file():
         if token not in source:
             errors.append(f"Weather fog blending is missing: {token}")
 
+squad_elimination = PROJECT / "Assets" / "Scripts" / "MissionEnemySquadEliminationObjective.cs"
+if squad_elimination.is_file():
+    source = squad_elimination.read_text(encoding="utf-8")
+    for token in ("SubscribeTargets()", "target.onDeath.AddListener(HandleTargetDeath)",
+                  "if (!target.IsDead) return", "missionDirector.CompleteObjective(objectiveId)"):
+        if token not in source:
+            errors.append(f"Full hostile fireteam elimination objective is missing: {token}")
+
 scene_factory = PROJECT / "Assets" / "Editor" / "OmegaSceneFactory.cs"
 if scene_factory.is_file():
     source = scene_factory.read_text(encoding="utf-8")
@@ -457,8 +466,12 @@ if scene_factory.is_file():
                   "Vehicle Control Overlay", "AddComponent<VehicleControlsVisibility>()",
                   "CreateVehicleHoldButton(canvas, vehicleControlRoot.transform", "vehicleControlRoot.SetActive(false)",
                   "vehicleRouter.HoldAscend", "vehicleRouter.FireSecondary",
-                  "CreateHostileRifleman(\"Hostile Squad - Bravo\", \"infantry-soldier.glb\"",
-                  "CreateHostileRifleman(\"Hostile Squad - Charlie\", \"combat-engineer.glb\"",
+                  "CreateHostileRifleman(\"Hostile Squad - Bravo\"",
+                  "CreateHostileRifleman(\"Hostile Squad - Charlie\"",
+                  "hostileBravo.GetComponent<SoldierHealth>()",
+                  "hostileCharlie.GetComponent<SoldierHealth>()",
+                  "missionRoot.AddComponent<MissionEnemySquadEliminationObjective>()",
+                  "eliminate_hostile_fireteam",
                   "missionRoot.AddComponent<EnemySquadAwareness>()",
                   "lines.arraySize = 7", "SetRadioVoiceLine(lines, 1, OmegaRadioVoiceController.RadioCue.EnemySpotted",
                   "SetRadioVoiceLine(lines, 6, OmegaRadioVoiceController.RadioCue.MissionComplete",

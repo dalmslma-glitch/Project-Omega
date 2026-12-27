@@ -154,7 +154,7 @@ if bridge.is_file():
 animation_driver = PROJECT / "Assets" / "Scripts" / "OmegaAnimationDriver.cs"
 if animation_driver.is_file():
     source = animation_driver.read_text(encoding="utf-8")
-    for token in ("characterController.velocity", "PlayDeath()", "PlayRevive()", "private bool lobbyIdle;", "ResetTriggerIfPresent(jumpTrigger)", "ResetTriggerIfPresent(fireTrigger)", "ResetTriggerIfPresent(reloadTrigger)", "if (!downed) TriggerIfPresent(fireTrigger)", "if (downed) TriggerIfPresent(reviveTrigger)"):
+    for token in ("characterController.velocity", "PlayDeath()", "PlayRevive()", "private bool lobbyIdle;", "ResetTriggerIfPresent(jumpTrigger)", "ResetTriggerIfPresent(fireTrigger)", "ResetTriggerIfPresent(reloadTrigger)", "if (!downed) TriggerIfPresent(fireTrigger)", "public void PlayRevive() => TriggerIfPresent(reviveTrigger)"):
         if token not in source:
             errors.append(f"Animation driver movement/death/revive/lobby support is missing: {token}")
 

@@ -65,12 +65,49 @@ public class OmegaWeaponMount : MonoBehaviour
             return false;
         }
 
+        Transform rightGrip = FindGripMarker(weaponRoot,
+            "RightHandGrip", "RightHandIK", "RightHandTarget", "hand_r");
         weaponRoot.SetParent(hand, false);
-        weaponRoot.localPosition = weaponLocalPosition;
-        weaponRoot.localRotation = Quaternion.Euler(weaponLocalEulerAngles);
         weaponRoot.localScale = weaponLocalScale;
+
+        // If the weapon asset supplies an authored grip marker, align that marker
+        // to the palm frame. Otherwise retain the per-prefab calibrated fallback.
+        if (rightGrip != null)
+        {
+            Quaternion gripLocalRotation = rightGrip.localRotation;
+            Vector3 gripLocalPosition = rightGrip.localPosition;
+            weaponRoot.localRotation = Quaternion.Inverse(gripLocalRotation);
+            weaponRoot.localPosition = -(weaponRoot.localRotation * gripLocalPosition);
+        }
+        else
+        {
+            weaponRoot.localPosition = weaponLocalPosition;
+            weaponRoot.localRotation = Quaternion.Euler(weaponLocalEulerAngles);
+        }
+
+        if (leftHandGrip == null)
+        {
+            leftHandGrip = FindGripMarker(weaponRoot,
+                "LeftHandGrip", "LeftHandIK", "LeftHandTarget", "hand_l");
+            useLeftHandIk = leftHandGrip != null;
+        }
         IsConfigured = true;
         return true;
+    }
+
+    private static Transform FindGripMarker(Transform root, params string[] markerNames)
+    {
+        if (root == null) return null;
+        Transform[] children = root.GetComponentsInChildren<Transform>(true);
+        foreach (string markerName in markerNames)
+        {
+            foreach (Transform child in children)
+            {
+                if (child.name.Equals(markerName, System.StringComparison.OrdinalIgnoreCase))
+                    return child;
+            }
+        }
+        return null;
     }
 
     private void OnAnimatorIK(int layerIndex)

@@ -163,8 +163,8 @@ public static class OmegaAnimationControllerBuilder
             "Crouch: " + (crouch != null ? crouch.name : "not found") + "\n" +
             "Jump: " + (jump != null ? jump.name : "not found") + "\n" +
             "Hit: " + (hit != null ? hit.name : "not found") + "\n" +
-            "Fire: " + (fire != null ? fire.name : "not found") + "\n" +
-            "Reload: " + (reload != null ? reload.name : "not found") + "\n" +
+            "Fire: " + (fire != null ? fire.name : "procedural weapon recoil (no firearm FBX clip)") + "\n" +
+            "Reload: " + (reload != null ? reload.name : "procedural bolt feedback when a bolt marker exists") + "\n" +
             "Downed: " + (downed != null ? downed.name : "not found") +
                 (usingDownedFallback ? " (fallback: held fall pose)" : "") + "\n" +
             "Revive: " + (revive != null ? revive.name : "not found") + "\n" +

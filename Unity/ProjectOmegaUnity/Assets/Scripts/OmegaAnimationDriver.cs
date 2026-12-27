@@ -74,15 +74,29 @@ public class OmegaAnimationDriver : MonoBehaviour
     }
 
     public void SetCrouching(bool value) => crouching = value;
-    public void SetDowned(bool value) => downed = value;
+
+    public void SetDowned(bool value)
+    {
+        downed = value;
+        if (!value) return;
+
+        // Clear queued combat one-shots so a late input cannot interrupt the
+        // downed pose on the next Animator evaluation.
+        ResetTriggerIfPresent(jumpTrigger);
+        ResetTriggerIfPresent(fireTrigger);
+        ResetTriggerIfPresent(reloadTrigger);
+        ResetTriggerIfPresent(hitTrigger);
+        ResetTriggerIfPresent(reviveTrigger);
+    }
+
     public void SetAiming(bool value) => aiming = value;
     public void SetLobbyIdle(bool value) => lobbyIdle = value;
-    public void PlayJump() => TriggerIfPresent(jumpTrigger);
-    public void PlayFire() => TriggerIfPresent(fireTrigger);
-    public void PlayReload() => TriggerIfPresent(reloadTrigger);
-    public void PlayHit() => TriggerIfPresent(hitTrigger);
+    public void PlayJump() { if (!downed) TriggerIfPresent(jumpTrigger); }
+    public void PlayFire() { if (!downed) TriggerIfPresent(fireTrigger); }
+    public void PlayReload() { if (!downed) TriggerIfPresent(reloadTrigger); }
+    public void PlayHit() { if (!downed) TriggerIfPresent(hitTrigger); }
     public void PlayDeath() => TriggerIfPresent(deathTrigger);
-    public void PlayRevive() => TriggerIfPresent(reviveTrigger);
+    public void PlayRevive() { if (downed) TriggerIfPresent(reviveTrigger); }
 
     private bool HasParameter(string parameterName, AnimatorControllerParameterType type)
     {
@@ -102,6 +116,12 @@ public class OmegaAnimationDriver : MonoBehaviour
     {
         if (HasParameter(parameterName, AnimatorControllerParameterType.Bool))
             animator.SetBool(parameterName, value);
+    }
+
+    private void ResetTriggerIfPresent(string parameterName)
+    {
+        if (HasParameter(parameterName, AnimatorControllerParameterType.Trigger))
+            animator.ResetTrigger(parameterName);
     }
 
     private void TriggerIfPresent(string parameterName)

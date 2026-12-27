@@ -80,7 +80,7 @@ public sealed class OmegaRadioEventBridge : MonoBehaviour
 
     private void OnMissionProgressChanged(int completed, int required)
     {
-        if (completed > 0 && radio != null)
+        if (completed > 0 && completed < required && radio != null)
             radio.PlayObjectiveUpdated();
     }
 

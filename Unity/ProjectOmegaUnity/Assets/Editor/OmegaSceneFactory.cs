@@ -444,6 +444,68 @@ public static class OmegaSceneFactory
         var playerTeam = player.AddComponent<TeamMember>();
         playerTeam.teamId = 1;
         playerTeam.isPlayerControlled = true;
+
+        // Barq joins Saqr as an actual squad member with health, team identity,
+        // tactical orders and a target-directed weapon.
+        var barq = new GameObject("البرق - Squad Companion");
+        barq.transform.position = new Vector3(-2f, 1.05f, -38f);
+        var barqTeam = barq.AddComponent<TeamMember>();
+        barqTeam.teamId = 1;
+        var barqHealth = barq.AddComponent<SoldierHealth>();
+        var barqPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/ProjectOmega/Characters/Barq_Character.prefab");
+        if (barqPrefab != null)
+        {
+            GameObject barqVisual = PrefabUtility.InstantiatePrefab(barqPrefab) as GameObject;
+            if (barqVisual != null)
+            {
+                barqVisual.name = "Barq - Humanoid Visual Rig";
+                barqVisual.transform.SetParent(barq.transform, false);
+                barqVisual.transform.localPosition = Vector3.zero;
+                barqVisual.transform.localRotation = Quaternion.identity;
+                barqVisual.transform.localScale = Vector3.one;
+            }
+        }
+        else
+        {
+            var barqPlaceholder = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            barqPlaceholder.name = "Barq visual placeholder";
+            barqPlaceholder.transform.SetParent(barq.transform, false);
+            barqPlaceholder.transform.localPosition = Vector3.zero;
+        }
+
+        var barqWeaponRoot = new GameObject("Barq Rifle");
+        barqWeaponRoot.transform.SetParent(barq.transform, false);
+        barqWeaponRoot.transform.localPosition = new Vector3(0.3f, 1.15f, 0.35f);
+        var barqRifleVisual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        barqRifleVisual.name = "Barq rifle receiver";
+        barqRifleVisual.transform.SetParent(barqWeaponRoot.transform, false);
+        barqRifleVisual.transform.localPosition = new Vector3(0f, 0f, 0.25f);
+        barqRifleVisual.transform.localScale = new Vector3(0.14f, 0.16f, 0.58f);
+        Object.DestroyImmediate(barqRifleVisual.GetComponent<Collider>());
+        var barqMuzzle = new GameObject("Muzzle").transform;
+        barqMuzzle.SetParent(barqWeaponRoot.transform, false);
+        barqMuzzle.localPosition = new Vector3(0f, 0f, 0.72f);
+        var barqWeapon = barqWeaponRoot.AddComponent<WeaponController>();
+        var barqWeaponData = new SerializedObject(barqWeapon);
+        barqWeaponData.FindProperty("aimOrigin").objectReferenceValue = barq.transform;
+        barqWeaponData.FindProperty("muzzle").objectReferenceValue = barqMuzzle;
+        barqWeaponData.FindProperty("damage").floatValue = 7f;
+        barqWeaponData.FindProperty("shotsPerSecond").floatValue = 1.4f;
+        barqWeaponData.FindProperty("magazineSize").intValue = 30;
+        barqWeaponData.FindProperty("startingReserveAmmo").intValue = 180;
+        barqWeaponData.ApplyModifiedPropertiesWithoutUndo();
+        barq.AddComponent<SquadTacticalMember>();
+        barq.AddComponent<OmegaAnimationEventBridge>();
+
+        var squadOrders = player.AddComponent<SquadOrderController>();
+        var squadData = new SerializedObject(squadOrders);
+        squadData.FindProperty("squadLeader").objectReferenceValue = player.transform;
+        var squadList = squadData.FindProperty("squadMembers");
+        squadList.arraySize = 1;
+        squadList.GetArrayElementAtIndex(0).objectReferenceValue = barq.transform;
+        squadData.ApplyModifiedPropertiesWithoutUndo();
+
         var pivot = new GameObject("Camera Pivot").transform;
         pivot.SetParent(player.transform, false);
         pivot.localPosition = new Vector3(0f, 1.45f, 0f);
@@ -728,6 +790,12 @@ public static class OmegaSceneFactory
         eliminationSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         var canvas = CreateCanvas();
+        CreateButton(canvas, "الفريق: اتبعني", new Vector2(-430f, 335f),
+            squadOrders.OrderFollow);
+        CreateButton(canvas, "الفريق: تمركز", new Vector2(-430f, 270f),
+            squadOrders.OrderDefendCurrentPositions);
+        CreateButton(canvas, "الفريق: هاجم", new Vector2(-430f, 205f),
+            squadOrders.OrderAttackNearestEnemy);
         CreateButton(canvas, "دخول / خروج المركبة", new Vector2(-430f, -340f),
             seatInteractor.EnterOrExit);
         CreateMissionTouchControls(canvas, mobileInput, pivot, player.transform);

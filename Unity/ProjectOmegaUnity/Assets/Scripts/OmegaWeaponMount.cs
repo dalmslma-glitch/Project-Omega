@@ -41,21 +41,13 @@ public class OmegaWeaponMount : MonoBehaviour
             return false;
         }
 
+        // Resolve the support-hand marker with the same ambiguity checks as
+        // the firing-hand marker. Never bind IK to an arbitrary duplicate.
         if (leftHandGrip == null && weaponRoot != null)
         {
-            string[] gripNames = { "LeftHandGrip", "LeftHandIK", "LeftHandTarget", "hand_l" };
-            Transform[] children = weaponRoot.GetComponentsInChildren<Transform>(true);
-            foreach (string gripName in gripNames)
-            {
-                foreach (Transform child in children)
-                {
-                    if (!child.name.Equals(gripName, System.StringComparison.OrdinalIgnoreCase)) continue;
-                    leftHandGrip = child;
-                    useLeftHandIk = true;
-                    break;
-                }
-                if (leftHandGrip != null) break;
-            }
+            leftHandGrip = FindGripMarker(weaponRoot,
+                "LeftHandGrip", "LeftHandIK", "LeftHandTarget", "hand_l");
+            useLeftHandIk = leftHandGrip != null;
         }
 
         Transform hand = animator.GetBoneTransform(rightHandBone);

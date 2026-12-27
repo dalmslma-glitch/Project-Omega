@@ -24,6 +24,7 @@ public class SquadTacticalMember : MonoBehaviour
     [SerializeField] private LayerMask lineOfSightMask = ~0;
 
     private Order currentOrder = Order.Follow;
+    private SoldierHealth soldierHealth;
     private Transform attackTarget;
     private Vector3 attackApproachOffset;
     private Vector3 defendPosition;

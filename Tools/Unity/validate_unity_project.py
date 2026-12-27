@@ -83,6 +83,9 @@ if squad_tactics.is_file():
     for token in ("NavMesh.SamplePosition", "navAgent.CalculatePath", "NavMeshPathStatus.PathComplete"):
         if token not in source:
             errors.append(f"Squad navigation must validate a complete NavMesh path: {token}")
+    for token in ("SoldierCoverController", "coverController.SeekCover(attackTarget)", "coverController.LeaveCover()"):
+        if token not in source:
+            errors.append(f"Squad attack cover integration is missing: {token}")
 
 wave_spawner = PROJECT / "Assets" / "Scripts" / "MissionWaveSpawner.cs"
 if wave_spawner.is_file():

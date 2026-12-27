@@ -201,7 +201,22 @@ public static class OmegaCharacterAssetPipeline
             rightUpperArm, rightLowerArm, rightHand, leftUpperLeg,
             leftLowerLeg, leftFoot, rightUpperLeg, rightLowerLeg, rightFoot
         };
-        if (required.Any(bone => bone == null)) return false;
+        if (required.Any(bone => bone == null))
+        {
+            string[] requiredNames =
+            {
+                "Hips", "Spine", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand",
+                "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperLeg",
+                "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot"
+            };
+            var missingNames = new List<string>();
+            for (int i = 0; i < required.Length; i++)
+                if (required[i] == null) missingNames.Add(requiredNames[i]);
+
+            Debug.LogWarning("PROJECT OMEGA: Humanoid mapping rejected. Missing required bones: " +
+                             string.Join(", ", missingNames.ToArray()));
+            return false;
+        }
 
         // A Humanoid mapping must never assign one Transform to two different
         // anatomical roles. Reject ambiguous source rigs instead of producing

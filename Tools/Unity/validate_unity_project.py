@@ -182,7 +182,7 @@ if rig_setup.is_file():
 
 if character_pipeline.is_file():
     source = character_pipeline.read_text(encoding="utf-8")
-    for token in ("SaqrCandidates", "BarqCandidates", "PrepareHumanoidAnimationPack", "ModelImporterAvatarSetup.CreateFromThisModel",
+    for token in ("SaqrCandidates", "BarqCandidates", "PrepareHumanoidAnimationPack", "ModelImporterAvatarSetup.CreateFromThisModel", "ModelImporterClipAnimation[] clipSettings", "clip.loopTime = shouldLoop", "clip.loopPose = shouldLoop",
                   "two distinct character models", "Saqr_Character.prefab", "Barq_Character.prefab",
                   "AvatarBuilder.BuildHumanAvatar", "TryBuildHumanDescription", "HumanBone",
                   "required.Distinct().Count() != required.Length", "suffixMatches.Length == 1",

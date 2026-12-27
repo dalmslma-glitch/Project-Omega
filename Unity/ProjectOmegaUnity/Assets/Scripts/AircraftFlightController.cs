@@ -124,6 +124,8 @@ public class AircraftFlightController : MonoBehaviour
                 groundRollDamping * Time.fixedDeltaTime);
             body.angularVelocity = Vector3.MoveTowards(body.angularVelocity,
                 Vector3.zero, groundAngularDamping * Time.fixedDeltaTime);
+            Vector3 groundLevelTorque = Vector3.Cross(transform.up, Vector3.up);
+            body.AddTorque(groundLevelTorque * 5f, ForceMode.Acceleration);
 
             if (IsSafelyLanded)
             {

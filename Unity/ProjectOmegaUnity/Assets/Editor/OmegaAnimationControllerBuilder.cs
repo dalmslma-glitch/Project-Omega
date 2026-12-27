@@ -51,6 +51,8 @@ public static class OmegaAnimationControllerBuilder
         AnimationClip jump = FindClip("Jump_in_the_air", "Jump_take_off");
         AnimationClip death = FindClip("Death_fall_backwards", "Death");
         AnimationClip hit = FindClip("Hit_knockback", "Hit_to_the_chest", "Hit");
+        AnimationClip fire = FindClip("Rifle_Aiming_Shoot", "Rifle_Shoot", "Shoot", "Fire");
+        AnimationClip reload = FindClip("Rifle_Reload", "Reload");
         AnimationClip downed = FindClip("Idle_prone", "Downed", "Fallen", "Prone");
         AnimationClip revive = FindClip("Move_get_up_from_the_ground", "Getting_up", "Get_up", "Stand_up", "Revive");
 
@@ -82,6 +84,9 @@ public static class OmegaAnimationControllerBuilder
         controller.AddParameter("Death", AnimatorControllerParameterType.Trigger);
         controller.AddParameter("Revive", AnimatorControllerParameterType.Trigger);
 
+        AnimatorControllerLayer[] controllerLayers = controller.layers;
+        controllerLayers[0].iKPass = true;
+        controller.layers = controllerLayers;
         AnimatorStateMachine machine = controller.layers[0].stateMachine;
         BlendTree locomotion = new BlendTree
         {
@@ -115,6 +120,8 @@ public static class OmegaAnimationControllerBuilder
 
         AddOneShot(machine, "Jump", jump, new Vector3(560f, 40f, 0f), "Jump", locomotionState);
         AddOneShot(machine, "Hit", hit, new Vector3(560f, 170f, 0f), "Hit", locomotionState);
+        AddOneShot(machine, "Fire", fire, new Vector3(560f, 430f, 0f), "Fire", locomotionState);
+        AddOneShot(machine, "Reload", reload, new Vector3(560f, 550f, 0f), "Reload", locomotionState);
         AnimatorState downedState = null;
         if (downed != null)
         {
@@ -153,6 +160,8 @@ public static class OmegaAnimationControllerBuilder
             "Crouch: " + (crouch != null ? crouch.name : "not found") + "\n" +
             "Jump: " + (jump != null ? jump.name : "not found") + "\n" +
             "Hit: " + (hit != null ? hit.name : "not found") + "\n" +
+            "Fire: " + (fire != null ? fire.name : "not found") + "\n" +
+            "Reload: " + (reload != null ? reload.name : "not found") + "\n" +
             "Downed: " + (downed != null ? downed.name : "not found") +
                 (usingDownedFallback ? " (fallback: held fall pose)" : "") + "\n" +
             "Revive: " + (revive != null ? revive.name : "not found") + "\n" +

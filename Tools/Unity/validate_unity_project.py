@@ -31,6 +31,7 @@ required_scripts = [
     "Assets/Scripts/OmegaAnimationDriver.cs",
     "Assets/Scripts/OmegaAnimationEventBridge.cs",
     "Assets/Scripts/OmegaWeaponMount.cs",
+    "Assets/Scripts/OmegaWeaponFeedback.cs",
     "Assets/Scripts/TeamMember.cs",
     "Assets/Scripts/WeaponController.cs",
     "Assets/Scripts/EnemyAI.cs",
@@ -142,7 +143,7 @@ if bridge.is_file():
     source = bridge.read_text(encoding="utf-8")
     for token in ("GetComponentInChildren<SoldierHealth>(true)", "playerMovement.IsCrouching", "aimCamera.IsAiming", "onDamaged.AddListener",
                   "onDowned.AddListener", "onRevived.AddListener", "onDeath.AddListener",
-                  "PlayFire()", "PlayReload()", "PlayJump()"):
+                  "PlayFire()", "PlayReload()", "PlayJump()", "weaponFeedback.PlayFire()", "weaponFeedback.PlayReload()"):
         if token not in source:
             errors.append(f"Animation event bridge hierarchy/event wiring is missing: {token}")
 
@@ -158,10 +159,17 @@ if weapon_mount.is_file():
     source = weapon_mount.read_text(encoding="utf-8")
     for token in ("HumanBodyBones.RightHand", "GetBoneTransform(rightHandBone)",
                   "weaponRoot.SetParent(hand, false)", "SetIKPosition(AvatarIKGoal.LeftHand",
-                  "LeftHandGrip", "leftHandGrip = child", "RightHandGrip", "gripLocalRotation", "FindGripMarker(weaponRoot"):
+                  "LeftHandGrip", "leftHandGrip = child", "RightHandGrip", "gripLocalRotation", "FindGripMarker(weaponRoot", "OmegaWeaponFeedback"):
 
         if token not in source:
             errors.append(f"Humanoid weapon hand mounting / optional support-hand IK is missing: {token}")
+
+weapon_feedback = PROJECT / "Assets" / "Scripts" / "OmegaWeaponFeedback.cs"
+if weapon_feedback.is_file():
+    source = weapon_feedback.read_text(encoding="utf-8")
+    for token in ("PlayFire()", "PlayReload()", "recoilLocalOffset", "FindMarker(transform", "boltLocalOffset"):
+        if token not in source:
+            errors.append(f"Procedural weapon recoil/reload feedback is missing: {token}")
 
 if rig_setup.is_file():
     source = rig_setup.read_text(encoding="utf-8")
@@ -201,7 +209,7 @@ if not scene_files:
 else:
     print(f"Serialized scenes present: {len(scene_files)}")
 
-glb_sources = list((ROOT / "AssetsSource").rglob("*.glb"))
+glb_sources = list(ROOT.glob("*.glb")) + list((ROOT / "AssetsSource").rglob("*.glb"))
 fbx_sources = list((ROOT / "AssetsSource").rglob("*.fbx"))
 print(f"Source 3D assets: {len(glb_sources)} GLB, {len(fbx_sources)} FBX")
 

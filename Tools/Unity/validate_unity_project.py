@@ -189,6 +189,13 @@ if squad_awareness.is_file():
         if token not in source:
             errors.append(f"Enemy squad coordination is missing: {token}")
 
+vehicle_interactor = PROJECT / "Assets" / "Scripts" / "VehicleSeatInteractor.cs"
+if vehicle_interactor.is_file():
+    source = vehicle_interactor.read_text(encoding="utf-8")
+    for token in ("playerAimCamera.enabled = false", "playerAimCamera.enabled = originalAimCameraEnabled"):
+        if token not in source:
+            errors.append(f"Vehicle camera handoff is missing: {token}")
+
 radio_bridge = PROJECT / "Assets" / "Scripts" / "OmegaRadioEventBridge.cs"
 if radio_bridge.is_file():
     source = radio_bridge.read_text(encoding="utf-8")
@@ -208,7 +215,9 @@ if scene_factory.is_file():
     source = scene_factory.read_text(encoding="utf-8")
     for token in ("AddComponent<DayNightCycle>()", "AddComponent<WorldWeatherController>()",
                   "weather.controlSunLighting = false", "AddComponent<OmegaRadioVoiceController>()",
-                  "AddComponent<OmegaRadioEventBridge>()"):
+                  "AddComponent<OmegaRadioEventBridge>()",
+                  "OMEGA 6x6 Support Truck", "AddComponent<VehicleSeatInteractor>()",
+                  "truckInput.AccelerateDown", "truckInput.BrakeDown"):
         if token not in source:
             errors.append(f"Mission scene feature wiring is missing: {token}")
 

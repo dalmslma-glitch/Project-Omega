@@ -209,7 +209,6 @@ public class WeaponController : MonoBehaviour
 
         return null;
     }
-    }
 
     private bool IsOwnCollider(Collider candidate)
     {

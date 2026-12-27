@@ -1,10 +1,12 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using ProjectOmega;
 
 /// <summary>
 /// Shares a confirmed hostile sighting with nearby members of the same team.
-/// Attach one instance to a squad command root and assign its member transforms.
+/// Each callback retains the exact observer that raised the alert, avoiding
+/// ambiguous reporter selection when several enemies see the player together.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class EnemySquadAwareness : MonoBehaviour
@@ -15,70 +17,92 @@ public sealed class EnemySquadAwareness : MonoBehaviour
 
     public UnityEvent<Transform> onSquadAlerted = new UnityEvent<Transform>();
 
+    private readonly Dictionary<EnemyAI, UnityAction> targetSpottedHandlers =
+        new Dictionary<EnemyAI, UnityAction>();
+    private bool isSharing;
+
+    private void Awake()
+    {
+        RefreshRosterIfEmpty();
+    }
+
     private void OnEnable()
     {
-        if (squadMembers == null) return;
-        foreach (EnemyAI member in squadMembers)
-            if (member != null) member.onTargetSpotted.AddListener(HandleTargetSpotted);
+        RefreshRosterIfEmpty();
+        AttachListeners();
     }
 
     private void OnDisable()
     {
-        if (squadMembers == null) return;
-        foreach (EnemyAI member in squadMembers)
-            if (member != null) member.onTargetSpotted.RemoveListener(HandleTargetSpotted);
+        foreach (KeyValuePair<EnemyAI, UnityAction> pair in targetSpottedHandlers)
+        {
+            if (pair.Key != null)
+                pair.Key.onTargetSpotted.RemoveListener(pair.Value);
+        }
+        targetSpottedHandlers.Clear();
     }
 
-    private bool isSharing;
-
-    private void Awake()
+    private void RefreshRosterIfEmpty()
     {
         if (squadMembers == null || squadMembers.Length == 0)
             squadMembers = FindObjectsOfType<EnemyAI>();
     }
 
-    private void HandleTargetSpotted()
+    private void AttachListeners()
     {
-        if (isSharing) return;
-        isSharing = true;
-        EnemyAI reporter = FindReporter();
-        if (reporter == null || reporter.Target == null)
-        {
-            isSharing = false;
-            return;
-        }
-
-        Transform target = reporter.Target;
-        TeamMember reporterTeam = reporter.GetComponentInParent<TeamMember>();
-        float radiusSquared = alertRadius * alertRadius;
+        if (squadMembers == null) return;
 
         foreach (EnemyAI member in squadMembers)
         {
-            if (member == null || member == reporter ||
-                (member.transform.position - reporter.transform.position).sqrMagnitude > radiusSquared)
+            if (member == null || targetSpottedHandlers.ContainsKey(member))
                 continue;
 
-            if (shareOnlyWithSameTeam)
-            {
-                TeamMember memberTeam = member.GetComponentInParent<TeamMember>();
-                if (reporterTeam == null || memberTeam == null ||
-                    !reporterTeam.IsFriendlyTo(memberTeam))
-                    continue;
-            }
-
-            member.SetTarget(target);
+            EnemyAI observer = member;
+            UnityAction handler = () => HandleTargetSpotted(observer);
+            targetSpottedHandlers.Add(observer, handler);
+            observer.onTargetSpotted.AddListener(handler);
         }
-
-        onSquadAlerted?.Invoke(target);
-        isSharing = false;
     }
 
-    private EnemyAI FindReporter()
+    private void HandleTargetSpotted(EnemyAI reporter)
     {
-        if (squadMembers == null) return null;
-        foreach (EnemyAI member in squadMembers)
-            if (member != null && member.Target != null && member.HasLineOfSight)
-                return member;
-        return null;
+        if (isSharing || reporter == null || reporter.Target == null ||
+            !reporter.HasLineOfSight)
+            return;
+
+        isSharing = true;
+        try
+        {
+            Transform target = reporter.Target;
+            TeamMember reporterTeam = reporter.GetComponent<TeamMember>() ??
+                reporter.GetComponentInParent<TeamMember>() ??
+                reporter.GetComponentInChildren<TeamMember>(true);
+            float radiusSquared = alertRadius * alertRadius;
+
+            foreach (EnemyAI member in squadMembers)
+            {
+                if (member == null || member == reporter ||
+                    (member.transform.position - reporter.transform.position).sqrMagnitude > radiusSquared)
+                    continue;
+
+                if (shareOnlyWithSameTeam)
+                {
+                    TeamMember memberTeam = member.GetComponent<TeamMember>() ??
+                        member.GetComponentInParent<TeamMember>() ??
+                        member.GetComponentInChildren<TeamMember>(true);
+                    if (reporterTeam == null || memberTeam == null ||
+                        !reporterTeam.IsFriendlyTo(memberTeam))
+                        continue;
+                }
+
+                member.SetTarget(target);
+            }
+
+            onSquadAlerted?.Invoke(target);
+        }
+        finally
+        {
+            isSharing = false;
+        }
     }
 }

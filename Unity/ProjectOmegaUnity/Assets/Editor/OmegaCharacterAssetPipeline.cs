@@ -16,6 +16,8 @@ public static class OmegaCharacterAssetPipeline
     private const string ModelFolder = "Assets/ProjectOmega/Models";
     private const string PrefabFolder = "Assets/ProjectOmega/Characters";
     private const string ControllerPath = "Assets/ProjectOmega/AnimationControllers/OmegaSoldier.controller";
+    private const string SaqrPrefabPath = PrefabFolder + "/Saqr_Character.prefab";
+    private const string BarqPrefabPath = PrefabFolder + "/Barq_Character.prefab";
 
     private static readonly string[] SaqrCandidates =
     {
@@ -80,8 +82,8 @@ public static class OmegaCharacterAssetPipeline
             return;
         }
 
-        bool saqrSaved = CreateCharacterPrefab("Saqr", saqrModel, controller);
-        bool barqSaved = CreateCharacterPrefab("Barq", barqModel, controller);
+        bool saqrSaved = CreateCharacterPrefab("Saqr", saqrModel, controller, SaqrPrefabPath);
+        bool barqSaved = CreateCharacterPrefab("Barq", barqModel, controller, BarqPrefabPath);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
@@ -149,9 +151,8 @@ public static class OmegaCharacterAssetPipeline
     }
 
     private static bool CreateCharacterPrefab(string role, GameObject source,
-        RuntimeAnimatorController controller)
+        RuntimeAnimatorController controller, string path)
     {
-        string path = PrefabFolder + "/" + role + "_Character.prefab";
         GameObject instance = PrefabUtility.InstantiatePrefab(source) as GameObject;
         if (instance == null) return false;
 

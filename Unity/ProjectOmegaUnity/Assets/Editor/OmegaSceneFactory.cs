@@ -711,8 +711,8 @@ public static class OmegaSceneFactory
         weather.weatherAudio = weatherAudio;
 
         var rainObject = new GameObject("Weather - Rain Volume");
-        rainObject.transform.SetParent(missionRoot.transform, false);
-        rainObject.transform.position = new Vector3(0f, 18f, 0f);
+        rainObject.transform.SetParent(player.transform, false);
+        rainObject.transform.localPosition = new Vector3(0f, 18f, 0f);
         var rainParticles = rainObject.AddComponent<ParticleSystem>();
         var rainMain = rainParticles.main;
         rainMain.loop = true;
@@ -722,15 +722,15 @@ public static class OmegaSceneFactory
         rainMain.maxParticles = 1600;
         rainMain.simulationSpace = ParticleSystemSimulationSpace.World;
         var rainEmission = rainParticles.emission;
-        rainEmission.rateOverTime = 0f;
+        rainEmission.rateOverTime = 650f;
         var rainShape = rainParticles.shape;
         rainShape.shapeType = ParticleSystemShapeType.Box;
         rainShape.scale = new Vector3(120f, 1f, 120f);
         weather.rainParticles = rainParticles;
 
         var snowObject = new GameObject("Weather - Snow Volume");
-        snowObject.transform.SetParent(missionRoot.transform, false);
-        snowObject.transform.position = new Vector3(0f, 16f, 0f);
+        snowObject.transform.SetParent(player.transform, false);
+        snowObject.transform.localPosition = new Vector3(0f, 16f, 0f);
         var snowParticles = snowObject.AddComponent<ParticleSystem>();
         var snowMain = snowParticles.main;
         snowMain.loop = true;
@@ -740,7 +740,7 @@ public static class OmegaSceneFactory
         snowMain.maxParticles = 900;
         snowMain.simulationSpace = ParticleSystemSimulationSpace.World;
         var snowEmission = snowParticles.emission;
-        snowEmission.rateOverTime = 0f;
+        snowEmission.rateOverTime = 75f;
         var snowShape = snowParticles.shape;
         snowShape.shapeType = ParticleSystemShapeType.Box;
         snowShape.scale = new Vector3(120f, 1f, 120f);

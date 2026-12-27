@@ -447,7 +447,10 @@ scene_factory = PROJECT / "Assets" / "Editor" / "OmegaSceneFactory.cs"
 if scene_factory.is_file():
     source = scene_factory.read_text(encoding="utf-8")
     for token in ("AddComponent<DayNightCycle>()", "AddComponent<WorldWeatherController>()",
-                  "weather.controlSunLighting = false", "AddComponent<OmegaRadioVoiceController>()",
+                  "weather.controlSunLighting = false",
+                  "rainObject.transform.localRotation = Quaternion.Euler(90f, 0f, 0f)",
+                  "snowObject.transform.localRotation = Quaternion.Euler(90f, 0f, 0f)",
+                  "snowMain.gravityModifier = 0.35f", "AddComponent<OmegaRadioVoiceController>()",
                   "AddComponent<OmegaRadioEventBridge>()", "OmegaAssetBootstrap.PrepareAssets()",
                   "ConfigureCommanderReadyVoice(radioVoice)", "CreateRadioSubtitleUI(canvas, radioVoice)",
                   "Omega Commander Arabic Clean.wav", "Omega Commander Turkish Clean.wav",

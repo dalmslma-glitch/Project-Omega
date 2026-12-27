@@ -15,6 +15,7 @@ namespace ProjectOmega
         [SerializeField, Range(0.1f, 1f)] private float crouchSpeedMultiplier = 0.62f;
 
         public UnityEvent onJump = new UnityEvent();
+        public bool IsCrouching => crouching;
 
         private CharacterController controller;
         private Vector3 verticalVelocity;

@@ -1,0 +1,148 @@
+using UnityEngine;
+using UnityEngine.Events;
+
+/// <summary>
+/// Localized radio-voice playback for Arabic, Turkish and English.
+/// Assign recorded clips in the Inspector; the system remains silent-safe
+/// when a language pack has not yet been supplied.
+/// </summary>
+[DisallowMultipleComponent]
+[RequireComponent(typeof(AudioSource))]
+public sealed class OmegaRadioVoiceController : MonoBehaviour
+{
+    public enum VoiceLanguage { Arabic, Turkish, English }
+    public enum RadioCue
+    {
+        EnemySpotted,
+        TakingFire,
+        NeedMedic,
+        Revive,
+        Reloading,
+        ObjectiveUpdated,
+        MissionComplete,
+        Regroup,
+        HoldPosition,
+        AttackTarget
+    }
+
+    [System.Serializable]
+    public sealed class VoiceLine
+    {
+        public RadioCue cue;
+        [TextArea] public string arabicSubtitle;
+        [TextArea] public string turkishSubtitle;
+        [TextArea] public string englishSubtitle;
+        public AudioClip arabic;
+        public AudioClip turkish;
+        public AudioClip english;
+    }
+
+    [Header("Language")]
+    [SerializeField] private VoiceLanguage language = VoiceLanguage.Arabic;
+    [SerializeField] private VoiceLine[] voiceLines = new VoiceLine[0];
+    [SerializeField, Range(0f, 1f)] private float volume = 1f;
+    [SerializeField] private bool interruptCurrentLine;
+
+    public UnityEvent<string> onSubtitleChanged = new UnityEvent<string>();
+    public UnityEvent onVoiceLineStarted = new UnityEvent();
+    public UnityEvent onVoiceLineUnavailable = new UnityEvent();
+
+    private AudioSource source;
+
+    public VoiceLanguage Language => language;
+    public bool IsPlaying => source != null && source.isPlaying;
+
+    private void Awake()
+    {
+        source = GetComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
+        source.volume = volume;
+    }
+
+    public void SetLanguage(VoiceLanguage newLanguage)
+    {
+        language = newLanguage;
+    }
+
+    public void SetArabic() => SetLanguage(VoiceLanguage.Arabic);
+    public void SetTurkish() => SetLanguage(VoiceLanguage.Turkish);
+    public void SetEnglish() => SetLanguage(VoiceLanguage.English);
+
+    public bool PlayCue(RadioCue cue)
+    {
+        if (source == null) source = GetComponent<AudioSource>();
+        if (source == null || voiceLines == null)
+        {
+            onVoiceLineUnavailable?.Invoke();
+            return false;
+        }
+
+        VoiceLine line = null;
+        foreach (VoiceLine candidate in voiceLines)
+        {
+            if (candidate != null && candidate.cue == cue)
+            {
+                line = candidate;
+                break;
+            }
+        }
+
+        if (line == null)
+        {
+            onVoiceLineUnavailable?.Invoke();
+            return false;
+        }
+
+        AudioClip clip = GetClip(line);
+        string subtitle = GetSubtitle(line);
+        if (!string.IsNullOrWhiteSpace(subtitle))
+            onSubtitleChanged?.Invoke(subtitle);
+
+        if (clip == null)
+        {
+            onVoiceLineUnavailable?.Invoke();
+            return false;
+        }
+
+        if (source.isPlaying && !interruptCurrentLine)
+            return false;
+
+        source.Stop();
+        source.volume = volume;
+        source.PlayOneShot(clip, volume);
+        onVoiceLineStarted?.Invoke();
+        return true;
+    }
+
+    public void PlayEnemySpotted() => PlayCue(RadioCue.EnemySpotted);
+    public void PlayTakingFire() => PlayCue(RadioCue.TakingFire);
+    public void PlayNeedMedic() => PlayCue(RadioCue.NeedMedic);
+    public void PlayRevive() => PlayCue(RadioCue.Revive);
+    public void PlayReloading() => PlayCue(RadioCue.Reloading);
+    public void PlayObjectiveUpdated() => PlayCue(RadioCue.ObjectiveUpdated);
+    public void PlayMissionComplete() => PlayCue(RadioCue.MissionComplete);
+    public void PlayRegroup() => PlayCue(RadioCue.Regroup);
+    public void PlayHoldPosition() => PlayCue(RadioCue.HoldPosition);
+    public void PlayAttackTarget() => PlayCue(RadioCue.AttackTarget);
+
+    private AudioClip GetClip(VoiceLine line)
+    {
+        switch (language)
+        {
+            case VoiceLanguage.Turkish: return line.turkish;
+            case VoiceLanguage.English: return line.english;
+            default: return line.arabic;
+        }
+    }
+
+    private string GetSubtitle(VoiceLine line)
+    {
+        switch (language)
+        {
+            case VoiceLanguage.Turkish: return line.turkishSubtitle;
+            case VoiceLanguage.English: return line.englishSubtitle;
+            default: return line.arabicSubtitle;
+        }
+    }
+}

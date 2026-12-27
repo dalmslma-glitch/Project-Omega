@@ -8,7 +8,8 @@ using UnityEngine;
 /// <summary>
 /// Builds a starter Humanoid Animator Controller from the imported HumanSquad FBX clips.
 /// It creates the parameter names expected by OmegaAnimationDriver. It does not assign
-/// a character Avatar or retarget clips; those must be verified on the imported model.
+/// a character Avatar. Humanoid clips are imported from their source FBX rigs;
+/// firearm-specific shoot/reload clips are absent, so weapon feedback is procedural.
 /// </summary>
 public static class OmegaAnimationControllerBuilder
 {

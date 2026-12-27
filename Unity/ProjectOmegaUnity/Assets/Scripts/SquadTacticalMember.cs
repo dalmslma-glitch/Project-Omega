@@ -12,6 +12,8 @@ public class SquadTacticalMember : MonoBehaviour
     [SerializeField, Min(0.1f)] private float arrivalDistance = 1.4f;
     [SerializeField] private Transform formationLeader;
     [SerializeField] private Vector3 formationOffset;
+    [SerializeField, Min(0.05f)] private float destinationRefreshInterval = 0.35f;
+    [SerializeField, Min(0.1f)] private float destinationChangeThreshold = 0.8f;
 
     [Header("Combat")]
     [SerializeField] private WeaponController weapon;
@@ -24,6 +26,9 @@ public class SquadTacticalMember : MonoBehaviour
     private Transform attackTarget;
     private Vector3 defendPosition;
     private float nextShotTime;
+    private float nextDestinationRefreshTime;
+    private Vector3 lastDestination;
+    private bool hasDestination;
 
     public Order CurrentOrder => currentOrder;
     public Transform AttackTarget => attackTarget;
@@ -32,7 +37,10 @@ public class SquadTacticalMember : MonoBehaviour
     {
         if (navAgent == null) navAgent = GetComponent<NavMeshAgent>();
         if (weapon == null) weapon = GetComponentInChildren<WeaponController>();
-        if (teamMember == null) teamMember = GetComponent<TeamMember>();
+        if (teamMember == null)
+            teamMember = GetComponent<TeamMember>() ??
+                GetComponentInChildren<TeamMember>(true) ??
+                GetComponentInParent<TeamMember>();
     }
 
     private void Update()
@@ -52,6 +60,7 @@ public class SquadTacticalMember : MonoBehaviour
         formationOffset = offset;
         attackTarget = null;
         currentOrder = Order.Follow;
+        InvalidateDestination();
         ResumeMovement();
     }
 
@@ -59,6 +68,7 @@ public class SquadTacticalMember : MonoBehaviour
     {
         attackTarget = null;
         currentOrder = Order.Hold;
+        InvalidateDestination();
         StopMovement();
     }
 
@@ -67,14 +77,16 @@ public class SquadTacticalMember : MonoBehaviour
         defendPosition = position;
         attackTarget = null;
         currentOrder = Order.Defend;
+        InvalidateDestination();
         MoveTo(defendPosition);
     }
 
     public void IssueAttack(Transform target)
     {
-        if (target == null) return;
+        if (target == null || !IsValidAttackTarget(target)) return;
         attackTarget = target;
         currentOrder = Order.Attack;
+        InvalidateDestination();
         ResumeMovement();
     }
 
@@ -88,20 +100,13 @@ public class SquadTacticalMember : MonoBehaviour
     {
         if (Vector3.Distance(transform.position, defendPosition) > arrivalDistance)
             MoveTo(defendPosition);
-        else StopMovement();
+        else
+            StopMovement();
     }
 
     private void UpdateAttack()
     {
-        if (attackTarget == null)
-        {
-            IssueHold();
-            return;
-        }
-
-        TeamMember targetTeam = attackTarget.GetComponentInParent<TeamMember>();
-        if (teamMember != null && targetTeam != null &&
-            teamMember.IsFriendlyTo(targetTeam))
+        if (!IsValidAttackTarget(attackTarget))
         {
             IssueHold();
             return;
@@ -118,9 +123,7 @@ public class SquadTacticalMember : MonoBehaviour
             return;
         }
 
-        if (navAgent != null && navAgent.enabled && navAgent.isOnNavMesh)
-            navAgent.ResetPath();
-
+        StopMovement();
         FaceTarget(delta);
         if (HasLineOfSight(origin, targetPoint, distance) &&
             weapon != null && Time.time >= nextShotTime)
@@ -128,6 +131,25 @@ public class SquadTacticalMember : MonoBehaviour
             weapon.Fire();
             nextShotTime = Time.time + fireInterval;
         }
+    }
+
+    private bool IsValidAttackTarget(Transform candidate)
+    {
+        if (candidate == null) return false;
+
+        TeamMember targetTeam = candidate.GetComponent<TeamMember>() ??
+            candidate.GetComponentInParent<TeamMember>() ??
+            candidate.GetComponentInChildren<TeamMember>(true);
+
+        if (targetTeam != null && !targetTeam.isActive) return false;
+        if (teamMember != null && targetTeam != null &&
+            teamMember.IsFriendlyTo(targetTeam)) return false;
+
+        SoldierHealth health = candidate.GetComponent<SoldierHealth>() ??
+            candidate.GetComponentInParent<SoldierHealth>() ??
+            candidate.GetComponentInChildren<SoldierHealth>(true);
+
+        return health == null || (!health.IsDead && !health.IsDowned);
     }
 
     private bool HasLineOfSight(Vector3 origin, Vector3 targetPoint, float distance)
@@ -138,12 +160,19 @@ public class SquadTacticalMember : MonoBehaviour
             lineOfSightMask, QueryTriggerInteraction.Ignore);
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
+        Transform ownRoot = transform.root;
+        Transform targetRoot = attackTarget.root;
         foreach (RaycastHit hit in hits)
         {
             Transform hitTransform = hit.transform;
-            if (hitTransform == transform || hitTransform.IsChildOf(transform))
+            if (hitTransform == ownRoot || hitTransform.IsChildOf(ownRoot))
                 continue;
-            return hitTransform == attackTarget || hitTransform.IsChildOf(attackTarget);
+
+            if (hitTransform == targetRoot || hitTransform.IsChildOf(targetRoot) ||
+                targetRoot.IsChildOf(hitTransform))
+                return true;
+
+            return false;
         }
         return true;
     }
@@ -152,8 +181,20 @@ public class SquadTacticalMember : MonoBehaviour
     {
         if (navAgent != null && navAgent.enabled && navAgent.isOnNavMesh)
         {
-            navAgent.isStopped = false;
-            navAgent.SetDestination(destination);
+            bool destinationChanged = !hasDestination ||
+                (destination - lastDestination).sqrMagnitude >=
+                destinationChangeThreshold * destinationChangeThreshold;
+
+            if (destinationChanged || Time.time >= nextDestinationRefreshTime)
+            {
+                navAgent.isStopped = false;
+                if (navAgent.SetDestination(destination))
+                {
+                    lastDestination = destination;
+                    hasDestination = true;
+                    nextDestinationRefreshTime = Time.time + destinationRefreshInterval;
+                }
+            }
             return;
         }
 
@@ -177,6 +218,12 @@ public class SquadTacticalMember : MonoBehaviour
             navAgent.isStopped = false;
     }
 
+    private void InvalidateDestination()
+    {
+        hasDestination = false;
+        nextDestinationRefreshTime = 0f;
+    }
+
     private void FaceTarget(Vector3 direction)
     {
         direction.y = 0f;
@@ -185,5 +232,9 @@ public class SquadTacticalMember : MonoBehaviour
             Quaternion.LookRotation(direction.normalized), 8f * Time.deltaTime);
     }
 
-    private void OnDisable() => StopMovement();
+    private void OnDisable()
+    {
+        StopMovement();
+        InvalidateDestination();
+    }
 }

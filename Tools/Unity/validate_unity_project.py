@@ -164,7 +164,7 @@ if weapon_mount.is_file():
     for token in ("HumanBodyBones.RightHand", "GetBoneTransform(rightHandBone)",
                   "weaponRoot.SetParent(hand, false)", "SetIKPosition(AvatarIKGoal.LeftHand",
                   "LeftHandGrip", "leftHandGrip = FindGripMarker(weaponRoot", "RightHandGrip", "gripLocalRotation", "FindGripMarker(weaponRoot", "OmegaWeaponFeedback",
-                  "Transform[] matches = System.Array.FindAll(children", "ambiguous weapon grip marker"):
+                  "Transform[] matches = System.Array.FindAll(children", "ambiguous weapon grip marker", "animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0f)", "animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, 0f)"):
 
         if token not in source:
             errors.append(f"Humanoid weapon hand mounting / optional support-hand IK is missing: {token}")

@@ -203,6 +203,15 @@ public static class OmegaCharacterAssetPipeline
         };
         if (required.Any(bone => bone == null)) return false;
 
+        // A Humanoid mapping must never assign one Transform to two different
+        // anatomical roles. Reject ambiguous source rigs instead of producing
+        // a technically-valid Avatar with crossed limbs or unstable IK.
+        if (required.Distinct().Count() != required.Length)
+        {
+            Debug.LogWarning("PROJECT OMEGA: duplicate Transform detected in required Humanoid bone mapping.");
+            return false;
+        }
+
         var humanBones = new System.Collections.Generic.List<HumanBone>();
         AddHumanBone(humanBones, "Hips", hips);
         AddHumanBone(humanBones, "Spine", spine);
@@ -256,12 +265,21 @@ public static class OmegaCharacterAssetPipeline
         foreach (string alias in aliases)
         {
             string wanted = NormalizeBoneName(alias);
-            Transform match = transforms.FirstOrDefault(transform =>
+            Transform exact = transforms.FirstOrDefault(transform =>
+                NormalizeBoneName(transform.name) == wanted);
+            if (exact != null) return exact;
+
+            // Names such as mixamorig:LeftArm are accepted only when the
+            // suffix identifies exactly one Transform in the imported rig.
+            Transform[] suffixMatches = transforms.Where(transform =>
             {
                 string actual = NormalizeBoneName(transform.name);
-                return actual == wanted || actual.EndsWith(wanted, StringComparison.Ordinal);
-            });
-            if (match != null) return match;
+                return actual.EndsWith(wanted, StringComparison.Ordinal);
+            }).ToArray();
+            if (suffixMatches.Length == 1) return suffixMatches[0];
+            if (suffixMatches.Length > 1)
+                Debug.LogWarning("PROJECT OMEGA: ambiguous bone alias '" + alias +
+                                 "' matched " + suffixMatches.Length + " transforms.");
         }
         return null;
     }

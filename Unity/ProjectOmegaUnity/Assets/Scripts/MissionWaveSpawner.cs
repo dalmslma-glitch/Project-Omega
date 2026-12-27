@@ -52,6 +52,52 @@ public class MissionWaveSpawner : MonoBehaviour
     public bool IsWaveActive => waveActive;
     public bool AreAllWavesCompleted => allWavesCompleted;
 
+    private void Update()
+    {
+        // A wave must not remain blocked forever if another system despawns an
+        // enemy without invoking SoldierHealth.onDeath.
+        if (livingEnemies.Count > 0)
+            PruneDestroyedEnemies();
+    }
+
+    private void PruneDestroyedEnemies()
+    {
+        List<SoldierHealth> stale = null;
+        foreach (SoldierHealth enemy in livingEnemies)
+        {
+            if (enemy != null) continue;
+            if (stale == null) stale = new List<SoldierHealth>();
+            stale.Add(enemy);
+        }
+
+        if (stale == null) return;
+
+        foreach (SoldierHealth enemy in stale)
+        {
+            int trackedWave = enemyWaveIndices.TryGetValue(enemy, out int waveIndex)
+                ? waveIndex : -1;
+            enemyWaveIndices.Remove(enemy);
+            livingEnemies.Remove(enemy);
+            deathHandlers.Remove(enemy);
+
+            if (enemyRoots.TryGetValue(enemy, out GameObject root) && root != null)
+                Destroy(root);
+            enemyRoots.Remove(enemy);
+
+            // Despawned enemies are removed from the active wave's remaining
+            // count so a cleanup/despawn cannot soft-lock mission progression.
+            if (trackedWave == currentWaveIndex)
+            {
+                defeatedThisWave++;
+                onWaveProgress.Invoke(defeatedThisWave, spawnedThisWave);
+            }
+        }
+
+        if (waveActive && waveRoutine == null &&
+            (!requireAllEnemiesDefeated || !HasLivingEnemiesInWave(currentWaveIndex)))
+            CompleteCurrentWave();
+    }
+
     private void Awake()
     {
         if (spawnPoints == null || spawnPoints.Length == 0)

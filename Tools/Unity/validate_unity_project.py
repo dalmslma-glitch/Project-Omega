@@ -22,6 +22,7 @@ scene_factory = require_file("Assets/Editor/OmegaSceneFactory.cs")
 asset_bootstrap = require_file("Assets/Editor/OmegaAssetBootstrap.cs")
 diagnostics = require_file("Assets/Editor/OmegaProjectDiagnostics.cs")
 anim_builder = require_file("Assets/Editor/OmegaAnimationControllerBuilder.cs")
+rig_setup = require_file("Assets/Editor/OmegaCharacterRigSetup.cs")
 
 required_scripts = [
     "Assets/Scripts/SoldierHealth.cs",
@@ -158,6 +159,12 @@ if weapon_mount.is_file():
                   "weaponRoot.SetParent(hand, false)", "SetIKPosition(AvatarIKGoal.LeftHand"):
         if token not in source:
             errors.append(f"Humanoid weapon hand mounting / optional support-hand IK is missing: {token}")
+
+if rig_setup.is_file():
+    source = rig_setup.read_text(encoding="utf-8")
+    for token in ("ModelImporterAnimationType.Human", "ModelImporterAvatarSetup.CreateFromThisModel", "PrepareSelectedSoldier", "OmegaWeaponMount"):
+        if token not in source:
+            errors.append(f"Humanoid rig setup workflow is missing: {token}")
 
 if asset_bootstrap.is_file():
     source = asset_bootstrap.read_text(encoding="utf-8")

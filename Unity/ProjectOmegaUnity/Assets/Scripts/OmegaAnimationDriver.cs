@@ -1,9 +1,6 @@
 using UnityEngine;
 
-/// <summary>
-/// Drives a character Animator from gameplay and lobby state.
-/// Animator Controller must contain matching parameters (or rename them here).
-/// </summary>
+/// <summary>Drives a character Animator from gameplay and lobby state.</summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Animator))]
 public class OmegaAnimationDriver : MonoBehaviour
@@ -39,7 +36,9 @@ public class OmegaAnimationDriver : MonoBehaviour
     private void Awake()
     {
         if (animator == null) animator = GetComponent<Animator>();
-        if (characterController == null) characterController = GetComponentInParent<CharacterController>();
+        if (characterController == null)
+            characterController = GetComponentInParent<CharacterController>() ??
+                                 GetComponentInChildren<CharacterController>(true);
         previousPosition = transform.position;
         if (animator != null) animator.applyRootMotion = false;
     }
@@ -47,12 +46,23 @@ public class OmegaAnimationDriver : MonoBehaviour
     private void Update()
     {
         if (animator == null) return;
+
         Vector3 delta = transform.position - previousPosition;
         delta.y = 0f;
-        float speed = delta.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+        float measuredSpeed = delta.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
         previousPosition = transform.position;
 
-        SetFloatIfPresent(speedParameter, speed, speedDampTime);
+        // Prefer the controller's actual horizontal velocity. This also works
+        // when the Animator is on a child whose local transform barely moves.
+        float speed = measuredSpeed;
+        if (characterController != null)
+        {
+            Vector3 velocity = characterController.velocity;
+            velocity.y = 0f;
+            speed = velocity.magnitude;
+        }
+
+        SetFloatIfPresent(speedParameter, downed ? 0f : speed, speedDampTime);
         bool grounded = characterController == null || characterController.isGrounded;
         SetBoolIfPresent(groundedParameter, grounded);
         SetFloatIfPresent(verticalSpeedParameter,

@@ -1021,6 +1021,8 @@ public static class OmegaSceneFactory
         CreateButton(canvas, "تغيير المنظار", new Vector2(520f, -80f), input.NextOpticPressed);
         CreateButton(canvas, "تبديل سلاح", new Vector2(520f, -190f), input.NextWeaponPressed);
         CreateButton(canvas, "إسعاف", new Vector2(520f, -250f), input.UseMedicalKit);
+        CreateHoldButton(canvas, "إنعاش", new Vector2(300f, -250f),
+            input.RevivePressed, input.CancelRevive);
     }
 
     private static GameObject CreateLobbyCharacter(string role, string placeholderName, Vector3 position)

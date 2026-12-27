@@ -366,7 +366,9 @@ if squad_awareness.is_file():
     source = squad_awareness.read_text(encoding="utf-8")
     for token in ("onTargetSpotted.AddListener", "member.SetTarget(target)",
                   "alertRadius", "isSharing || reporter == null", "FindObjectsOfType<EnemyAI>()", "HandleTargetSpotted(observer)",
-                  "AssignApproachOffsets()", "sideOffset = (i - (memberCount - 1) * 0.5f) * 4f",
+                  "AssignApproachOffsets()", "membersByTeam", "team.teamId",
+                  "teamMembers.Sort((left, right) => left.GetInstanceID().CompareTo(right.GetInstanceID()))",
+                  "sideOffset = (i - (memberCount - 1) * 0.5f) * 4f",
                   "onReinforcementRequested", "onEnemySpawned.AddListener(RegisterReinforcement)",
                   "reinforcementSpawner.StartWaveOne()", "reinforcementsRequested",
                   "RegisterReinforcement(GameObject enemyRoot)", "reinforcementSpawner.StartWaveOne()"):

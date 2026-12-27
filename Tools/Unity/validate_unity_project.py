@@ -40,6 +40,7 @@ required_scripts = [
     "Assets/Scripts/MobileCombatInput.cs",
     "Assets/Scripts/MobileVirtualJoystick.cs",
     "Assets/Scripts/SquadTacticalMember.cs",
+    "Assets/Scripts/SquadOrderController.cs",
 ]
 for relative in required_scripts:
     require_file(relative)
@@ -79,6 +80,12 @@ if squad_tactics.is_file():
     source = squad_tactics.read_text(encoding="utf-8")
     if "weapon.FireAt(targetPoint)" not in source:
         errors.append("Squad attack orders must fire toward the selected target with WeaponController.FireAt")
+
+squad_orders = PROJECT / "Assets" / "Scripts" / "SquadOrderController.cs"
+if squad_orders.is_file():
+    source = squad_orders.read_text(encoding="utf-8")
+    if "health.IsDead || health.IsDowned" not in source:
+        errors.append("Nearest-enemy squad orders must skip dead and downed targets")
 
 if anim_builder.is_file():
     source = anim_builder.read_text(encoding="utf-8")

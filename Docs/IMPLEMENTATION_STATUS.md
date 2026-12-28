@@ -320,3 +320,12 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added `Docs/CITY_GIS_INTAKE_AND_UNREAL_PREPARATION.md` documenting source licensing, coordinate reprojection, Unreal origin, layer conversion, blockout, materials, LOD/HLOD and Android release gates.
 - Corrected the PBR remediation workflow invocation so it no longer receives the world-region validator as an unintended command-line argument; added the new GIS validator to Python syntax checks. Corrected this status document's branch label to `main`.
 - The template is intentionally not source-ready and contains no fabricated GIS geometry. No Damascus terrain, roads, buildings or playable level have been created by this intake tooling. CI results, Unreal compilation/import and Android device QA remain pending.
+
+
+## City GIS intake integrity hardening — 2026-12-28
+
+- Strengthened \`Tools/World/ValidateCityGISPackage.py\`: source-ready packages now require all eleven canonical city-content layers, a real source URL, and a SHA-256 fingerprint for every GeoJSON layer file.
+- The validator recomputes each file fingerprint and rejects content changes after the manifest was prepared. It also rejects malformed hashes, non-object feature properties, boolean feature IDs, and unsupported package statuses.
+- Updated \`Config/CityGISPackage.schema.json\` with the SHA-256 field contract.
+- Expanded \`Tools/World/test_city_gis_package.py\` to cover successful complete packages, changed-file fingerprints, and missing required layers in addition to the existing provenance, path, coordinate and polygon checks.
+- These are intake-integrity checks, not proof that a dataset's license is legally sufficient, its geography is accurate, its topology is correct, or its content imports into Unreal. No licensed Damascus GIS geometry has yet been added; Unreal import, compilation, Android packaging and device QA remain pending until real source data and the editor pipeline are available.

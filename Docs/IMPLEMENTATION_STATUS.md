@@ -234,3 +234,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - When a visible threat is found, the soldier attempts to reserve and move to the nearest authored cover anchor; the existing cover-entry stance and reservation behavior then take over.
 - Explicit Hold Position and Move To Point orders are not overridden by this automatic response. Soldiers do not invent cover positions when the level has no authored anchors.
 - Static source validation covers the threat scan, line-of-sight gate, order guard, and cover call. Unreal compilation, navigation/cover placement validation in-editor, multiplayer behavior, and Android performance/device QA remain pending.
+
+
+## Medic autonomous squad support — 2026-12-28
+
+- Medic-role squad AI now scans registered squad managers for downed teammates inside a configurable local revive radius.
+- A living Medic revives the nearest downed teammate from the Medic's own position, with configurable restored health and a short action cooldown.
+- Downed Medics do not attempt to revive others. This is a basic autonomous support behavior; it does not yet include a revive animation, hold-to-revive duration, interruption by incoming damage, or a bleed-out timer.
+- Static validation checks role gating, Medic life state, local range lookup, and the revive call. Unreal compilation and in-editor/Android gameplay QA remain pending.

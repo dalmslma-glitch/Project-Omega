@@ -1,6 +1,6 @@
 # Implementation Status — Project Omega
 
-**Updated:** 2026-12-24  
+**Updated:** 2026-12-28  
 **Branch:** `feature/omega-core-gameplay-spec`  
 **Status:** Unreal Engine 5.6 source scaffold. The repository contains initial gameplay source, but no successful Unreal compile, Android package, or device test has been recorded.
 
@@ -41,6 +41,14 @@
 
 
 - Added Docs/EXECUTION_ROADMAP.md with phased delivery gates for build setup, vertical slice, vehicles/armor, aircraft, artillery, weapons, Photo Mode, Survival, campaign, trilingual voice production and Android release QA.
+
+## Audio implementation update — 2026-12-28
+
+- Added per-weapon optional Fire, Reload, Equip, and Empty Magazine SoundBase references. Fire was already spatialized at the gameplay view location; reload/equip/empty-magazine event hooks are now connected in source.
+- Added an optional spatial engine AudioComponent to the ground vehicle pawn. When an engine loop asset is assigned, its volume follows possession/motion and its pitch follows normalized vehicle speed.
+- Added `Tools/Unreal/ValidateOmegaAudioIntegration.py` and included it in the main source-structure GitHub Actions workflow. The static audio hook check passed in run 667.
+- No new sound recordings were fabricated or marked as imported. Weapon/engine SoundBase assets still need to be authored or licensed, imported, assigned in Unreal Editor, and tuned with Sound Attenuation assets.
+- The existing trilingual dialogue subsystem remains language-strict and currently plays the selected dialogue voice as 2D audio. Actual in-engine playback and Android audio QA remain pending.
 
 ## Not implemented / not verified
 

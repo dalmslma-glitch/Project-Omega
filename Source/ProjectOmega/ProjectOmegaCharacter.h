@@ -73,6 +73,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Omega|Vehicle")
     bool TouchEnterVehicle();
 
+    UFUNCTION(BlueprintCallable, Category = "Omega|Squad|Revive")
+    bool TouchReviveNearbySquadMember();
+
 protected:
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;

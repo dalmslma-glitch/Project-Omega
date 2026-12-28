@@ -379,7 +379,7 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
 bool AOmegaSquadAIController::HasVisibleEnemyThreat() const
 {
     const APawn* SquadPawn = GetPawn();
-    const UWorld* World = GetWorld();
+    UWorld* World = GetWorld();
     if (!IsValid(SquadPawn) || !World)
     {
         return false;

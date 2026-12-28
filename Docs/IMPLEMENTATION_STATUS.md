@@ -373,3 +373,18 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added five unit tests covering deterministic IDs, clipped edge cells, missing source bounds, invalid layers, overwrite protection, and non-finite bounds.
 - Added `Docs/WORLD_PARTITION_CELL_GENERATION.md`; wired the generator into CI Python syntax checks. The existing World/ unit-test discovery includes the new tests.
 - This tool does not derive geographic coordinates, create Unreal maps/actors, or assert that Damascus GIS is available. Real licensed source geometry, approved transform/origin, Unreal authoring, HLOD, Android profiling and device QA remain pending.
+
+
+## World Partition CI repair — 2026-12-28
+
+- Fixed the source-structure workflow command that accidentally passed the cell-generator script as an input argument to the JSON streaming-plan validator.
+- The generator is now included in the Python syntax-check command separately.
+- GitHub Actions run #795 completed successfully on commit `76668f1d28bedbf6c98fd468d8aba86e0be2fd54`. This confirms the repository's source-structure workflow passed for that commit; it does not represent Unreal C++ compilation, APK packaging or Android device QA.
+
+## Deterministic feature-to-cell indexing — 2026-12-28
+
+- Added `Tools/World/GenerateFeatureCellIndex.py` to index already converted local Unreal-centimetre GeoJSON features against generated World Partition cells.
+- The index requires the exact local coordinate-system marker, validates supported GeoJSON geometry types and unique feature IDs, rejects unknown Data Layers and features outside the approved region, and records the source GeoJSON SHA-256.
+- Uses conservative axis-aligned 3D bounding-box intersection. Features touching cell seams are assigned to both adjacent cells; features spanning multiple cells are reported for review.
+- Added seven unit tests and `Docs/WORLD_PARTITION_FEATURE_CELL_INDEX.md`; wired the tool into source-structure CI.
+- This remains staging metadata: it does not create Unreal actors, maps, Data Layers or HLOD. No real Damascus geometry has been invented or imported. Licensed source data, Unreal Editor authoring, C++ compilation, Android packaging and device QA remain separate gates.

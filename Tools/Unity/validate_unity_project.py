@@ -61,6 +61,7 @@ required_scripts = [
     "Assets/Scripts/OmegaRadioVoiceController.cs",
     "Assets/Scripts/OmegaRadioEventBridge.cs",
     "Assets/Scripts/OmegaRadioSubtitleUI.cs",
+    "Assets/Scripts/OmegaGraphicsSettings.cs",
     "Assets/Scripts/EnemySquadAwareness.cs",
     "Assets/Scripts/AircraftFlightController.cs",
     "Assets/Scripts/ThirdPersonAimCamera.cs",
@@ -807,6 +808,30 @@ if seat_ui.is_file():
                   "seat.IsAfterburnerActive", "seat.AfterburnerFuel01"):
         if token not in source:
             errors.append(f"Jet flight HUD telemetry is missing: {token}")
+
+graphics_settings = PROJECT / "Assets" / "Scripts" / "OmegaGraphicsSettings.cs"
+if graphics_settings.is_file():
+    source = graphics_settings.read_text(encoding="utf-8")
+    for token in ("RuntimeInitializeOnLoadMethod", "ApplySavedGraphicsBeforeScene",
+                  "ResolutionScalingMode.FixedDPI", "resolutionScalingFixedDPIFactor",
+                  "QualitySettings.lodBias", "QualitySettings.shadowDistance",
+                  "QualitySettings.antiAliasing", "Application.targetFrameRate",
+                  "GraphicsNames", "FrameRates", "PlayerPrefs.SetInt"):
+        if token not in source:
+            errors.append(f"Mobile graphics preset system is missing: {token}")
+    for fps in ("30, 40, 60, 90, 120",):
+        if fps not in source:
+            errors.append("Mobile frame-rate choices must include 30/40/60/90/120 FPS")
+
+if scene_factory.is_file():
+    source = scene_factory.read_text(encoding="utf-8")
+    for token in ("جودة الرسوم ودقة التصيير", "معدل الإطارات",
+                  "graphicsSettings.PreviousGraphicsPreset", "graphicsSettings.NextGraphicsPreset",
+                  "graphicsSettings.PreviousFrameRate", "graphicsSettings.NextFrameRate",
+                  'AddComponent<OmegaGraphicsSettings>()', 'FindProperty("graphicsValueText")',
+                  'FindProperty("frameRateValueText")'):
+        if token not in source:
+            errors.append(f"Graphics settings menu wiring is missing: {token}")
 
 if errors:
     print("\nSTRUCTURAL CHECK FAILED:")

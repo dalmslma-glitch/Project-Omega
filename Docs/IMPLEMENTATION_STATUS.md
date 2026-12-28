@@ -414,3 +414,5 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added five integration tests, documentation, Python syntax validation, and a CI CLI smoke check.
 - The workflow run #813 completed successfully before this orchestrator was added. The new orchestrator and tests are committed and wired into CI, but their execution result is pending the next GitHub Actions run.
 - This is a staging metadata pipeline, not an Unreal asset importer. The Damascus GIS package remains a template until licensed source geometry, approved geographic origin/bounds, and converted layer files are supplied. No playable city, Unreal compile, Android APK, or device QA is claimed.
+
+- CI follow-up: run #820 (commit `f304c693c124acefb2b5309c09ee680184a2bfe5`) completed successfully. All 25 named source-structure steps passed, including the full World GIS unit-test discovery, Python syntax check, and the new staging-orchestrator CLI smoke test. This remains static/source validation, not Unreal Editor import or Android runtime QA.

@@ -52,6 +52,24 @@ class CityGISPackageTests(unittest.TestCase):
             manifest = self.make_package(Path(directory))
             self.assertEqual(validate_package(manifest), (len(REQUIRED_CITY_LAYERS), len(REQUIRED_CITY_LAYERS)))
 
+    def test_template_can_be_checked_without_source_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = self.make_package(Path(directory), status="TEMPLATE_NOT_SOURCE_READY")
+            package = json.loads(manifest.read_text(encoding="utf-8"))
+            package["source"] = {
+                "source_id": "REPLACE_WITH_PROVIDER_DATASET_ID",
+                "provider": "REQUIRED_PROVIDER_NAME",
+                "dataset": "REQUIRED_DATASET_TITLE_AND_VERSION",
+                "license": "REQUIRED_LICENSE_IDENTIFIER_AND_TERMS",
+                "attribution": "REQUIRED_ATTRIBUTION_TEXT",
+                "source_date": "YYYY-MM-DD",
+                "source_url": "https://example.invalid/replace-with-source"
+            }
+            for layer in package["layers"]:
+                (manifest.parent / layer["path"]).unlink()
+            manifest.write_text(json.dumps(package), encoding="utf-8")
+            self.assertEqual(validate_package(manifest), (len(REQUIRED_CITY_LAYERS), 0))
+
     def test_rejects_placeholder_provenance(self):
         with tempfile.TemporaryDirectory() as directory:
             manifest = self.make_package(Path(directory))

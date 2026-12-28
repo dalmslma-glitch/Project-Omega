@@ -30,7 +30,7 @@ Every city region should include, where supported by lawful source data:
 ## 3. Real-distance and traversal acceptance
 
 - Establish a geospatial master for each province and city. Store authoritative coordinates and measured route lengths separately from Unreal world coordinates.
-- Validate selected known point-to-point distances against the source GIS network and record tolerance. Straight-line distance and drivable route distance must not be confused.
+- Validate selected known point-to-point distances against the source GIS network and record tolerance. Straight-line distance and drivable route distance must not be confused. The current route-geometry utility reports the sum of supplied GeoJSON line segments (a geodesic geometry length), not a network shortest path or driving distance; it preserves input and geometry SHA-256 fingerprints plus source provenance.
 - Use connected roads for travel between city districts and provinces; do not teleport or silently shorten routes unless a clearly labeled fast-travel option is selected.
 - Provide a world map, district map, compass, road labels, destination markers and travel estimates based on the actual in-game route graph.
 - Use terrain elevation and road grade to avoid flat, disconnected city layouts.

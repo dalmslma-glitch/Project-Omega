@@ -194,7 +194,12 @@ void UOmegaCombatComponent::Fire()
         || !OwnerPawn->IsPlayerControlled() || (Health && Health->IsDead()) || bIsReloading
         || MagazineAmmoByWeapon[ActiveWeaponIndex] <= 0)
     {
-        if (Weapon && GetAmmoInMagazine() <= 0 && !bIsReloading)\n        {\n            if (Weapon->EmptyMagazineSound)\n                UGameplayStatics::PlaySoundAtLocation(this, Weapon->EmptyMagazineSound, GetOwner()->GetActorLocation());\n            Reload();\n        }
+        if (Weapon && GetAmmoInMagazine() <= 0 && !bIsReloading)
+        {
+            if (Weapon->EmptyMagazineSound)
+                UGameplayStatics::PlaySoundAtLocation(this, Weapon->EmptyMagazineSound, GetOwner()->GetActorLocation());
+            Reload();
+        }
         return;
     }
 

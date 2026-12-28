@@ -477,7 +477,10 @@ if vehicle_interactor.is_file():
     source = vehicle_interactor.read_text(encoding="utf-8")
     for token in ("playerAimCamera.enabled = false", "playerAimCamera.enabled = originalAimCameraEnabled", "originalPlayerCameraEnabled = playerCamera != null && playerCamera.enabled",
                   "playerCamera.enabled = originalPlayerCameraEnabled",
-                  "currentSeat.CanExit", "public bool CanExitCurrentVehicle"):
+                  "currentSeat.CanExit", "public bool CanExitCurrentVehicle",
+                  "IsExitPositionClear(seat, exitPosition, exitRotation)",
+                  "Physics.OverlapCapsule(", "QueryTriggerInteraction.Ignore",
+                  "belongsToVehicle", "Vehicle exit blocked: waiting for a clear position."):
         if token not in source:
             errors.append(f"Vehicle camera handoff is missing: {token}")
 

@@ -225,3 +225,12 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Updated the mobile REVIVE visibility check and action to use the player's location, preventing a downed soldier from appearing interactable merely because the squad leader is nearby elsewhere.
 - Repositioned the squad condition panel using a centered top-screen anchor, rather than a fixed Y position below the typical landscape viewport. This still needs visual safe-area and touch-overlap verification on actual devices.
 - Static validation checks were updated for the player-centered calls. The source-structure workflow #696 passed for the squad status panel changes before this latest targeting/placement refinement; the latest commits have not yet been independently confirmed by a new workflow run.
+
+
+## Automatic squad threat response — 2026-12-28
+
+- Added configurable enemy-threat and cover-search radii to the squad AI controller.
+- During Follow or Regroup, a soldier checks for a living enemy inside the threat radius and confirms visibility with a line trace before reacting.
+- When a visible threat is found, the soldier attempts to reserve and move to the nearest authored cover anchor; the existing cover-entry stance and reservation behavior then take over.
+- Explicit Hold Position and Move To Point orders are not overridden by this automatic response. Soldiers do not invent cover positions when the level has no authored anchors.
+- Static source validation covers the threat scan, line-of-sight gate, order guard, and cover call. Unreal compilation, navigation/cover placement validation in-editor, multiplayer behavior, and Android performance/device QA remain pending.

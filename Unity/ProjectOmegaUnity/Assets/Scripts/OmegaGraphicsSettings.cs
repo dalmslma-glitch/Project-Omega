@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// PUBG-style mobile graphics presets and frame-rate caps.
@@ -43,6 +44,12 @@ public sealed class OmegaGraphicsSettings : MonoBehaviour
         int frameRate = Mathf.Clamp(PlayerPrefs.GetInt(FrameRateKey, 2), 0, FrameRates.Length - 1);
         ApplyGraphicsProfile(graphics);
         ApplyFrameRateProfile(frameRate);
+        ApplyAdvancedSettings();
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
         ApplyAdvancedSettings();
     }
 

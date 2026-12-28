@@ -333,3 +333,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 
 - Follow-up refinement: the validator now accepts \`TEMPLATE_NOT_SOURCE_READY\` as a structural-only check, so the empty Damascus intake scaffold can be checked before licensed files exist. This does not relax the stricter source-ready requirements.
 - GitHub Actions lookup for the latest validator/test commits returned no associated push workflow run at the time of this update; tests are committed and wired into the existing workflow but are not yet confirmed as executed.
+
+
+## Route geometry measurement hardening — 2026-12-28
+
+- Hardened \`Tools/World/MeasureRouteGeometry.py\` to reject NaN/infinite/boolean coordinates, malformed GeoJSON features and properties, invalid source dates, non-HTTP(S) source URLs and missing provenance.
+- Measurement output now labels the result explicitly as supplied geometry-segment length (not a road-network shortest path or drivable route distance), and records the input GeoJSON SHA-256 alongside per-route geometry fingerprints and full source provenance.
+- Expanded \`Tools/World/test_measure_route_geometry.py\` for invalid numeric values, malformed provenance/date/URL, duplicate route IDs and invalid feature properties.
+- The tool measures only source geometry supplied to it. It does not create the Damascus–Homs–Aleppo road or any airport route; those remain pending licensed source data and network analysis.

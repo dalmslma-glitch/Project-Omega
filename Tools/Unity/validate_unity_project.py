@@ -747,6 +747,35 @@ if asset_bootstrap.is_file():
         if token not in bootstrap_source:
             errors.append(f"Asset bootstrap does not stage required character/animation sources: {token}")
 
+aircraft_flight = PROJECT / "Assets" / "Scripts" / "AircraftFlightController.cs"
+if aircraft_flight.is_file():
+    source = aircraft_flight.read_text(encoding="utf-8")
+    for token in ("afterburnerAcceleration", "afterburnerMaximumSpeed",
+                  "afterburnerFuelCapacity", "afterburnerRechargePerSecond",
+                  "SetAfterburner(bool held)", "IsAfterburnerActive",
+                  "afterburnerFuel - Time.fixedDeltaTime",
+                  "Mathf.Max(maximumSpeed, afterburnerMaximumSpeed)"):
+        if token not in source:
+            errors.append(f"Jet afterburner system is missing: {token}")
+
+flight_input = PROJECT / "Assets" / "Scripts" / "FlightMobileInput.cs"
+if flight_input.is_file():
+    source = flight_input.read_text(encoding="utf-8")
+    for token in ("HoldAfterburner()", "ReleaseAfterburner()",
+                  "fixedWing.SetAfterburner(afterburnerHeld)",
+                  "afterburnerHeld = false"):
+        if token not in source:
+            errors.append(f"Mobile jet afterburner input is missing: {token}")
+
+if scene_factory.is_file():
+    source = scene_factory.read_text(encoding="utf-8")
+    for token in ('modelFile == "jet-fighter.glb"',
+                  'FindProperty("afterburnerMaximumSpeed").floatValue = 235f',
+                  'FindProperty("afterburnerFuelCapacity").floatValue = 16f',
+                  'FindProperty("maximumSpeed").floatValue = 185f'):
+        if token not in source:
+            errors.append(f"Dedicated jet flight tuning is missing: {token}")
+
 if errors:
     print("\nSTRUCTURAL CHECK FAILED:")
     for item in errors:

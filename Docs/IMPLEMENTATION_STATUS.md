@@ -404,3 +404,13 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Preserved the original single-layer CLI behavior for compatibility.
 - Added tests for all-layer coverage, unique IDs, deterministic output and refusing to overwrite existing cells; updated usage documentation.
 - The result is still planning metadata. It does not create Unreal Data Layer assets, actors, maps, HLOD or runtime streaming packages; approved source geometry, Unreal Editor import and Android profiling remain separate gates.
+
+
+## End-to-end city GIS staging orchestration — 2026-12-28
+
+- Added `Tools/World/PrepareCityGISForUnreal.py` to orchestrate source-ready GIS package validation, explicit GIS-to-Data-Layer mapping, approved World Partition bounds/cells, and per-layer feature-to-cell index generation.
+- The orchestrator rejects template-only packages, missing or changed source files, absent converted layers, feature-ID/order drift, incorrect Unreal coordinate markers, conflicting Data Layer overrides, missing Data Layer cell coverage, and non-empty output directories.
+- It writes a summary manifest with source provenance, feature counts, source/converted SHA-256 fingerprints, target Data Layers, and per-layer deterministic index files.
+- Added five integration tests, documentation, Python syntax validation, and a CI CLI smoke check.
+- The workflow run #813 completed successfully before this orchestrator was added. The new orchestrator and tests are committed and wired into CI, but their execution result is pending the next GitHub Actions run.
+- This is a staging metadata pipeline, not an Unreal asset importer. The Damascus GIS package remains a template until licensed source geometry, approved geographic origin/bounds, and converted layer files are supplied. No playable city, Unreal compile, Android APK, or device QA is claimed.

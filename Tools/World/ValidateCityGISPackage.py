@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
-"""Validate a sourced city GIS intake package before any Unreal import.
-
-This checks package structure, GeoJSON geometry shape, coordinate ranges,
-unique feature IDs and provenance. It does not prove positional accuracy,
-dataset licensing, topology, road connectivity, or Unreal import success.
-"""
+"""Validate a sourced city GIS intake package before any Unreal import."""
 import argparse
 import datetime as dt
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -14,6 +10,11 @@ from pathlib import Path
 SUPPORTED_CRS = {"OGC:CRS84", "EPSG:4326"}
 GEOMETRY_TYPES = {"Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"}
 REQUIRED_SOURCE = ("source_id", "provider", "dataset", "license", "attribution", "source_date")
+REQUIRED_CITY_LAYERS = {
+    "terrain_elevation", "hydrology_coastline", "road_network", "districts_land_use",
+    "building_footprints", "public_facilities", "transport_hubs", "shops_services",
+    "vegetation_environment", "ambient_population_traffic", "navigation_collision",
+}
 
 
 def non_placeholder(value):
@@ -42,6 +43,7 @@ def validate_geometry(geometry, allowed, label):
     if kind not in GEOMETRY_TYPES or kind not in allowed:
         raise ValueError(f"{label}: unsupported or disallowed geometry type {kind}")
     coords = geometry.get("coordinates")
+
     def walk(value, depth):
         if depth == 0:
             validate_position(value, label)
@@ -50,6 +52,7 @@ def validate_geometry(geometry, allowed, label):
             raise ValueError(f"{label}: empty or malformed coordinate array")
         for child in value:
             walk(child, depth - 1)
+
     depth = {"Point": 0, "MultiPoint": 1, "LineString": 1,
              "MultiLineString": 2, "Polygon": 2, "MultiPolygon": 3}[kind]
     walk(coords, depth)
@@ -74,20 +77,29 @@ def validate_package(package_path):
         raise ValueError("Only OGC:CRS84 or EPSG:4326 is supported by this intake validator")
     if package.get("coordinate_order") != "longitude, latitude":
         raise ValueError("Coordinate order must be longitude, latitude")
+    status = package.get("status")
+    if status not in {"TEMPLATE_NOT_SOURCE_READY", "SOURCE_READY", "VALIDATED_FOR_IMPORT"}:
+        raise ValueError(f"Unsupported package status: {status}")
+
     source = package.get("source") or {}
     missing = [field for field in REQUIRED_SOURCE if not non_placeholder(source.get(field))]
+    if status != "TEMPLATE_NOT_SOURCE_READY" and not non_placeholder(source.get("source_url")):
+        missing.append("source_url")
     if missing:
         raise ValueError("Missing or placeholder provenance fields: " + ", ".join(missing))
     try:
         dt.date.fromisoformat(source["source_date"])
     except (TypeError, ValueError):
         raise ValueError("source_date must be an ISO YYYY-MM-DD date")
+
     layers = package.get("layers")
     if not isinstance(layers, list) or not layers:
         raise ValueError("Package must define at least one layer")
     ids, resolved_paths = set(), set()
     validated = 0
     for layer in layers:
+        if not isinstance(layer, dict):
+            raise ValueError("Each layer entry must be an object")
         layer_id = layer.get("id")
         if not isinstance(layer_id, str) or not layer_id or layer_id in ids:
             raise ValueError(f"Missing or duplicate layer id: {layer_id}")
@@ -102,10 +114,25 @@ def validate_package(package_path):
             raise ValueError(f"Duplicate layer file: {relative}")
         resolved_paths.add(layer_path)
         if not layer_path.is_file():
-            if package.get("status") == "TEMPLATE_NOT_SOURCE_READY" and not layer.get("required", False):
+            if status == "TEMPLATE_NOT_SOURCE_READY" and not layer.get("required", False):
                 continue
             raise ValueError(f"{layer_id}: missing GeoJSON file {relative}")
-        document = json.loads(layer_path.read_text(encoding="utf-8"))
+
+        raw = layer_path.read_bytes()
+        expected_hash = layer.get("sha256")
+        if status != "TEMPLATE_NOT_SOURCE_READY" and not expected_hash:
+            raise ValueError(f"{layer_id}: SOURCE_READY packages require a sha256 file fingerprint")
+        if expected_hash:
+            if not isinstance(expected_hash, str) or len(expected_hash) != 64:
+                raise ValueError(f"{layer_id}: sha256 must be a 64-character hex digest")
+            try:
+                int(expected_hash, 16)
+            except ValueError:
+                raise ValueError(f"{layer_id}: sha256 must be hexadecimal")
+            if hashlib.sha256(raw).hexdigest().lower() != expected_hash.lower():
+                raise ValueError(f"{layer_id}: SHA-256 fingerprint mismatch")
+
+        document = json.loads(raw.decode("utf-8"))
         if document.get("type") != "FeatureCollection" or not isinstance(document.get("features"), list) or not document["features"]:
             raise ValueError(f"{layer_id}: expected non-empty GeoJSON FeatureCollection")
         declared_crs = document.get("name")
@@ -115,18 +142,25 @@ def validate_package(package_path):
         feature_ids = set()
         for index, feature in enumerate(document["features"]):
             label = f"{layer_id} feature {index}"
-            if feature.get("type") != "Feature":
+            if not isinstance(feature, dict) or feature.get("type") != "Feature":
                 raise ValueError(f"{label}: invalid GeoJSON feature")
             properties = feature.get("properties") or {}
+            if not isinstance(properties, dict):
+                raise ValueError(f"{label}: feature properties must be an object")
             feature_id = properties.get("feature_id", feature.get("id"))
-            if not isinstance(feature_id, (str, int)) or str(feature_id) in feature_ids:
+            if not isinstance(feature_id, (str, int)) or isinstance(feature_id, bool) or str(feature_id) in feature_ids:
                 raise ValueError(f"{label}: missing or duplicate feature_id")
             feature_ids.add(str(feature_id))
             if properties.get("source_id") != source["source_id"]:
                 raise ValueError(f"{label}: feature source_id does not match package provenance")
             validate_geometry(feature.get("geometry"), allowed, label)
             validated += 1
-    if package.get("status") == "VALIDATED_FOR_IMPORT" and validated == 0:
+
+    if status != "TEMPLATE_NOT_SOURCE_READY":
+        missing_layers = sorted(REQUIRED_CITY_LAYERS - ids)
+        if missing_layers:
+            raise ValueError("Missing required city layers: " + ", ".join(missing_layers))
+    if status == "VALIDATED_FOR_IMPORT" and validated == 0:
         raise ValueError("Cannot mark an empty GIS package VALIDATED_FOR_IMPORT")
     return len(layers), validated
 

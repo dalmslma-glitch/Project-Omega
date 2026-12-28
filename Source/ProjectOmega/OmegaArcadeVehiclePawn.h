@@ -5,12 +5,12 @@
 #include "OmegaArcadeVehiclePawn.generated.h"
 
 class ACharacter;
-class UBoxComponent;
+class UAudioComponent;\nclass UBoxComponent;
 class UCameraComponent;
 class UFloatingPawnMovement;
 class USpringArmComponent;
 class UStaticMeshComponent;
-class UStaticMesh;
+class UStaticMesh;\nclass USoundBase;
 class USceneComponent;
 
 UENUM(BlueprintType)

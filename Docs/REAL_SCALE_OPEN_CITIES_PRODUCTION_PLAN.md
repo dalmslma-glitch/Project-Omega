@@ -116,3 +116,13 @@ A transport feature is complete only when:
 - Added planned air-transport links Damascus–Aleppo and Damascus–Latakia, plus a planned road-network corridor Damascus–Homs–Aleppo.
 - Geographic coordinates, region bounds, route geometry, measured distances, and travel-time estimates intentionally remain null until sourced from licensed GIS data and validated. No invented kilometre values are presented as real.
 - Added `Tools/Unreal/ValidateWorldRegionManifest.py` and wired it into the source-structure workflow to validate IDs, references, units, and honest unset measurement fields.
+
+
+## 11. Complete region content-layer and data-provenance contract
+
+- Expanded `Config/WorldRegionManifest.json` with explicit coordinate order, bounds order, and required production layers for terrain/elevation, hydrology/coastline, road network, districts/land use, building footprints, public facilities, transport hubs, shops/services, vegetation, ambient population/traffic, navigation/collision, and streaming/HLOD/LOD.
+- Added optional authored interiors/landmarks as a separate tracked layer.
+- Added `Config/WorldRegionManifest.schema.json` as the formal JSON Schema contract for region, facility, source provenance, and route records.
+- Strengthened `Tools/Unreal/ValidateWorldRegionManifest.py`: sourced coordinates/bounds require source records; source records require provider, dataset, license, attribution and date; non-planned regions/facilities require complete source-backed placement; measured/playable routes require measured distances and route provenance; playable regions require all mandatory layers approved.
+- GitHub source workflow now syntax-checks both JSON files and runs the validator.
+- The current four regions remain PLANNED with no fabricated coordinates, geometry, or distances.

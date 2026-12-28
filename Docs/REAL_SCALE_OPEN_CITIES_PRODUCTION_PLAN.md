@@ -126,3 +126,11 @@ A transport feature is complete only when:
 - Strengthened `Tools/Unreal/ValidateWorldRegionManifest.py`: sourced coordinates/bounds require source records; source records require provider, dataset, license, attribution and date; non-planned regions/facilities require complete source-backed placement; measured/playable routes require measured distances and route provenance; playable regions require all mandatory layers approved.
 - GitHub source workflow now syntax-checks both JSON files and runs the validator.
 - The current four regions remain PLANNED with no fabricated coordinates, geometry, or distances.
+
+
+## 12. Sourced route-distance measurement utility
+
+- Added `Tools/World/MeasureRouteGeometry.py` to measure GeoJSON LineString and MultiLineString route lengths by summing WGS84 great-circle segment distances.
+- Each route feature must carry route ID, source ID, provider, dataset, license, attribution, and source date. The output includes a geometry SHA-256 fingerprint for traceability.
+- Added unit tests for equatorial distance, multi-segment paths, multipart paths, invalid coordinates, and missing provenance; GitHub Actions now runs these tests.
+- The tool measures only the supplied geometry. It does not generate a road route, confirm that a road is open, or substitute for authoritative GIS/source review.

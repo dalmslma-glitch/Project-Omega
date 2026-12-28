@@ -62,6 +62,7 @@ required_scripts = [
     "Assets/Scripts/OmegaRadioEventBridge.cs",
     "Assets/Scripts/OmegaRadioSubtitleUI.cs",
     "Assets/Scripts/OmegaGraphicsSettings.cs",
+    "Assets/Scripts/OmegaAdaptivePerformance.cs",
     "Assets/Scripts/EnemySquadAwareness.cs",
     "Assets/Scripts/AircraftFlightController.cs",
     "Assets/Scripts/ThirdPersonAimCamera.cs",
@@ -569,6 +570,16 @@ if asset_bootstrap.is_file():
             errors.append(f"Unity gameplay model import diagnostics are missing: {token}")
 
 scene_factory = PROJECT / "Assets" / "Editor" / "OmegaSceneFactory.cs"
+adaptive_performance = PROJECT / "Assets" / "Scripts" / "OmegaAdaptivePerformance.cs"
+if adaptive_performance.is_file():
+    source = adaptive_performance.read_text(encoding="utf-8")
+    for token in ("RuntimeInitializeOnLoadMethod", "DontDestroyOnLoad",
+                  "Time.unscaledDeltaTime", "WindowSeconds", "lowWindows >= 2",
+                  "highWindows >= 4", "OmegaGraphicsSettings.IsAutoMode",
+                  "SceneManager.GetActiveScene", "ApplyAdaptiveGraphicsPreset"):
+        if token not in source:
+            errors.append(f"Adaptive performance monitor is missing: {token}")
+
 if scene_factory.is_file():
     source = scene_factory.read_text(encoding="utf-8")
     for token in ("AddComponent<DayNightCycle>()", "AddComponent<WorldWeatherController>()",
@@ -816,7 +827,10 @@ if graphics_settings.is_file():
                   "ResolutionScalingMode.FixedDPI", "resolutionScalingFixedDPIFactor",
                   "QualitySettings.lodBias", "QualitySettings.shadowDistance",
                   "QualitySettings.antiAliasing", "Application.targetFrameRate",
-                  "GraphicsNames", "FrameRates", "PlayerPrefs.SetInt"):
+                  "GraphicsNames", "FrameRates", "PlayerPrefs.SetInt",
+                  "AutoDetectAndApply", "SystemInfo.systemMemorySize",
+                  "SystemInfo.processorCount", "SystemInfo.graphicsMemorySize",
+                  "ApplyAdaptiveGraphicsPreset", "IsAutoMode"):
         if token not in source:
             errors.append(f"Mobile graphics preset system is missing: {token}")
     for fps in ("30, 40, 60, 90, 120",):
@@ -829,7 +843,8 @@ if scene_factory.is_file():
                   "graphicsSettings.PreviousGraphicsPreset", "graphicsSettings.NextGraphicsPreset",
                   "graphicsSettings.PreviousFrameRate", "graphicsSettings.NextFrameRate",
                   'AddComponent<OmegaGraphicsSettings>()', 'FindProperty("graphicsValueText")',
-                  'FindProperty("frameRateValueText")'):
+                  'FindProperty("frameRateValueText")',
+                  "ضبط الرسوم تلقائياً حسب الجهاز", "graphicsSettings.AutoDetectAndApply"):
         if token not in source:
             errors.append(f"Graphics settings menu wiring is missing: {token}")
 

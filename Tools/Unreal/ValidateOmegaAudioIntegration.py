@@ -39,7 +39,7 @@ checks = {
     "squad revive is range limited": "FMath::Square(MaxDistance)" in squad_manager_cpp and "HealthComponent->Revive(ReviveHealth)" in squad_manager_cpp,
     "player exposes touch revive action": "TouchReviveNearbySquadMember" in player_h,
     "player binds revive input": '"ReviveSquad"' in player_cpp and "BindAction" in player_cpp,
-    "touch revive calls squad manager": "ReviveNearestDownedSoldier(300.0f, 50.0f)" in player_cpp,
+    "touch revive calls squad manager": "ReviveNearestDownedSoldierFrom(GetActorLocation(), 300.0f, 50.0f)" in player_cpp,
     "squad status summary reports health and downed state": "GetSquadStatusSummary" in squad_manager_h and "DOWNED" in squad_manager_cpp and "GetHealth()" in squad_manager_cpp,
     "mobile HUD displays per-soldier status": "SquadDetailText" in hud_h and "GetSquadStatusSummary()" in hud_cpp,
     "squad status summary includes alive and downed counts": "READY %d  |  DOWNED %d" in squad_manager_cpp,

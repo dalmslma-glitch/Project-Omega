@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "package_id": "SY_DAMASCUS_PILOT_GIS_INTAKE",
+  "region_id": "SY_DAMASCUS_METRO",
+  "package_version": "0.1.0",
+  "status": "TEMPLATE_NOT_SOURCE_READY",
+  "horizontal_crs": "OGC:CRS84",
+  "coordinate_order": "longitude, latitude",
+  "source": {
+    "source_id": "REPLACE_WITH_PROVIDER_DATASET_ID",
+    "provider": "REQUIRED_PROVIDER_NAME",
+    "dataset": "REQUIRED_DATASET_TITLE_AND_VERSION",
+    "license": "REQUIRED_LICENSE_IDENTIFIER_AND_TERMS",
+    "attribution": "REQUIRED_ATTRIBUTION_TEXT",
+    "source_date": "YYYY-MM-DD",
+    "source_url": "https://example.invalid/replace-with-source"
+  },
+  "layers": [
+    {
+      "id": "terrain_elevation",
+      "path": "layers/terrain_elevation.geojson",
+      "geometry_types": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "required": true
+    },
+    {
+      "id": "hydrology_coastline",
+      "path": "layers/hydrology_coastline.geojson",
+      "geometry_types": [
+        "LineString",
+        "MultiLineString",
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "required": true
+    },
+    {
+      "id": "road_network",
+      "path": "layers/road_network.geojson",
+      "geometry_types": [
+        "LineString",
+        "MultiLineString"
+      ],
+      "required": true
+    },
+    {
+      "id": "districts_land_use",
+      "path": "layers/districts_land_use.geojson",
+      "geometry_types": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "required": true
+    },
+    {
+      "id": "building_footprints",
+      "path": "layers/building_footprints.geojson",
+      "geometry_types": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "required": true
+    },
+    {
+      "id": "public_facilities",
+      "path": "layers/public_facilities.geojson",
+      "geometry_types": [
+        "Point",
+        "MultiPoint",
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "required": true
+    },
+    {
+      "id": "transport_hubs",
+      "path": "layers/transport_hubs.geojson",
+      "geometry_types": [
+        "Point",
+        "MultiPoint",
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "required": true
+    },
+    {
+      "id": "shops_services",
+      "path": "layers/shops_services.geojson",
+      "geometry_types": [
+        "Point",
+        "MultiPoint",
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "required": true
+    },
+    {
+      "id": "vegetation_environment",
+      "path": "layers/vegetation_environment.geojson",
+      "geometry_types": [
+        "Point",
+        "MultiPoint",
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "required": true
+    },
+    {
+      "id": "ambient_population_traffic",
+      "path": "layers/ambient_population_traffic.geojson",
+      "geometry_types": [
+        "Point",
+        "MultiPoint",
+        "LineString",
+        "MultiLineString"
+      ],
+      "required": true
+    },
+    {
+      "id": "navigation_collision",
+      "path": "layers/navigation_collision.geojson",
+      "geometry_types": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "required": true
+    }
+  ],
+  "notes": "Template only. Replace every source placeholder with real licensed dataset metadata and provide each GeoJSON file before setting package status to SOURCE_READY. No geographic geometry is fabricated."
+}

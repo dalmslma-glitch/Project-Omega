@@ -1,7 +1,7 @@
 # Implementation Status — Project Omega
 
 **Updated:** 2026-12-28  
-**Branch:** `feature/omega-core-gameplay-spec`  
+**Branch:** `main`  
 **Status:** Unreal Engine 5.6 source scaffold. The repository contains initial gameplay source, but no successful Unreal compile, Android package, or device test has been recorded.
 
 ## Implemented in repository source (not yet compiled)
@@ -310,3 +310,13 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Extended `Tools/Unreal/ValidateOmegaWorldArtDirection.py` to verify that all 14 registry regions have a matching profile and that every referenced palette exists.
 - These are preliminary visual-profile assignments, not sourced geographic classifications or finished region environments. Final biome boundaries and asset colors must be checked against licensed GIS, seasonal references and Unreal renders.
 - The latest GitHub Actions lookup did not yet return a run for the most recent profile-binding commit. JSON syntax was parsed during the edit, but CI, Unreal Editor rendering, Android packaging and device QA are not claimed.
+
+
+## City GIS intake pipeline — 2026-12-28
+
+- Added a versioned Damascus pilot GIS package template under `Data/World/SY_DAMASCUS_METRO/manifest.template.json`. It defines the terrain, hydrology, road, district, building, facilities, transport, services, vegetation, ambient-life and navigation/collision layer handoff without inventing geographic features.
+- Added `Config/CityGISPackage.schema.json` and `Tools/World/ValidateCityGISPackage.py` to validate CRS/coordinate order, provenance, GeoJSON geometry types, coordinate ranges, polygon closure, feature IDs and safe package paths.
+- Added `Tools/World/test_city_gis_package.py` with tests for valid packages, placeholder provenance, path traversal, source mismatch, invalid coordinates and unclosed polygons.
+- Added `Docs/CITY_GIS_INTAKE_AND_UNREAL_PREPARATION.md` documenting source licensing, coordinate reprojection, Unreal origin, layer conversion, blockout, materials, LOD/HLOD and Android release gates.
+- Corrected the PBR remediation workflow invocation so it no longer receives the world-region validator as an unintended command-line argument; added the new GIS validator to Python syntax checks. Corrected this status document's branch label to `main`.
+- The template is intentionally not source-ready and contains no fabricated GIS geometry. No Damascus terrain, roads, buildings or playable level have been created by this intake tooling. CI results, Unreal compilation/import and Android device QA remain pending.

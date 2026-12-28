@@ -11,6 +11,7 @@ public sealed class OmegaGraphicsSettings : MonoBehaviour
 {
     private const string GraphicsKey = "OMEGA_GRAPHICS_PRESET";
     private const string FrameRateKey = "OMEGA_FRAME_RATE_PRESET";
+    private const string AutoModeKey = "OMEGA_GRAPHICS_AUTO_MODE";
 
     private static readonly string[] GraphicsNames =
     {
@@ -50,6 +51,7 @@ public sealed class OmegaGraphicsSettings : MonoBehaviour
 
     public void SetGraphicsPreset(int index)
     {
+        PlayerPrefs.SetInt(AutoModeKey, 0);
         graphicsIndex = (index % GraphicsNames.Length + GraphicsNames.Length) % GraphicsNames.Length;
         PlayerPrefs.SetInt(GraphicsKey, graphicsIndex);
         PlayerPrefs.Save();
@@ -59,6 +61,7 @@ public sealed class OmegaGraphicsSettings : MonoBehaviour
 
     public void SetFrameRatePreset(int index)
     {
+        PlayerPrefs.SetInt(AutoModeKey, 0);
         frameRateIndex = (index % FrameRates.Length + FrameRates.Length) % FrameRates.Length;
         PlayerPrefs.SetInt(FrameRateKey, frameRateIndex);
         PlayerPrefs.Save();
@@ -66,7 +69,7 @@ public sealed class OmegaGraphicsSettings : MonoBehaviour
         RefreshLabels();
     }
 
-    private static void ApplyGraphicsProfile(int index)
+    public static void ApplyGraphicsProfile(int index)
     {
         index = Mathf.Clamp(index, 0, GraphicsNames.Length - 1);
         QualitySettings.resolutionScalingMode = ResolutionScalingMode.FixedDPI;
@@ -83,7 +86,7 @@ public sealed class OmegaGraphicsSettings : MonoBehaviour
         QualitySettings.realtimeReflectionProbes = index >= 3;
     }
 
-    private static void ApplyFrameRateProfile(int index)
+    public static void ApplyFrameRateProfile(int index)
     {
         index = Mathf.Clamp(index, 0, FrameRates.Length - 1);
         int requested = FrameRates[index];
@@ -91,6 +94,36 @@ public sealed class OmegaGraphicsSettings : MonoBehaviour
         Application.targetFrameRate = displayRefresh > 0
             ? Mathf.Min(requested, displayRefresh) : requested;
     }
+
+    public void AutoDetectAndApply()
+    {
+        int ram = SystemInfo.systemMemorySize;
+        int cores = SystemInfo.processorCount;
+        int gpuMemory = SystemInfo.graphicsMemorySize;
+        int tier;
+        if (ram >= 8000 && cores >= 8 && gpuMemory >= 2048) tier = 3;
+        else if (ram >= 6000 && cores >= 6 && gpuMemory >= 1024) tier = 2;
+        else if (ram >= 4000 && cores >= 4) tier = 1;
+        else tier = 0;
+
+        int refresh = Screen.currentResolution.refreshRate;
+        int fpsIndex = tier >= 3 && refresh >= 120 ? 4 :
+            tier >= 2 && refresh >= 90 ? 3 :
+            tier >= 1 && refresh >= 60 ? 2 :
+            tier == 0 && refresh >= 40 ? 1 : 0;
+
+        PlayerPrefs.SetInt(AutoModeKey, 1);
+        graphicsIndex = tier;
+        frameRateIndex = fpsIndex;
+        PlayerPrefs.SetInt(GraphicsKey, graphicsIndex);
+        PlayerPrefs.SetInt(FrameRateKey, frameRateIndex);
+        PlayerPrefs.Save();
+        ApplyGraphicsProfile(graphicsIndex);
+        ApplyFrameRateProfile(frameRateIndex);
+        RefreshLabels();
+    }
+
+    public static bool IsAutoMode => PlayerPrefs.GetInt(AutoModeKey, 0) == 1;
 
     private void RefreshLabels()
     {
@@ -100,7 +133,8 @@ public sealed class OmegaGraphicsSettings : MonoBehaviour
         if (frameRateValueText != null)
             frameRateValueText.text = FrameRates[frameRateIndex] + " FPS كحد أقصى";
         if (displayInfoText != null)
-            displayInfoText.text = string.Format("دقة العرض الحالية: {0} × {1} • الجهاز قد يقيّد الخيارات الأعلى",
-                Screen.width, Screen.height);
+            displayInfoText.text = string.Format("{0} × {1} • {2} • RAM {3} MB • {4}",
+                Screen.width, Screen.height, IsAutoMode ? "ضبط تلقائي نشط" : "ضبط يدوي",
+                SystemInfo.systemMemorySize, SystemInfo.graphicsDeviceName);
     }
 }

@@ -424,16 +424,9 @@ void AOmegaSquadAIController::UpdateAutomaticCombatCover(float DeltaSeconds)
 
     // Avoid fighting explicit player orders: automatic cover only supplements Follow/Regroup.
     CombatCoverDecisionCooldown = 2.5f;
-    if (!MoveToNearestCover(AutoCoverSearchRadius))
-    {
-        // No authored cover point is available. Lower the soldier's profile rather than
-        // silently inventing a destination or interrupting the player's movement order.
-        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
-        {
-            Character->SetSquadRunMode(false);
-            Character->SetSquadCrouchMode(true);
-        }
-    }
+    // If no authored cover anchor is available, keep the current order unchanged.
+    // The level must provide real cover anchors; the AI does not fabricate cover locations.
+    MoveToNearestCover(AutoCoverSearchRadius);
 }
 
 void AOmegaSquadAIController::UpdateSniperSupport(float DeltaSeconds)

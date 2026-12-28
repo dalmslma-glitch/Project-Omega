@@ -401,10 +401,9 @@ public static class OmegaSceneFactory
         openAdvanced.transform.SetParent(settingsRoot.transform, false);
         var autoGraphics = CreateButton(canvas, "ضبط الرسوم تلقائياً حسب الجهاز", new Vector2(0f, -525f), graphicsSettings.AutoDetectAndApply);
         autoGraphics.transform.SetParent(settingsRoot.transform, false);
-        var closeSettings = CreateButton(canvas, "إغلاق الإعدادات", new Vector2(0f, -595f), () => settingsRoot.SetActive(false));
+        var closeSettings = CreateButton(canvas, "إغلاق الإعدادات", new Vector2(0f, -565f), () => settingsRoot.SetActive(false));
         closeSettings.transform.SetParent(settingsRoot.transform, false);
 
-        Action bindAdvancedButton = null;
         var advancedRows = new[]
         {
             new { Y = 165f, Previous = (UnityEngine.Events.UnityAction)graphicsSettings.PreviousTextureQuality, Next = (UnityEngine.Events.UnityAction)graphicsSettings.NextTextureQuality },

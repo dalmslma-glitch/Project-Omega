@@ -259,6 +259,7 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     UpdateSniperSupport(DeltaSeconds);
+    UpdateAutomaticCombatCover(DeltaSeconds);
     // Auto-bind to the player only until gameplay code assigns a squad leader.
     // Explicit squad commands must never be silently overwritten by player auto-detection.
     if (!bLeaderAssignedExplicitly && GetWorld() && GetWorld()->GetFirstPlayerController())
@@ -373,6 +374,67 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
     }
 }
 
+
+
+bool AOmegaSquadAIController::HasVisibleEnemyThreat() const
+{
+    const APawn* SquadPawn = GetPawn();
+    const UWorld* World = GetWorld();
+    if (!IsValid(SquadPawn) || !World)
+    {
+        return false;
+    }
+
+    FVector EyeLocation;
+    FRotator EyeRotation;
+    SquadPawn->GetActorEyesViewPoint(EyeLocation, EyeRotation);
+
+    const float ThreatRadiusSquared = FMath::Square(AutoCoverThreatRadius);
+    for (TActorIterator<AOmegaEnemyCharacter> It(GetWorld()); It; ++It)
+    {
+        AOmegaEnemyCharacter* Enemy = *It;
+        if (!IsValid(Enemy) || Enemy->IsEliminated()
+            || FVector::DistSquared(SquadPawn->GetActorLocation(), Enemy->GetActorLocation()) > ThreatRadiusSquared)
+        {
+            continue;
+        }
+
+        const FVector ThreatPoint = Enemy->GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
+        FHitResult Hit;
+        FCollisionQueryParams Params(SCENE_QUERY_STAT(OmegaSquadThreatCheck), true, SquadPawn);
+        Params.AddIgnoredActor(SquadLeader);
+        if (World->LineTraceSingleByChannel(Hit, EyeLocation, ThreatPoint, ECC_Visibility, Params)
+            && Hit.GetActor() == Enemy)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void AOmegaSquadAIController::UpdateAutomaticCombatCover(float DeltaSeconds)
+{
+    CombatCoverDecisionCooldown = FMath::Max(0.0f, CombatCoverDecisionCooldown - DeltaSeconds);
+    if (CurrentCoverAnchor || CombatCoverDecisionCooldown > 0.0f
+        || (CurrentOrder != EOmegaSquadOrder::Follow && CurrentOrder != EOmegaSquadOrder::Regroup)
+        || !HasVisibleEnemyThreat())
+    {
+        return;
+    }
+
+    // Avoid fighting explicit player orders: automatic cover only supplements Follow/Regroup.
+    CombatCoverDecisionCooldown = 2.5f;
+    if (!MoveToNearestCover(AutoCoverSearchRadius))
+    {
+        // No authored cover point is available. Lower the soldier's profile rather than
+        // silently inventing a destination or interrupting the player's movement order.
+        if (AOmegaSquadCharacter* Character = Cast<AOmegaSquadCharacter>(GetPawn()))
+        {
+            Character->SetSquadRunMode(false);
+            Character->SetSquadCrouchMode(true);
+        }
+    }
+}
 
 void AOmegaSquadAIController::UpdateSniperSupport(float DeltaSeconds)
 {

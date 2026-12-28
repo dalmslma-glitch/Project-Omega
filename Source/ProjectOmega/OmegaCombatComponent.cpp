@@ -124,6 +124,10 @@ bool UOmegaCombatComponent::SwitchWeapon(int32 WeaponIndex)
     bIsReloading = false;
     ActiveWeaponIndex = WeaponIndex;
     LastFireTime = -1000.0f;
+    if (const FOmegaWeaponSlotDefinition* NewWeapon = GetActiveWeaponDefinition(); NewWeapon && NewWeapon->EquipSound)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, NewWeapon->EquipSound, GetOwner()->GetActorLocation());
+    }
     BroadcastWeaponState();
     return true;
 }
@@ -246,6 +250,8 @@ void UOmegaCombatComponent::Reload()
         || GetReserveAmmo() <= 0 || !GetWorld()) return;
 
     bIsReloading = true;
+    if (Weapon->ReloadSound)
+        UGameplayStatics::PlaySoundAtLocation(this, Weapon->ReloadSound, GetOwner()->GetActorLocation());
     OnAmmoChanged.Broadcast(GetAmmoInMagazine(), GetReserveAmmo(), bIsReloading);
     GetWorld()->GetTimerManager().SetTimer(
         ReloadTimer, this, &UOmegaCombatComponent::FinishReload, FMath::Max(0.1f, Weapon->ReloadDuration), false);

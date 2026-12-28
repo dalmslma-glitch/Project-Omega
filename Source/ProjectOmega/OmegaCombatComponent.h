@@ -43,7 +43,7 @@ struct PROJECTOMEGA_API FOmegaWeaponSlotDefinition
     float ReloadDuration = 1.8f;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Combat|Weapons")
-    TObjectPtr<USoundBase> FireSound = nullptr;
+    TObjectPtr<USoundBase> FireSound = nullptr;\n\n    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Combat|Audio")\n    TObjectPtr<USoundBase> ReloadSound = nullptr;\n\n    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Combat|Audio")\n    TObjectPtr<USoundBase> EquipSound = nullptr;\n\n    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Combat|Audio")\n    TObjectPtr<USoundBase> EmptyMagazineSound = nullptr;
 };
 
 UCLASS(ClassGroup=(Omega), meta=(BlueprintSpawnableComponent))

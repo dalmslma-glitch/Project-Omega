@@ -8,6 +8,7 @@ from pathlib import Path
 from ValidateWorldStreamingPlan import validate as validate_plan
 
 COORDINATE_SYSTEM = "Unreal local centimetres; X=east,Y=north,Z=up"
+SUPPORTED_GEOMETRIES = {"Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"}
 
 
 def walk_positions(value):
@@ -24,8 +25,8 @@ def walk_positions(value):
 
 def feature_bounds(feature, index):
     geometry = feature.get("geometry")
-    if not isinstance(geometry, dict):
-        raise ValueError(f"Feature {index}: missing geometry")
+    if not isinstance(geometry, dict) or geometry.get("type") not in SUPPORTED_GEOMETRIES:
+        raise ValueError(f"Feature {index}: missing or unsupported geometry type")
     positions = list(walk_positions(geometry.get("coordinates")))
     if not positions:
         raise ValueError(f"Feature {index}: no coordinate positions")
@@ -57,6 +58,7 @@ def build_index(document, plan, region_id, default_data_layer):
     required_layers = plan["streaming_policy"]["data_layers_required"]
     if default_data_layer not in required_layers:
         raise ValueError(f"Unknown Data Layer: {default_data_layer}")
+    region_bounds = region["bounds_unreal_cm"]
     cell_bounds = [(cell["cell_id"], cell["data_layer"], cell["bounds_unreal_cm"])
                    for cell in region["cells"]]
     seen, assignments, crossing = set(), [], []
@@ -74,6 +76,8 @@ def build_index(document, plan, region_id, default_data_layer):
         if data_layer not in required_layers:
             raise ValueError(f"Feature {fid}: unknown Data Layer {data_layer}")
         bounds = feature_bounds(feature, index)
+        if any(bounds[0][axis] < region_bounds[0][axis] or bounds[1][axis] > region_bounds[1][axis] for axis in range(3)):
+            raise ValueError(f"Feature {fid}: bounds extend outside the approved region")
         matched = [cid for cid, layer, cbounds in cell_bounds
                    if layer == data_layer and intersects(bounds, cbounds)]
         if not matched:

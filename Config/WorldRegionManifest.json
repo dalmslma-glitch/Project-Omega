@@ -10,7 +10,9 @@
   "coordinate_reference": {
     "horizontal_crs": "EPSG:4326",
     "vertical_datum": null,
-    "unreal_origin_policy": "per-region documented origin; never use degrees directly as Unreal coordinates"
+    "unreal_origin_policy": "per-region documented origin; never use degrees directly as Unreal coordinates",
+    "coordinate_order": "longitude, latitude",
+    "bounds_order": "west, south, east, north"
   },
   "data_policy": {
     "source_required": true,
@@ -35,7 +37,8 @@
       "facilities": [
         "SY_DAMASCUS_INTL_AIRPORT"
       ],
-      "notes": "Pilot region candidate. Import only licensed GIS, elevation, road, building-footprint and imagery sources; define exact boundary and control points before geometry production."
+      "notes": "Pilot region candidate. Import only licensed GIS, elevation, road, building-footprint and imagery sources; define exact boundary and control points before geometry production.",
+      "content_layer_status": {}
     },
     {
       "id": "SY_HOMS_REGION",
@@ -50,7 +53,8 @@
       "source_records": [],
       "subregions": [],
       "facilities": [],
-      "notes": "Connect to the Damascus region only after the road graph and measured route length are sourced."
+      "notes": "Connect to the Damascus region only after the road graph and measured route length are sourced.",
+      "content_layer_status": {}
     },
     {
       "id": "SY_ALEPPO_METRO",
@@ -67,7 +71,8 @@
       "facilities": [
         "SY_ALEPPO_INTL_AIRPORT"
       ],
-      "notes": "Build as a separate streamable region; connect by validated road and air route records."
+      "notes": "Build as a separate streamable region; connect by validated road and air route records.",
+      "content_layer_status": {}
     },
     {
       "id": "SY_LATAKIA_REGION",
@@ -84,7 +89,8 @@
       "facilities": [
         "SY_BASSEL_AL_ASSAD_INTL_AIRPORT"
       ],
-      "notes": "Airport and coast-side region references require licensed geographic source records before exact placement."
+      "notes": "Airport and coast-side region references require licensed geographic source records before exact placement.",
+      "content_layer_status": {}
     }
   ],
   "facilities": [
@@ -182,5 +188,72 @@
     "require_unreal_transform_validation": true,
     "require_streaming_test": true,
     "require_android_device_qa": true
-  }
+  },
+  "region_content_layers": [
+    {
+      "id": "terrain_elevation",
+      "required": true,
+      "description": "Terrain surface, elevation and slope source metadata"
+    },
+    {
+      "id": "hydrology_coastline",
+      "required": true,
+      "description": "Rivers, lakes, coastline and bridges where applicable"
+    },
+    {
+      "id": "road_network",
+      "required": true,
+      "description": "Road centerlines, intersections, classes, bridges, tunnels and connectivity"
+    },
+    {
+      "id": "districts_land_use",
+      "required": true,
+      "description": "City districts and residential, commercial, industrial and rural land-use areas"
+    },
+    {
+      "id": "building_footprints",
+      "required": true,
+      "description": "Building footprints, height/source metadata, collision and LOD status"
+    },
+    {
+      "id": "public_facilities",
+      "required": true,
+      "description": "Hospitals, schools, stations, parks, sports grounds and civic facilities"
+    },
+    {
+      "id": "transport_hubs",
+      "required": true,
+      "description": "Airports, airfields, bus/rail stations, ports where appropriate"
+    },
+    {
+      "id": "shops_services",
+      "required": true,
+      "description": "Shops, restaurants, workshops, garages, offices and service stations"
+    },
+    {
+      "id": "vegetation_environment",
+      "required": true,
+      "description": "Vegetation, farms, ground cover and biome metadata"
+    },
+    {
+      "id": "ambient_population_traffic",
+      "required": true,
+      "description": "Performance-budgeted ambient pedestrian and vehicle population"
+    },
+    {
+      "id": "interiors_landmarks",
+      "required": false,
+      "description": "Authored accessible interiors and recognizable landmarks"
+    },
+    {
+      "id": "navigation_collision",
+      "required": true,
+      "description": "Validated collision, walkable surfaces and navigation data"
+    },
+    {
+      "id": "streaming_hlod_lod",
+      "required": true,
+      "description": "World Partition cells, HLOD, mesh/texture LOD and memory budgets"
+    }
+  ]
 }

@@ -70,3 +70,40 @@ A city cannot be called complete until:
 ## 7. Current project truth
 
 The current repository status describes an early Unreal source scaffold and explicitly says there is no authored playable map, configured PlayerStarts/NavMesh/spawn points, successful Unreal compile, Android package, or device QA recorded. This document establishes the target architecture and production gates only. It does not create city geometry, GIS data, buildings, roads, airports or playable maps by itself.
+
+
+## 8. Inter-city travel and military air transport gameplay
+
+### Geographic distance and travel time
+- Keep geographic distance, road-network distance, and in-game travel time as three separate values.
+- Road distance is calculated from the connected road graph; air distance is calculated from the chosen airport/landing-zone pair and the authored flight corridor. Never display straight-line distance as a drivable road distance.
+- Preserve the geographic scale between cities and provinces. Travel time may vary naturally with the selected vehicle, route, weather gameplay modifiers, and optional fast-travel choice; do not shrink the map to make trips shorter.
+- The world map should show the origin, destination, route type, measured distance, estimated travel time, and currently available transport options.
+
+### Squad airlift loop
+- Add an air-transport mission flow: select destination city/region, choose an available transport aircraft, review squad passenger capacity, board the commander and eligible squad members, travel, land at the destination airport or authored landing zone, then disembark and resume the mission.
+- Support transport helicopters for shorter regional links and transport aircraft for longer inter-city links. Each vehicle has a clearly defined passenger capacity, seat layout, boarding point, exit/landing interaction, and required animation set.
+- Keep a passenger manifest so every boarded squad member is accounted for. Prevent boarding beyond configured seat capacity and prevent departure if required squad members are still outside, unless the player explicitly confirms a partial squad.
+- On arrival, validate safe placement positions and available ground/navigation space before releasing passengers. If no safe exit point exists, keep passengers aboard and offer another authored exit/landing point rather than spawning them inside obstacles.
+- Preserve squad health, roles, equipment, mission state, and save data throughout the trip. The player can choose a full playable flight or an optional cinematic/fast-travel journey; the latter must be clearly presented as a skip, not as a claim that the player physically traversed the route.
+- Airports and landing zones are authored game locations connected to the city road network. Terminals, hangars, aprons, access roads, parking, service areas and visible aircraft make them feel like part of the same city rather than isolated menus.
+- Use authored flight corridors and mission boundaries for game navigation. This is a fictional game transport feature, not real-world aviation or military operating guidance.
+
+### Existing source hooks and integration gaps
+- The repository already has an arcade air-vehicle Pawn with player enter/exit, passenger boarding/disembarking hooks, configurable passenger seat points, and mobile flight input. The existing squad-aircraft passenger flow documents boarding registered squad members within 1,800 cm when seat points are configured.
+- Existing aircraft passenger seat points must be configured per aircraft Blueprint; the source does not automatically create seats or guarantee a safe landing/exit.
+- Existing aircraft disembark behavior uses a simple lateral placement and lacks a complete safe-ground sweep, route graph, airport-to-airport trip manager, passenger manifest UI, long-distance world streaming integration, and complete seated/boarding animations.
+- Existing air Pawn flight is documented as an arcade prototype, not validated aerodynamics. It must not be represented as a finished transport-aircraft system.
+- Required next engineering gates: safe seat/exit validation, transport manifest and squad completeness checks, destination/route selection, world-region streaming during travel, airport/landing-zone interactions, animation/audio, save/resume, Unreal compile, and physical Android QA.
+
+## 9. Acceptance checklist for inter-city transport
+
+A transport feature is complete only when:
+- The selected origin and destination resolve to real authored regions and valid transport facilities.
+- The displayed distance is measured using the correct route type and coordinate source.
+- The chosen aircraft has a configured passenger capacity and seat points.
+- All passengers are accounted for in the manifest; no duplicate or over-capacity boarding occurs.
+- A complete flight or clearly labeled fast-travel option reaches the correct destination region.
+- The arrival location is streamed and safe disembark positions are confirmed before passengers exit.
+- Squad state and mission progression persist after arrival and after save/resume.
+- Touch controls, UI, loading, performance, and thermal behavior pass tests on a physical Android device.

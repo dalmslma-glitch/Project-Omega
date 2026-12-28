@@ -100,6 +100,12 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Formation", meta=(ClampMin="50.0"))
     float FormationFollowTolerance = 95.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Combat Response", meta=(ClampMin="500.0"))
+    float AutoCoverThreatRadius = 2600.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Combat Response", meta=(ClampMin="500.0"))
+    float AutoCoverSearchRadius = 1800.0f;
+
 private:
     UPROPERTY()
     TObjectPtr<APawn> SquadLeader;
@@ -115,8 +121,11 @@ private:
     int32 FormationSlotIndex = 0;
     FVector SquadMoveDestination = FVector::ZeroVector;
     float RepathCooldown = 0.0f;
+    float CombatCoverDecisionCooldown = 0.0f;
 
     FVector GetFormationTarget() const;
+    void UpdateAutomaticCombatCover(float DeltaSeconds);
+    bool HasVisibleEnemyThreat() const;
     void UpdateSniperSupport(float DeltaSeconds);
     void FinishSniperFireAnimationState();
 

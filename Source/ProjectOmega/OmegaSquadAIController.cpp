@@ -5,6 +5,8 @@
 #include "Navigation/PathFollowingComponent.h"
 #include "OmegaSquadCharacter.h"
 #include "OmegaEnemyCharacter.h"
+#include "OmegaSquadManager.h"
+#include "OmegaHealthComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Controller.h"
 #include "TimerManager.h"
@@ -260,6 +262,7 @@ void AOmegaSquadAIController::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     UpdateSniperSupport(DeltaSeconds);
     UpdateAutomaticCombatCover(DeltaSeconds);
+    UpdateMedicSupport(DeltaSeconds);
     // Auto-bind to the player only until gameplay code assigns a squad leader.
     // Explicit squad commands must never be silently overwritten by player auto-detection.
     if (!bLeaderAssignedExplicitly && GetWorld() && GetWorld()->GetFirstPlayerController())
@@ -427,6 +430,40 @@ void AOmegaSquadAIController::UpdateAutomaticCombatCover(float DeltaSeconds)
     // If no authored cover anchor is available, keep the current order unchanged.
     // The level must provide real cover anchors; the AI does not fabricate cover locations.
     MoveToNearestCover(AutoCoverSearchRadius);
+}
+
+
+void AOmegaSquadAIController::UpdateMedicSupport(float DeltaSeconds)
+{
+    MedicSupportCooldown = FMath::Max(0.0f, MedicSupportCooldown - DeltaSeconds);
+    if (MedicSupportCooldown > 0.0f)
+    {
+        return;
+    }
+
+    AOmegaSquadCharacter* Medic = Cast<AOmegaSquadCharacter>(GetPawn());
+    if (!IsValid(Medic) || Medic->GetSquadRole() != EOmegaSquadRole::Medic
+        || (Medic->HealthComponent && Medic->HealthComponent->IsDead()) || !GetWorld())
+    {
+        return;
+    }
+
+    for (TActorIterator<AOmegaSquadManager> It(GetWorld()); It; ++It)
+    {
+        AOmegaSquadManager* Manager = *It;
+        if (!IsValid(Manager) || !Manager->HasDownedSoldierWithinRangeFrom(
+            Medic->GetActorLocation(), MedicAutoReviveRange))
+        {
+            continue;
+        }
+
+        MedicSupportCooldown = 2.0f;
+        if (Manager->ReviveNearestDownedSoldierFrom(
+            Medic->GetActorLocation(), MedicAutoReviveRange, MedicAutoReviveHealth))
+        {
+            return;
+        }
+    }
 }
 
 void AOmegaSquadAIController::UpdateSniperSupport(float DeltaSeconds)

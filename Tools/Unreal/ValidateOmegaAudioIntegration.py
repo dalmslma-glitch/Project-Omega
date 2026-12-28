@@ -22,6 +22,10 @@ squad_ai_h = (ROOT / "Source/ProjectOmega/OmegaSquadAIController.h").read_text(e
 squad_ai_cpp = (ROOT / "Source/ProjectOmega/OmegaSquadAIController.cpp").read_text(encoding="utf-8")
 
 checks = {
+    "medic support exposes configurable revive range and health": "MedicAutoReviveRange" in squad_ai_h and "MedicAutoReviveHealth" in squad_ai_h,
+    "medic AI only self-supports when alive and assigned medic role": "GetSquadRole() != EOmegaSquadRole::Medic" in squad_ai_cpp and "HealthComponent->IsDead()" in squad_ai_cpp,
+    "medic AI revives nearby downed squad members from its position": "HasDownedSoldierWithinRangeFrom" in squad_ai_cpp and "ReviveNearestDownedSoldierFrom" in squad_ai_cpp,
+
     "squad AI exposes configurable threat and cover radii": "AutoCoverThreatRadius" in squad_ai_h and "AutoCoverSearchRadius" in squad_ai_h,
     "squad AI scans living enemies for combat threats": "HasVisibleEnemyThreat" in squad_ai_cpp and "Enemy->IsEliminated()" in squad_ai_cpp,
     "squad AI requires line of sight before auto-cover": "OmegaSquadThreatCheck" in squad_ai_cpp and "Hit.GetActor() == Enemy" in squad_ai_cpp,
@@ -67,5 +71,5 @@ checks = {
 missing = [name for name, ok in checks.items() if not ok]
 if missing:
     raise SystemExit("FAIL: " + ", ".join(missing))
-print("PASS: weapon, health-state, squad revive/combat-cover, and speed-responsive spatial vehicle audio hooks are wired.")
+print("PASS: weapon, health-state, squad revive/medic/combat-cover, and speed-responsive spatial vehicle audio hooks are wired.")
 print("NOTE: authored SoundBase assets, Unreal compilation, attenuation tuning, and Android playback QA remain unverified.")

@@ -291,3 +291,13 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Expanded `Config/WorldRegionManifest.json` to include all 14 Syrian governorate/region entries in the current campaign scope: Damascus, Rural Damascus, Aleppo, Homs, Hama, Latakia, Tartus, Idlib, Deir ez-Zor, Raqqa, Hasakah, Daraa, Suwayda and Quneitra.
 - The four initial region entries retain the first pilot priorities; all additional regions are explicitly PLANNED with coordinates, boundaries, Unreal origins and facilities unset until licensed GIS data is sourced and checked.
 - The registry is a complete regional checklist, not a claim that all 14 playable city maps have been created.
+
+
+## Naturalistic world color and material art direction — 2026-12-28
+
+- Added `Config/OmegaWorldArtDirection.json` with eight environment palettes: forest, Mediterranean countryside, desert, mountains, coast/water, urban stone/concrete, military materials, and sky/atmosphere.
+- Defined naturalistic color-management guidance, restrained saturation, exposure/white-balance review, PBR material-family behavior, and visual responses for daylight, overcast, golden hour, night, rain, dust and fog.
+- Added `Docs/NATURALISTIC_WORLD_ART_DIRECTION.md` as the shared review guide for terrain, foliage, buildings, roads, water, soldiers, uniforms, weapons, vehicles and environmental lighting.
+- Added `Tools/Unreal/ValidateOmegaWorldArtDirection.py` and wired it into the source-structure workflow. This validates palette/config structure and required policy markers only.
+- The palette values are reference anchors, not forced flat colors. Existing source assets are not automatically recolored or modified; final Unreal Material Instances, lighting, weather and post-process settings still require editor review.
+- No claim is made that the game currently renders photorealistically. Unreal compile, in-engine visual review, Android GPU/thermal profiling and physical-device approval remain pending.

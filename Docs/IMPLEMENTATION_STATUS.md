@@ -341,3 +341,12 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Measurement output now labels the result explicitly as supplied geometry-segment length (not a road-network shortest path or drivable route distance), and records the input GeoJSON SHA-256 alongside per-route geometry fingerprints and full source provenance.
 - Expanded \`Tools/World/test_measure_route_geometry.py\` for invalid numeric values, malformed provenance/date/URL, duplicate route IDs and invalid feature properties.
 - The tool measures only source geometry supplied to it. It does not create the Damascus–Homs–Aleppo road or any airport route; those remain pending licensed source data and network analysis.
+
+
+## GeoJSON to Unreal local staging — 2026-12-28
+
+- Added \`Tools/World/ConvertGeoJSONToUnrealLocal.py\`: deterministic conversion from supplied WGS84 GeoJSON to a local Unreal coordinate staging file using an explicitly supplied origin.
+- Axis contract: X=east, Y=north, Z=up; output units are centimetres. Feature properties and IDs are retained and input/output SHA-256 fingerprints are reported.
+- Added automated tests for origin mapping, axis direction, centimetres/elevation, polygon nesting, invalid origins, antipodal coordinates, duplicate IDs and non-finite elevation.
+- Added \`Docs/GEOJSON_TO_UNREAL_LOCAL_STAGING.md\` describing usage and limits.
+- This is not an Unreal asset importer and does not create playable geometry. Licensed source data, approved world origin, elevation datum review, tiled seam QA and Unreal Editor import remain pending.

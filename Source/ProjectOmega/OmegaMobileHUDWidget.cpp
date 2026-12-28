@@ -51,6 +51,18 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (CriticalHealthText) CriticalHealthText->SetVisibility(ESlateVisibility::Collapsed);
     AmmoText = AddStatusText(TEXT("AmmoText"), FText::FromString(TEXT("AMMO 30 / 120")), FVector2D(24.0f, 156.0f));
     SquadText = AddStatusText(TEXT("SquadText"), FText::FromString(TEXT("SQUAD 0 | WEDGE")), FVector2D(24.0f, 290.0f));
+    SquadDetailText = AddStatusText(TEXT("SquadDetailText"), FText::FromString(TEXT("READY 0 | DOWNED 0")), FVector2D(24.0f, 390.0f));
+    if (SquadDetailText)
+    {
+        if (UCanvasPanelSlot* DetailSlot = Cast<UCanvasPanelSlot>(SquadDetailText->Slot))
+        {
+            DetailSlot->SetSize(FVector2D(300.0f, 112.0f));
+        }
+        FSlateFontInfo DetailFont = SquadDetailText->GetFont();
+        DetailFont.Size = 12;
+        SquadDetailText->SetFont(DetailFont);
+        SquadDetailText->SetAutoWrapText(true);
+    }
     SpecialistText = AddStatusText(TEXT("SpecialistText"), FText::FromString(TEXT("SPECIALISTS READY")), FVector2D(24.0f, 324.0f));
     AirVehicleText = AddStatusText(TEXT("AirVehicleText"), FText::FromString(TEXT("AIRCRAFT HUD")), FVector2D(24.0f, 360.0f));
     if (AirVehicleText) AirVehicleText->SetVisibility(ESlateVisibility::Collapsed);
@@ -658,10 +670,12 @@ void UOmegaMobileHUDWidget::UpdateSquadStatus()
         default: break;
         }
         SquadText->SetText(FText::FromString(FString::Printf(TEXT("SQUAD %d | %s"), Manager->GetRegisteredSoldierCount(), FormationLabel)));
+        if (SquadDetailText) SquadDetailText->SetText(FText::FromString(Manager->GetSquadStatusSummary()));
     }
     else
     {
         SquadText->SetText(FText::FromString(TEXT("SQUAD | MANAGER NOT PLACED")));
+        if (SquadDetailText) SquadDetailText->SetText(FText::FromString(TEXT("SQUAD STATUS UNAVAILABLE")));
     }
 }
 

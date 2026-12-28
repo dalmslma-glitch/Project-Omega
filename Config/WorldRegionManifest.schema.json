@@ -261,7 +261,8 @@
         "source_records",
         "subregions",
         "facilities",
-        "content_layer_status"
+        "content_layer_status",
+        "visual_profile_id"
       ],
       "properties": {
         "id": {
@@ -383,6 +384,10 @@
         },
         "notes": {
           "type": "string"
+        },
+        "visual_profile_id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]+$"
         }
       },
       "additionalProperties": true

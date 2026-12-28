@@ -113,6 +113,8 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* SupplyButton = AddActionButton(TEXT("SupplyButton"), FText::FromString(TEXT("SUPPLY")), FVector2D(-24.0f, 414.0f));
     UButton* OverwatchButton = AddActionButton(TEXT("OverwatchButton"), FText::FromString(TEXT("OVERWATCH")), FVector2D(-124.0f, 492.0f));
     UButton* TeamMenuButton = AddActionButton(TEXT("TeamMenuButton"), FText::FromString(TEXT("TEAM")), FVector2D(-24.0f, 258.0f));
+    ReviveButton = AddActionButton(TEXT("ReviveButton"), FText::FromString(TEXT("REVIVE")), FVector2D(-224.0f, 414.0f));
+    if (ReviveButton) ReviveButton->SetVisibility(ESlateVisibility::Collapsed);
     SquadCommandButtons = { FollowButton, HoldButton, RegroupButton, FormationButton, CoverButton, MoveButton, RoleButton, MedicButton, SupplyButton, OverwatchButton };
     for (int32 Index = 0; Index < SquadCommandButtons.Num(); ++Index)
     {
@@ -173,6 +175,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (SupplyButton) SupplyButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressSupply);
     if (OverwatchButton) OverwatchButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressOverwatch);
     if (TeamMenuButton) TeamMenuButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleSquadMenu);
+    if (ReviveButton) ReviveButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressRevive);
     if (AltitudeHoldButton) AltitudeHoldButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleAltitudeHold);
     if (ReturnHomeButton) ReturnHomeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleReturnHome);
     if (AircraftGearButton) AircraftGearButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::ToggleLandingGear);
@@ -420,6 +423,12 @@ void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
     {
         SquadStatusRefreshTimer = 0.0f;
         if (!bAwaitingMoveDestination) UpdateSquadStatus();
+        if (ReviveButton)
+        {
+            const AOmegaSquadManager* Manager = GetSquadManager();
+            ReviveButton->SetVisibility(Manager && Manager->HasDownedSoldierWithinRange(300.0f)
+                ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+        }
     }
 }
 
@@ -877,4 +886,15 @@ void UOmegaMobileHUDWidget::ToggleLandingGear()
 void UOmegaMobileHUDWidget::ToggleAirDoor()
 {
     if (AOmegaAirVehiclePawn* Aircraft = GetAirVehicle()) { bHUDAirDoorOpen = !bHUDAirDoorOpen; Aircraft->SetDoorOpen(bHUDAirDoorOpen); }
+}
+
+void UOmegaMobileHUDWidget::PressRevive()
+{
+    AProjectOmegaCharacter* Player = GetOmegaCharacter();
+    const bool bRevived = Player && Player->TouchReviveNearbySquadMember();
+    if (SpecialistText)
+    {
+        SpecialistText->SetText(FText::FromString(bRevived
+            ? TEXT("SQUAD: SOLDIER REVIVED") : TEXT("REVIVE FAILED: MOVE CLOSER")));
+    }
 }

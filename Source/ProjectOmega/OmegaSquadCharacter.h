@@ -15,6 +15,7 @@ enum class EOmegaSquadRole : uint8
 };
 
 class UOmegaCharacterAppearanceComponent;
+class UOmegaHealthComponent;
 class UOmegaCharacterAppearanceProfile;
 
 UCLASS()
@@ -27,6 +28,7 @@ public:
 
 protected:
     virtual void PostInitializeComponents() override;
+    virtual void BeginPlay() override;
 
 public:
 
@@ -95,6 +97,9 @@ public:
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Omega|Animation|Weapon")
     bool bSquadWeaponReloading = false;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Health")
+    TObjectPtr<UOmegaHealthComponent> HealthComponent = nullptr;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Appearance")
     TObjectPtr<UOmegaCharacterAppearanceComponent> AppearanceComponent = nullptr;
@@ -175,6 +180,12 @@ public:
     int32 GetFormationSlotIndex() const { return FMath::Max(0, FormationSlotIndex); }
 
 private:
+    UFUNCTION()
+    void HandleSquadHealthDepleted();
+
+    UFUNCTION()
+    void HandleSquadRevived();
+
     float StandingCapsuleHalfHeight = 0.0f;
     FVector StandingMeshRelativeLocation = FVector::ZeroVector;
 };

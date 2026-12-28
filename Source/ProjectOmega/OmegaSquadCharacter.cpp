@@ -2,6 +2,7 @@
 
 #include "OmegaCharacterAppearanceComponent.h"
 #include "OmegaCharacterAppearanceProfile.h"
+#include "OmegaHealthComponent.h"
 #include "Animation/AnimInstance.h"
 #include "OmegaSquadAIController.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -28,6 +29,41 @@ AOmegaSquadCharacter::AOmegaSquadCharacter()
     bUseControllerRotationYaw = false;
 
     AppearanceComponent = CreateDefaultSubobject<UOmegaCharacterAppearanceComponent>(TEXT("OmegaAppearance"));
+    HealthComponent = CreateDefaultSubobject<UOmegaHealthComponent>(TEXT("OmegaHealth"));
+}
+
+void AOmegaSquadCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+    if (HealthComponent)
+    {
+        HealthComponent->OnHealthDepleted.AddUniqueDynamic(this, &AOmegaSquadCharacter::HandleSquadHealthDepleted);
+        HealthComponent->OnRevived.AddUniqueDynamic(this, &AOmegaSquadCharacter::HandleSquadRevived);
+    }
+}
+
+void AOmegaSquadCharacter::HandleSquadHealthDepleted()
+{
+    if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+    {
+        Movement->DisableMovement();
+    }
+    if (AOmegaSquadAIController* SquadController = Cast<AOmegaSquadAIController>(GetController()))
+    {
+        SquadController->StopMovement();
+    }
+}
+
+void AOmegaSquadCharacter::HandleSquadRevived()
+{
+    if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+    {
+        Movement->SetMovementMode(MOVE_Walking);
+    }
+    if (AOmegaSquadAIController* SquadController = Cast<AOmegaSquadAIController>(GetController()))
+    {
+        SquadController->SetSquadOrder(SquadController->GetSquadOrder(), SquadController->GetSquadLeader());
+    }
 }
 
 void AOmegaSquadCharacter::PostInitializeComponents()

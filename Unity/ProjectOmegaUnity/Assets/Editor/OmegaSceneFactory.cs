@@ -1745,6 +1745,8 @@ public static class OmegaSceneFactory
             vehicleRouter.HoldDescend, vehicleRouter.ReleaseFlightVerticalOrThrottle);
         CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "دفع الطائرة", new Vector2(-430f, 105f),
             vehicleRouter.HoldThrottle, vehicleRouter.ReleaseFlightVerticalOrThrottle);
+        CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "حارق لاحق", new Vector2(-70f, 20f),
+            vehicleRouter.HoldAfterburner, vehicleRouter.ReleaseAfterburner);
         CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "دوران يسار", new Vector2(-250f, 105f),
             vehicleRouter.YawLeftDown, vehicleRouter.YawRelease);
         CreateVehicleHoldButton(canvas, vehicleControlRoot.transform, "دوران يمين", new Vector2(-70f, 105f),

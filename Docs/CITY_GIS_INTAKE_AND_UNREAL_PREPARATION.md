@@ -42,7 +42,7 @@ python3 Tools/World/ValidateCityGISPackage.py Data/World/SY_DAMASCUS_METRO/<pack
 python3 -m unittest discover -s Tools/World -p 'test_*.py'
 ```
 
-The validator checks CRS declaration, coordinate order/ranges, supported GeoJSON geometry types, non-empty layers, closed polygon rings, unique feature IDs, package path containment, and per-feature source identity. It rejects placeholder provenance and path traversal.
+The validator checks CRS declaration, coordinate order/ranges, supported GeoJSON geometry types, non-empty layers, closed polygon rings, unique feature IDs, package path containment, and per-feature source identity. For `SOURCE_READY` and `VALIDATED_FOR_IMPORT`, it also requires all eleven canonical city layers, a non-placeholder source URL, and a SHA-256 fingerprint for every layer file; fingerprints are recomputed and compared during validation. It rejects placeholder provenance and path traversal. The template state remains a planning scaffold and is not evidence of a source-ready package.
 
 ## Conversion and Unreal staging
 

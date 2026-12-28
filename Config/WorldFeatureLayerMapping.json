@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "mapping_id": "OMEGA_CITY_GIS_TO_WORLD_PARTITION",
+  "engine": "Unreal Engine 5.6",
+  "description": "Explicit mapping from canonical city GIS source layers to approved World Partition Data Layers. This is import-planning metadata, not an Unreal asset importer.",
+  "layers": [
+    {
+      "source_layer_id": "terrain_elevation",
+      "data_layer": "Environment",
+      "role": "terrain_surface"
+    },
+    {
+      "source_layer_id": "hydrology_coastline",
+      "data_layer": "Environment",
+      "role": "water_and_coast"
+    },
+    {
+      "source_layer_id": "road_network",
+      "data_layer": "Gameplay",
+      "role": "traversable_transport_network"
+    },
+    {
+      "source_layer_id": "districts_land_use",
+      "data_layer": "Environment",
+      "role": "district_context"
+    },
+    {
+      "source_layer_id": "building_footprints",
+      "data_layer": "Environment",
+      "role": "building_shells"
+    },
+    {
+      "source_layer_id": "public_facilities",
+      "data_layer": "POI",
+      "role": "public_service_points"
+    },
+    {
+      "source_layer_id": "transport_hubs",
+      "data_layer": "POI",
+      "role": "transport_destinations"
+    },
+    {
+      "source_layer_id": "shops_services",
+      "data_layer": "POI",
+      "role": "service_destinations"
+    },
+    {
+      "source_layer_id": "vegetation_environment",
+      "data_layer": "Environment",
+      "role": "natural_environment"
+    },
+    {
+      "source_layer_id": "ambient_population_traffic",
+      "data_layer": "Gameplay",
+      "role": "ambient_activity"
+    },
+    {
+      "source_layer_id": "navigation_collision",
+      "data_layer": "Gameplay",
+      "role": "navigation_and_collision"
+    }
+  ],
+  "constraints": [
+    "Every canonical GIS source layer must map exactly once.",
+    "Only Data Layers declared by the validated World Streaming plan are permitted.",
+    "Source layer identity is explicit; no layer is assigned by filename or geometry inference.",
+    "This mapping does not create Unreal Data Layer assets, actors, maps, HLOD or collision meshes.",
+    "Source-ready GIS provenance, geometry conversion, approved region bounds and cell indexing remain mandatory separate gates."
+  ]
+}

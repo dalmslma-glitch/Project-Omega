@@ -137,6 +137,12 @@ public class VehicleSeatInteractor : MonoBehaviour
         Vector3 exitPosition = exit.position;
         Quaternion exitRotation = exit.rotation;
 
+        if (!IsExitPositionClear(seat, exitPosition, exitRotation))
+        {
+            Debug.LogWarning("Vehicle exit blocked: waiting for a clear position.", this);
+            return;
+        }
+
         seat.Release(this);
         currentSeat = null;
 
@@ -161,6 +167,39 @@ public class VehicleSeatInteractor : MonoBehaviour
         }
         if (playerAimCamera != null)
             playerAimCamera.enabled = originalAimCameraEnabled;
+    }
+
+    private bool IsExitPositionClear(VehicleSeat seat, Vector3 footPosition, Quaternion rotation)
+    {
+        float scaleY = Mathf.Abs(transform.lossyScale.y);
+        float scaleXZ = Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.z));
+        float radius = (characterController != null ? characterController.radius : 0.35f) * scaleXZ;
+        float height = (characterController != null ? characterController.height : 1.8f) * scaleY;
+        Vector3 localCenter = characterController != null
+            ? characterController.center
+            : new Vector3(0f, 0.9f, 0f);
+        Vector3 worldCenter = footPosition + rotation * Vector3.Scale(localCenter, transform.lossyScale);
+        float halfSegment = Mathf.Max(0f, height * 0.5f - radius);
+        Vector3 capsuleTop = worldCenter + rotation * Vector3.up * halfSegment;
+        Vector3 capsuleBottom = worldCenter - rotation * Vector3.up * halfSegment;
+
+        Collider[] overlaps = Physics.OverlapCapsule(
+            capsuleBottom, capsuleTop, radius,
+            obstructionLayers, QueryTriggerInteraction.Ignore);
+
+        Transform vehicleRoot = seat != null ? seat.VehicleRoot : null;
+        foreach (Collider overlap in overlaps)
+        {
+            if (overlap == null) continue;
+            Transform hit = overlap.transform;
+            bool belongsToPlayer = hit == transform || hit.IsChildOf(transform);
+            bool belongsToVehicle = vehicleRoot != null &&
+                (hit == vehicleRoot || hit.IsChildOf(vehicleRoot));
+            if (!belongsToPlayer && !belongsToVehicle)
+                return false;
+        }
+
+        return true;
     }
 
     private void OnDisable()

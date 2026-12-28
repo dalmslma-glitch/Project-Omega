@@ -13,6 +13,12 @@ public class AircraftFlightController : MonoBehaviour
     [SerializeField, Min(0f)] private float maximumSpeed = 95f;
     [SerializeField, Min(0f)] private float minimumLiftSpeed = 12f;
 
+    [Header("Jet afterburner")]
+    [SerializeField, Min(0f)] private float afterburnerAcceleration = 28f;
+    [SerializeField, Min(0f)] private float afterburnerMaximumSpeed = 150f;
+    [SerializeField, Min(0.1f)] private float afterburnerFuelCapacity = 16f;
+    [SerializeField, Min(0f)] private float afterburnerRechargePerSecond = 3f;
+
     [Header("Aerodynamics")]
     [SerializeField, Min(0f)] private float liftAcceleration = 0.035f;
     [SerializeField, Min(0f)] private float pitchTorque = 22f;
@@ -39,8 +45,14 @@ public class AircraftFlightController : MonoBehaviour
     private float yaw;
     private bool controlsEnabled;
     private bool emergencyGlide;
+    private bool afterburnerRequested;
+    private float afterburnerFuel;
 
     public float SpeedKph => body == null ? 0f : body.velocity.magnitude * 3.6f;
+    public float AfterburnerFuel01 => afterburnerFuelCapacity <= 0f ? 0f :
+        Mathf.Clamp01(afterburnerFuel / afterburnerFuelCapacity);
+    public bool IsAfterburnerActive => controlsEnabled && afterburnerRequested &&
+        afterburnerFuel > 0f && !emergencyGlide;
     public bool IsEmergencyGlide => emergencyGlide;
     public bool IsSafelyLanded => IsGroundContact &&
         Mathf.Abs(Vector3.Dot(body.velocity, Vector3.up)) <= safeLandingVerticalSpeed &&
@@ -52,6 +64,7 @@ public class AircraftFlightController : MonoBehaviour
         body = GetComponent<Rigidbody>();
         bodyCollider = GetComponent<Collider>();
         body.useGravity = true;
+        afterburnerFuel = afterburnerFuelCapacity;
     }
 
     public void SetFlightInput(float throttleInput, float pitchInput, float rollInput, float yawInput)
@@ -63,13 +76,22 @@ public class AircraftFlightController : MonoBehaviour
         yaw = Mathf.Clamp(yawInput, -1f, 1f);
     }
 
+    public void SetAfterburner(bool held)
+    {
+        afterburnerRequested = held && controlsEnabled && !emergencyGlide;
+    }
+
     public void SetControlsEnabled(bool enabled)
     {
         controlsEnabled = enabled && !emergencyGlide;
         if (!controlsEnabled) ClearInput();
     }
 
-    public void ClearInput() => throttle = pitch = roll = yaw = 0f;
+    public void ClearInput()
+    {
+        throttle = pitch = roll = yaw = 0f;
+        afterburnerRequested = false;
+    }
 
     /// <summary>Starts a pilot-independent controlled engine-out glide and landing.</summary>
     public void BeginEmergencyGlide()
@@ -98,7 +120,19 @@ public class AircraftFlightController : MonoBehaviour
         if (!controlsEnabled) return;
 
         float speed = body.velocity.magnitude;
+        bool boostActive = IsAfterburnerActive;
         body.AddForce(transform.forward * throttle * thrustAcceleration, ForceMode.Acceleration);
+        if (boostActive)
+        {
+            body.AddForce(transform.forward * afterburnerAcceleration, ForceMode.Acceleration);
+            afterburnerFuel = Mathf.Max(0f, afterburnerFuel - Time.fixedDeltaTime);
+            if (afterburnerFuel <= 0f) afterburnerRequested = false;
+        }
+        else if (!afterburnerRequested && afterburnerRechargePerSecond > 0f)
+        {
+            afterburnerFuel = Mathf.Min(afterburnerFuelCapacity,
+                afterburnerFuel + afterburnerRechargePerSecond * Time.fixedDeltaTime);
+        }
 
         float liftFactor = Mathf.Clamp01((speed - minimumLiftSpeed) /
             Mathf.Max(1f, minimumLiftSpeed));
@@ -110,8 +144,9 @@ public class AircraftFlightController : MonoBehaviour
         body.AddTorque(transform.up * yaw * yawTorque, ForceMode.Acceleration);
         body.AddTorque(-body.angularVelocity * angularDamping, ForceMode.Acceleration);
 
-        if (maximumSpeed > 0f && body.velocity.sqrMagnitude > maximumSpeed * maximumSpeed)
-            body.velocity = body.velocity.normalized * maximumSpeed;
+        float speedLimit = boostActive ? Mathf.Max(maximumSpeed, afterburnerMaximumSpeed) : maximumSpeed;
+        if (speedLimit > 0f && body.velocity.sqrMagnitude > speedLimit * speedLimit)
+            body.velocity = body.velocity.normalized * speedLimit;
     }
 
     private void RunEmergencyGlide()

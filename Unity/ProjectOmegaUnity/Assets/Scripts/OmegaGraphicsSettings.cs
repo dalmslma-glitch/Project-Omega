@@ -147,13 +147,14 @@ public sealed class OmegaGraphicsSettings : MonoBehaviour
     public void NextFoliageDensity() => ChangeAdvancedSetting(FoliageKey, 3, 1);
     public void PreviousFoliageDensity() => ChangeAdvancedSetting(FoliageKey, 3, -1);
 
-    private static void ChangeAdvancedSetting(string key, int max, int direction)
+    private void ChangeAdvancedSetting(string key, int max, int direction)
     {
         PlayerPrefs.SetInt(AutoModeKey, 0);
         int value = Mathf.Clamp(PlayerPrefs.GetInt(key, 2) + direction, 0, max);
         PlayerPrefs.SetInt(key, value);
         PlayerPrefs.Save();
         ApplyAdvancedSettings();
+        RefreshLabels();
     }
 
     private static void ApplyAdvancedSettings()
@@ -194,6 +195,7 @@ public sealed class OmegaGraphicsSettings : MonoBehaviour
         PlayerPrefs.SetInt(GraphicsKey, index);
         PlayerPrefs.Save();
         ApplyGraphicsProfile(index);
+        ApplyAdvancedSettings();
     }
 
     private void RefreshLabels()

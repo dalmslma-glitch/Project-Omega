@@ -57,7 +57,7 @@ checks = {
     "mobile revive prompt is centered on player position": "HasDownedSoldierWithinRangeFrom(GetOmegaCharacter()->GetActorLocation()" in hud_cpp,
     "mobile HUD revive button exists": "ReviveButton" in hud_h and 'TEXT("REVIVE")' in hud_cpp,
     "mobile HUD revive action is bound": "PressRevive" in hud_cpp and "TouchReviveNearbySquadMember" in hud_cpp,
-    "mobile HUD only shows revive in range": "HasDownedSoldierWithinRange(300.0f)" in hud_cpp and "ESlateVisibility::Collapsed" in hud_cpp,
+    "mobile HUD only shows revive in range": "HasDownedSoldierWithinRangeFrom(GetOmegaCharacter()->GetActorLocation(), 300.0f)" in hud_cpp and "ESlateVisibility::Collapsed" in hud_cpp,
     "mobile revive button uses bottom-right safe anchor": "ReviveSlot->SetAnchors(FAnchors(1.0f, 1.0f))" in hud_cpp,
     "vehicle spatial audio component": "UAudioComponent" in vehicle_h and "SetupAttachment(CollisionRoot)" in vehicle_cpp,
     "vehicle engine loop configurable": "EngineLoopSound" in vehicle_h,

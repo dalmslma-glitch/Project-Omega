@@ -5,12 +5,14 @@
 #include "OmegaArcadeVehiclePawn.generated.h"
 
 class ACharacter;
-class UAudioComponent;\nclass UBoxComponent;
+class UAudioComponent;
+class UBoxComponent;
 class UCameraComponent;
 class UFloatingPawnMovement;
 class USpringArmComponent;
 class UStaticMeshComponent;
-class UStaticMesh;\nclass USoundBase;
+class UStaticMesh;
+class USoundBase;
 class USceneComponent;
 
 UENUM(BlueprintType)
@@ -143,6 +145,21 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Camera")
     TObjectPtr<UCameraComponent> VehicleCamera;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Omega|Vehicle|Audio")
+    TObjectPtr<UAudioComponent> EngineAudio;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Audio")
+    TObjectPtr<USoundBase> EngineLoopSound = nullptr;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Audio", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float EngineMaxVolume = 0.65f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Audio", meta=(ClampMin="0.5", ClampMax="2.0"))
+    float EngineMinPitch = 0.8f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Audio", meta=(ClampMin="0.5", ClampMax="2.5"))
+    float EngineMaxPitch = 1.55f;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Omega|Vehicle|Setup")
     EOmegaGroundVehicleLayout VehicleLayout = EOmegaGroundVehicleLayout::Utility4x4;

@@ -217,3 +217,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added a compact multiline squad detail panel to the native mobile HUD and refreshes it alongside the existing squad status update cycle.
 - The panel distinguishes READY from DOWNED and shows health values; the existing contextual REVIVE control remains separately gated by nearby downed soldiers.
 - Static source validation now checks the manager summary and HUD display path. Unreal C++ compilation, text clipping/layout checks across phone aspect ratios, and Android touch/gameplay QA remain pending.
+
+
+## Player-centered revive and HUD placement refinement — 2026-12-28
+
+- Added player-centered squad manager APIs so revive eligibility and target selection use the actual interacting player's world position, not the squad leader's position. The original leader-centered APIs remain available for non-player callers.
+- Updated the mobile REVIVE visibility check and action to use the player's location, preventing a downed soldier from appearing interactable merely because the squad leader is nearby elsewhere.
+- Repositioned the squad condition panel using a centered top-screen anchor, rather than a fixed Y position below the typical landscape viewport. This still needs visual safe-area and touch-overlap verification on actual devices.
+- Static validation checks were updated for the player-centered calls. The source-structure workflow #696 passed for the squad status panel changes before this latest targeting/placement refinement; the latest commits have not yet been independently confirmed by a new workflow run.

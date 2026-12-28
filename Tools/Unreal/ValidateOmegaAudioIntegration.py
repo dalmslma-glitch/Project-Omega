@@ -18,7 +18,15 @@ player_cpp = (ROOT / "Source/ProjectOmega/ProjectOmegaCharacter.cpp").read_text(
 hud_h = (ROOT / "Source/ProjectOmega/OmegaMobileHUDWidget.h").read_text(encoding="utf-8")
 hud_cpp = (ROOT / "Source/ProjectOmega/OmegaMobileHUDWidget.cpp").read_text(encoding="utf-8")
 
+squad_ai_h = (ROOT / "Source/ProjectOmega/OmegaSquadAIController.h").read_text(encoding="utf-8")
+squad_ai_cpp = (ROOT / "Source/ProjectOmega/OmegaSquadAIController.cpp").read_text(encoding="utf-8")
+
 checks = {
+    "squad AI exposes configurable threat and cover radii": "AutoCoverThreatRadius" in squad_ai_h and "AutoCoverSearchRadius" in squad_ai_h,
+    "squad AI scans living enemies for combat threats": "HasVisibleEnemyThreat" in squad_ai_cpp and "Enemy->IsEliminated()" in squad_ai_cpp,
+    "squad AI requires line of sight before auto-cover": "OmegaSquadThreatCheck" in squad_ai_cpp and "Hit.GetActor() == Enemy" in squad_ai_cpp,
+    "automatic cover supplements follow and regroup only": "CurrentOrder != EOmegaSquadOrder::Follow && CurrentOrder != EOmegaSquadOrder::Regroup" in squad_ai_cpp,
+    "automatic cover uses authored cover anchors": "MoveToNearestCover(AutoCoverSearchRadius)" in squad_ai_cpp,
     "weapon fire sound property": "FireSound" in combat_h,
     "weapon reload sound property": "ReloadSound" in combat_h,
     "weapon equip sound property": "EquipSound" in combat_h,
@@ -59,5 +67,5 @@ checks = {
 missing = [name for name, ok in checks.items() if not ok]
 if missing:
     raise SystemExit("FAIL: " + ", ".join(missing))
-print("PASS: weapon, health-state, squad revive, and speed-responsive spatial vehicle audio hooks are wired.")
+print("PASS: weapon, health-state, squad revive/combat-cover, and speed-responsive spatial vehicle audio hooks are wired.")
 print("NOTE: authored SoundBase assets, Unreal compilation, attenuation tuning, and Android playback QA remain unverified.")

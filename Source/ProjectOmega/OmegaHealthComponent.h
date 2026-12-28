@@ -2,9 +2,9 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "OmegaHealthComponent.generated.h"
 
 class USoundBase;
-#include "OmegaHealthComponent.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOmegaHealthChanged, float, CurrentHealth, float, MaxHealth);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOmegaHealthDepleted);
@@ -56,7 +56,7 @@ private:
     float CurrentHealth = 100.0f;
     bool bDead = false;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Health|Audio")
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Health|Audio", meta=(AllowPrivateAccess="true"))
     TObjectPtr<USoundBase> DamageSound = nullptr;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Health|Audio")

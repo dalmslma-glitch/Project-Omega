@@ -284,3 +284,10 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added `Tools/World/MeasureRouteGeometry.py` for measuring sourced GeoJSON LineString/MultiLineString distances with WGS84 segment calculations and geometry SHA-256 fingerprints.
 - The tool requires route/source identifiers, provider, dataset, license, attribution, and source date; it refuses incomplete provenance and invalid coordinates.
 - Added unit tests and wired them into GitHub Actions. This measures only supplied GIS geometry; it does not create road routes or certify real-world accessibility.
+
+
+## Full Syrian region registry expansion — 2026-12-28
+
+- Expanded `Config/WorldRegionManifest.json` to include all 14 Syrian governorate/region entries in the current campaign scope: Damascus, Rural Damascus, Aleppo, Homs, Hama, Latakia, Tartus, Idlib, Deir ez-Zor, Raqqa, Hasakah, Daraa, Suwayda and Quneitra.
+- The four initial region entries retain the first pilot priorities; all additional regions are explicitly PLANNED with coordinates, boundaries, Unreal origins and facilities unset until licensed GIS data is sourced and checked.
+- The registry is a complete regional checklist, not a claim that all 14 playable city maps have been created.

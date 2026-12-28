@@ -251,3 +251,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Production is staged: one representative pilot district first, then connected districts, a complete city, province countryside/highways, and additional cities using the validated pipeline.
 - This is a scope and engineering specification only. No GIS dataset, real-world city geometry, road network, shop/building set, airport, or playable open-world map was created by this document. The current project still has no authored playable map, and Unreal compile, Android packaging, and physical-device QA remain pending.
 - Workflow run #716 (source-structure) completed successfully. This validates repository structure/static checks only; it is not an Unreal C++ compile or playable-map test.
+
+
+## Inter-city travel and squad airlift — design added, integration pending
+
+- Extended the real-scale world plan with separate geographic, road-route, air-route distances and vehicle-dependent travel-time estimates.
+- Specified airport/landing-zone connected travel, transport helicopter and aircraft roles, squad passenger manifest/capacity checks, playable flights or clearly labeled optional cinematic fast travel, safe arrival placement, region streaming, and save/resume continuity.
+- Existing source already exposes arcade air Pawn passenger hooks and configurable seat points; squad-aircraft boarding documentation describes a 1,800 cm boarding range. These are source hooks only: they do not yet provide a complete airport-to-airport trip system, manifest UI, safe destination placement, complete passenger animations, or validated aircraft travel.
+- Unreal compile, Blueprint integration, full map/airport creation, Android packaging, and physical-device QA remain pending.

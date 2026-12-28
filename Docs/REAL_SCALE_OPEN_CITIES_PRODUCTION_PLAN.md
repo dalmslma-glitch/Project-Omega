@@ -107,3 +107,12 @@ A transport feature is complete only when:
 - The arrival location is streamed and safe disembark positions are confirmed before passengers exit.
 - Squad state and mission progression persist after arrival and after save/resume.
 - Touch controls, UI, loading, performance, and thermal behavior pass tests on a physical Android device.
+
+
+## 10. Initial region and route data registry
+
+- Added `Config/WorldRegionManifest.json` as the first data-driven registry for the Damascus metropolitan pilot, Homs, Aleppo, and Latakia regions.
+- Added reference facility IDs for Damascus International Airport, Aleppo International Airport, and Bassel Al-Assad International Airport.
+- Added planned air-transport links Damascus–Aleppo and Damascus–Latakia, plus a planned road-network corridor Damascus–Homs–Aleppo.
+- Geographic coordinates, region bounds, route geometry, measured distances, and travel-time estimates intentionally remain null until sourced from licensed GIS data and validated. No invented kilometre values are presented as real.
+- Added `Tools/Unreal/ValidateWorldRegionManifest.py` and wired it into the source-structure workflow to validate IDs, references, units, and honest unset measurement fields.

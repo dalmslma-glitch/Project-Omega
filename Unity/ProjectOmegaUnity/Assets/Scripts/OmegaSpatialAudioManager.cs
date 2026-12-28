@@ -29,7 +29,7 @@ public sealed class OmegaSpatialAudioManager : MonoBehaviour
     private readonly List<AudioSource> oneShotSources = new List<AudioSource>();
     private AudioSource ambienceSource;
     private AudioSource musicSource;
-    private int nextSource;
+    private int nextSource;\n\n    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]\n    private static void EnsureRuntimeAudioService()\n    {\n        if (Instance != null) return;\n        var service = new GameObject("OMEGA - Spatial Audio Manager");\n        service.AddComponent<OmegaSpatialAudioManager>();\n    }
 
     private const string MasterKey = "OMEGA_AUDIO_MASTER";
     private const string SfxKey = "OMEGA_AUDIO_SFX";
@@ -83,7 +83,7 @@ public sealed class OmegaSpatialAudioManager : MonoBehaviour
         source.transform.position = position;
         source.clip = clip;
         source.outputAudioMixerGroup = route != null ? route : sfxGroup;
-        source.volume = Mathf.Clamp01(volume);
+        float channelGain = route == voiceGroup ? voiceVolume : sfxVolume;\n        source.volume = Mathf.Clamp01(volume) * masterVolume * channelGain;
         source.pitch = Mathf.Clamp(pitch, 0.5f, 2f);
         source.spatialBlend = Mathf.Clamp01(spatialBlend);
         source.minDistance = Mathf.Max(0.1f, minDistance);
@@ -106,7 +106,7 @@ public sealed class OmegaSpatialAudioManager : MonoBehaviour
         if (emitter != null) PlayAt(clip, emitter.position, volume, 3f, 130f);
     }
 
-    public void SetWorldAmbience(AudioClip clip, float fadeSeconds = 1f)
+    public void SetWorldAmbience(AudioClip clip)
     {
         if (ambienceSource == null || ambienceSource.clip == clip) return;
         ambienceSource.Stop();

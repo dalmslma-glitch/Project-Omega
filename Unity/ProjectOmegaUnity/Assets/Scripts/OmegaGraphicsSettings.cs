@@ -124,6 +124,16 @@ public sealed class OmegaGraphicsSettings : MonoBehaviour
     }
 
     public static bool IsAutoMode => PlayerPrefs.GetInt(AutoModeKey, 0) == 1;
+    public static int CurrentGraphicsPreset => Mathf.Clamp(PlayerPrefs.GetInt(GraphicsKey, 2), 0, GraphicsNames.Length - 1);
+    public static int GraphicsPresetCount => GraphicsNames.Length;
+
+    public static void ApplyAdaptiveGraphicsPreset(int index)
+    {
+        index = Mathf.Clamp(index, 0, GraphicsNames.Length - 1);
+        PlayerPrefs.SetInt(GraphicsKey, index);
+        PlayerPrefs.Save();
+        ApplyGraphicsProfile(index);
+    }
 
     private void RefreshLabels()
     {

@@ -346,6 +346,39 @@ int32 AOmegaSquadManager::GetRegisteredSoldierCount() const
 }
 
 
+bool AOmegaSquadManager::ReviveNearestDownedSoldier(float MaxDistance, float ReviveHealth)
+{
+    ResolveLeader();
+    if (!IsValid(SquadLeader) || !GetWorld() || MaxDistance <= 0.0f || ReviveHealth <= 0.0f)
+    {
+        return false;
+    }
+
+    AOmegaSquadCharacter* NearestDownedSoldier = nullptr;
+    float BestDistanceSquared = FMath::Square(MaxDistance);
+    const FVector LeaderLocation = SquadLeader->GetActorLocation();
+
+    for (AOmegaSquadAIController* Controller : RegisteredControllers)
+    {
+        AOmegaSquadCharacter* Soldier = IsValid(Controller)
+            ? Cast<AOmegaSquadCharacter>(Controller->GetPawn()) : nullptr;
+        if (!IsValid(Soldier) || !Soldier->HealthComponent || !Soldier->HealthComponent->IsDead())
+        {
+            continue;
+        }
+
+        const float DistanceSquared = FVector::DistSquared(LeaderLocation, Soldier->GetActorLocation());
+        if (DistanceSquared <= BestDistanceSquared)
+        {
+            BestDistanceSquared = DistanceSquared;
+            NearestDownedSoldier = Soldier;
+        }
+    }
+
+    return IsValid(NearestDownedSoldier)
+        && NearestDownedSoldier->HealthComponent->Revive(ReviveHealth);
+}
+
 bool AOmegaSquadManager::TryMedicHealPlayer()
 {
     UWorld* World = GetWorld();

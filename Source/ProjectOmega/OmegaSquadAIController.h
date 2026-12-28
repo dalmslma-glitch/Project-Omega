@@ -106,6 +106,12 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Combat Response", meta=(ClampMin="500.0"))
     float AutoCoverSearchRadius = 1800.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Medic Support", meta=(ClampMin="50.0"))
+    float MedicAutoReviveRange = 260.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Squad|Medic Support", meta=(ClampMin="1.0"))
+    float MedicAutoReviveHealth = 35.0f;
+
 private:
     UPROPERTY()
     TObjectPtr<APawn> SquadLeader;
@@ -122,9 +128,11 @@ private:
     FVector SquadMoveDestination = FVector::ZeroVector;
     float RepathCooldown = 0.0f;
     float CombatCoverDecisionCooldown = 0.0f;
+    float MedicSupportCooldown = 0.0f;
 
     FVector GetFormationTarget() const;
     void UpdateAutomaticCombatCover(float DeltaSeconds);
+    void UpdateMedicSupport(float DeltaSeconds);
     bool HasVisibleEnemyThreat() const;
     void UpdateSniperSupport(float DeltaSeconds);
     void FinishSniperFireAnimationState();

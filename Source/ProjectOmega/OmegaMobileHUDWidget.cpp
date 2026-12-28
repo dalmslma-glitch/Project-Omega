@@ -56,7 +56,10 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     {
         if (UCanvasPanelSlot* DetailSlot = Cast<UCanvasPanelSlot>(SquadDetailText->Slot))
         {
-            DetailSlot->SetSize(FVector2D(300.0f, 112.0f));
+            DetailSlot->SetAnchors(FAnchors(0.5f, 0.0f));
+            DetailSlot->SetAlignment(FVector2D(0.5f, 0.0f));
+            DetailSlot->SetPosition(FVector2D(0.0f, 72.0f));
+            DetailSlot->SetSize(FVector2D(320.0f, 112.0f));
         }
         FSlateFontInfo DetailFont = SquadDetailText->GetFont();
         DetailFont.Size = 12;

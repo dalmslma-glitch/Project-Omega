@@ -52,6 +52,13 @@ public sealed class VehicleSeatStatusUI : MonoBehaviour
         {
             message = "⚠ هبوط اضطراري جارٍ — ابق داخل المركبة";
         }
+        else if (seat.VehicleRoot != null &&
+            seat.VehicleRoot.name.IndexOf("Jet Fighter", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            string boost = seat.IsAfterburnerActive ? " • حارق يعمل" : " • حارق جاهز";
+            message = string.Format("المقاتلة النفاثة  •  {0:0} كم/س  •  ارتفاع {1:0} م  •  وقود الحارق {2:0}%{3}",
+                seat.SpeedKph, seat.AltitudeMeters, seat.AfterburnerFuel01 * 100f, boost);
+        }
         else
         {
             message = string.Format("{0}  •  {1:0} كم/س  •  جاهز للترجل",

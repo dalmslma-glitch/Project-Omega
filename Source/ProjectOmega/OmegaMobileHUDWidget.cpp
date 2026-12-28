@@ -113,8 +113,16 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* SupplyButton = AddActionButton(TEXT("SupplyButton"), FText::FromString(TEXT("SUPPLY")), FVector2D(-24.0f, 414.0f));
     UButton* OverwatchButton = AddActionButton(TEXT("OverwatchButton"), FText::FromString(TEXT("OVERWATCH")), FVector2D(-124.0f, 492.0f));
     UButton* TeamMenuButton = AddActionButton(TEXT("TeamMenuButton"), FText::FromString(TEXT("TEAM")), FVector2D(-24.0f, 258.0f));
-    ReviveButton = AddActionButton(TEXT("ReviveButton"), FText::FromString(TEXT("REVIVE")), FVector2D(-224.0f, 414.0f));
-    if (ReviveButton) ReviveButton->SetVisibility(ESlateVisibility::Collapsed);
+    ReviveButton = AddActionButton(TEXT("ReviveButton"), FText::FromString(TEXT("REVIVE")), FVector2D(-224.0f, -112.0f));
+    if (ReviveButton)
+    {
+        if (UCanvasPanelSlot* ReviveSlot = Cast<UCanvasPanelSlot>(ReviveButton->Slot))
+        {
+            ReviveSlot->SetAnchors(FAnchors(1.0f, 1.0f));
+            ReviveSlot->SetAlignment(FVector2D(1.0f, 1.0f));
+        }
+        ReviveButton->SetVisibility(ESlateVisibility::Collapsed);
+    }
     SquadCommandButtons = { FollowButton, HoldButton, RegroupButton, FormationButton, CoverButton, MoveButton, RoleButton, MedicButton, SupplyButton, OverwatchButton };
     for (int32 Index = 0; Index < SquadCommandButtons.Num(); ++Index)
     {

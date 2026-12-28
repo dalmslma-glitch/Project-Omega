@@ -200,3 +200,12 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Exposed `AProjectOmegaCharacter::TouchReviveNearbySquadMember()` and the optional `ReviveSquad` input action for a mobile UMG button or input mapping. The default action searches within 300 Unreal units and revives with 50 health.
 - Extended the static source validator to check the squad health, downed movement stop, revive restoration, manager range gate, and player touch action.
 - This remains source-level integration. The mobile HUD still needs a visible revive button/input mapping, squad Blueprint setup and PIE verification; no Unreal compile or Android test is claimed.
+
+
+## Contextual mobile squad revive HUD — 2026-12-28
+
+- Added a manager query that detects whether a registered, downed squad soldier is within the 300-unit revive radius.
+- Added a dedicated `REVIVE` control to `UOmegaMobileHUDWidget`. It stays hidden unless a downed squad member is close enough, calls the player's revive action, and reports success/failure in the HUD specialist status line.
+- Anchored the control to the bottom-right corner so its position is relative to the device viewport rather than a fixed top-edge Y coordinate.
+- Extended static source validation for the proximity query, HUD button binding, contextual visibility, and bottom-right anchor.
+- Still requires Unreal Editor compilation, real screen-size/safe-area checks, UMG touch interaction testing, and Android gameplay QA. Static checks do not confirm the visual layout on a device.

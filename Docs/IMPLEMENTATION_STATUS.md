@@ -242,3 +242,12 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - A living Medic revives the nearest downed teammate from the Medic's own position, with configurable restored health and a short action cooldown.
 - Downed Medics do not attempt to revive others. This is a basic autonomous support behavior; it does not yet include a revive animation, hold-to-revive duration, interruption by incoming damage, or a bleed-out timer.
 - Static validation checks role gating, Medic life state, local range lookup, and the revive call. Unreal compilation and in-editor/Android gameplay QA remain pending.
+
+
+## Real-scale open cities and provinces — scope approved, map production not started
+
+- Added `Docs/REAL_SCALE_OPEN_CITIES_PRODUCTION_PLAN.md` defining a geospatially anchored production pipeline for complete explorable cities and provinces.
+- The specification covers coordinate systems and Unreal scale, measured road/inter-city distances, districts, shops and representative interiors, public services, airports/transport, industrial areas, terrain, ambient city life, lawful data licensing, World Partition/streaming, HLOD/LOD, navigation, and Android profiling.
+- Production is staged: one representative pilot district first, then connected districts, a complete city, province countryside/highways, and additional cities using the validated pipeline.
+- This is a scope and engineering specification only. No GIS dataset, real-world city geometry, road network, shop/building set, airport, or playable open-world map was created by this document. The current project still has no authored playable map, and Unreal compile, Android packaging, and physical-device QA remain pending.
+- Workflow run #716 (source-structure) completed successfully. This validates repository structure/static checks only; it is not an Unreal C++ compile or playable-map test.

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "engine": "Unreal Engine 5.6",
+  "coordinate_units": "centimeters",
+  "streaming_policy": {
+    "system": "World Partition",
+    "runtime_grid": "Omega_Runtime",
+    "cell_size_m": 256,
+    "loading_range_m": 768,
+    "hlod_required": true,
+    "data_layers_required": ["Gameplay", "Environment", "POI"],
+    "mobile_memory_budget_mb": null,
+    "mobile_texture_pool_budget_mb": null
+  },
+  "regions": [
+    {
+      "region_id": "SY_DAMASCUS_METRO",
+      "status": "PLANNED",
+      "source_manifest_ref": "Config/WorldRegionManifest.json",
+      "bounds_unreal_cm": null,
+      "origin_unreal_cm": null,
+      "cells": [],
+      "notes": "Template only. Add cells only after licensed GIS, approved origin and measured bounds are available."
+    }
+  ],
+  "acceptance_gates": {
+    "licensed_geometry": true,
+    "origin_transform_verified": true,
+    "cell_boundary_seam_test": true,
+    "stream_in_out_test": true,
+    "hlod_visual_test": true,
+    "android_memory_profile": true,
+    "android_device_qa": true
+  }
+}

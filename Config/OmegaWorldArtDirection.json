@@ -183,5 +183,64 @@
       "real-device visual approval"
     ]
   },
-  "truth_note": "This file is an art-direction and validation policy only. It does not recolor assets, create materials, build maps, compile Unreal C++, or prove visual quality."
+  "truth_note": "This file is an art-direction and validation policy only. It does not recolor assets, create materials, build maps, compile Unreal C++, or prove visual quality.",
+  "region_profiles": {
+    "SY_DAMASCUS_METRO": [
+      "urban_stone_and_concrete",
+      "mediterranean_countryside"
+    ],
+    "SY_HOMS_REGION": [
+      "mediterranean_countryside",
+      "urban_stone_and_concrete"
+    ],
+    "SY_ALEPPO_METRO": [
+      "urban_stone_and_concrete",
+      "mediterranean_countryside"
+    ],
+    "SY_LATAKIA_REGION": [
+      "coast_and_water",
+      "mediterranean_countryside"
+    ],
+    "SY_RURAL_DAMASCUS": [
+      "mountain",
+      "mediterranean_countryside"
+    ],
+    "SY_HAMA_REGION": [
+      "mediterranean_countryside",
+      "desert"
+    ],
+    "SY_TARTUS_REGION": [
+      "coast_and_water",
+      "mediterranean_countryside"
+    ],
+    "SY_IDLIB_REGION": [
+      "mediterranean_countryside",
+      "mountain"
+    ],
+    "SY_DEIR_EZ_ZOR_REGION": [
+      "desert",
+      "coast_and_water"
+    ],
+    "SY_RAQAA_REGION": [
+      "desert",
+      "coast_and_water"
+    ],
+    "SY_HASAKAH_REGION": [
+      "mediterranean_countryside",
+      "desert"
+    ],
+    "SY_DARAA_REGION": [
+      "mediterranean_countryside",
+      "desert"
+    ],
+    "SY_SUWAYDA_REGION": [
+      "mountain",
+      "mediterranean_countryside"
+    ],
+    "SY_QUNEITRA_REGION": [
+      "mountain",
+      "forest"
+    ]
+  },
+  "region_profile_note": "These are preliminary art-direction palette combinations for regional variation, not claims about exact terrain coverage or finished maps. Validate against licensed GIS, seasonal references and in-engine lighting before asset authoring."
 }

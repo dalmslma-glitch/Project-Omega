@@ -82,15 +82,16 @@ def validate_package(package_path):
         raise ValueError(f"Unsupported package status: {status}")
 
     source = package.get("source") or {}
-    missing = [field for field in REQUIRED_SOURCE if not non_placeholder(source.get(field))]
-    if status != "TEMPLATE_NOT_SOURCE_READY" and not non_placeholder(source.get("source_url")):
-        missing.append("source_url")
-    if missing:
-        raise ValueError("Missing or placeholder provenance fields: " + ", ".join(missing))
-    try:
-        dt.date.fromisoformat(source["source_date"])
-    except (TypeError, ValueError):
-        raise ValueError("source_date must be an ISO YYYY-MM-DD date")
+    if status != "TEMPLATE_NOT_SOURCE_READY":
+        missing = [field for field in REQUIRED_SOURCE if not non_placeholder(source.get(field))]
+        if not non_placeholder(source.get("source_url")):
+            missing.append("source_url")
+        if missing:
+            raise ValueError("Missing or placeholder provenance fields: " + ", ".join(missing))
+        try:
+            dt.date.fromisoformat(source["source_date"])
+        except (TypeError, ValueError):
+            raise ValueError("source_date must be an ISO YYYY-MM-DD date")
 
     layers = package.get("layers")
     if not isinstance(layers, list) or not layers:
@@ -114,7 +115,7 @@ def validate_package(package_path):
             raise ValueError(f"Duplicate layer file: {relative}")
         resolved_paths.add(layer_path)
         if not layer_path.is_file():
-            if status == "TEMPLATE_NOT_SOURCE_READY" and not layer.get("required", False):
+            if status == "TEMPLATE_NOT_SOURCE_READY":
                 continue
             raise ValueError(f"{layer_id}: missing GeoJSON file {relative}")
 

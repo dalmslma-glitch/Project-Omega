@@ -31,8 +31,8 @@ class WorldPartitionCellGenerationTests(unittest.TestCase):
         self.assertEqual({cell["data_layer"] for cell in cells}, {"Environment", "Gameplay", "POI"})
         ids = [cell["cell_id"] for cell in cells]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertIn("SY_DAMASCUS_METRO_Environment_000_000", ids)
-        self.assertIn("SY_DAMASCUS_METRO_Gameplay_000_000", ids)
+        self.assertIn("SY_DAMASCUS_METRO_ENVIRONMENT_000_000", ids)
+        self.assertIn("SY_DAMASCUS_METRO_GAMEPLAY_000_000", ids)
         self.assertIn("SY_DAMASCUS_METRO_POI_000_000", ids)
         self.assertEqual(result, build_plan_all_layers(self.ready_plan(), "SY_DAMASCUS_METRO"))
 

@@ -396,3 +396,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added \`Tools/World/ValidateWorldFeatureLayerMapping.py\` to cross-check the mapping against the GIS manifest and World Streaming plan, rejecting missing/duplicate/unknown layers, undeclared targets and missing semantic roles.
 - Added six unit tests and \`Docs/WORLD_FEATURE_LAYER_MAPPING.md\`; the source-structure workflow now validates the mapping and includes its syntax check.
 - This remains import-planning metadata. It does not create Unreal Data Layer assets, actors, roads, buildings, landscape, navigation meshes, HLOD or playable maps. The Damascus GIS package remains a template without licensed geometry; Unreal compilation, editor import, Android packaging and device QA remain pending.
+
+
+## Multi-layer World Partition cell grids — 2026-12-28
+
+- Extended \`Tools/World/GenerateWorldPartitionCells.py\` with \`--all-data-layers\`, generating matching deterministic cell bounds for every required Data Layer (Environment, Gameplay, POI) with unique stable IDs.
+- Preserved the original single-layer CLI behavior for compatibility.
+- Added tests for all-layer coverage, unique IDs, deterministic output and refusing to overwrite existing cells; updated usage documentation.
+- The result is still planning metadata. It does not create Unreal Data Layer assets, actors, maps, HLOD or runtime streaming packages; approved source geometry, Unreal Editor import and Android profiling remain separate gates.

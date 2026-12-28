@@ -446,7 +446,7 @@ void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
         if (ReviveButton)
         {
             const AOmegaSquadManager* Manager = GetSquadManager();
-            ReviveButton->SetVisibility(Manager && Manager->HasDownedSoldierWithinRange(300.0f)
+            ReviveButton->SetVisibility(Manager && (GetOmegaCharacter() && Manager->HasDownedSoldierWithinRangeFrom(GetOmegaCharacter()->GetActorLocation(), 300.0f))
                 ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
         }
     }

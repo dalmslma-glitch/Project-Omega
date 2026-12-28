@@ -35,6 +35,8 @@ public sealed class VehicleSeatControlRouter : MonoBehaviour
     public void HoldAscend() => ActiveSeat?.FlightInput?.HoldAscend();
     public void HoldDescend() => ActiveSeat?.FlightInput?.HoldDescend();
     public void HoldThrottle() => ActiveSeat?.FlightInput?.HoldThrottle();
+    public void HoldAfterburner() => ActiveSeat?.FlightInput?.HoldAfterburner();
+    public void ReleaseAfterburner() => ActiveSeat?.FlightInput?.ReleaseAfterburner();
     public void ReleaseFlightVerticalOrThrottle() =>
         ActiveSeat?.FlightInput?.ReleaseVerticalOrThrottle();
 

@@ -22,7 +22,7 @@ jobs:
           python3 -m json.tool Config/CityGISPackage.schema.json > /dev/null
           python3 -m json.tool Data/World/SY_DAMASCUS_METRO/manifest.template.json > /dev/null
           python3 -m json.tool Config/WorldStreamingPlan.template.json > /dev/null
-          python3 Tools/World/ValidateWorldStreamingPlan.py
+          python3 Tools/World/ValidateWorldStreamingPlan.py Tools/World/GenerateWorldPartitionCells.py
           python3 Tools/Unreal/ValidateWorldRegionManifest.py
           python3 -m unittest discover -s Tools/World -p 'test_*.py'
       - name: Validate uploaded human squad GLB container

@@ -42,6 +42,7 @@ checks = {
     "touch revive calls squad manager": "ReviveNearestDownedSoldierFrom(GetActorLocation(), 300.0f, 50.0f)" in player_cpp,
     "squad status summary reports health and downed state": "GetSquadStatusSummary" in squad_manager_h and "DOWNED" in squad_manager_cpp and "GetHealth()" in squad_manager_cpp,
     "mobile HUD displays per-soldier status": "SquadDetailText" in hud_h and "GetSquadStatusSummary()" in hud_cpp,
+    "squad detail panel uses centered top HUD anchor": "DetailSlot->SetAnchors(FAnchors(0.5f, 0.0f))" in hud_cpp,
     "squad status summary includes alive and downed counts": "READY %d  |  DOWNED %d" in squad_manager_cpp,
     "squad revive proximity query": "HasDownedSoldierWithinRangeFrom" in squad_manager_h and "FVector::DistSquared" in squad_manager_cpp,
     "player revive is centered on player position": "ReviveNearestDownedSoldierFrom(GetActorLocation()" in player_cpp,

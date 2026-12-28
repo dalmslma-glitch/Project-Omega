@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "project": "PROJECT OMEGA",
+  "engine_target": "Unreal Engine 5.6 / Android ARM64",
+  "status": "approved_art_direction_policy_not_a_rendered_or_imported_asset_claim",
+  "direction": "photorealistic_natural_cinematic",
+  "color_management": {
+    "intent": "naturalistic_material_response_and_consistent_exposure",
+    "tonemapper": "ACES_filmic_or_engine_default_filmic_pipeline_after_reference_review",
+    "white_balance": "physically_plausible_daylight_with_scene_specific_adjustment",
+    "exposure": "controlled_auto_exposure_with_authored_min_max_and_no_visible_pumping",
+    "saturation": "restrained_natural_saturation_no_global_vibrance_boost",
+    "contrast": "preserve_shadow_detail_and_highlight_rolloff",
+    "color_space": "sRGB_for_color_textures_linear_for_data_textures",
+    "note": "These are review targets; do not force a global post-process override that breaks authored materials or accessibility."
+  },
+  "global_rules": [
+    "Use measured or reference-based Base Color values; avoid painting lighting and shadows into albedo.",
+    "Keep PBR metallic, roughness and normal response physically plausible per material.",
+    "Separate surface color from illumination; emissive does not replace real light.",
+    "Use environment-specific palettes rather than one global green/brown tint.",
+    "Allow natural local variation, weathering, dust, wetness and age without excessive noise.",
+    "Preserve authored source textures; create reviewed Unreal material instances instead of destructive source recoloring.",
+    "Use 4K textures only for approved hero assets; preserve aspect ratio and generate mobile mipmaps/compression.",
+    "Validate colors in daylight, overcast, sunset, night and wet conditions on target Android devices."
+  ],
+  "palettes": {
+    "forest": {
+      "description": "temperate and Mediterranean vegetation",
+      "colors": {
+        "foliage_deep": "#344A35",
+        "foliage_mid": "#526B45",
+        "foliage_sunlit": "#7D8957",
+        "dry_grass": "#A18C5B",
+        "soil": "#66513E",
+        "bark": "#514237",
+        "rock": "#77766D"
+      },
+      "avoid": [
+        "neon green",
+        "single flat green across all foliage"
+      ]
+    },
+    "mediterranean_countryside": {
+      "description": "olive groves, scrub, dry grass and cultivated land",
+      "colors": {
+        "olive": "#66704A",
+        "sage": "#899071",
+        "dry_grass": "#B09A68",
+        "earth": "#80664B",
+        "limestone": "#B7AA91",
+        "shadow": "#4C4A40"
+      },
+      "avoid": [
+        "uniform saturated green",
+        "orange color cast across the entire scene"
+      ]
+    },
+    "desert": {
+      "description": "arid soil, sand, stone and sparse vegetation",
+      "colors": {
+        "sand_light": "#C8B58F",
+        "sand_mid": "#A9916D",
+        "sand_shadow": "#77664F",
+        "rock": "#817B70",
+        "clay": "#986F55",
+        "dry_shrub": "#77734D"
+      },
+      "avoid": [
+        "bright yellow sand everywhere",
+        "uniform orange fog"
+      ]
+    },
+    "mountain": {
+      "description": "rock strata, highland grass, scree and distant haze",
+      "colors": {
+        "rock_light": "#A39F94",
+        "rock_mid": "#77786F",
+        "rock_dark": "#4D514D",
+        "grass": "#78805A",
+        "soil": "#75634F",
+        "distant_haze": "#A6AAA6"
+      },
+      "avoid": [
+        "single grey material for every rock",
+        "overly blue distance haze"
+      ]
+    },
+    "coast_and_water": {
+      "description": "Mediterranean coast, shallow water, deep water, foam and wet shoreline",
+      "colors": {
+        "shallow_water": "#6F9E9A",
+        "coastal_water": "#477D83",
+        "deep_water": "#294E5C",
+        "foam": "#D5D8D1",
+        "wet_sand": "#8E806C",
+        "dry_sand": "#C3AD87"
+      },
+      "avoid": [
+        "uniform cyan water",
+        "mirror-like water in all weather"
+      ]
+    },
+    "urban_stone_and_concrete": {
+      "description": "aged limestone, plaster, concrete, asphalt and masonry",
+      "colors": {
+        "limestone": "#B9AE98",
+        "aged_plaster": "#A99C85",
+        "concrete": "#85847D",
+        "asphalt": "#454846",
+        "paving": "#77756B",
+        "brick": "#875E4A",
+        "weathered_metal": "#555B59"
+      },
+      "avoid": [
+        "pure white walls everywhere",
+        "black asphalt with no tonal detail"
+      ]
+    },
+    "military_materials": {
+      "description": "field uniforms, painted armor, rubber, steel and equipment",
+      "colors": {
+        "olive_drab": "#555D43",
+        "field_olive": "#68704E",
+        "khaki": "#A39470",
+        "coyote": "#8A7258",
+        "rubber": "#292C2A",
+        "gunmetal": "#41494A",
+        "worn_steel": "#777C79",
+        "canvas": "#82765D"
+      },
+      "avoid": [
+        "one camouflage texture for every biome",
+        "high metallic response on fabric or ordinary glass"
+      ]
+    },
+    "sky_and_atmosphere": {
+      "description": "natural sky, cloud, haze and twilight",
+      "colors": {
+        "clear_sky": "#789DB8",
+        "cloud": "#C9CBC7",
+        "overcast": "#858F96",
+        "horizon_haze": "#B7B7AD",
+        "twilight": "#765F68",
+        "night_sky": "#202B3B"
+      },
+      "avoid": [
+        "permanent saturated blue sky",
+        "uniform purple night"
+      ]
+    }
+  },
+  "dynamic_conditions": {
+    "daylight": "neutral daylight with stable exposure and readable shadow color",
+    "overcast": "lower contrast, cooler diffuse skylight, no global grey wash",
+    "golden_hour": "warm directional light while retaining neutral material colors in shade",
+    "night": "low ambient visibility with localized practical lights and controlled emissive",
+    "rain": "darkened rough surfaces, puddles only where geometry supports them, restrained reflections",
+    "dust": "distance attenuation and airborne particles with visibility limits; do not tint every surface orange",
+    "fog": "depth-based atmospheric reduction with preserved near-field color"
+  },
+  "material_families": {
+    "foliage": "vary hue and roughness by species, age, moisture and season; use translucency only where justified",
+    "stone": "subtle mineral and weather variation; roughness driven by surface finish",
+    "concrete": "rough, diffuse response with restrained aggregate variation",
+    "asphalt": "rough dry response and lower roughness only when wet",
+    "glass": "dielectric response and physically motivated tint/reflections; armored glass may remain opaque",
+    "fabric": "non-metallic woven response with cloth-specific roughness and normal detail",
+    "painted_metal": "metallic response only where exposed metal is physically appropriate; paint layer itself is dielectric",
+    "water": "environment-reflective response with depth, roughness and wave scale appropriate to the body of water"
+  },
+  "mobile_rendering": {
+    "preserve_visual_hierarchy": "hero assets receive detail; distant assets use reviewed LOD/HLOD",
+    "avoid_expensive_global_effects": "profile volumetrics, translucency, dynamic shadows and reflections on device",
+    "texture_policy_ref": "Config/OmegaMobileVisualQuality.json",
+    "pbr_remediation_ref": "Config/OmegaMaterialRemediation.json",
+    "release_gates": [
+      "visual palette review in Unreal",
+      "PBR channel and material-slot review",
+      "day/night/weather screenshot review",
+      "LOD and texture memory audit",
+      "Android GPU/thermal profiling",
+      "real-device visual approval"
+    ]
+  },
+  "truth_note": "This file is an art-direction and validation policy only. It does not recolor assets, create materials, build maps, compile Unreal C++, or prove visual quality."
+}

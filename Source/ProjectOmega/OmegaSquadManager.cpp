@@ -349,34 +349,30 @@ int32 AOmegaSquadManager::GetRegisteredSoldierCount() const
 bool AOmegaSquadManager::ReviveNearestDownedSoldier(float MaxDistance, float ReviveHealth)
 {
     ResolveLeader();
-    if (!IsValid(SquadLeader) || !GetWorld() || MaxDistance <= 0.0f || ReviveHealth <= 0.0f)
-    {
-        return false;
-    }
+    return IsValid(SquadLeader)
+        && ReviveNearestDownedSoldierFrom(SquadLeader->GetActorLocation(), MaxDistance, ReviveHealth);
+}
+
+bool AOmegaSquadManager::ReviveNearestDownedSoldierFrom(const FVector& SearchCenter, float MaxDistance, float ReviveHealth)
+{
+    if (!GetWorld() || MaxDistance <= 0.0f || ReviveHealth <= 0.0f) return false;
 
     AOmegaSquadCharacter* NearestDownedSoldier = nullptr;
     float BestDistanceSquared = FMath::Square(MaxDistance);
-    const FVector LeaderLocation = SquadLeader->GetActorLocation();
-
     for (AOmegaSquadAIController* Controller : RegisteredControllers)
     {
         AOmegaSquadCharacter* Soldier = IsValid(Controller)
             ? Cast<AOmegaSquadCharacter>(Controller->GetPawn()) : nullptr;
-        if (!IsValid(Soldier) || !Soldier->HealthComponent || !Soldier->HealthComponent->IsDead())
-        {
-            continue;
-        }
+        if (!IsValid(Soldier) || !Soldier->HealthComponent || !Soldier->HealthComponent->IsDead()) continue;
 
-        const float DistanceSquared = FVector::DistSquared(LeaderLocation, Soldier->GetActorLocation());
+        const float DistanceSquared = FVector::DistSquared(SearchCenter, Soldier->GetActorLocation());
         if (DistanceSquared <= BestDistanceSquared)
         {
             BestDistanceSquared = DistanceSquared;
             NearestDownedSoldier = Soldier;
         }
     }
-
-    return IsValid(NearestDownedSoldier)
-        && NearestDownedSoldier->HealthComponent->Revive(ReviveHealth);
+    return IsValid(NearestDownedSoldier) && NearestDownedSoldier->HealthComponent->Revive(ReviveHealth);
 }
 
 bool AOmegaSquadManager::TryMedicHealPlayer()
@@ -449,15 +445,19 @@ int32 AOmegaSquadManager::SendSnipersToOverwatch(float SearchRadius)
 
 bool AOmegaSquadManager::HasDownedSoldierWithinRange(float MaxDistance) const
 {
-    if (!IsValid(SquadLeader) || MaxDistance <= 0.0f) return false;
+    return IsValid(SquadLeader) && HasDownedSoldierWithinRangeFrom(SquadLeader->GetActorLocation(), MaxDistance);
+}
+
+bool AOmegaSquadManager::HasDownedSoldierWithinRangeFrom(const FVector& SearchCenter, float MaxDistance) const
+{
+    if (MaxDistance <= 0.0f) return false;
     const float MaxDistanceSquared = FMath::Square(MaxDistance);
-    const FVector LeaderLocation = SquadLeader->GetActorLocation();
     for (const AOmegaSquadAIController* Controller : RegisteredControllers)
     {
         const AOmegaSquadCharacter* Soldier = IsValid(Controller)
             ? Cast<AOmegaSquadCharacter>(Controller->GetPawn()) : nullptr;
         if (!IsValid(Soldier) || !Soldier->HealthComponent || !Soldier->HealthComponent->IsDead()) continue;
-        if (FVector::DistSquared(LeaderLocation, Soldier->GetActorLocation()) <= MaxDistanceSquared) return true;
+        if (FVector::DistSquared(SearchCenter, Soldier->GetActorLocation()) <= MaxDistanceSquared) return true;
     }
     return false;
 }

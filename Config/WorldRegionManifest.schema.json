@@ -1,0 +1,514 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dalmslma-glitch/Project-Omega/blob/main/Config/WorldRegionManifest.schema.json",
+  "title": "PROJECT OMEGA World Region Manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "units",
+    "coordinate_reference",
+    "data_policy",
+    "region_content_layers",
+    "regions",
+    "facilities",
+    "routes",
+    "acceptance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "units": {
+      "type": "object",
+      "required": [
+        "geographic",
+        "elevation",
+        "unreal",
+        "distance",
+        "duration"
+      ],
+      "properties": {
+        "geographic": {
+          "const": "degrees"
+        },
+        "elevation": {
+          "const": "meters"
+        },
+        "unreal": {
+          "const": "centimeters"
+        },
+        "distance": {
+          "const": "kilometers"
+        },
+        "duration": {
+          "const": "minutes"
+        }
+      },
+      "additionalProperties": true
+    },
+    "coordinate_reference": {
+      "type": "object",
+      "required": [
+        "horizontal_crs",
+        "coordinate_order",
+        "bounds_order",
+        "unreal_origin_policy"
+      ],
+      "properties": {
+        "horizontal_crs": {
+          "const": "EPSG:4326"
+        },
+        "coordinate_order": {
+          "const": "longitude, latitude"
+        },
+        "bounds_order": {
+          "const": "west, south, east, north"
+        },
+        "vertical_datum": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unreal_origin_policy": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "data_policy": {
+      "type": "object",
+      "required": [
+        "source_required",
+        "license_required",
+        "attribution_required",
+        "source_date_required",
+        "unverified_geometry_allowed"
+      ],
+      "properties": {
+        "source_required": {
+          "const": true
+        },
+        "license_required": {
+          "const": true
+        },
+        "attribution_required": {
+          "const": true
+        },
+        "source_date_required": {
+          "const": true
+        },
+        "unverified_geometry_allowed": {
+          "const": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "region_content_layers": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "required",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 8
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "regions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/region"
+      }
+    },
+    "facilities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/facility"
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/route"
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "required": [
+        "require_coordinate_bounds",
+        "require_licensed_sources",
+        "require_measured_route_geometry",
+        "require_unreal_transform_validation",
+        "require_streaming_test",
+        "require_android_device_qa"
+      ],
+      "properties": {
+        "require_coordinate_bounds": {
+          "const": true
+        },
+        "require_licensed_sources": {
+          "const": true
+        },
+        "require_measured_route_geometry": {
+          "const": true
+        },
+        "require_unreal_transform_validation": {
+          "const": true
+        },
+        "require_streaming_test": {
+          "const": true
+        },
+        "require_android_device_qa": {
+          "const": true
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "coordinate": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "provider",
+        "dataset",
+        "license",
+        "attribution",
+        "source_date"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "checksum_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "region": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "country",
+        "region_type",
+        "status",
+        "center_wgs84",
+        "bounds_wgs84",
+        "unreal_origin_cm",
+        "source_records",
+        "subregions",
+        "facilities",
+        "content_layer_status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "region_type": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PLANNED",
+            "SOURCE_READY",
+            "BLOCKOUT",
+            "PLAYABLE",
+            "APPROVED"
+          ]
+        },
+        "pilot_priority": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "center_wgs84": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/coordinate"
+            }
+          ]
+        },
+        "bounds_wgs84": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": -90
+                },
+                {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        },
+        "unreal_origin_cm": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        },
+        "source_records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "subregions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "facilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "content_layer_status": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "NOT_STARTED",
+              "SOURCE_READY",
+              "IMPORTED",
+              "VALIDATED",
+              "APPROVED"
+            ]
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "facility": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "facility_type",
+        "region_id",
+        "status",
+        "coordinate_wgs84",
+        "source_records"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "facility_type": {
+          "type": "string"
+        },
+        "region_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "REFERENCE_ONLY",
+            "PLANNED",
+            "SOURCE_READY",
+            "BLOCKOUT",
+            "PLAYABLE",
+            "APPROVED"
+          ]
+        },
+        "coordinate_wgs84": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/coordinate"
+            }
+          ]
+        },
+        "source_records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "route": {
+      "type": "object",
+      "required": [
+        "id",
+        "mode",
+        "distance_km",
+        "estimated_duration_minutes",
+        "route_geometry_source",
+        "status",
+        "allowed_vehicle_families",
+        "travel_modes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "mode": {
+          "enum": [
+            "air_transport_gameplay",
+            "road_network"
+          ]
+        },
+        "distance_km": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "estimated_duration_minutes": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "route_geometry_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "PLANNED",
+            "SOURCE_READY",
+            "MEASURED",
+            "PLAYABLE",
+            "APPROVED"
+          ]
+        },
+        "allowed_vehicle_families": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "travel_modes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

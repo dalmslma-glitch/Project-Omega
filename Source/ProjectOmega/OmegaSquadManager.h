@@ -83,6 +83,12 @@ public:
     UFUNCTION(BlueprintPure, Category="Omega|Squad Manager|Status")
     FString GetSquadStatusSummary() const;
 
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Revive")
+    bool ReviveNearestDownedSoldierFrom(const FVector& SearchCenter, float MaxDistance = 300.0f, float ReviveHealth = 50.0f);
+
+    UFUNCTION(BlueprintPure, Category="Omega|Squad Manager|Revive")
+    bool HasDownedSoldierWithinRangeFrom(const FVector& SearchCenter, float MaxDistance = 300.0f) const;
+
     UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Specialists")
     bool TryMedicHealPlayer();
 

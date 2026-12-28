@@ -209,3 +209,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Anchored the control to the bottom-right corner so its position is relative to the device viewport rather than a fixed top-edge Y coordinate.
 - Extended static source validation for the proximity query, HUD button binding, contextual visibility, and bottom-right anchor.
 - Still requires Unreal Editor compilation, real screen-size/safe-area checks, UMG touch interaction testing, and Android gameplay QA. Static checks do not confirm the visual layout on a device.
+
+
+## Live squad condition panel — 2026-12-28
+
+- Added `AOmegaSquadManager::GetSquadStatusSummary()`, which reports ready/downed totals and each registered soldier's callsign and current/max health.
+- Added a compact multiline squad detail panel to the native mobile HUD and refreshes it alongside the existing squad status update cycle.
+- The panel distinguishes READY from DOWNED and shows health values; the existing contextual REVIVE control remains separately gated by nearby downed soldiers.
+- Static source validation now checks the manager summary and HUD display path. Unreal C++ compilation, text clipping/layout checks across phone aspect ratios, and Android touch/gameplay QA remain pending.

@@ -267,3 +267,13 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Exact coordinates, geographic boundaries, route geometries, distances, and travel-time estimates are intentionally unset pending licensed source data and measurement. No real-world distance is fabricated.
 - Added `Tools/Unreal/ValidateWorldRegionManifest.py` and a source-structure workflow step for manifest integrity.
 - This is structured planning data only. It does not create GIS geometry, airport meshes, city roads, a route-navigation runtime, a playable flight, or a packaged Android build. Unreal compile and device QA remain pending.
+
+
+## World geography and city-content pipeline — 2026-12-28
+
+- Added `Config/WorldRegionManifest.json` and `Config/WorldRegionManifest.schema.json` as the region/facility/route registry and formal data contract.
+- Added required content-layer tracking for terrain, water/coastline, road networks, districts, building footprints, public facilities, transport hubs, shops/services, vegetation, ambient population/traffic, navigation/collision and streaming/LOD; authored interiors/landmarks are tracked separately.
+- Added `Docs/INTERCITY_SQUAD_AIRLIFT_SYSTEM.md`, specifying the complete travel planner, passenger manifest, boarding/arrival state machine, safe disembark, playable/cinematic trip modes, world streaming, save integrity, localization, accessibility, edge cases and Android QA gates.
+- Strengthened the world-manifest validator to reject unprovenanced coordinates and bounds, duplicate IDs, broken region/facility/route references, and measured/playable routes without sourced geometry and distance.
+- Added JSON syntax checks and manifest validation to the source-structure workflow.
+- These are data contracts and engineering specifications. No real GIS geometry, city mesh, airport model, route runtime, passenger UI, or playable cross-city journey has been completed or device-tested.

@@ -95,6 +95,7 @@ private:
     UPROPERTY() TObjectPtr<UTextBlock> CriticalHealthText;
     UPROPERTY() TObjectPtr<UTextBlock> AmmoText;
     UPROPERTY() TObjectPtr<UTextBlock> SquadText;
+    UPROPERTY() TObjectPtr<UTextBlock> SquadDetailText;
     UPROPERTY() TObjectPtr<UTextBlock> SpecialistText;
     UPROPERTY() TObjectPtr<UTextBlock> AirVehicleText;
     UPROPERTY() TObjectPtr<UTextBlock> AimReticleText;

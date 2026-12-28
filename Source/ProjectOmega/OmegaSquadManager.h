@@ -74,6 +74,9 @@ public:
     UFUNCTION(BlueprintPure, Category="Omega|Squad Manager")
     APawn* GetSquadLeader() const { return SquadLeader; }
 
+    UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Revive", meta=(ClampMin="100.0", ClampMax="1000.0"))
+    bool ReviveNearestDownedSoldier(float MaxDistance = 300.0f, float ReviveHealth = 50.0f);
+
     UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Specialists")
     bool TryMedicHealPlayer();
 

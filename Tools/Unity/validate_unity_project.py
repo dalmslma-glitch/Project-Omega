@@ -776,6 +776,38 @@ if scene_factory.is_file():
         if token not in source:
             errors.append(f"Dedicated jet flight tuning is missing: {token}")
 
+vehicle_router = PROJECT / "Assets" / "Scripts" / "VehicleSeatControlRouter.cs"
+if vehicle_router.is_file():
+    source = vehicle_router.read_text(encoding="utf-8")
+    for token in ("HoldAfterburner()", "ReleaseAfterburner()",
+                  "ActiveSeat?.FlightInput?.HoldAfterburner()",
+                  "ActiveSeat?.FlightInput?.ReleaseAfterburner()"):
+        if token not in source:
+            errors.append(f"Vehicle router jet afterburner controls are missing: {token}")
+
+if scene_factory.is_file():
+    source = scene_factory.read_text(encoding="utf-8")
+    for token in ('"حارق لاحق"', "vehicleRouter.HoldAfterburner",
+                  "vehicleRouter.ReleaseAfterburner"):
+        if token not in source:
+            errors.append(f"Jet mobile afterburner button is missing: {token}")
+
+vehicle_seat = PROJECT / "Assets" / "Scripts" / "VehicleSeat.cs"
+if vehicle_seat.is_file():
+    source = vehicle_seat.read_text(encoding="utf-8")
+    for token in ("AltitudeMeters", "AfterburnerFuel01", "IsAfterburnerActive",
+                  "aircraftController.AfterburnerFuel01"):
+        if token not in source:
+            errors.append(f"Vehicle seat jet telemetry is missing: {token}")
+
+seat_ui = PROJECT / "Assets" / "Scripts" / "VehicleSeatStatusUI.cs"
+if seat_ui.is_file():
+    source = seat_ui.read_text(encoding="utf-8")
+    for token in ("المقاتلة النفاثة", "ارتفاع {1:0} م", "وقود الحارق",
+                  "seat.IsAfterburnerActive", "seat.AfterburnerFuel01"):
+        if token not in source:
+            errors.append(f"Jet flight HUD telemetry is missing: {token}")
+
 if errors:
     print("\nSTRUCTURAL CHECK FAILED:")
     for item in errors:

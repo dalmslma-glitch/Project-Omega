@@ -350,3 +350,5 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added automated tests for origin mapping, axis direction, centimetres/elevation, polygon nesting, invalid origins, antipodal coordinates, duplicate IDs and non-finite elevation.
 - Added \`Docs/GEOJSON_TO_UNREAL_LOCAL_STAGING.md\` describing usage and limits.
 - This is not an Unreal asset importer and does not create playable geometry. Licensed source data, approved world origin, elevation datum review, tiled seam QA and Unreal Editor import remain pending.
+
+- Follow-up fix: the converter writes a real newline terminator after its JSON output, preserving valid JSON whitespace.

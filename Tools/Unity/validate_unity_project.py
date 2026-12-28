@@ -830,7 +830,15 @@ if graphics_settings.is_file():
                   "GraphicsNames", "FrameRates", "PlayerPrefs.SetInt",
                   "AutoDetectAndApply", "SystemInfo.systemMemorySize",
                   "SystemInfo.processorCount", "SystemInfo.graphicsMemorySize",
-                  "ApplyAdaptiveGraphicsPreset", "IsAutoMode"):
+                  "ApplyAdaptiveGraphicsPreset", "IsAutoMode",
+                  "TextureKey", "ViewKey", "ShadowKey", "FoliageKey",
+                  "masterTextureLimit", "detailObjectDistance",
+                  "detailObjectDensity", "treeDistance", "treeBillboardDistance",
+                  "Camera.allCameras", "OnSceneLoaded", "SceneManager.sceneLoaded",
+                  "NextTextureQuality", "PreviousTextureQuality",
+                  "NextViewDistance", "PreviousViewDistance",
+                  "NextShadowDetail", "PreviousShadowDetail",
+                  "NextFoliageDensity", "PreviousFoliageDensity"):
         if token not in source:
             errors.append(f"Mobile graphics preset system is missing: {token}")
     for fps in ("30, 40, 60, 90, 120",):
@@ -844,7 +852,10 @@ if scene_factory.is_file():
                   "graphicsSettings.PreviousFrameRate", "graphicsSettings.NextFrameRate",
                   'AddComponent<OmegaGraphicsSettings>()', 'FindProperty("graphicsValueText")',
                   'FindProperty("frameRateValueText")',
-                  "ضبط الرسوم تلقائياً حسب الجهاز", "graphicsSettings.AutoDetectAndApply"):
+                  "ضبط الرسوم تلقائياً حسب الجهاز", "graphicsSettings.AutoDetectAndApply",
+                  "Advanced Graphics Settings Panel", "إعدادات الرسوم المتقدمة",
+                  "graphicsSettings.NextTextureQuality", "graphicsSettings.NextViewDistance",
+                  "graphicsSettings.NextShadowDetail", "graphicsSettings.NextFoliageDensity"):
         if token not in source:
             errors.append(f"Graphics settings menu wiring is missing: {token}")
 

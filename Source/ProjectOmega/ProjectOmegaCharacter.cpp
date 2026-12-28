@@ -428,7 +428,7 @@ bool AProjectOmegaCharacter::TouchReviveNearbySquadMember()
     for (AActor* Actor : SquadManagers)
     {
         AOmegaSquadManager* SquadManager = Cast<AOmegaSquadManager>(Actor);
-        if (IsValid(SquadManager) && SquadManager->ReviveNearestDownedSoldier(300.0f, 50.0f))
+        if (IsValid(SquadManager) && SquadManager->ReviveNearestDownedSoldierFrom(GetActorLocation(), 300.0f, 50.0f))
         {
             return true;
         }

@@ -352,3 +352,12 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - This is not an Unreal asset importer and does not create playable geometry. Licensed source data, approved world origin, elevation datum review, tiled seam QA and Unreal Editor import remain pending.
 
 - Follow-up fix: the converter writes a real newline terminator after its JSON output, preserving valid JSON whitespace.
+
+
+## World Partition streaming plan scaffold — 2026-12-28
+
+- Added `Config/WorldStreamingPlan.template.json` with a provisional 256 m cell size, 768 m loading range, runtime-grid identifier, Data Layer requirements, and explicit null mobile memory budgets until device profiling.
+- Added `Tools/World/ValidateWorldStreamingPlan.py` to validate region IDs, streaming policy, finite bounds, unique cell IDs, Data Layer references, cell containment, and mandatory Android/HLOD acceptance gates.
+- Added eight unit tests and `Docs/WORLD_PARTITION_STREAMING_PLAN.md` describing region-cell handoff and runtime QA requirements.
+- Wired the plan validator, template JSON parse, and Python syntax check into the source-structure workflow.
+- This is a planning template and static validator only. No World Partition map, runtime grid asset, HLOD output, sourced region bounds, authored cells, Unreal compile, Android package, or device streaming test is claimed. Cell size/loading range are provisional tuning values.

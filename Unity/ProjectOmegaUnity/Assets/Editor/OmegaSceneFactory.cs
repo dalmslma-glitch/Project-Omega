@@ -364,6 +364,30 @@ public static class OmegaSceneFactory
         graphicsSerialized.FindProperty("displayInfoText").objectReferenceValue = displayInfo;
         graphicsSerialized.ApplyModifiedPropertiesWithoutUndo();
 
+        var advancedRoot = new GameObject("Advanced Graphics Settings Panel");
+        advancedRoot.transform.SetParent(settingsRoot.transform, false);
+        var advancedRect = advancedRoot.AddComponent<RectTransform>();
+        advancedRect.anchorMin = Vector2.zero;
+        advancedRect.anchorMax = Vector2.one;
+        advancedRect.offsetMin = advancedRect.offsetMax = Vector2.zero;
+        var advancedBackground = advancedRoot.AddComponent<Image>();
+        advancedBackground.color = new Color(0.018f, 0.026f, 0.03f, 0.99f);
+        CreateText(advancedRoot.transform, "إعدادات الرسوم المتقدمة", new Vector2(0f, 260f), 46, Color.white);
+        var textureValue = CreateText(advancedRoot.transform, "مرتفع", new Vector2(0f, 165f), 24, Color.white);
+        CreateText(advancedRoot.transform, "جودة الخامات", new Vector2(0f, 205f), 25, Color.white);
+        var viewValue = CreateText(advancedRoot.transform, "بعيد", new Vector2(0f, 35f), 24, Color.white);
+        CreateText(advancedRoot.transform, "مسافة الرؤية والتفاصيل", new Vector2(0f, 75f), 25, Color.white);
+        var shadowValue = CreateText(advancedRoot.transform, "متوسط", new Vector2(0f, -95f), 24, Color.white);
+        CreateText(advancedRoot.transform, "الظلال والمؤثرات", new Vector2(0f, -55f), 25, Color.white);
+        var foliageValue = CreateText(advancedRoot.transform, "كثيف", new Vector2(0f, -225f), 24, Color.white);
+        CreateText(advancedRoot.transform, "العشب والأشجار", new Vector2(0f, -185f), 25, Color.white);
+        var advancedSerialized = new SerializedObject(graphicsSettings);
+        advancedSerialized.FindProperty("textureValueText").objectReferenceValue = textureValue;
+        advancedSerialized.FindProperty("viewValueText").objectReferenceValue = viewValue;
+        advancedSerialized.FindProperty("shadowValueText").objectReferenceValue = shadowValue;
+        advancedSerialized.FindProperty("foliageValueText").objectReferenceValue = foliageValue;
+        advancedSerialized.ApplyModifiedPropertiesWithoutUndo();
+
         var previousGraphics = CreateButton(canvas, "السابق", new Vector2(-235f, -255f), graphicsSettings.PreviousGraphicsPreset);
         previousGraphics.transform.SetParent(settingsRoot.transform, false);
         var nextGraphics = CreateButton(canvas, "التالي", new Vector2(235f, -255f), graphicsSettings.NextGraphicsPreset);
@@ -373,10 +397,31 @@ public static class OmegaSceneFactory
         var nextFrameRate = CreateButton(canvas, "التالي", new Vector2(235f, -375f), graphicsSettings.NextFrameRate);
         nextFrameRate.transform.SetParent(settingsRoot.transform, false);
 
-        var autoGraphics = CreateButton(canvas, "ضبط الرسوم تلقائياً حسب الجهاز", new Vector2(0f, -465f), graphicsSettings.AutoDetectAndApply);
+        var openAdvanced = CreateButton(canvas, "إعدادات الرسوم المتقدمة", new Vector2(0f, -455f), () => advancedRoot.SetActive(true));
+        openAdvanced.transform.SetParent(settingsRoot.transform, false);
+        var autoGraphics = CreateButton(canvas, "ضبط الرسوم تلقائياً حسب الجهاز", new Vector2(0f, -525f), graphicsSettings.AutoDetectAndApply);
         autoGraphics.transform.SetParent(settingsRoot.transform, false);
-        var closeSettings = CreateButton(canvas, "إغلاق الإعدادات", new Vector2(0f, -535f), () => settingsRoot.SetActive(false));
+        var closeSettings = CreateButton(canvas, "إغلاق الإعدادات", new Vector2(0f, -595f), () => settingsRoot.SetActive(false));
         closeSettings.transform.SetParent(settingsRoot.transform, false);
+
+        Action bindAdvancedButton = null;
+        var advancedRows = new[]
+        {
+            new { Y = 165f, Previous = (UnityEngine.Events.UnityAction)graphicsSettings.PreviousTextureQuality, Next = (UnityEngine.Events.UnityAction)graphicsSettings.NextTextureQuality },
+            new { Y = 35f, Previous = (UnityEngine.Events.UnityAction)graphicsSettings.PreviousViewDistance, Next = (UnityEngine.Events.UnityAction)graphicsSettings.NextViewDistance },
+            new { Y = -95f, Previous = (UnityEngine.Events.UnityAction)graphicsSettings.PreviousShadowDetail, Next = (UnityEngine.Events.UnityAction)graphicsSettings.NextShadowDetail },
+            new { Y = -225f, Previous = (UnityEngine.Events.UnityAction)graphicsSettings.PreviousFoliageDensity, Next = (UnityEngine.Events.UnityAction)graphicsSettings.NextFoliageDensity }
+        };
+        foreach (var row in advancedRows)
+        {
+            var previous = CreateButton(canvas, "−", new Vector2(-235f, row.Y), row.Previous);
+            previous.transform.SetParent(advancedRoot.transform, false);
+            var next = CreateButton(canvas, "+", new Vector2(235f, row.Y), row.Next);
+            next.transform.SetParent(advancedRoot.transform, false);
+        }
+        var closeAdvanced = CreateButton(canvas, "رجوع للإعدادات", new Vector2(0f, -340f), () => advancedRoot.SetActive(false));
+        closeAdvanced.transform.SetParent(advancedRoot.transform, false);
+        advancedRoot.SetActive(false);
         settingsRoot.SetActive(false);
         CreateButton(canvas, "الإعدادات", new Vector2(0f, -250f), () => settingsRoot.SetActive(true));
         Save("MainMenu");

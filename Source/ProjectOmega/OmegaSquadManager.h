@@ -77,6 +77,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Revive", meta=(ClampMin="100.0", ClampMax="1000.0"))
     bool ReviveNearestDownedSoldier(float MaxDistance = 300.0f, float ReviveHealth = 50.0f);
 
+    UFUNCTION(BlueprintPure, Category="Omega|Squad Manager|Revive")
+    bool HasDownedSoldierWithinRange(float MaxDistance = 300.0f) const;
+
     UFUNCTION(BlueprintCallable, Category="Omega|Squad Manager|Specialists")
     bool TryMedicHealPlayer();
 

@@ -341,6 +341,11 @@ public static class OmegaSceneFactory
         var effectsSlider = CreateSettingsSlider(settingsRoot.transform, "Effects Volume Slider", new Vector2(0f, 10f));
         var subtitlesToggle = CreateSettingsToggle(settingsRoot.transform, "Subtitles Toggle", new Vector2(250f, -65f));
         var subtitlesPreview = CreateText(settingsRoot.transform, "الترجمة مفعلة", new Vector2(0f, -155f), 22, new Color(0.78f, 0.78f, 0.72f));
+        CreateText(settingsRoot.transform, "جودة الرسوم ودقة التصيير", new Vector2(0f, -205f), 28, Color.white);
+        var graphicsValue = CreateText(settingsRoot.transform, "HD", new Vector2(0f, -255f), 26, new Color(0.86f, 0.78f, 0.57f));
+        CreateText(settingsRoot.transform, "معدل الإطارات", new Vector2(0f, -325f), 28, Color.white);
+        var frameRateValue = CreateText(settingsRoot.transform, "60 FPS", new Vector2(0f, -375f), 26, new Color(0.86f, 0.78f, 0.57f));
+        var displayInfo = CreateText(settingsRoot.transform, "دقة الشاشة", new Vector2(0f, -435f), 18, new Color(0.72f, 0.76f, 0.76f));
         var settingsObject = new GameObject("Omega Game Settings");
         var gameSettings = settingsObject.AddComponent<OmegaGameSettings>();
         gameSettings.enabled = false;
@@ -351,7 +356,24 @@ public static class OmegaSceneFactory
         settingsSerialized.FindProperty("subtitlesRoot").objectReferenceValue = subtitlesPreview.gameObject;
         settingsSerialized.ApplyModifiedPropertiesWithoutUndo();
         gameSettings.enabled = true;
-        var closeSettings = CreateButton(canvas, "إغلاق الإعدادات", new Vector2(0f, -285f), () => settingsRoot.SetActive(false));
+
+        var graphicsSettings = settingsObject.AddComponent<OmegaGraphicsSettings>();
+        var graphicsSerialized = new SerializedObject(graphicsSettings);
+        graphicsSerialized.FindProperty("graphicsValueText").objectReferenceValue = graphicsValue;
+        graphicsSerialized.FindProperty("frameRateValueText").objectReferenceValue = frameRateValue;
+        graphicsSerialized.FindProperty("displayInfoText").objectReferenceValue = displayInfo;
+        graphicsSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        var previousGraphics = CreateButton(canvas, "السابق", new Vector2(-235f, -255f), graphicsSettings.PreviousGraphicsPreset);
+        previousGraphics.transform.SetParent(settingsRoot.transform, false);
+        var nextGraphics = CreateButton(canvas, "التالي", new Vector2(235f, -255f), graphicsSettings.NextGraphicsPreset);
+        nextGraphics.transform.SetParent(settingsRoot.transform, false);
+        var previousFrameRate = CreateButton(canvas, "السابق", new Vector2(-235f, -375f), graphicsSettings.PreviousFrameRate);
+        previousFrameRate.transform.SetParent(settingsRoot.transform, false);
+        var nextFrameRate = CreateButton(canvas, "التالي", new Vector2(235f, -375f), graphicsSettings.NextFrameRate);
+        nextFrameRate.transform.SetParent(settingsRoot.transform, false);
+
+        var closeSettings = CreateButton(canvas, "إغلاق الإعدادات", new Vector2(0f, -510f), () => settingsRoot.SetActive(false));
         closeSettings.transform.SetParent(settingsRoot.transform, false);
         settingsRoot.SetActive(false);
         CreateButton(canvas, "الإعدادات", new Vector2(0f, -250f), () => settingsRoot.SetActive(true));

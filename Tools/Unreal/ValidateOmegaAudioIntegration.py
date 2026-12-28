@@ -13,6 +13,8 @@ squad_h = (ROOT / "Source/ProjectOmega/OmegaSquadCharacter.h").read_text(encodin
 squad_cpp = (ROOT / "Source/ProjectOmega/OmegaSquadCharacter.cpp").read_text(encoding="utf-8")
 squad_manager_h = (ROOT / "Source/ProjectOmega/OmegaSquadManager.h").read_text(encoding="utf-8")
 squad_manager_cpp = (ROOT / "Source/ProjectOmega/OmegaSquadManager.cpp").read_text(encoding="utf-8")
+player_h = (ROOT / "Source/ProjectOmega/ProjectOmegaCharacter.h").read_text(encoding="utf-8")
+player_cpp = (ROOT / "Source/ProjectOmega/ProjectOmegaCharacter.cpp").read_text(encoding="utf-8")
 
 checks = {
     "weapon fire sound property": "FireSound" in combat_h,
@@ -33,6 +35,9 @@ checks = {
     "squad revive restores movement": "HandleSquadRevived" in squad_cpp and "SetMovementMode(MOVE_Walking)" in squad_cpp,
     "squad manager exposes revive command": "ReviveNearestDownedSoldier" in squad_manager_h,
     "squad revive is range limited": "FMath::Square(MaxDistance)" in squad_manager_cpp and "HealthComponent->Revive(ReviveHealth)" in squad_manager_cpp,
+    "player exposes touch revive action": "TouchReviveNearbySquadMember" in player_h,
+    "player binds revive input": '"ReviveSquad"' in player_cpp and "BindAction" in player_cpp,
+    "touch revive calls squad manager": "ReviveNearestDownedSoldier(300.0f, 50.0f)" in player_cpp,
     "vehicle spatial audio component": "UAudioComponent" in vehicle_h and "SetupAttachment(CollisionRoot)" in vehicle_cpp,
     "vehicle engine loop configurable": "EngineLoopSound" in vehicle_h,
     "engine pitch follows speed": "SetPitchMultiplier" in vehicle_cpp,

@@ -461,3 +461,31 @@ bool AOmegaSquadManager::HasDownedSoldierWithinRange(float MaxDistance) const
     }
     return false;
 }
+
+FString AOmegaSquadManager::GetSquadStatusSummary() const
+{
+    FString Summary;
+    int32 AliveCount = 0;
+    int32 DownedCount = 0;
+    for (const AOmegaSquadAIController* Controller : RegisteredControllers)
+    {
+        const AOmegaSquadCharacter* Soldier = IsValid(Controller)
+            ? Cast<AOmegaSquadCharacter>(Controller->GetPawn()) : nullptr;
+        if (!IsValid(Soldier)) continue;
+
+        const UOmegaHealthComponent* Health = Soldier->HealthComponent;
+        const bool bDowned = Health && Health->IsDead();
+        if (bDowned) ++DownedCount;
+        else ++AliveCount;
+
+        const FString Callsign = Soldier->SquadCallsign.IsEmpty()
+            ? Soldier->GetName() : Soldier->SquadCallsign.ToString();
+        const float CurrentHealth = Health ? Health->GetHealth() : 0.0f;
+        const float MaxHealth = Health ? Health->GetMaxHealth() : 0.0f;
+        Summary += FString::Printf(TEXT("%s  %s  %d/%d\n"),
+            *Callsign, bDowned ? TEXT("DOWNED") : TEXT("READY"),
+            FMath::RoundToInt(CurrentHealth), FMath::RoundToInt(MaxHealth));
+    }
+    if (Summary.IsEmpty()) Summary = TEXT("NO SQUAD MEMBERS REGISTERED");
+    return FString::Printf(TEXT("READY %d  |  DOWNED %d\n%s"), AliveCount, DownedCount, *Summary);
+}

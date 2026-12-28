@@ -446,3 +446,18 @@ int32 AOmegaSquadManager::SendSnipersToOverwatch(float SearchRadius)
     }
     return MovedCount;
 }
+
+bool AOmegaSquadManager::HasDownedSoldierWithinRange(float MaxDistance) const
+{
+    if (!IsValid(SquadLeader) || MaxDistance <= 0.0f) return false;
+    const float MaxDistanceSquared = FMath::Square(MaxDistance);
+    const FVector LeaderLocation = SquadLeader->GetActorLocation();
+    for (const AOmegaSquadAIController* Controller : RegisteredControllers)
+    {
+        const AOmegaSquadCharacter* Soldier = IsValid(Controller)
+            ? Cast<AOmegaSquadCharacter>(Controller->GetPawn()) : nullptr;
+        if (!IsValid(Soldier) || !Soldier->HealthComponent || !Soldier->HealthComponent->IsDead()) continue;
+        if (FVector::DistSquared(LeaderLocation, Soldier->GetActorLocation()) <= MaxDistanceSquared) return true;
+    }
+    return false;
+}

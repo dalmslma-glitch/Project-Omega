@@ -190,3 +190,13 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added a Blueprint-callable `Revive(Amount)` operation. It only succeeds for a dead component, restores a positive health amount, emits the existing health-change event, plays the optional revive cue, and broadcasts `OnRevived` for HUD/gameplay integration.
 - Extended `Tools/Unreal/ValidateOmegaAudioIntegration.py` to check the health audio properties, spatial playback hooks, and revive-state/event path.
 - These are source-level hooks only. Sound assets must still be imported and assigned in Unreal Editor; revive behavior must be connected to the squad/downed flow and verified in PIE. Unreal compilation and Android device audio/gameplay QA remain pending.
+
+
+## Squad downed/revive integration — 2026-12-28
+
+- Added an `UOmegaHealthComponent` to each `AOmegaSquadCharacter`, so squad soldiers now have their own health/death state rather than relying only on the player health component.
+- Squad soldiers stop movement and their AI controller stops pathing when health reaches zero. On revive, movement is restored and the existing squad order/leader assignment is reapplied.
+- Added `AOmegaSquadManager::ReviveNearestDownedSoldier(MaxDistance, ReviveHealth)`, which selects only a registered dead squad member within the configured radius and uses the health component's revive API.
+- Exposed `AProjectOmegaCharacter::TouchReviveNearbySquadMember()` and the optional `ReviveSquad` input action for a mobile UMG button or input mapping. The default action searches within 300 Unreal units and revives with 50 health.
+- Extended the static source validator to check the squad health, downed movement stop, revive restoration, manager range gate, and player touch action.
+- This remains source-level integration. The mobile HUD still needs a visible revive button/input mapping, squad Blueprint setup and PIE verification; no Unreal compile or Android test is claimed.

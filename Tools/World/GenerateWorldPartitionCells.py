@@ -58,17 +58,47 @@ def build_plan(plan, region_id, data_layer):
     return result
 
 
+def build_plan_all_layers(plan, region_id):
+    """Generate a matching grid for every required Data Layer with globally unique IDs."""
+    result = copy.deepcopy(plan)
+    policy = result["streaming_policy"]
+    layers = policy["data_layers_required"]
+    if not isinstance(layers, list) or not layers or len(layers) != len(set(layers)):
+        raise ValueError("Streaming plan must declare unique required Data Layers")
+    matches = [r for r in result["regions"] if r["region_id"] == region_id]
+    if len(matches) != 1:
+        raise ValueError(f"Expected exactly one region named {region_id}")
+    region = matches[0]
+    if region.get("cells"):
+        raise ValueError("Refusing to overwrite existing cells; clear them explicitly first")
+    cells = []
+    for layer in layers:
+        for cell in generate_cells(region, policy["cell_size_m"], layer):
+            cell["cell_id"] = f"{region_id}_{layer}_{cell['cell_id'].rsplit('_', 2)[-2]}_{cell['cell_id'].rsplit('_', 1)[-1]}"
+            cells.append(cell)
+    region["cells"] = cells
+    region["status"] = "SOURCE_READY"
+    validate(result)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="Plan JSON with approved region bounds and origin")
     parser.add_argument("output", type=Path, help="Output plan JSON")
     parser.add_argument("--region", required=True)
     parser.add_argument("--data-layer", default="Environment")
+    parser.add_argument("--all-data-layers", action="store_true",
+                        help="Generate the same cell grid for every required Data Layer")
     args = parser.parse_args()
     source = json.loads(args.input.read_text(encoding="utf-8"))
-    result = build_plan(source, args.region, args.data_layer)
+    result = (build_plan_all_layers(source, args.region) if args.all_data_layers
+              else build_plan(source, args.region, args.data_layer))
     args.output.write_text(json.dumps(result, indent=2) + "\\n", encoding="utf-8")
-    print(json.dumps({"region": args.region, "cells": len(next(r for r in result["regions"] if r["region_id"] == args.region)["cells"]), "output": str(args.output)}, indent=2))
+    cells = next(r for r in result["regions"] if r["region_id"] == args.region)["cells"]
+    print(json.dumps({"region": args.region, "cells": len(cells),
+                      "data_layers": sorted({cell["data_layer"] for cell in cells}),
+                      "output": str(args.output)}, indent=2))
 
 
 if __name__ == "__main__":

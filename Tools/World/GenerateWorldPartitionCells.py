@@ -74,7 +74,7 @@ def build_plan_all_layers(plan, region_id):
     cells = []
     for layer in layers:
         for cell in generate_cells(region, policy["cell_size_m"], layer):
-            cell["cell_id"] = f"{region_id}_{layer}_{cell['cell_id'].rsplit('_', 2)[-2]}_{cell['cell_id'].rsplit('_', 1)[-1]}"
+            cell["cell_id"] = f"{region_id}_{layer.upper()}_{cell['cell_id'].rsplit('_', 2)[-2]}_{cell['cell_id'].rsplit('_', 1)[-1]}"
             cells.append(cell)
     region["cells"] = cells
     region["status"] = "SOURCE_READY"

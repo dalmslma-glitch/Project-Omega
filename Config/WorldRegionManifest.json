@@ -38,7 +38,8 @@
         "SY_DAMASCUS_INTL_AIRPORT"
       ],
       "notes": "Pilot region candidate. Import only licensed GIS, elevation, road, building-footprint and imagery sources; define exact boundary and control points before geometry production.",
-      "content_layer_status": {}
+      "content_layer_status": {},
+      "visual_profile_id": "SY_DAMASCUS_METRO"
     },
     {
       "id": "SY_HOMS_REGION",
@@ -54,7 +55,8 @@
       "subregions": [],
       "facilities": [],
       "notes": "Connect to the Damascus region only after the road graph and measured route length are sourced.",
-      "content_layer_status": {}
+      "content_layer_status": {},
+      "visual_profile_id": "SY_HOMS_REGION"
     },
     {
       "id": "SY_ALEPPO_METRO",
@@ -72,7 +74,8 @@
         "SY_ALEPPO_INTL_AIRPORT"
       ],
       "notes": "Build as a separate streamable region; connect by validated road and air route records.",
-      "content_layer_status": {}
+      "content_layer_status": {},
+      "visual_profile_id": "SY_ALEPPO_METRO"
     },
     {
       "id": "SY_LATAKIA_REGION",
@@ -90,7 +93,8 @@
         "SY_BASSEL_AL_ASSAD_INTL_AIRPORT"
       ],
       "notes": "Airport and coast-side region references require licensed geographic source records before exact placement.",
-      "content_layer_status": {}
+      "content_layer_status": {},
+      "visual_profile_id": "SY_LATAKIA_REGION"
     },
     {
       "id": "SY_RURAL_DAMASCUS",
@@ -106,7 +110,8 @@
       "subregions": [],
       "facilities": [],
       "content_layer_status": {},
-      "notes": "Build as a distinct regional data package around Damascus; boundaries and road links require licensed GIS."
+      "notes": "Build as a distinct regional data package around Damascus; boundaries and road links require licensed GIS.",
+      "visual_profile_id": "SY_RURAL_DAMASCUS"
     },
     {
       "id": "SY_HAMA_REGION",
@@ -122,7 +127,8 @@
       "subregions": [],
       "facilities": [],
       "content_layer_status": {},
-      "notes": "Region candidate; terrain, city footprint and road graph remain unsourced."
+      "notes": "Region candidate; terrain, city footprint and road graph remain unsourced.",
+      "visual_profile_id": "SY_HAMA_REGION"
     },
     {
       "id": "SY_TARTUS_REGION",
@@ -138,7 +144,8 @@
       "subregions": [],
       "facilities": [],
       "content_layer_status": {},
-      "notes": "Coastal region candidate; coastline and port references require sourced placement."
+      "notes": "Coastal region candidate; coastline and port references require sourced placement.",
+      "visual_profile_id": "SY_TARTUS_REGION"
     },
     {
       "id": "SY_IDLIB_REGION",
@@ -154,7 +161,8 @@
       "subregions": [],
       "facilities": [],
       "content_layer_status": {},
-      "notes": "Region candidate; city/town hierarchy and road graph remain unsourced."
+      "notes": "Region candidate; city/town hierarchy and road graph remain unsourced.",
+      "visual_profile_id": "SY_IDLIB_REGION"
     },
     {
       "id": "SY_DEIR_EZ_ZOR_REGION",
@@ -170,7 +178,8 @@
       "subregions": [],
       "facilities": [],
       "content_layer_status": {},
-      "notes": "Eastern region candidate; river and bridge layers require particular geographic validation."
+      "notes": "Eastern region candidate; river and bridge layers require particular geographic validation.",
+      "visual_profile_id": "SY_DEIR_EZ_ZOR_REGION"
     },
     {
       "id": "SY_RAQAA_REGION",
@@ -186,7 +195,8 @@
       "subregions": [],
       "facilities": [],
       "content_layer_status": {},
-      "notes": "Region candidate; river corridor and urban extents require sourced geometry."
+      "notes": "Region candidate; river corridor and urban extents require sourced geometry.",
+      "visual_profile_id": "SY_RAQAA_REGION"
     },
     {
       "id": "SY_HASAKAH_REGION",
@@ -202,7 +212,8 @@
       "subregions": [],
       "facilities": [],
       "content_layer_status": {},
-      "notes": "Northeastern region candidate; urban and rural extents remain unsourced."
+      "notes": "Northeastern region candidate; urban and rural extents remain unsourced.",
+      "visual_profile_id": "SY_HASAKAH_REGION"
     },
     {
       "id": "SY_DARAA_REGION",
@@ -218,7 +229,8 @@
       "subregions": [],
       "facilities": [],
       "content_layer_status": {},
-      "notes": "Southern region candidate; boundary and road links require licensed GIS."
+      "notes": "Southern region candidate; boundary and road links require licensed GIS.",
+      "visual_profile_id": "SY_DARAA_REGION"
     },
     {
       "id": "SY_SUWAYDA_REGION",
@@ -234,7 +246,8 @@
       "subregions": [],
       "facilities": [],
       "content_layer_status": {},
-      "notes": "Southern highland region candidate; elevation and terrain sources are required."
+      "notes": "Southern highland region candidate; elevation and terrain sources are required.",
+      "visual_profile_id": "SY_SUWAYDA_REGION"
     },
     {
       "id": "SY_QUNEITRA_REGION",
@@ -250,7 +263,8 @@
       "subregions": [],
       "facilities": [],
       "content_layer_status": {},
-      "notes": "Region candidate; exact boundaries and all geographic content require source review."
+      "notes": "Region candidate; exact boundaries and all geographic content require source review.",
+      "visual_profile_id": "SY_QUNEITRA_REGION"
     }
   ],
   "facilities": [

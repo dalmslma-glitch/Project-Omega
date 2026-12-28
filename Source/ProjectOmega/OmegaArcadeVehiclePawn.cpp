@@ -32,7 +32,6 @@ AOmegaArcadeVehiclePawn::AOmegaArcadeVehiclePawn()
     EngineAudio = CreateDefaultSubobject<UAudioComponent>(TEXT("VehicleEngineAudio"));
     EngineAudio->SetupAttachment(CollisionRoot);
     EngineAudio->bAutoActivate = false;
-    EngineAudio->bAllowSpatialization = true;
     EngineAudio->bIsUISound = false;
 
     // Default passenger anchors are inherited by every ground-vehicle Blueprint.
@@ -222,6 +221,13 @@ void AOmegaArcadeVehiclePawn::ApplyVehicleLayoutPreset()
 void AOmegaArcadeVehiclePawn::BeginPlay()
 {
     Super::BeginPlay();
+    if (EngineAudio && EngineLoopSound)
+    {
+        EngineAudio->SetSound(EngineLoopSound);
+        EngineAudio->SetVolumeMultiplier(0.0f);
+        EngineAudio->SetPitchMultiplier(EngineMinPitch);
+        EngineAudio->Play();
+    }
     if (VehicleVisual && !VehicleMeshAsset.IsNull())
     {
         if (UStaticMesh* ImportedMesh = VehicleMeshAsset.LoadSynchronous())
@@ -247,6 +253,14 @@ void AOmegaArcadeVehiclePawn::BeginPlay()
 void AOmegaArcadeVehiclePawn::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+
+    if (EngineAudio && EngineLoopSound)
+    {
+        const float SpeedRatio = FMath::Clamp(GetVelocity().Size() / FMath::Max(1.0f, ArcadeTopSpeed), 0.0f, 1.0f);
+        const float Load = Controller ? FMath::Max(0.12f, SpeedRatio) : 0.0f;
+        EngineAudio->SetVolumeMultiplier(EngineMaxVolume * Load);
+        EngineAudio->SetPitchMultiplier(FMath::Lerp(EngineMinPitch, EngineMaxPitch, SpeedRatio));
+    }
 
     for (int32 Index = 0; Index < DoorPivots.Num(); ++Index)
     {

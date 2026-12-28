@@ -388,3 +388,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Uses conservative axis-aligned 3D bounding-box intersection. Features touching cell seams are assigned to both adjacent cells; features spanning multiple cells are reported for review.
 - Added seven unit tests and `Docs/WORLD_PARTITION_FEATURE_CELL_INDEX.md`; wired the tool into source-structure CI.
 - This remains staging metadata: it does not create Unreal actors, maps, Data Layers or HLOD. No real Damascus geometry has been invented or imported. Licensed source data, Unreal Editor authoring, C++ compilation, Android packaging and device QA remain separate gates.
+
+
+## Explicit GIS-to-Data-Layer mapping — 2026-12-28
+
+- Added \`Config/WorldFeatureLayerMapping.json\` with a deliberate one-to-one mapping for all eleven canonical city GIS layers into the required Unreal Data Layers: Environment, Gameplay and POI.
+- Added \`Tools/World/ValidateWorldFeatureLayerMapping.py\` to cross-check the mapping against the GIS manifest and World Streaming plan, rejecting missing/duplicate/unknown layers, undeclared targets and missing semantic roles.
+- Added six unit tests and \`Docs/WORLD_FEATURE_LAYER_MAPPING.md\`; the source-structure workflow now validates the mapping and includes its syntax check.
+- This remains import-planning metadata. It does not create Unreal Data Layer assets, actors, roads, buildings, landscape, navigation meshes, HLOD or playable maps. The Damascus GIS package remains a template without licensed geometry; Unreal compilation, editor import, Android packaging and device QA remain pending.

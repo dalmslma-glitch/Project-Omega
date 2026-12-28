@@ -329,3 +329,7 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Updated \`Config/CityGISPackage.schema.json\` with the SHA-256 field contract.
 - Expanded \`Tools/World/test_city_gis_package.py\` to cover successful complete packages, changed-file fingerprints, and missing required layers in addition to the existing provenance, path, coordinate and polygon checks.
 - These are intake-integrity checks, not proof that a dataset's license is legally sufficient, its geography is accurate, its topology is correct, or its content imports into Unreal. No licensed Damascus GIS geometry has yet been added; Unreal import, compilation, Android packaging and device QA remain pending until real source data and the editor pipeline are available.
+
+
+- Follow-up refinement: the validator now accepts \`TEMPLATE_NOT_SOURCE_READY\` as a structural-only check, so the empty Damascus intake scaffold can be checked before licensed files exist. This does not relax the stricter source-ready requirements.
+- GitHub Actions lookup for the latest validator/test commits returned no associated push workflow run at the time of this update; tests are committed and wired into the existing workflow but are not yet confirmed as executed.

@@ -53,7 +53,12 @@ class CityGISPackageTests(unittest.TestCase):
 
     def test_rejects_source_mismatch(self):
         with tempfile.TemporaryDirectory() as directory:
-            manifest = self.make_package(Path(directory), source_id="OTHER")
+            manifest = self.make_package(Path(directory))
+            package = json.loads(manifest.read_text(encoding="utf-8"))
+            layer_path = manifest.parent / package["layers"][0]["path"]
+            layer = json.loads(layer_path.read_text(encoding="utf-8"))
+            layer["features"][0]["properties"]["source_id"] = "OTHER"
+            layer_path.write_text(json.dumps(layer), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "source_id"):
                 validate_package(manifest)
 

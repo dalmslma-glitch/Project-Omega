@@ -30,6 +30,19 @@ def main():
             assert HEX.fullmatch(value), f"{name}.{token}: invalid sRGB hex {value}"
         assert palette.get("avoid"), f"{name}: missing anti-pattern guidance"
     assert len(spec["global_rules"]) >= 8
+    region_ids = {
+        "SY_DAMASCUS_METRO", "SY_HOMS_REGION", "SY_ALEPPO_METRO", "SY_LATAKIA_REGION",
+        "SY_RURAL_DAMASCUS", "SY_HAMA_REGION", "SY_TARTUS_REGION", "SY_IDLIB_REGION",
+        "SY_DEIR_EZ_ZOR_REGION", "SY_RAQAA_REGION", "SY_HASAKAH_REGION", "SY_DARAA_REGION",
+        "SY_SUWAYDA_REGION", "SY_QUNEITRA_REGION"
+    }
+    assert set(spec["region_profiles"]) == region_ids, "Every Syrian region must have one visual profile"
+    for region_id, profile_ids in spec["region_profiles"].items():
+        assert profile_ids and all(profile_id in palettes for profile_id in profile_ids), f"{region_id}: unknown palette"
+    manifest = json.loads((ROOT / "Config/WorldRegionManifest.json").read_text(encoding="utf-8"))
+    manifest_profiles = {region["id"]: region.get("visual_profile_id") for region in manifest["regions"]}
+    assert set(manifest_profiles) == region_ids, "World manifest region coverage mismatch"
+    assert all(value in region_ids for value in manifest_profiles.values()), "Invalid regional visual profile ID"
     assert len(spec["dynamic_conditions"]) >= 7
     assert len(spec["material_families"]) >= 7
     for marker in (

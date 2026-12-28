@@ -364,3 +364,12 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 
 
 - CI follow-up: workflow run #787 executed the new World Partition plan validation and all Tools/World unit tests successfully; it then stopped at the pre-existing naturalistic-art-direction wording assertion. Updated that validator to match the guide's equivalent wording. A new workflow run is pending confirmation.
+
+
+## Deterministic World Partition cell generation — 2026-12-28
+
+- Added `Tools/World/GenerateWorldPartitionCells.py` to generate stable XY grid cells from already approved local Unreal-centimetre region bounds and the configured cell size.
+- Edge cells are clipped to exact region extents; every cell spans the region's full Z range. The generator refuses missing bounds/origin, invalid numeric bounds, unknown Data Layers, and accidental overwrites.
+- Added five unit tests covering deterministic IDs, clipped edge cells, missing source bounds, invalid layers, overwrite protection, and non-finite bounds.
+- Added `Docs/WORLD_PARTITION_CELL_GENERATION.md`; wired the generator into CI Python syntax checks. The existing World/ unit-test discovery includes the new tests.
+- This tool does not derive geographic coordinates, create Unreal maps/actors, or assert that Damascus GIS is available. Real licensed source geometry, approved transform/origin, Unreal authoring, HLOD, Android profiling and device QA remain pending.

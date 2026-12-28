@@ -373,7 +373,9 @@ public static class OmegaSceneFactory
         var nextFrameRate = CreateButton(canvas, "التالي", new Vector2(235f, -375f), graphicsSettings.NextFrameRate);
         nextFrameRate.transform.SetParent(settingsRoot.transform, false);
 
-        var closeSettings = CreateButton(canvas, "إغلاق الإعدادات", new Vector2(0f, -510f), () => settingsRoot.SetActive(false));
+        var autoGraphics = CreateButton(canvas, "ضبط الرسوم تلقائياً حسب الجهاز", new Vector2(0f, -465f), graphicsSettings.AutoDetectAndApply);
+        autoGraphics.transform.SetParent(settingsRoot.transform, false);
+        var closeSettings = CreateButton(canvas, "إغلاق الإعدادات", new Vector2(0f, -535f), () => settingsRoot.SetActive(false));
         closeSettings.transform.SetParent(settingsRoot.transform, false);
         settingsRoot.SetActive(false);
         CreateButton(canvas, "الإعدادات", new Vector2(0f, -250f), () => settingsRoot.SetActive(true));

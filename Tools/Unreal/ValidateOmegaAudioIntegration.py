@@ -9,6 +9,10 @@ vehicle_h = (ROOT / "Source/ProjectOmega/OmegaArcadeVehiclePawn.h").read_text(en
 vehicle_cpp = (ROOT / "Source/ProjectOmega/OmegaArcadeVehiclePawn.cpp").read_text(encoding="utf-8")
 health_h = (ROOT / "Source/ProjectOmega/OmegaHealthComponent.h").read_text(encoding="utf-8")
 health_cpp = (ROOT / "Source/ProjectOmega/OmegaHealthComponent.cpp").read_text(encoding="utf-8")
+squad_h = (ROOT / "Source/ProjectOmega/OmegaSquadCharacter.h").read_text(encoding="utf-8")
+squad_cpp = (ROOT / "Source/ProjectOmega/OmegaSquadCharacter.cpp").read_text(encoding="utf-8")
+squad_manager_h = (ROOT / "Source/ProjectOmega/OmegaSquadManager.h").read_text(encoding="utf-8")
+squad_manager_cpp = (ROOT / "Source/ProjectOmega/OmegaSquadManager.cpp").read_text(encoding="utf-8")
 
 checks = {
     "weapon fire sound property": "FireSound" in combat_h,
@@ -24,6 +28,11 @@ checks = {
     "death sound is spatial": "PlaySoundAtLocation(this, DeathSound" in health_cpp,
     "revive sound is spatial": "PlaySoundAtLocation(this, ReviveSound" in health_cpp,
     "revive restores living state": "bDead = false;" in health_cpp and "OnRevived.Broadcast();" in health_cpp,
+    "squad soldiers own health component": "CreateDefaultSubobject<UOmegaHealthComponent>" in squad_cpp,
+    "squad death stops movement": "HandleSquadHealthDepleted" in squad_cpp and "DisableMovement()" in squad_cpp,
+    "squad revive restores movement": "HandleSquadRevived" in squad_cpp and "SetMovementMode(MOVE_Walking)" in squad_cpp,
+    "squad manager exposes revive command": "ReviveNearestDownedSoldier" in squad_manager_h,
+    "squad revive is range limited": "FMath::Square(MaxDistance)" in squad_manager_cpp and "HealthComponent->Revive(ReviveHealth)" in squad_manager_cpp,
     "vehicle spatial audio component": "UAudioComponent" in vehicle_h and "SetupAttachment(CollisionRoot)" in vehicle_cpp,
     "vehicle engine loop configurable": "EngineLoopSound" in vehicle_h,
     "engine pitch follows speed": "SetPitchMultiplier" in vehicle_cpp,
@@ -32,5 +41,5 @@ checks = {
 missing = [name for name, ok in checks.items() if not ok]
 if missing:
     raise SystemExit("FAIL: " + ", ".join(missing))
-print("PASS: weapon, health-state, revive, and speed-responsive spatial vehicle audio hooks are wired.")
+print("PASS: weapon, health-state, squad revive, and speed-responsive spatial vehicle audio hooks are wired.")
 print("NOTE: authored SoundBase assets, Unreal compilation, attenuation tuning, and Android playback QA remain unverified.")

@@ -182,3 +182,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added character-side `TouchEnterVehicle` trace and an optional `EnterVehicle` input action.
 - Blueprint touch controls can call throttle, steering, brake, and exit functions.
 - This is explicitly an arcade prototype, not realistic Chaos vehicle physics; passenger seats, squad boarding, wheel/track simulation, damage, audio, meshes, Unreal compile, and Android QA remain pending.
+
+
+## Health-state audio and revive API — 2026-12-28
+
+- Added optional spatial SoundBase references for player damage, death, and revive events to `UOmegaHealthComponent`.
+- Added a Blueprint-callable `Revive(Amount)` operation. It only succeeds for a dead component, restores a positive health amount, emits the existing health-change event, plays the optional revive cue, and broadcasts `OnRevived` for HUD/gameplay integration.
+- Extended `Tools/Unreal/ValidateOmegaAudioIntegration.py` to check the health audio properties, spatial playback hooks, and revive-state/event path.
+- These are source-level hooks only. Sound assets must still be imported and assigned in Unreal Editor; revive behavior must be connected to the squad/downed flow and verified in PIE. Unreal compilation and Android device audio/gameplay QA remain pending.

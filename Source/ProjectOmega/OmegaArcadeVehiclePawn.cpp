@@ -1,7 +1,7 @@
 #include "OmegaArcadeVehiclePawn.h"
 
 #include "Camera/CameraComponent.h"
-#include "Components/BoxComponent.h"
+#include "Components/AudioComponent.h"\n#include "Components/BoxComponent.h"
 #include "Components/InputComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -12,7 +12,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/CapsuleComponent.h"
-#include "AIController.h"
+#include "AIController.h"\n#include "Sound/SoundBase.h"
 
 AOmegaArcadeVehiclePawn::AOmegaArcadeVehiclePawn()
 {
@@ -25,7 +25,7 @@ AOmegaArcadeVehiclePawn::AOmegaArcadeVehiclePawn()
 
     VehicleVisual = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("VehicleVisual"));
     VehicleVisual->SetupAttachment(CollisionRoot);
-    VehicleVisual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    VehicleVisual->SetCollisionEnabled(ECollisionEnabled::NoCollision);\n\n    EngineAudio = CreateDefaultSubobject<UAudioComponent>(TEXT("VehicleEngineAudio"));\n    EngineAudio->SetupAttachment(CollisionRoot);\n    EngineAudio->bAutoActivate = false;\n    EngineAudio->bAllowSpatialization = true;\n    EngineAudio->bIsUISound = false;
 
     // Default passenger anchors are inherited by every ground-vehicle Blueprint.
     // Their transforms can be adjusted per vehicle Blueprint to match its cabin/cargo bed.

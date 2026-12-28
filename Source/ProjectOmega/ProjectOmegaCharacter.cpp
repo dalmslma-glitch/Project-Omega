@@ -6,6 +6,7 @@
 #include "OmegaAirVehiclePawn.h"
 #include "OmegaHealthComponent.h"
 #include "OmegaSquadAIController.h"
+#include "OmegaSquadManager.h"
 #include "OmegaSurvivalGameMode.h"
 
 #include "Camera/CameraComponent.h"
@@ -114,6 +115,7 @@ void AProjectOmegaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
     PlayerInputComponent->BindAction("SquadRegroup", IE_Pressed, this, &AProjectOmegaCharacter::TouchSquadOrder, uint8(2));
     PlayerInputComponent->BindAction("Interact", IE_Pressed, this, &AProjectOmegaCharacter::TouchInteract);
     PlayerInputComponent->BindAction("EnterVehicle", IE_Pressed, this, &AProjectOmegaCharacter::TouchEnterVehicle);
+    PlayerInputComponent->BindAction("ReviveSquad", IE_Pressed, this, &AProjectOmegaCharacter::TouchReviveNearbySquadMember);
 
     if (CombatComponent)
     {
@@ -415,4 +417,21 @@ void AProjectOmegaCharacter::ApplyCameraMode()
     {
         FirstPersonCamera->SetActive(bFirstPerson);
     }
+}
+
+bool AProjectOmegaCharacter::TouchReviveNearbySquadMember()
+{
+    if (!GetWorld()) return false;
+
+    TArray<AActor*> SquadManagers;
+    UGameplayStatics::GetAllActorsOfClass(GetWorld(), AOmegaSquadManager::StaticClass(), SquadManagers);
+    for (AActor* Actor : SquadManagers)
+    {
+        AOmegaSquadManager* SquadManager = Cast<AOmegaSquadManager>(Actor);
+        if (IsValid(SquadManager) && SquadManager->ReviveNearestDownedSoldier(300.0f, 50.0f))
+        {
+            return true;
+        }
+    }
+    return false;
 }

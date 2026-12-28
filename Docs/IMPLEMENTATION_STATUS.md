@@ -361,3 +361,6 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added eight unit tests and `Docs/WORLD_PARTITION_STREAMING_PLAN.md` describing region-cell handoff and runtime QA requirements.
 - Wired the plan validator, template JSON parse, and Python syntax check into the source-structure workflow.
 - This is a planning template and static validator only. No World Partition map, runtime grid asset, HLOD output, sourced region bounds, authored cells, Unreal compile, Android package, or device streaming test is claimed. Cell size/loading range are provisional tuning values.
+
+
+- CI follow-up: workflow run #787 executed the new World Partition plan validation and all Tools/World unit tests successfully; it then stopped at the pre-existing naturalistic-art-direction wording assertion. Updated that validator to match the guide's equivalent wording. A new workflow run is pending confirmation.

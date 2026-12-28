@@ -18,7 +18,7 @@ PLAN_TEMPLATE = json.loads((ROOT / "Config/WorldStreamingPlan.template.json").re
 def geometry(kind, local=False):
     z = 0 if local else None
     def p(x, y):
-        return [x, y, z] if local else [x, y]
+        return [x, y, z] if local else [x / 1000.0, y / 1000.0]
     ring = [p(100, 100), p(200, 100), p(200, 200), p(100, 200), p(100, 100)]
     if kind == "Point":
         coords = p(100, 100)

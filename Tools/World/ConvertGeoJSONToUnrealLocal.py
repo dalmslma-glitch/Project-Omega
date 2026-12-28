@@ -49,6 +49,6 @@ def convert(doc,lon0,lat0):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("geojson",type=Path);p.add_argument("--origin-lon",type=float,required=True);p.add_argument("--origin-lat",type=float,required=True);p.add_argument("--output",type=Path,required=True);a=p.parse_args()
     valid(a.origin_lon,a.origin_lat); raw=a.geojson.read_bytes(); result=convert(json.loads(raw.decode("utf-8")),a.origin_lon,a.origin_lat)
-    payload=(json.dumps(result,ensure_ascii=False,separators=(",",":"))+"\\n").encode("utf-8");a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_bytes(payload)
+    payload=(json.dumps(result,ensure_ascii=False,separators=(",",":"))+"\n").encode("utf-8");a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_bytes(payload)
     print(json.dumps({"status":"STAGING_CONVERTED","origin":{"longitude":a.origin_lon,"latitude":a.origin_lat},"axis":"X=east,Y=north,Z=up","units":"centimetres","projection":"spherical azimuthal-equidistant","input_sha256":hashlib.sha256(raw).hexdigest(),"output_sha256":hashlib.sha256(payload).hexdigest(),"warning":"Staging conversion only; not Unreal asset import or survey validation."},indent=2))
 if __name__=="__main__":main()

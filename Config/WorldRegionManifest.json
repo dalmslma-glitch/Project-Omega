@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "units": {
+    "geographic": "degrees",
+    "elevation": "meters",
+    "unreal": "centimeters",
+    "distance": "kilometers",
+    "duration": "minutes"
+  },
+  "coordinate_reference": {
+    "horizontal_crs": "EPSG:4326",
+    "vertical_datum": null,
+    "unreal_origin_policy": "per-region documented origin; never use degrees directly as Unreal coordinates"
+  },
+  "data_policy": {
+    "source_required": true,
+    "license_required": true,
+    "attribution_required": true,
+    "source_date_required": true,
+    "unverified_geometry_allowed": false
+  },
+  "regions": [
+    {
+      "id": "SY_DAMASCUS_METRO",
+      "name": "Damascus Metropolitan Region",
+      "country": "SY",
+      "region_type": "metropolitan_region",
+      "status": "PLANNED",
+      "pilot_priority": 1,
+      "center_wgs84": null,
+      "bounds_wgs84": null,
+      "unreal_origin_cm": null,
+      "source_records": [],
+      "subregions": [],
+      "facilities": [
+        "SY_DAMASCUS_INTL_AIRPORT"
+      ],
+      "notes": "Pilot region candidate. Import only licensed GIS, elevation, road, building-footprint and imagery sources; define exact boundary and control points before geometry production."
+    },
+    {
+      "id": "SY_HOMS_REGION",
+      "name": "Homs Region",
+      "country": "SY",
+      "region_type": "province_region",
+      "status": "PLANNED",
+      "pilot_priority": 2,
+      "center_wgs84": null,
+      "bounds_wgs84": null,
+      "unreal_origin_cm": null,
+      "source_records": [],
+      "subregions": [],
+      "facilities": [],
+      "notes": "Connect to the Damascus region only after the road graph and measured route length are sourced."
+    },
+    {
+      "id": "SY_ALEPPO_METRO",
+      "name": "Aleppo Metropolitan Region",
+      "country": "SY",
+      "region_type": "metropolitan_region",
+      "status": "PLANNED",
+      "pilot_priority": 3,
+      "center_wgs84": null,
+      "bounds_wgs84": null,
+      "unreal_origin_cm": null,
+      "source_records": [],
+      "subregions": [],
+      "facilities": [
+        "SY_ALEPPO_INTL_AIRPORT"
+      ],
+      "notes": "Build as a separate streamable region; connect by validated road and air route records."
+    },
+    {
+      "id": "SY_LATakia_REGION",
+      "name": "Latakia Region",
+      "country": "SY",
+      "region_type": "province_region",
+      "status": "PLANNED",
+      "pilot_priority": 4,
+      "center_wgs84": null,
+      "bounds_wgs84": null,
+      "unreal_origin_cm": null,
+      "source_records": [],
+      "subregions": [],
+      "facilities": [
+        "SY_BASSEL_AL_ASSAD_INTL_AIRPORT"
+      ],
+      "notes": "Airport and coast-side region references require licensed geographic source records before exact placement."
+    }
+  ],
+  "facilities": [
+    {
+      "id": "SY_DAMASCUS_INTL_AIRPORT",
+      "name": "Damascus International Airport",
+      "facility_type": "airport",
+      "region_id": "SY_DAMASCUS_METRO",
+      "status": "REFERENCE_ONLY",
+      "coordinate_wgs84": null,
+      "source_records": []
+    },
+    {
+      "id": "SY_ALEPPO_INTL_AIRPORT",
+      "name": "Aleppo International Airport",
+      "facility_type": "airport",
+      "region_id": "SY_ALEPPO_METRO",
+      "status": "REFERENCE_ONLY",
+      "coordinate_wgs84": null,
+      "source_records": []
+    },
+    {
+      "id": "SY_BASSEL_AL_ASSAD_INTL_AIRPORT",
+      "name": "Bassel Al-Assad International Airport",
+      "facility_type": "airport",
+      "region_id": "SY_LATakia_REGION",
+      "status": "REFERENCE_ONLY",
+      "coordinate_wgs84": null,
+      "source_records": []
+    }
+  ],
+  "routes": [
+    {
+      "id": "AIR_DAMASCUS_ALEPPO",
+      "mode": "air_transport_gameplay",
+      "origin_facility_id": "SY_DAMASCUS_INTL_AIRPORT",
+      "destination_facility_id": "SY_ALEPPO_INTL_AIRPORT",
+      "distance_km": null,
+      "estimated_duration_minutes": null,
+      "route_geometry_source": null,
+      "status": "PLANNED",
+      "allowed_vehicle_families": [
+        "transport_helicopter",
+        "fixed_wing_transport"
+      ],
+      "travel_modes": [
+        "playable_flight",
+        "cinematic_fast_travel"
+      ]
+    },
+    {
+      "id": "AIR_DAMASCUS_LATakia",
+      "mode": "air_transport_gameplay",
+      "origin_facility_id": "SY_DAMASCUS_INTL_AIRPORT",
+      "destination_facility_id": "SY_BASSEL_AL_ASSAD_INTL_AIRPORT",
+      "distance_km": null,
+      "estimated_duration_minutes": null,
+      "route_geometry_source": null,
+      "status": "PLANNED",
+      "allowed_vehicle_families": [
+        "transport_helicopter",
+        "fixed_wing_transport"
+      ],
+      "travel_modes": [
+        "playable_flight",
+        "cinematic_fast_travel"
+      ]
+    },
+    {
+      "id": "ROAD_DAMASCUS_HOMS_ALEPPO",
+      "mode": "road_network",
+      "origin_region_id": "SY_DAMASCUS_METRO",
+      "via_region_ids": [
+        "SY_HOMS_REGION"
+      ],
+      "destination_region_id": "SY_ALEPPO_METRO",
+      "distance_km": null,
+      "estimated_duration_minutes": null,
+      "route_geometry_source": null,
+      "status": "PLANNED",
+      "allowed_vehicle_families": [
+        "utility_4x4",
+        "cargo_truck",
+        "armored_personnel_carrier"
+      ],
+      "travel_modes": [
+        "continuous_drive"
+      ]
+    }
+  ],
+  "acceptance": {
+    "require_coordinate_bounds": true,
+    "require_licensed_sources": true,
+    "require_measured_route_geometry": true,
+    "require_unreal_transform_validation": true,
+    "require_streaming_test": true,
+    "require_android_device_qa": true
+  }
+}

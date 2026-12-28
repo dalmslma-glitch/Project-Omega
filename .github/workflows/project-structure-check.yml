@@ -16,7 +16,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate geospatial world region and transport manifest
-        run: python3 Tools/Unreal/ValidateWorldRegionManifest.py
+        run: |
+          python3 -m json.tool Config/WorldRegionManifest.json > /dev/null
+          python3 -m json.tool Config/WorldRegionManifest.schema.json > /dev/null
+          python3 Tools/Unreal/ValidateWorldRegionManifest.py
       - name: Validate uploaded human squad GLB container
         run: python3 Tools/Unreal/ValidateHumanSquadGLB.py
       - name: Validate safe FBX source animation importer

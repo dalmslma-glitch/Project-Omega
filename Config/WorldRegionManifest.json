@@ -70,7 +70,7 @@
       "notes": "Build as a separate streamable region; connect by validated road and air route records."
     },
     {
-      "id": "SY_LATakia_REGION",
+      "id": "SY_LATAKIA_REGION",
       "name": "Latakia Region",
       "country": "SY",
       "region_type": "province_region",
@@ -110,7 +110,7 @@
       "id": "SY_BASSEL_AL_ASSAD_INTL_AIRPORT",
       "name": "Bassel Al-Assad International Airport",
       "facility_type": "airport",
-      "region_id": "SY_LATakia_REGION",
+      "region_id": "SY_LATAKIA_REGION",
       "status": "REFERENCE_ONLY",
       "coordinate_wgs84": null,
       "source_records": []
@@ -136,7 +136,7 @@
       ]
     },
     {
-      "id": "AIR_DAMASCUS_LATakia",
+      "id": "AIR_DAMASCUS_LATAKIA",
       "mode": "air_transport_gameplay",
       "origin_facility_id": "SY_DAMASCUS_INTL_AIRPORT",
       "destination_facility_id": "SY_BASSEL_AL_ASSAD_INTL_AIRPORT",

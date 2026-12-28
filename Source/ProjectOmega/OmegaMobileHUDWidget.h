@@ -41,6 +41,7 @@ private:
     UFUNCTION() void HandleHealthChanged(float CurrentHealth, float MaxHealth);
     UFUNCTION() void HandleAmmoChanged(int32 MagazineAmmo, int32 ReserveAmmo, bool bReloading);
     UFUNCTION() void PressFire();
+    UFUNCTION() void PressRevive();
     UFUNCTION() void ReleaseFire();
     UFUNCTION() void PressAim();
     UFUNCTION() void ReleaseAim();
@@ -101,6 +102,7 @@ private:
     UPROPERTY() TObjectPtr<UButton> ReturnHomeButton;
     UPROPERTY() TObjectPtr<UButton> AircraftGearButton;
     UPROPERTY() TObjectPtr<UButton> AircraftDoorButton;
+    UPROPERTY() TObjectPtr<UButton> ReviveButton;
     UPROPERTY() TArray<TObjectPtr<UButton>> SquadCommandButtons;
     UPROPERTY() TArray<TObjectPtr<UButton>> GroundVehicleButtons;
     UPROPERTY() TArray<TObjectPtr<UButton>> AirVehicleControlButtons;

@@ -47,7 +47,7 @@ def main():
     assert len(spec["material_families"]) >= 7
     for marker in (
         "PBR", "Android", "golden hour", "Armored glazing", "Release gate",
-        "does not create or recolor assets"
+        "do not create or recolor assets"
     ):
         assert marker.lower() in guide.lower(), f"Guide missing {marker}"
     mobile = json.loads((ROOT / "Config/OmegaMobileVisualQuality.json").read_text(encoding="utf-8"))

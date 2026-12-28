@@ -17,6 +17,7 @@ public class FlightMobileInput : MonoBehaviour
     private float roll;
     private float yaw;
     private bool controlsEnabled = false;
+    private bool afterburnerHeld;
 
     private bool CanAcceptInput => isActiveAndEnabled && controlsEnabled;
 
@@ -63,6 +64,19 @@ public class FlightMobileInput : MonoBehaviour
         Apply();
     }
 
+    public void HoldAfterburner()
+    {
+        if (!CanAcceptInput || aircraftType != AircraftType.FixedWing) return;
+        afterburnerHeld = true;
+        Apply();
+    }
+
+    public void ReleaseAfterburner()
+    {
+        afterburnerHeld = false;
+        if (fixedWing != null) fixedWing.SetAfterburner(false);
+    }
+
     public void ReleaseVerticalOrThrottle()
     {
         liftOrThrottle = 0f;
@@ -87,7 +101,9 @@ public class FlightMobileInput : MonoBehaviour
     public void ClearAll()
     {
         liftOrThrottle = pitch = roll = yaw = 0f;
+        afterburnerHeld = false;
         Apply();
+        if (fixedWing != null) fixedWing.SetAfterburner(false);
     }
 
     private void ApplyControlState()
@@ -111,6 +127,7 @@ public class FlightMobileInput : MonoBehaviour
         else if (fixedWing != null)
         {
             fixedWing.SetFlightInput(liftOrThrottle, pitch, roll, yaw);
+            fixedWing.SetAfterburner(afterburnerHeld);
         }
     }
 
@@ -119,6 +136,7 @@ public class FlightMobileInput : MonoBehaviour
         // Keep the user's enabled/disabled preference, but stop both flight
         // models so a stale joystick value cannot keep steering the aircraft.
         liftOrThrottle = pitch = roll = yaw = 0f;
+        afterburnerHeld = false;
         if (helicopter != null)
             helicopter.SetControlsEnabled(false);
         if (fixedWing != null)

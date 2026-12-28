@@ -1322,7 +1322,27 @@ public static class OmegaSceneFactory
         if (helicopter)
             helicopterController = aircraft.AddComponent<HelicopterFlightController>();
         else
+        {
             aircraftController = aircraft.AddComponent<AircraftFlightController>();
+            if (modelFile == "jet-fighter.glb")
+            {
+                // Dedicated jet tuning: higher lift-off speed, faster cruise and
+                // a finite afterburner reserve that can recharge when released.
+                var jetData = new SerializedObject(aircraftController);
+                jetData.FindProperty("thrustAcceleration").floatValue = 48f;
+                jetData.FindProperty("maximumSpeed").floatValue = 185f;
+                jetData.FindProperty("minimumLiftSpeed").floatValue = 32f;
+                jetData.FindProperty("liftAcceleration").floatValue = 0.018f;
+                jetData.FindProperty("pitchTorque").floatValue = 16f;
+                jetData.FindProperty("rollTorque").floatValue = 22f;
+                jetData.FindProperty("yawTorque").floatValue = 6f;
+                jetData.FindProperty("afterburnerAcceleration").floatValue = 32f;
+                jetData.FindProperty("afterburnerMaximumSpeed").floatValue = 235f;
+                jetData.FindProperty("afterburnerFuelCapacity").floatValue = 16f;
+                jetData.FindProperty("afterburnerRechargePerSecond").floatValue = 3.2f;
+                jetData.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
 
         var flightData = new SerializedObject(flightInput);
         flightData.FindProperty("aircraftType").enumValueIndex =

@@ -301,3 +301,12 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Added `Tools/Unreal/ValidateOmegaWorldArtDirection.py` and wired it into the source-structure workflow. This validates palette/config structure and required policy markers only.
 - The palette values are reference anchors, not forced flat colors. Existing source assets are not automatically recolored or modified; final Unreal Material Instances, lighting, weather and post-process settings still require editor review.
 - No claim is made that the game currently renders photorealistically. Unreal compile, in-engine visual review, Android GPU/thermal profiling and physical-device approval remain pending.
+
+
+## Regional visual profile binding — 2026-12-28
+
+- Added a preliminary palette-combination mapping for all 14 Syrian region IDs in `Config/OmegaWorldArtDirection.json`; profiles combine urban, Mediterranean, desert, mountain, coast/water, forest and sky/material palettes as appropriate to the region's broad art direction.
+- Added `visual_profile_id` to every region record in `Config/WorldRegionManifest.json` and made the field required in `Config/WorldRegionManifest.schema.json`.
+- Extended `Tools/Unreal/ValidateOmegaWorldArtDirection.py` to verify that all 14 registry regions have a matching profile and that every referenced palette exists.
+- These are preliminary visual-profile assignments, not sourced geographic classifications or finished region environments. Final biome boundaries and asset colors must be checked against licensed GIS, seasonal references and Unreal renders.
+- The latest GitHub Actions lookup did not yet return a run for the most recent profile-binding commit. JSON syntax was parsed during the edit, but CI, Unreal Editor rendering, Android packaging and device QA are not claimed.

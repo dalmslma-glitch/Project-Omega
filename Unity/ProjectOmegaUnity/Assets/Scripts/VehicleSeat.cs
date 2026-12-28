@@ -40,6 +40,12 @@ public class VehicleSeat : MonoBehaviour
     public VehicleCombatInput CombatInput => combatInput;
     public VehicleCameraRig CameraRig => vehicleCamera;
 
+    public float AltitudeMeters => VehicleRoot != null ? VehicleRoot.position.y : 0f;
+    public float AfterburnerFuel01 => aircraftController != null
+        ? aircraftController.AfterburnerFuel01 : 0f;
+    public bool IsAfterburnerActive => aircraftController != null &&
+        aircraftController.IsAfterburnerActive;
+
     public float SpeedKph
     {
         get

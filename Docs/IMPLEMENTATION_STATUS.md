@@ -277,3 +277,10 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Strengthened the world-manifest validator to reject unprovenanced coordinates and bounds, duplicate IDs, broken region/facility/route references, and measured/playable routes without sourced geometry and distance.
 - Added JSON syntax checks and manifest validation to the source-structure workflow.
 - These are data contracts and engineering specifications. No real GIS geometry, city mesh, airport model, route runtime, passenger UI, or playable cross-city journey has been completed or device-tested.
+
+
+## Route measurement tooling — 2026-12-28
+
+- Added `Tools/World/MeasureRouteGeometry.py` for measuring sourced GeoJSON LineString/MultiLineString distances with WGS84 segment calculations and geometry SHA-256 fingerprints.
+- The tool requires route/source identifiers, provider, dataset, license, attribution, and source date; it refuses incomplete provenance and invalid coordinates.
+- Added unit tests and wired them into GitHub Actions. This measures only supplied GIS geometry; it does not create road routes or certify real-world accessibility.

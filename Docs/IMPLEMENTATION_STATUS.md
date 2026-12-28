@@ -259,3 +259,11 @@ HDR and Ultra HD currently remain named scalability profiles, not validated HDR 
 - Specified airport/landing-zone connected travel, transport helicopter and aircraft roles, squad passenger manifest/capacity checks, playable flights or clearly labeled optional cinematic fast travel, safe arrival placement, region streaming, and save/resume continuity.
 - Existing source already exposes arcade air Pawn passenger hooks and configurable seat points; squad-aircraft boarding documentation describes a 1,800 cm boarding range. These are source hooks only: they do not yet provide a complete airport-to-airport trip system, manifest UI, safe destination placement, complete passenger animations, or validated aircraft travel.
 - Unreal compile, Blueprint integration, full map/airport creation, Android packaging, and physical-device QA remain pending.
+
+
+## Geospatial region registry and first transport corridors — source data scaffold added
+
+- Added `Config/WorldRegionManifest.json` with planned Damascus, Homs, Aleppo, and Latakia regions; airport reference IDs; two air-transport route records; and one Damascus–Homs–Aleppo road corridor.
+- Exact coordinates, geographic boundaries, route geometries, distances, and travel-time estimates are intentionally unset pending licensed source data and measurement. No real-world distance is fabricated.
+- Added `Tools/Unreal/ValidateWorldRegionManifest.py` and a source-structure workflow step for manifest integrity.
+- This is structured planning data only. It does not create GIS geometry, airport meshes, city roads, a route-navigation runtime, a playable flight, or a packaged Android build. Unreal compile and device QA remain pending.

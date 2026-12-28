@@ -2,10 +2,13 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+
+class USoundBase;
 #include "OmegaHealthComponent.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOmegaHealthChanged, float, CurrentHealth, float, MaxHealth);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOmegaHealthDepleted);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOmegaHealthRevived);
 
 UCLASS(ClassGroup=(Omega), meta=(BlueprintSpawnableComponent))
 class PROJECTOMEGA_API UOmegaHealthComponent : public UActorComponent
@@ -27,11 +30,17 @@ public:
     UFUNCTION(BlueprintCallable, Category="Health")
     void RestoreHealth(float Amount);
 
+    UFUNCTION(BlueprintCallable, Category="Health")
+    bool Revive(float Amount = 50.0f);
+
     UPROPERTY(BlueprintAssignable, Category="Health")
     FOmegaHealthChanged OnHealthChanged;
 
     UPROPERTY(BlueprintAssignable, Category="Health")
     FOmegaHealthDepleted OnHealthDepleted;
+
+    UPROPERTY(BlueprintAssignable, Category="Health")
+    FOmegaHealthRevived OnRevived;
 
 protected:
     virtual void BeginPlay() override;
@@ -46,4 +55,13 @@ protected:
 private:
     float CurrentHealth = 100.0f;
     bool bDead = false;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Health|Audio")
+    TObjectPtr<USoundBase> DamageSound = nullptr;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Health|Audio")
+    TObjectPtr<USoundBase> DeathSound = nullptr;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Health|Audio")
+    TObjectPtr<USoundBase> ReviveSound = nullptr;
 };

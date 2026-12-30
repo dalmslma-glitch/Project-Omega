@@ -1,6 +1,6 @@
 # PROJECT OMEGA — Import procedural city OBJ source meshes into Unreal Engine 5.6
 # Run inside Unreal Editor with Python Editor Script Plugin and Interchange enabled.
-# Source OBJ/MTL remain in AssetsSource/ProceduralCity; this script does not overwrite assets.
+# Source OBJ/MTL remain in AssetsSource/ProceduralCity. Corrected facade meshes are imported as separate suffixed assets; original imports are not overwritten.
 import os
 import unreal
 
@@ -11,14 +11,14 @@ SOURCE_DIR = os.path.join(PROJECT_DIR, "AssetsSource", "ProceduralCity")
 # can be reviewed and replaced independently in the Unreal Content Browser.
 ASSET_GROUPS = {
     "/Game/Worlds/ModularCity/Buildings": [
-        "Residential_ThreeStorey.obj",
-        "MarketShopfront.obj",
-        "IndustrialWarehouse.obj",
+        "Residential_ThreeStorey_WindowOpeningsFixed.obj",
+        "MarketShopfront_WindowOpeningsFixed.obj",
+        "IndustrialWarehouse_FrontOpeningsFixed.obj",
         "MilitaryCheckpoint_GuardPassageOpen.obj",
-        "Clinic_TwoStorey.obj",
-        "Public_School_Block.obj",
-        "Apartment_FourStorey.obj",
-        "Vehicle_Service_Garage.obj",
+        "Clinic_TwoStorey_WindowOpeningsFixed.obj",
+        "Public_School_Block_FacadeOpeningsFixed.obj",
+        "Apartment_FourStorey_WindowOpeningsFixed.obj",
+        "Vehicle_Service_Garage_OpeningsFixed.obj",
     ],
     "/Game/Worlds/ModularCity/Props": [
         "Streetlight_Modular.obj",

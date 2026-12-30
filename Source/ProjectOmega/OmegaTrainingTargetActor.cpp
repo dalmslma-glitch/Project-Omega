@@ -32,6 +32,15 @@ float AOmegaTrainingTargetActor::TakeDamage(float DamageAmount, FDamageEvent con
         return 0.0f;
     }
 
+    // Prevent the player from pre-destroying range targets before the range objective unlocks.
+    for (TActorIterator<AOmegaOperationZeroMissionDirector> It(GetWorld()); It; ++It)
+    {
+        if (IsValid(*It) && !(*It)->CanAcceptTrainingTargetDamage())
+        {
+            return 0.0f;
+        }
+    }
+
     if (RemainingHealth <= 0.0f)
     {
         RemainingHealth = FMath::Max(1.0f, MaximumHealth);

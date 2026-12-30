@@ -7,7 +7,7 @@ from pathlib import Path
 def validate(path):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     errors = []
-    if data.get("status") != "PROCEDURAL_GREYBOX_LAYOUT_NOT_REAL_CITY":
+    if data.get("status") != "PROCEDURAL_GREYBOX_LAYOUT_NOT_REAL_CITY_DATA":
         errors.append("layout must remain explicitly marked fictional greybox")
     bounds = data.get("bounds_m", {})
     lo, hi = bounds.get("min", []), bounds.get("max", [])

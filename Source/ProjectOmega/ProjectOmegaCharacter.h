@@ -5,6 +5,7 @@
 #include "ProjectOmegaCharacter.generated.h"
 
 class AOmegaArcadeVehiclePawn;
+class AOmegaChaos4x4VehiclePawn;
 class UCameraComponent;
 class UOmegaCombatComponent;
 class UOmegaHealthComponent;

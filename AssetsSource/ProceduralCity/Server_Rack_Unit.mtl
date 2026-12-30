@@ -1,0 +1,20 @@
+newmtl PaintedMetal
+Kd 0.15 0.17 0.18
+Ka 0.06 0.06 0.06
+Ks 0.18 0.18 0.18
+Ns 75
+d 1.0
+
+newmtl Metal
+Kd 0.09 0.10 0.11
+Ka 0.06 0.06 0.06
+Ks 0.18 0.18 0.18
+Ns 90
+d 1.0
+
+newmtl Screen
+Kd 0.05 0.16 0.18
+Ka 0.06 0.06 0.06
+Ks 0.18 0.18 0.18
+Ns 95
+d 1.0

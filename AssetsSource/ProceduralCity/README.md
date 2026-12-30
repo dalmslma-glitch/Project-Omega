@@ -28,3 +28,13 @@ If OBJ import is unavailable in the selected editor installation, enable the Int
 - `Vehicle_Service_Garage.obj` — three-bay vehicle maintenance building with service openings, inspection-pit placeholders and overhead crane beam.
 
 The Unreal importer and static OBJ validator now include all eight building types. These remain procedural source meshes with placeholder materials; interiors are represented only where explicit geometry is present, and full gameplay interaction still requires Unreal-side collision, lighting and mission setup.
+
+
+## Street infrastructure and road-prop batch
+- `Streetlight_Modular.obj` — pole, outreach arm, luminaire and concrete footing.
+- `TrafficSignal_Modular.obj` — signal post, housing and three coloured lens placeholders.
+- `JerseyBarrier_Modular.obj` — modular concrete traffic/military barrier with reflective strip.
+- `SidewalkCurb_Module.obj` — repeatable curb, sidewalk slab and road-edge strip module.
+- `StreetBollard_Modular.obj` — metal pedestrian/vehicle-control bollard with reflective band and footing.
+
+These five additional OBJ/MTL pairs are source geometry using centimetres and Z-up coordinates. They are deliberately modular grey/neutral placeholders, not final textured assets. The importer now places props in `/Game/Worlds/ModularCity/Props`; building imports remain in the Buildings folder.

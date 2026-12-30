@@ -58,3 +58,14 @@ These are modular OBJ/MTL source meshes in centimetres, Z-up. They are blockout 
 - `Ceiling_Light_Fixture.obj` — compact ceiling-mounted light housing and diffuser.
 
 These are OBJ/MTL blockout meshes in centimetres, Z-up. They are source geometry, not finished architectural art: verify pivots, UVs, normals, collision, material instances and fit tolerances in Unreal before use.
+
+
+## Interior furnishing and fixtures batch
+- `Kitchen_Counter_Module.obj` — base cabinet run with countertop and simple hob placeholders.
+- `Kitchen_Sink_Unit.obj` — sink cabinet, countertop, basin and tap placeholders.
+- `Office_Desk_Modular.obj` — desk top, four legs and modesty panel.
+- `Dining_Table_Set.obj` — table with four support legs and side seat-block placeholders.
+- `Storage_Cabinet_Modular.obj` — tall storage cabinet with doors and handles.
+- `Bathroom_Fixture_Set.obj` — simplified basin, vanity and bath/shower fixture blockout.
+
+These are source blockout meshes, not finished furniture: no UV unwrap, detailed hardware, plumbing functionality, collision validation or final PBR textures are implied. Import destination: `/Game/Worlds/ModularCity/Interiors`.

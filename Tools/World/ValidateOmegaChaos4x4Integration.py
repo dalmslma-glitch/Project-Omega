@@ -40,6 +40,8 @@ def main():
     require("ChaosVehicle->EnterVehicle(this)" in character, "player interaction does not enter the Chaos 4x4")
     require("Chaos4x4VehiclePawn" in hud and "TouchDrive" in hud and "TouchSteer" in hud,
             "mobile HUD does not route vehicle controls to Chaos 4x4")
+    require("VehicleHandbrakeButton" in hud and "TouchHandbrake" in pawn,
+            "dedicated mobile handbrake is not wired to Chaos 4x4")
     require("UFloatingPawnMovement" in source["legacy_cpp"], "legacy Arcade pawn should remain available during migration")
 
     print("PASS: dedicated Chaos 4x4 pawn, four wheel setups and physics inputs are present")

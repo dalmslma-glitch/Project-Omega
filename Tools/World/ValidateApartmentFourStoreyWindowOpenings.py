@@ -79,8 +79,16 @@ def main():
                 xs = [p[0] for p in points]
                 ys = [p[1] for p in points]
                 zs = [p[2] for p in points]
+                # OBJ glass panes are closed cuboids. Their front/back faces
+                # lie on y=-610 and y=-598; no individual face spans both.
+                # Check a face on either pane surface at the window centre.
+                on_glass_surface = any(
+                    abs(y_value - surface_y) <= 0.01
+                    for y_value in ys
+                    for surface_y in (-610.0, -598.0)
+                )
                 if (min(xs) - 0.01 <= x <= max(xs) + 0.01
-                        and min(ys) - 0.01 <= -604.0 <= max(ys) + 0.01
+                        and on_glass_surface
                         and min(zs) - 0.01 <= z <= max(zs) + 0.01):
                     glass_found = True
                     break

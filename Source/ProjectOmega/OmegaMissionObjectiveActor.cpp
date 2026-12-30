@@ -1,8 +1,8 @@
 #include "OmegaMissionObjectiveActor.h"
+#include "ProjectOmegaCharacter.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/TextRenderComponent.h"
-#include "GameFramework/Character.h"
 
 AOmegaMissionObjectiveActor::AOmegaMissionObjectiveActor()
 {
@@ -32,13 +32,17 @@ void AOmegaMissionObjectiveActor::BeginPlay()
     {
         Label->SetText(ObjectiveName);
     }
+    else if (!ObjectiveDescription.IsEmpty())
+    {
+        Label->SetText(ObjectiveDescription);
+    }
 }
 
 void AOmegaMissionObjectiveActor::HandleBeginOverlap(UPrimitiveComponent* OverlappedComponent,
     AActor* OtherActor, UPrimitiveComponent* OtherComponent, int32 OtherBodyIndex,
     bool bFromSweep, const FHitResult& SweepResult)
 {
-    if (bCompleteOnPlayerOverlap && IsValid(OtherActor) && OtherActor->IsA(ACharacter::StaticClass()))
+    if (bCompleteOnPlayerOverlap && IsValid(OtherActor) && OtherActor->IsA(AProjectOmegaCharacter::StaticClass()))
     {
         CompleteObjective(OtherActor);
     }

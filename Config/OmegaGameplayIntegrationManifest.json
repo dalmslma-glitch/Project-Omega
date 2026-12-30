@@ -162,6 +162,11 @@
       "source": "AssetsSource/CombatProps/Omega_Armored_Transport_Vehicle_Blockout.obj",
       "target": "/Game/Combat/Props/Omega_Armored_Transport_Vehicle_Blockout",
       "role": "Operation Zero transport prototype visual"
+    },
+    {
+      "source": "AssetsSource/CombatProps/Omega_Sidearm_GameProp.obj",
+      "target": "/Game/Combat/Props/Omega_Sidearm_GameProp",
+      "role": "sidearm visual blockout"
     }
   ],
   "regional_armor_liveries": [

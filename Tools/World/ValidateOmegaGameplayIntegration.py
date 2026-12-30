@@ -146,6 +146,34 @@ def validate():
             if label not in hud_text:
                 errors.append("Arabic Operation Zero HUD label missing: " + label)
 
+    # Verify the Android HUD is reachable from the configured default game mode,
+    # not merely present as an unreferenced widget class.
+    engine_config = ROOT / "Config" / "DefaultEngine.ini"
+    game_mode_source = ROOT / "Source" / "ProjectOmega" / "ProjectOmegaGameMode.cpp"
+    controller_source = ROOT / "Source" / "ProjectOmega" / "OmegaMobilePlayerController.cpp"
+    if not engine_config.is_file():
+        errors.append("missing default engine map/game-mode configuration")
+    elif "GlobalDefaultGameMode=/Script/ProjectOmega.ProjectOmegaGameMode" not in engine_config.read_text(encoding="utf-8"):
+        errors.append("configured default game mode does not select ProjectOmegaGameMode")
+    if not game_mode_source.is_file():
+        errors.append("missing Project Omega game-mode source")
+    else:
+        game_mode_text = game_mode_source.read_text(encoding="utf-8")
+        for required in ("DefaultPawnClass = AProjectOmegaCharacter::StaticClass()", "PlayerControllerClass = AOmegaMobilePlayerController::StaticClass()"):
+            if required not in game_mode_text:
+                errors.append("default game mode player/HUD controller wiring missing: " + required)
+    if not controller_source.is_file():
+        errors.append("missing Android mobile player controller source")
+    else:
+        controller_text = controller_source.read_text(encoding="utf-8")
+        for required in ("#if PLATFORM_ANDROID", "bEnableTouchEvents = true", "CreateWidget<UOmegaMobileHUDWidget>", "MobileHUDWidget->AddToViewport(100)"):
+            if required not in controller_text:
+                errors.append("Android mobile HUD creation/viewport wiring missing: " + required)
+    if hud_source.is_file():
+        for required in ("UpdateOperationZeroMissionStatus();", "Director->GetCurrentObjectiveId()", "Director->GetTrainingTargetsDestroyed()", "ESlateVisibility::Collapsed"):
+            if required not in hud_text:
+                errors.append("mobile HUD objective/progress refresh missing: " + required)
+
     status = data.get("status", "")
     if not status.endswith("_NOT_RUNTIME_VERIFIED"):
         errors.append("unsafe status: source integration must remain explicitly not runtime verified")

@@ -1,4 +1,5 @@
 # PROJECT OMEGA fictional military base environment blockout
+mtllib Base_Watchtower_Blockout.mtl
 o Base_Watchtower_Blockout
 v -90.00 -90.00 0.00
 v 90.00 -90.00 0.00

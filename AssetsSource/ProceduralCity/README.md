@@ -80,3 +80,9 @@ These are source blockout meshes, not finished furniture: no UV unwrap, detailed
 - `Server_Rack_Unit.obj`: equipment rack with simplified front rails and display.
 
 These are low-detail source blockouts with placeholder materials, not final textured or functional props. Import destination remains `/Game/Worlds/ModularCity/Interiors`.
+
+## Urban greybox placement pass
+
+After the 35 meshes are imported, `Tools/Unreal/GenerateOmegaUrbanGreybox.py` builds the fictional test level and places 64 imported building meshes across four district styles. It also places imported street infrastructure: 80 streetlights, 36 traffic signals, 16 bollards around selected POIs and 6 checkpoint barriers. These are deterministic blockout placements, not final traffic engineering or a finished city. The generator refuses to proceed if required building or street-prop assets are missing, and refuses to overwrite an existing level.
+
+The generator does not yet assemble doorway/window/fence modules onto building facades or populate interiors with furniture. Those meshes are imported source assets awaiting a separate modular assembly and interior placement pass. All placements still require Unreal visual review, collision/NavMesh inspection, lighting review and Android performance testing.

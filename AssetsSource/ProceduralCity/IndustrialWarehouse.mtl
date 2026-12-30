@@ -1,0 +1,57 @@
+# Basic neutral material definitions; create production PBR material instances in Unreal.
+newmtl Concrete
+Kd 0.55 0.54 0.50
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Plaster
+Kd 0.78 0.73 0.63
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Glass
+Kd 0.10 0.24 0.30
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Metal
+Kd 0.20 0.22 0.23
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Roof
+Kd 0.32 0.31 0.29
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Wood
+Kd 0.34 0.22 0.12
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Asphalt
+Kd 0.12 0.13 0.14
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Sandbag
+Kd 0.48 0.42 0.30
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+

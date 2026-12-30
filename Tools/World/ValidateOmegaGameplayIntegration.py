@@ -303,6 +303,80 @@ def validate():
     else:
         errors.append("missing weapon visual component implementation")
 
+    # Audit enemy perception/combat, squad command/role support, and wave lifecycle.
+    enemy_ai_path = ROOT / "Source" / "ProjectOmega" / "OmegaEnemyAIController.cpp"
+    enemy_path = ROOT / "Source" / "ProjectOmega" / "OmegaEnemyCharacter.cpp"
+    squad_ai_path = ROOT / "Source" / "ProjectOmega" / "OmegaSquadAIController.cpp"
+    squad_character_path = ROOT / "Source" / "ProjectOmega" / "OmegaSquadCharacter.cpp"
+    squad_manager_path = ROOT / "Source" / "ProjectOmega" / "OmegaSquadManager.cpp"
+    survival_path = ROOT / "Source" / "ProjectOmega" / "OmegaSurvivalGameMode.cpp"
+
+    source_checks = (
+        (enemy_ai_path, (
+            "Perception->OnTargetPerceptionUpdated.AddUniqueDynamic(",
+            "Stimulus.WasSuccessfullySensed()",
+            "SetState(EOmegaEnemyAIState::Engage)",
+            "SetState(EOmegaEnemyAIState::Investigate)",
+            "MoveToActor(CurrentTarget, AttackRange * 0.75f, true)",
+            "LineTraceSingleByChannel(",
+            "UGameplayStatics::ApplyDamage(",
+            "AttackCooldown = AttackInterval;",
+        ), "enemy perception/patrol/investigation/attack"),
+        (enemy_path, (
+            "AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned",
+            "AIControllerClass = AOmegaEnemyAIController::StaticClass()",
+            "OnTakeAnyDamage.AddUniqueDynamic(this, &AOmegaEnemyCharacter::HandleAnyDamage)",
+            "bEliminatedByPlayer = InstigatedBy && InstigatedBy->IsPlayerController()",
+            "bEliminated = true;",
+            "SetLifeSpan(2.0f);",
+        ), "enemy health/elimination"),
+        (squad_ai_path, (
+            "void AOmegaSquadAIController::SetSquadOrder(",
+            "void AOmegaSquadAIController::SetSquadFormation(",
+            "MoveToBestSniperOverwatchPosition(",
+            "UpdateSniperSupport(DeltaSeconds)",
+            "UpdateAutomaticCombatCover(DeltaSeconds)",
+            "UpdateMedicSupport(DeltaSeconds)",
+            "MoveToNearestCover(",
+            "SetSquadMoveDestination(",
+        ), "squad orders/formation/cover/role support"),
+        (squad_character_path, (
+            "HealthComponent->OnHealthDepleted.AddUniqueDynamic",
+            "HealthComponent->OnRevived.AddUniqueDynamic",
+            "HandleSquadHealthDepleted()",
+            "HandleSquadRevived()",
+            "SetSquadRole(EOmegaSquadRole",
+            "SetSquadProneMode(",
+        ), "squad health/role/movement"),
+        (squad_manager_path, (
+            "void AOmegaSquadManager::RefreshSquad()",
+            "RegisterSoldier(",
+            "AssignDefaultSquadRoles()",
+            "SetOrderForSquad(",
+            "SetFormationForSquad(",
+            "BoardSquadIntoAircraft(",
+            "BoardSquadIntoGroundVehicle(",
+            "MoveSquadToLocation(",
+        ), "squad registration/commands/transport"),
+        (survival_path, (
+            "void AOmegaSurvivalGameMode::SpawnWave()",
+            "GetRandomReachablePointInRadius(",
+            "SpawnActor<AOmegaEnemyCharacter>(",
+            "Enemy->OnDestroyed.AddDynamic(this, &AOmegaSurvivalGameMode::HandleEnemyDestroyed)",
+            "DestroyedEnemy->IsEliminated()",
+            "DestroyedEnemy->WasEliminatedByPlayer()",
+            "void AOmegaSurvivalGameMode::StartNextWave()",
+        ), "survival wave spawn/elimination lifecycle"),
+    )
+    for source_path, required_tokens, label in source_checks:
+        if not source_path.is_file():
+            errors.append("missing " + label + " source")
+            continue
+        source_text = source_path.read_text(encoding="utf-8")
+        for required in required_tokens:
+            if required not in source_text:
+                errors.append(label + " implementation missing: " + required)
+
     status = data.get("status", "")
     if not status.endswith("_NOT_RUNTIME_VERIFIED"):
         errors.append("unsafe status: source integration must remain explicitly not runtime verified")

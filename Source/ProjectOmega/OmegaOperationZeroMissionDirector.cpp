@@ -49,6 +49,11 @@ FName AOmegaOperationZeroMissionDirector::GetCurrentObjectiveId() const
         ? ObjectiveSequence[CompletedObjectiveIds.Num()] : NAME_None;
 }
 
+bool AOmegaOperationZeroMissionDirector::CanAcceptObjective(FName ObjectiveId) const
+{
+    return !ObjectiveId.IsNone() && ObjectiveId == GetCurrentObjectiveId();
+}
+
 void AOmegaOperationZeroMissionDirector::HandleObjectiveCompleted(FName ObjectiveId, AActor* CompletingActor)
 {
     if (!IsValid(CompletingActor) || ObjectiveId != GetCurrentObjectiveId()) return;

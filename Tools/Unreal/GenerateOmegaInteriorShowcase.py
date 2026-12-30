@@ -72,8 +72,12 @@ def build_interior_showcase():
     # 24 x 18 m single-storey room shell. Cube dimensions are 100 cm at unit scale.
     spawn_box(cube, "Interior_Floor_Blockout", 0, 0, -0.10, 24.0, 18.0, 0.20)
     spawn_box(cube, "Interior_Ceiling_Blockout", 0, 0, 4.10, 24.0, 18.0, 0.20)
-    for y in (-9.0, 9.0):
-        spawn_box(cube, "Interior_Perimeter_Wall_Y_%s" % int(y), 0, y, 2.0, 24.0, 0.25, 4.0)
+    # Front wall is split around a real 2 m doorway opening; the door mesh is not
+    # simply layered over a solid wall. A lintel closes the wall above the frame.
+    spawn_box(cube, "Interior_Front_Wall_Left", -6.0, -9.0, 2.0, 12.0, 0.25, 4.0)
+    spawn_box(cube, "Interior_Front_Wall_Right", 6.0, -9.0, 2.0, 12.0, 0.25, 4.0)
+    spawn_box(cube, "Interior_Front_Door_Lintel", 0.0, -9.0, 3.25, 2.0, 0.25, 1.5)
+    spawn_box(cube, "Interior_Rear_Wall", 0.0, 9.0, 2.0, 24.0, 0.25, 4.0)
     for x in (-12.0, 12.0):
         spawn_box(cube, "Interior_Perimeter_Wall_X_%s" % int(x), x, 0, 2.0, 0.25, 18.0, 4.0)
 

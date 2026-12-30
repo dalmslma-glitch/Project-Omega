@@ -47,10 +47,34 @@ AOmegaChaos4x4VehiclePawn::AOmegaChaos4x4VehiclePawn()
         Movement->WheelSetups[2].BoneName = RearLeftWheelBone;
         Movement->WheelSetups[3].WheelClass = UOmegaChaos4x4RearWheel::StaticClass();
         Movement->WheelSetups[3].BoneName = RearRightWheelBone;
+        // Initial heavy utility 4x4 baseline. Final values must be tuned against the imported rig and test track.
         Movement->Mass = 3600.0f;
+        Movement->EngineSetup.MaxTorque = 650.0f;
+        Movement->EngineSetup.MaxRPM = 3600.0f;
+        Movement->EngineSetup.EngineIdleRPM = 750.0f;
+        Movement->EngineSetup.EngineBrakeEffect = 0.18f;
+        Movement->EngineSetup.EngineRevUpMOI = 5.0f;
+        Movement->EngineSetup.EngineRevDownRate = 600.0f;
+
+        Movement->TransmissionSetup.ForwardGearRatios = { 4.70f, 2.65f, 1.80f, 1.30f, 1.00f, 0.78f };
+        Movement->TransmissionSetup.ReverseGearRatios = { 4.20f };
+        Movement->TransmissionSetup.FinalRatio = 4.10f;
+        Movement->TransmissionSetup.GearChangeTime = 0.35f;
+        Movement->TransmissionSetup.TransmissionEfficiency = 0.94f;
+        Movement->TransmissionSetup.ChangeUpRPM = 3200.0f;
+        Movement->TransmissionSetup.ChangeDownRPM = 1100.0f;
+        Movement->TransmissionSetup.bUseAutomaticGears = true;
+        Movement->TransmissionSetup.bUseAutoReverse = false;
+
+        Movement->DifferentialSetup.FrontRearSplit = 0.50f;
         Movement->SetUseAutomaticGears(true);
         Movement->SetTargetGear(1, true);
-        Movement->SetDifferentialFrontRearSplit(0.5f);
+        Movement->SetDifferentialFrontRearSplit(0.50f);
+        Movement->bReverseAsBrake = false;
+        Movement->bEnableCenterOfMassOverride = true;
+        Movement->CenterOfMassOverride = FVector(0.0f, 0.0f, -28.0f);
+        Movement->ChassisWidth = 205.0f;
+        Movement->ChassisHeight = 185.0f;
     }
 }
 

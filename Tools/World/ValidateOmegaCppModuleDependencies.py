@@ -47,7 +47,7 @@ def main():
 
     build_text = BUILD.read_text(encoding="utf-8")
     required_modules = ("Core", "CoreUObject", "Engine", "InputCore", "AIModule",
-                        "NavigationSystem", "UMG", "Slate", "SlateCore")
+                        "NavigationSystem", "UMG", "Slate", "SlateCore", "ChaosVehicles")
     absent = [name for name in required_modules if '"' + name + '"' not in build_text]
     require(not absent, "missing direct module dependencies: " + ", ".join(absent))
 
@@ -67,7 +67,7 @@ def main():
     print("PASS: Project Omega local include, UHT ordering and module dependency preflight")
     print(f"Scanned: {len(source_files)} C++ headers/sources")
     print("Include policy: validates Omega*/ProjectOmega* project headers; treats other quoted headers as engine/plugin dependencies")
-    print("Modules: Core, Engine, InputCore, AIModule, NavigationSystem, UMG, Slate, SlateCore")
+    print("Modules: Core, CoreUObject, Engine, InputCore, AIModule, NavigationSystem, UMG, Slate, SlateCore, ChaosVehicles")
     print("Default player: 3D ProjectOmegaCharacter + OmegaMobilePlayerController")
     print("LIMIT: static source checks only; UnrealHeaderTool, C++ compilation, linking and runtime remain unverified.")
 

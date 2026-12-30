@@ -120,9 +120,11 @@
         "shops",
         "industrial props",
         "destruction states",
-        "collision and LOD"
+        "collision and LOD",
+        "first procedural OBJ source batch: residential, shopfront, warehouse and checkpoint",
+        "Unreal Editor OBJ import automation script"
       ],
-      "status": "NO_UNREAL_BUILDING_ASSETS_VERIFIED"
+      "status": "PROCEDURAL_OBJ_SOURCE_MESHES_COMMITTED_UNREAL_IMPORT_NOT_VERIFIED"
     },
     {
       "id": "GEOGRAPHIC_REGIONS",
@@ -259,5 +261,6 @@
     "android_arm64_package_installs_and_runs_on_physical_device",
     "memory_gpu_thermal_and_crash_tests_pass"
   ],
-  "rule": "A specification, catalog, static validator, or source-code hook is not evidence of a built Unreal asset, playable map, packaged APK, or device QA."
+  "rule": "A specification, catalog, static validator, or source-code hook is not evidence of a built Unreal asset, playable map, packaged APK, or device QA.",
+  "last_updated": "2026-12-30"
 }

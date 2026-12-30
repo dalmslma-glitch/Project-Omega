@@ -24,6 +24,39 @@ def validate():
         errors.append("missing Operation Zero generator")
     if not population.is_file():
         errors.append("missing Operation Zero actor population script")
+    project_file = ROOT / "ProjectOmega.uproject"
+    if not project_file.is_file():
+        errors.append("missing ProjectOmega.uproject")
+    else:
+        project = json.loads(project_file.read_text(encoding="utf-8"))
+        enabled_plugins = {
+            plugin.get("Name") for plugin in project.get("Plugins", [])
+            if plugin.get("Enabled") is True
+        }
+        for required_plugin in ("PythonScriptPlugin", "EditorScriptingUtilities"):
+            if required_plugin not in enabled_plugins:
+                errors.append("required editor plugin is not enabled: " + required_plugin)
+
+    generator_text = generator.read_text(encoding="utf-8") if generator.is_file() else ""
+    required_generator_tokens = (
+        "AOmegaOperationZeroMissionDirector",
+        "AOmegaMissionObjectiveActor",
+        "AOmegaTrainingTargetActor",
+        "OZ_COMPLETE_INFANTRY_RANGE",
+        "target_positions = [[350, 465, 1.2], [420, 465, 1.2], [490, 465, 1.2]]",
+        "save_current_level",
+    )
+    for token in required_generator_tokens:
+        if token not in generator_text:
+            errors.append("Operation Zero generator missing required setup: " + token)
+
+    target_header = ROOT / "Source" / "ProjectOmega" / "OmegaTrainingTargetActor.h"
+    target_source = ROOT / "Source" / "ProjectOmega" / "OmegaTrainingTargetActor.cpp"
+    if not target_header.is_file() or not target_source.is_file():
+        errors.append("missing damageable Operation Zero training target source")
+    elif "TakeDamage" not in target_source.read_text(encoding="utf-8"):
+        errors.append("training target does not implement TakeDamage")
+
     status = data.get("status", "")
     if not status.endswith("_NOT_RUNTIME_VERIFIED"):
         errors.append("unsafe status: source integration must remain explicitly not runtime verified")

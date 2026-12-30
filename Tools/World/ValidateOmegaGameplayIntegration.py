@@ -214,6 +214,32 @@ def validate():
         if "FInputModeGameAndUI InputMode;" not in controller_text or "SetInputMode(InputMode);" not in controller_text:
             errors.append("Android controller must keep gameplay and touch UI input enabled together")
 
+    # Check that the visible mobile action buttons are actually bound to player actions.
+    if hud_source.is_file():
+        for required in (
+            "Reload->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressReload)",
+            "JumpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressJump)",
+            "SprintButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressSprint)",
+            "SprintButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseSprint)",
+            "CrouchButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCrouch)",
+            "CameraButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressCamera)",
+        ):
+            if required not in hud_text:
+                errors.append("mobile action button is not wired to its player action: " + required)
+
+    if character_source.is_file():
+        for required in (
+            "void AProjectOmegaCharacter::TouchJump()",
+            "Jump();",
+            "void AProjectOmegaCharacter::TouchCrouch()",
+            "if (bTouchCrouched) Crouch();",
+            "else UnCrouch();",
+            "GetCharacterMovement()->MaxWalkSpeed = bTouchSprinting ? SprintSpeed : WalkSpeed;",
+            "if (CombatComponent) CombatComponent->Reload();",
+        ):
+            if required not in character_text:
+                errors.append("3D character mobile action implementation missing: " + required)
+
     status = data.get("status", "")
     if not status.endswith("_NOT_RUNTIME_VERIFIED"):
         errors.append("unsafe status: source integration must remain explicitly not runtime verified")

@@ -5,13 +5,13 @@ import sys
 from pathlib import Path
 
 REQUIRED_BUILDING_MESHES = [
-    "Residential_ThreeStorey",
-    "Apartment_FourStorey",
-    "MarketShopfront",
-    "IndustrialWarehouse",
-    "Vehicle_Service_Garage",
-    "Clinic_TwoStorey",
-    "Public_School_Block",
+    "Residential_ThreeStorey_WindowOpeningsFixed",
+    "Apartment_FourStorey_WindowOpeningsFixed",
+    "MarketShopfront_WindowOpeningsFixed",
+    "IndustrialWarehouse_FrontOpeningsFixed",
+    "Vehicle_Service_Garage_OpeningsFixed",
+    "Clinic_TwoStorey_WindowOpeningsFixed",
+    "Public_School_Block_FacadeOpeningsFixed",
 ]
 REQUIRED_CITY_PROPS = [
     "Streetlight_Modular",

@@ -8,6 +8,10 @@ FILES = [
     "MarketShopfront.obj",
     "IndustrialWarehouse.obj",
     "MilitaryCheckpoint.obj",
+    "Clinic_TwoStorey.obj",
+    "Public_School_Block.obj",
+    "Apartment_FourStorey.obj",
+    "Vehicle_Service_Garage.obj",
 ]
 
 def inspect(path):

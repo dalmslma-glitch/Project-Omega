@@ -13,6 +13,7 @@ class AOmegaTopDown2DPawn;
 class AOmegaAirVehiclePawn;
 class AOmegaArcadeVehiclePawn;
 class AOmegaSquadManager;
+class AOmegaOperationZeroMissionDirector;
 UCLASS()
 class PROJECTOMEGA_API UOmegaMobileHUDWidget : public UUserWidget
 {
@@ -33,6 +34,7 @@ private:
     void TryBindPlayerCombat();
     AOmegaSquadManager* GetSquadManager() const;
     void UpdateSquadStatus();
+    void UpdateOperationZeroMissionStatus();
     AOmegaAirVehiclePawn* GetAirVehicle() const;
     void UpdateAirVehicleStatus();
     bool TryIssueMoveToTouchPoint(const FVector2D& ScreenPosition);
@@ -97,6 +99,7 @@ private:
     UPROPERTY() TObjectPtr<UTextBlock> SquadText;
     UPROPERTY() TObjectPtr<UTextBlock> SquadDetailText;
     UPROPERTY() TObjectPtr<UTextBlock> SpecialistText;
+    UPROPERTY() TObjectPtr<UTextBlock> OperationZeroMissionText;
     UPROPERTY() TObjectPtr<UTextBlock> AirVehicleText;
     UPROPERTY() TObjectPtr<UTextBlock> AimReticleText;
     UPROPERTY() TObjectPtr<UButton> AltitudeHoldButton;

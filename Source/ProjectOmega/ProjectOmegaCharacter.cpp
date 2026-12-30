@@ -5,6 +5,7 @@
 #include "OmegaArcadeVehiclePawn.h"
 #include "OmegaAirVehiclePawn.h"
 #include "OmegaHealthComponent.h"
+#include "OmegaWeaponVisualComponent.h"
 #include "OmegaSquadAIController.h"
 #include "OmegaSquadManager.h"
 #include "OmegaSurvivalGameMode.h"
@@ -36,6 +37,7 @@ AProjectOmegaCharacter::AProjectOmegaCharacter()
 
     CombatComponent = CreateDefaultSubobject<UOmegaCombatComponent>(TEXT("CombatComponent"));
     HealthComponent = CreateDefaultSubobject<UOmegaHealthComponent>(TEXT("HealthComponent"));
+    WeaponVisualComponent = CreateDefaultSubobject<UOmegaWeaponVisualComponent>(TEXT("WeaponVisualComponent"));
 
     ThirdPersonArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("ThirdPersonArm"));
     ThirdPersonArm->SetupAttachment(RootComponent);

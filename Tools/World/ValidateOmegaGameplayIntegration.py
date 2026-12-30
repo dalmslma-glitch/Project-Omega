@@ -240,6 +240,69 @@ def validate():
             if required not in character_text:
                 errors.append("3D character mobile action implementation missing: " + required)
 
+    # Audit the end-to-end weapon -> damage -> health -> HUD/weapon-visual chain.
+    combat_source = ROOT / "Source" / "ProjectOmega" / "OmegaCombatComponent.cpp"
+    health_source = ROOT / "Source" / "ProjectOmega" / "OmegaHealthComponent.cpp"
+    weapon_visual_source = ROOT / "Source" / "ProjectOmega" / "OmegaWeaponVisualComponent.cpp"
+    if combat_source.is_file():
+        combat_text = combat_source.read_text(encoding="utf-8")
+        for required in (
+            "void UOmegaCombatComponent::StartFiring()",
+            "void UOmegaCombatComponent::StopFiring()",
+            "void UOmegaCombatComponent::Fire()",
+            "GetWorld()->GetTimerManager().SetTimer(",
+            "GetWorld()->GetTimerManager().ClearTimer(FireTimer)",
+            "MagazineAmmoByWeapon[ActiveWeaponIndex] <= 0",
+            "OnAmmoChanged.Broadcast(GetAmmoInMagazine(), GetReserveAmmo(), bIsReloading)",
+            "LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_Visibility, Params)",
+            "UGameplayStatics::ApplyPointDamage(",
+            "OwnerPawn->GetController(), GetOwner(), nullptr",
+            "void UOmegaCombatComponent::FinishReload()",
+            "ReserveAmmoByWeapon[ActiveWeaponIndex] -= Transfer;",
+        ):
+            if required not in combat_text:
+                errors.append("weapon firing/ammo/damage implementation missing: " + required)
+    else:
+        errors.append("missing weapon combat component implementation")
+
+    if health_source.is_file():
+        health_text = health_source.read_text(encoding="utf-8")
+        for required in (
+            "Owner->OnTakeAnyDamage.AddUniqueDynamic(this, &UOmegaHealthComponent::HandleOwnerDamage)",
+            "CurrentHealth = FMath::Clamp(CurrentHealth - Damage, 0.0f, MaxHealth)",
+            "OnHealthChanged.Broadcast(CurrentHealth, MaxHealth)",
+            "bDead = true;",
+            "OnHealthDepleted.Broadcast()",
+            "bool UOmegaHealthComponent::Revive(float Amount)",
+            "OnRevived.Broadcast()",
+        ):
+            if required not in health_text:
+                errors.append("damage-to-health/death/revive chain missing: " + required)
+    else:
+        errors.append("missing health component implementation")
+
+    if hud_source.is_file():
+        for required in (
+            "Combat->OnAmmoChanged.AddUniqueDynamic(this, &UOmegaMobileHUDWidget::HandleAmmoChanged)",
+            "HandleAmmoChanged(Combat->GetAmmoInMagazine(), Combat->GetReserveAmmo(), Combat->IsReloading())",
+            'FString::Printf(TEXT("AMMO %d / %d%s")',
+        ):
+            if required not in hud_text:
+                errors.append("HUD ammunition display is not bound to combat state: " + required)
+
+    if weapon_visual_source.is_file():
+        visual_text = weapon_visual_source.read_text(encoding="utf-8")
+        for required in (
+            "Combat->OnWeaponChanged.AddUniqueDynamic(this, &UOmegaWeaponVisualComponent::HandleWeaponChanged)",
+            "Combat->GetActiveWeaponId()",
+            "WeaponVisualComponent->SetStaticMesh(Mesh)",
+            "WeaponVisualComponent->SetVisibility(Mesh != nullptr, true)",
+        ):
+            if required not in visual_text:
+                errors.append("equipped weapon visual binding missing: " + required)
+    else:
+        errors.append("missing weapon visual component implementation")
+
     status = data.get("status", "")
     if not status.endswith("_NOT_RUNTIME_VERIFIED"):
         errors.append("unsafe status: source integration must remain explicitly not runtime verified")

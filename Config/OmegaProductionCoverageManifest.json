@@ -69,9 +69,10 @@
         "patrol/investigate/pursue",
         "squad follow/hold/regroup",
         "damage and revive",
-        "mission objective state machine"
+        "mission objective state machine",
+        "six fictional combat prop OBJ/MTL source blockouts; runtime weapon systems not implemented"
       ],
-      "status": "C_PLUS_PLUS_SCAFFOLD_UNCOMPILED"
+      "status": "COMBAT_PROP_SOURCE_BLOCKOUTS_ADDED_RUNTIME_UNVERIFIED"
     },
     {
       "id": "VEHICLES_AND_AIRCRAFT",
@@ -85,9 +86,10 @@
         "vehicle HUD",
         "flight model",
         "collision and damage",
-        "mobile input and camera"
+        "mobile input and camera",
+        "two generic armored vehicle OBJ/MTL blockouts; vehicle physics and city variants not implemented"
       ],
-      "status": "SOURCE_CATALOG_ONLY_RUNTIME_UNVERIFIED"
+      "status": "VEHICLE_CATALOG_AND_TWO_SOURCE_BLOCKOUTS_RUNTIME_UNVERIFIED"
     },
     {
       "id": "WORLD_ENVIRONMENT",

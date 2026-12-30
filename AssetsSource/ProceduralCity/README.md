@@ -48,3 +48,13 @@ These five additional OBJ/MTL pairs are source geometry using centimetres and Z-
 - `BalconyRailing_Module.obj` — modular metal balcony guardrail with posts and top rail.
 
 These are modular OBJ/MTL source meshes in centimetres, Z-up. They are blockout production geometry and require Unreal-side inspection, proper pivots, collision, UVs and final PBR materials. The importer places them in `/Game/Worlds/ModularCity/Architecture`.
+
+
+## Building shell and interior fittings batch
+- `Roof_Parapet_Module.obj` — flat roof slab with raised perimeter parapet and rooftop service plate placeholder.
+- `Wall_Panel_Modular.obj` — modular wall panel with framed glazed opening placeholder.
+- `Structural_Column_Modular.obj` — reinforced structural column with base and capital plates.
+- `Interior_Door_Assembly.obj` — interior door leaf, frame and handle placeholders.
+- `Ceiling_Light_Fixture.obj` — compact ceiling-mounted light housing and diffuser.
+
+These are OBJ/MTL blockout meshes in centimetres, Z-up. They are source geometry, not finished architectural art: verify pivots, UVs, normals, collision, material instances and fit tolerances in Unreal before use.

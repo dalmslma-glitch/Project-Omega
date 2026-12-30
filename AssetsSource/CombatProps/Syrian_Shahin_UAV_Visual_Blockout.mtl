@@ -1,0 +1,48 @@
+newmtl Fuselage
+Kd 0.27 0.29 0.25
+Ka 0.06 0.06 0.06
+Ks 0.18 0.18 0.18
+Ns 55
+d 1.0
+
+newmtl Wing
+Kd 0.30 0.32 0.27
+Ka 0.06 0.06 0.06
+Ks 0.18 0.18 0.18
+Ns 45
+d 1.0
+
+newmtl TailPlane
+Kd 0.28 0.30 0.26
+Ka 0.06 0.06 0.06
+Ks 0.18 0.18 0.18
+Ns 45
+d 1.0
+
+newmtl Fin
+Kd 0.25 0.27 0.23
+Ka 0.06 0.06 0.06
+Ks 0.18 0.18 0.18
+Ns 50
+d 1.0
+
+newmtl Nose
+Kd 0.18 0.20 0.18
+Ka 0.06 0.06 0.06
+Ks 0.18 0.18 0.18
+Ns 65
+d 1.0
+
+newmtl SensorPod
+Kd 0.08 0.10 0.10
+Ka 0.06 0.06 0.06
+Ks 0.18 0.18 0.18
+Ns 90
+d 1.0
+
+newmtl LandingSkid
+Kd 0.10 0.11 0.10
+Ka 0.06 0.06 0.06
+Ks 0.18 0.18 0.18
+Ns 70
+d 1.0

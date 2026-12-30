@@ -10,3 +10,5 @@ Fictional, nonfunctional visual blockouts for the game. They are not engineering
 - Omega_Armored_Transport_Vehicle_Blockout: generic troop transport blockout.
 
 All are OBJ/MTL source geometry with placeholder materials. No animation, physics, firing, damage, collision, rigging, UVs, or Unreal import is claimed. Import with `Tools/Unreal/ImportOmegaCombatProps.py` inside Unreal Editor 5.6 to `/Game/Combat/Props`.
+
+- `Syrian_Shahin_UAV_Visual_Blockout.obj`: fictional fixed-wing UAV visual blockout using a Syrian-themed neutral finish. This is not a verified reconstruction of a real Shahin variant and has no flight, sensor, payload or weapon functionality.

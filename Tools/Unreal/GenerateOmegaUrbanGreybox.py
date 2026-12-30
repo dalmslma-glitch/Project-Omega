@@ -132,7 +132,12 @@ def make_city():
                 )
             building_meshes[asset_name] = mesh
 
-    checkpoint_path = "/Game/Worlds/ModularCity/Buildings/MilitaryCheckpoint_GuardPassageOpen.MilitaryCheckpoint_GuardPassageOpen"\n    checkpoint_mesh = unreal.EditorAssetLibrary.load_asset(checkpoint_path)\n    if not checkpoint_mesh:\n        raise RuntimeError("Required corrected military checkpoint mesh is not imported: " + checkpoint_path)\n\n    # Require street-prop imports as well; do not silently omit city infrastructure.
+    checkpoint_path = "/Game/Worlds/ModularCity/Buildings/MilitaryCheckpoint_GuardPassageOpen.MilitaryCheckpoint_GuardPassageOpen"
+    checkpoint_mesh = unreal.EditorAssetLibrary.load_asset(checkpoint_path)
+    if not checkpoint_mesh:
+        raise RuntimeError("Required corrected military checkpoint mesh is not imported: " + checkpoint_path)
+
+    # Require street-prop imports as well; do not silently omit city infrastructure.
     prop_names = [
         "Streetlight_Modular",
         "TrafficSignal_Modular",
@@ -297,7 +302,9 @@ def make_city():
                 float(cx) + offset, float(cy) + 20.0, 0.0, 0.0
             )
             fence_count += 1
-        # Place the two-room checkpoint on the centreline; side returns stay outside its footprint.\n        spawn_building_mesh(checkpoint_mesh, "Checkpoint_GuardRooms_Corrected", float(cx), float(cy) + 15.0, 0.0)\n        # Side returns connect the rear fence to the barrier line, keeping the centre lane open.
+        # Place the two-room checkpoint on the centreline; side returns stay outside its footprint.
+        spawn_building_mesh(checkpoint_mesh, "Checkpoint_GuardRooms_Corrected", float(cx), float(cy) + 15.0, 0.0)
+        # Side returns connect the rear fence to the barrier line, keeping the centre lane open.
         for side in (-1, 1):
             for index in range(10):
                 spawn_prop_mesh(

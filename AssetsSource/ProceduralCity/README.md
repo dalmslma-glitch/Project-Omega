@@ -38,3 +38,13 @@ The Unreal importer and static OBJ validator now include all eight building type
 - `StreetBollard_Modular.obj` — metal pedestrian/vehicle-control bollard with reflective band and footing.
 
 These five additional OBJ/MTL pairs are source geometry using centimetres and Z-up coordinates. They are deliberately modular grey/neutral placeholders, not final textured assets. The importer now places props in `/Game/Worlds/ModularCity/Props`; building imports remain in the Buildings folder.
+
+
+## Modular architectural components batch
+- `Doorway_Assembly_Modular.obj` — framed doorway assembly with door leaf, glazing and handle placeholders.
+- `Window_Assembly_Modular.obj` — framed two-panel window assembly with central mullion.
+- `Exterior_Staircase_Modular.obj` — stepped exterior stair run with side handrails.
+- `SecurityFence_Module.obj` — repeatable metal security fence bay with posts and concrete footing.
+- `BalconyRailing_Module.obj` — modular metal balcony guardrail with posts and top rail.
+
+These are modular OBJ/MTL source meshes in centimetres, Z-up. They are blockout production geometry and require Unreal-side inspection, proper pivots, collision, UVs and final PBR materials. The importer places them in `/Game/Worlds/ModularCity/Architecture`.

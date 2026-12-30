@@ -1,4 +1,5 @@
 # PROJECT OMEGA fictional military base environment blockout
+mtllib Perimeter_Wall_Module.mtl
 o Perimeter_Wall_Module
 v -200.00 -15.00 0.00
 v 200.00 -15.00 0.00

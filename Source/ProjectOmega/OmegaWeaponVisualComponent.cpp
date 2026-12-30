@@ -15,6 +15,11 @@ UOmegaWeaponVisualComponent::UOmegaWeaponVisualComponent()
     Assault.Mesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/Combat/Props/Omega_Assault_Rifle_GameProp.Omega_Assault_Rifle_GameProp")));
     WeaponVisuals.Add(Assault);
 
+    FOmegaWeaponVisualBinding Sidearm;
+    Sidearm.WeaponId = TEXT("omega_sidearm");
+    Sidearm.Mesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/Combat/Props/Omega_Sidearm_GameProp.Omega_Sidearm_GameProp")));
+    WeaponVisuals.Add(Sidearm);
+
     FOmegaWeaponVisualBinding Precision;
     Precision.WeaponId = TEXT("omega_precision");
     Precision.Mesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/Combat/Props/Omega_Marksman_Rifle_GameProp.Omega_Marksman_Rifle_GameProp")));

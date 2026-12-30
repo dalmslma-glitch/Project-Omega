@@ -33,6 +33,12 @@ FILES = [
     "Dining_Table_Set.obj",
     "Storage_Cabinet_Modular.obj",
     "Bathroom_Fixture_Set.obj",
+    "Barracks_Bunk_Bed.obj",
+    "Military_Locker_Unit.obj",
+    "Field_Equipment_Crate.obj",
+    "Command_Radio_Console.obj",
+    "Workshop_Bench.obj",
+    "Server_Rack_Unit.obj",
 ]
 
 def inspect(path):

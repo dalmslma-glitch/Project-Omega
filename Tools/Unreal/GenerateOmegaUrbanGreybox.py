@@ -88,6 +88,21 @@ def nearest_district_style(x, y, districts):
         raise RuntimeError("Unsupported district building style: " + str(style))
     return district["id"], style
 
+def spawn_prop_mesh(mesh, label, x, y, z=0.0, yaw=0.0):
+    actor = unreal.EditorLevelLibrary.spawn_actor_from_class(
+        unreal.StaticMeshActor,
+        unreal.Vector(meters_to_cm(x), meters_to_cm(y), meters_to_cm(z)),
+        unreal.Rotator(0.0, float(yaw), 0.0)
+    )
+    if not actor:
+        raise RuntimeError("Could not spawn city prop: " + label)
+    component = actor.get_editor_property("static_mesh_component")
+    component.set_static_mesh(mesh)
+    component.set_collision_profile_name("BlockAll")
+    component.set_collision_enabled(unreal.CollisionEnabled.QUERY_AND_PHYSICS)
+    actor.set_actor_label(label)
+    return actor
+
 def make_city():
     if not os.path.isfile(CONFIG):
         raise RuntimeError("Missing layout JSON: " + CONFIG)
@@ -116,6 +131,24 @@ def make_city():
                     + ". Run ImportOmegaProceduralCityMeshes.py first."
                 )
             building_meshes[asset_name] = mesh
+
+    # Require street-prop imports as well; do not silently omit city infrastructure.
+    prop_names = [
+        "Streetlight_Modular",
+        "TrafficSignal_Modular",
+        "JerseyBarrier_Modular",
+        "StreetBollard_Modular",
+    ]
+    prop_meshes = {}
+    for asset_name in prop_names:
+        asset_path = "/Game/Worlds/ModularCity/Props/" + asset_name + "." + asset_name
+        mesh = unreal.EditorAssetLibrary.load_asset(asset_path)
+        if not mesh:
+            raise RuntimeError(
+                "Required city prop is not imported: " + asset_path
+                + ". Run ImportOmegaProceduralCityMeshes.py first."
+            )
+        prop_meshes[asset_name] = mesh
 
     unreal.EditorLevelLibrary.new_level(LEVEL_PATH)
     log("Created new level: " + LEVEL_PATH)
@@ -183,6 +216,69 @@ def make_city():
                 building_count += 1
                 style_counts[style] = style_counts.get(style, 0) + 1
 
+    # Streetlights on the sidewalks beside the main arterial grid.
+    streetlight_count = 0
+    streetlight_offsets = [-750, -250, 250, 750]
+    for road_x in arterial_positions:
+        for y in streetlight_offsets:
+            for side in (-1, 1):
+                spawn_prop_mesh(
+                    prop_meshes["Streetlight_Modular"],
+                    "Streetlight_NS_%02d_%d_%d" % (streetlight_count, int(y), side),
+                    float(road_x) + side * (arterial_width / 2.0 + sidewalk / 2.0),
+                    y, 0.0, 0.0
+                )
+                streetlight_count += 1
+    for road_y in arterial_positions:
+        for x in streetlight_offsets:
+            for side in (-1, 1):
+                spawn_prop_mesh(
+                    prop_meshes["Streetlight_Modular"],
+                    "Streetlight_EW_%02d_%d_%d" % (streetlight_count, int(x), side),
+                    x,
+                    float(road_y) + side * (arterial_width / 2.0 + sidewalk / 2.0),
+                    0.0, 90.0
+                )
+                streetlight_count += 1
+
+    # Traffic signals at the nine central arterial intersections.
+    signal_count = 0
+    for x in arterial_positions[1:-1]:
+        for y in arterial_positions[1:-1]:
+            for dx, dy, yaw in [(-1, -1, 0), (1, -1, 90), (1, 1, 180), (-1, 1, 270)]:
+                spawn_prop_mesh(
+                    prop_meshes["TrafficSignal_Modular"],
+                    "TrafficSignal_%02d" % signal_count,
+                    float(x) + dx * (arterial_width / 2.0 + 4.0),
+                    float(y) + dy * (arterial_width / 2.0 + 4.0),
+                    0.0, yaw
+                )
+                signal_count += 1
+
+    # Bollards mark selected public/service POIs without blocking the road grid.
+    bollard_count = 0
+    for poi in data["points_of_interest"]:
+        if poi.get("type") in ("market_square", "clinic", "command_post", "extraction"):
+            px, py, _ = poi["position_m"]
+            for dx, dy in [(-5, -5), (5, -5), (-5, 5), (5, 5)]:
+                spawn_prop_mesh(
+                    prop_meshes["StreetBollard_Modular"],
+                    "Bollard_%02d" % bollard_count,
+                    float(px) + dx, float(py) + dy, 0.0, 0.0
+                )
+                bollard_count += 1
+
+    # Barriers form a small fictional control point near the north checkpoint.
+    checkpoint = next((p for p in data["points_of_interest"] if p.get("type") == "checkpoint"), None)
+    if checkpoint:
+        cx, cy, _ = checkpoint["position_m"]
+        for index, offset in enumerate([-7.5, -4.5, -1.5, 1.5, 4.5, 7.5]):
+            spawn_prop_mesh(
+                prop_meshes["JerseyBarrier_Modular"],
+                "Checkpoint_Barrier_%02d" % index,
+                float(cx) + offset, float(cy) - 12.0, 0.0, 0.0
+            )
+
     # POI markers: editor-visible TargetPoints for later mission/actor binding.
     for poi in data["points_of_interest"]:
         spawn_marker(poi["id"], poi["position_m"], unreal.TargetPoint)
@@ -221,6 +317,7 @@ def make_city():
         raise RuntimeError("Unreal did not confirm saving the generated level.")
     log("SUCCESS: saved " + LEVEL_PATH + ".L_OmegaUrbanGreybox")
     log("Imported building meshes placed: %d" % building_count)
+    log("Streetlights: %d | traffic signals: %d | bollards: %d | checkpoint barriers: %d" % (streetlight_count, signal_count, bollard_count, 6 if checkpoint else 0))
     log("District distribution: " + json.dumps(style_counts, sort_keys=True))
     log("POI anchors generated: %d" % len(data["points_of_interest"]))
     log("NOTE: source meshes use placeholder materials and still require visual, collision, NavMesh and Android QA.")
@@ -229,6 +326,10 @@ def make_city():
         "buildings": building_count,
         "districts": style_counts,
         "pois": len(data["points_of_interest"]),
+        "streetlights": streetlight_count,
+        "traffic_signals": signal_count,
+        "bollards": bollard_count,
+        "checkpoint_barriers": 6 if checkpoint else 0,
         "saved": bool(saved),
     }
 

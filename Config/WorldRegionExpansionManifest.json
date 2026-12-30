@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "project": "PROJECT_OMEGA",
+  "engine_target": "Unreal Engine 5.6",
+  "world_model": "authored_regions_with_controlled_streaming",
+  "status": "PLANNING_ONLY_NO_PLAYABLE_MAP_GEOMETRY",
+  "rules": {
+    "no_fabricated_coordinates": true,
+    "no_unlicensed_source_geometry": true,
+    "region_must_not_be_marked_playable_until_unreal_and_android_qa_pass": true,
+    "coordinate_system": "WGS84 source; convert to approved Unreal local centimetre coordinates per region"
+  },
+  "required_region_layers": [
+    "terrain_elevation",
+    "hydrology",
+    "road_network",
+    "districts_land_use",
+    "building_footprints",
+    "public_facilities",
+    "transport_hubs",
+    "shops_services",
+    "vegetation_environment",
+    "ambient_population_traffic",
+    "navigation_collision"
+  ],
+  "acceptance_gates": [
+    "source_license_and_attribution_verified",
+    "source_date_and_coordinate_reference_verified",
+    "geometry_validated_and_transformed",
+    "terrain_roads_buildings_and_collision_imported",
+    "navigation_and_player_start_tested",
+    "world_partition_cells_and_hlod_built",
+    "streaming_seam_and_save_load_tests_passed",
+    "android_memory_gpu_thermal_and_loading_qa_passed"
+  ],
+  "regions": [
+    {
+      "id": "SY_DAMASCUS",
+      "name": "Damascus",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Damascus city pilot",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_RIF_DIMASHQ",
+      "name": "Rif Dimashq",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Rural Damascus governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_ALEPPO",
+      "name": "Aleppo",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Aleppo governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_HOMS",
+      "name": "Homs",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Homs governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_HAMA",
+      "name": "Hama",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Hama governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_LATTAKIA",
+      "name": "Latakia",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Latakia governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_TARTUS",
+      "name": "Tartus",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Tartus governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_IDLIB",
+      "name": "Idlib",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Idlib governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_RAQQA",
+      "name": "Raqqa",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Raqqa governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_DEIR_EZ_ZOR",
+      "name": "Deir ez-Zor",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Deir ez-Zor governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_HASAKAH",
+      "name": "Al-Hasakah",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Al-Hasakah governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_DARAA",
+      "name": "Daraa",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Daraa governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_SUWAYDA",
+      "name": "As-Suwayda",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "As-Suwayda governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "SY_QUNEITRA",
+      "name": "Quneitra",
+      "country": "Syria",
+      "campaign_group": "Syria",
+      "description": "Quneitra governorate",
+      "status": "PLANNED_NO_GEO_DATA",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "UK_LONDON",
+      "name": "London",
+      "country": "United Kingdom",
+      "campaign_group": "United Kingdom",
+      "status": "PLANNED_NO_GEO_DATA",
+      "description": "London urban campaign region",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "JP_TOKYO",
+      "name": "Tokyo",
+      "country": "Japan",
+      "campaign_group": "Japan",
+      "status": "PLANNED_NO_GEO_DATA",
+      "description": "Tokyo urban campaign region",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "US_NEW_YORK",
+      "name": "New York",
+      "country": "United States",
+      "campaign_group": "United States",
+      "status": "PLANNED_NO_GEO_DATA",
+      "description": "New York urban campaign region",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "RU_MOSCOW",
+      "name": "Moscow",
+      "country": "Russia",
+      "campaign_group": "Russia",
+      "status": "PLANNED_NO_GEO_DATA",
+      "description": "Moscow urban campaign region",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "RU_SAINT_PETERSBURG",
+      "name": "Saint Petersburg",
+      "country": "Russia",
+      "campaign_group": "Russia",
+      "status": "PLANNED_NO_GEO_DATA",
+      "description": "Saint Petersburg urban campaign region",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "DE_BERLIN",
+      "name": "Berlin",
+      "country": "Germany",
+      "campaign_group": "Germany",
+      "status": "PLANNED_NO_GEO_DATA",
+      "description": "Berlin urban campaign region",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "DE_HAMBURG",
+      "name": "Hamburg",
+      "country": "Germany",
+      "campaign_group": "Germany",
+      "status": "PLANNED_NO_GEO_DATA",
+      "description": "Hamburg urban and port campaign region",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    },
+    {
+      "id": "DE_MUNICH",
+      "name": "Munich",
+      "country": "Germany",
+      "campaign_group": "Germany",
+      "status": "PLANNED_NO_GEO_DATA",
+      "description": "Munich urban campaign region",
+      "source_package": null,
+      "approved_origin": null,
+      "cell_count": null
+    }
+  ]
+}

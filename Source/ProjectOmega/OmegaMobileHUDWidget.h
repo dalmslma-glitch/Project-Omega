@@ -89,6 +89,8 @@ private:
     UFUNCTION() void ReleaseVehicleSteering();
     UFUNCTION() void PressVehicleBrake();
     UFUNCTION() void ReleaseVehicleBrake();
+    UFUNCTION() void PressVehicleHandbrake();
+    UFUNCTION() void ReleaseVehicleHandbrake();
 
     UPROPERTY() TObjectPtr<UTextBlock> WaveText;
     UPROPERTY() TObjectPtr<UTextBlock> EnemyText;

@@ -297,13 +297,13 @@ def make_city():
                 float(cx) + offset, float(cy) + 20.0, 0.0, 0.0
             )
             fence_count += 1
-        # Two short side returns frame the entry lane without closing it.
+        # Side returns connect the rear fence to the barrier line, keeping the centre lane open.
         for side in (-1, 1):
-            for index in range(4):
+            for index in range(10):
                 spawn_prop_mesh(
                     fence_mesh, "Checkpoint_Fence_Side_%d_%02d" % (side, index),
-                    float(cx) + side * 18.15,
-                    float(cy) + 1.65 + index * 3.3,
+                    float(cx) + side * 16.75,
+                    float(cy) - 10.35 + index * 3.3,
                     0.0, 90.0
                 )
                 fence_count += 1

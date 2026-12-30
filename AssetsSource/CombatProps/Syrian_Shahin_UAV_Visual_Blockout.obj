@@ -1,4 +1,5 @@
 # Fictional visual blockout inspired by a Syrian UAV theme; not a verified Shahin airframe design.
+mtllib Syrian_Shahin_UAV_Visual_Blockout.mtl
 o Syrian_Shahin_UAV_Visual_Blockout
 v -160.00 -19.00 0.00
 v 160.00 -19.00 0.00

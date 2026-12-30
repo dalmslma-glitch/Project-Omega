@@ -1,4 +1,5 @@
 # Fictional nonfunctional PROJECT OMEGA game-prop blockout
+mtllib Omega_Armored_Transport_Vehicle_Blockout.mtl
 o Omega_Armored_Transport_Vehicle_Blockout
 v -210.00 -87.50 70.00
 v 210.00 -87.50 70.00

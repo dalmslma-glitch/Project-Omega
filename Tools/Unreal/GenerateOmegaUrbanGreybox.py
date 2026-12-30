@@ -156,7 +156,7 @@ def make_city():
             spawn_cube(cube, "LocalRoad_X_%d_%d" % (ix, iy), x, y, 0.07,
                        360, local_width, 0.14)
             spawn_cube(cube, "LocalRoad_Y_%d_%d" % (ix, iy), x, y, 0.07,
-                       local_width, 0.14, 0.14)
+                       local_width, 360, 0.14)
 
     # Place four real imported building meshes in each of the 16 blocks.
     # Their source dimensions are authored in centimetres and are left at 1:1 scale.

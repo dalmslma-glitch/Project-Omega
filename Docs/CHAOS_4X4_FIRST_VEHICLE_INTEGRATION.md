@@ -3,6 +3,7 @@
 ## Implemented in C++ source
 - `AOmegaChaos4x4VehiclePawn` derives from Unreal's `AWheeledVehiclePawn`, not the legacy Arcade pawn.
 - Uses `UChaosWheeledVehicleMovementComponent` with four configured wheel setups.
+- Adds an initial heavy 4x4 drivetrain baseline: engine torque/RPM, six forward ratios, reverse ratio, final drive, transmission efficiency, AWD differential split, Ackermann steering, center-of-mass offset and chassis dimensions. These are starting values, not vehicle-dyno tuning; they must be calibrated against the final mesh and test course.
 - Front wheel class: steering, AWD drive, ABS and service brakes.
 - Rear wheel class: AWD drive, service brakes and handbrake.
 - Exposes mobile throttle/reverse, steering, brake and handbrake methods.

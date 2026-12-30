@@ -1,4 +1,5 @@
 # PROJECT OMEGA fictional military base environment blockout
+mtllib Aircraft_Hangar_Blockout.mtl
 o Aircraft_Hangar_Blockout
 v -325.00 -240.00 0.00
 v 325.00 -240.00 0.00

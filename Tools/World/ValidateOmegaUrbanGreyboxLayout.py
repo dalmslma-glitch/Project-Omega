@@ -91,6 +91,29 @@ def validate(path):
         errors.append("buildings_per_block must be a positive integer")
     expected_buildings = len(centers) * len(centers) * buildings_per_block if centers else 0
 
+    importer_path = repository_root / "Tools" / "Unreal" / "ImportOmegaProceduralCityMeshes.py"
+    if importer_path.is_file():
+        importer = importer_path.read_text(encoding="utf-8")
+        for mesh_name in REQUIRED_BUILDING_MESHES:
+            if mesh_name + ".obj" not in importer:
+                errors.append("OBJ importer does not include corrected/building source: " + mesh_name)
+        for prop_name in REQUIRED_CITY_PROPS:
+            if prop_name + ".obj" not in importer:
+                errors.append("OBJ importer does not include required city prop source: " + prop_name)
+    else:
+        errors.append("procedural city OBJ importer is missing")
+
+    expected_styles = {"residential", "commercial", "industrial", "civic"}
+    actual_styles = {d.get("building_style") for d in data.get("districts", [])}
+    if actual_styles != expected_styles:
+        errors.append("district style coverage mismatch: expected all four city districts")
+    if len(pois) != 7:
+        errors.append("urban prototype must define exactly seven mission/player POI anchors")
+    if buildings_per_block != 4 or len(centers) != 4:
+        errors.append("urban prototype must plan 64 imported building placements")
+    if data.get("provenance", {}).get("external_building_geometry") is not False:
+        errors.append("fictional layout must not claim external real-world building geometry")
+
     if errors:
         for error in errors:
             print("FAIL:", error)

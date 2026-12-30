@@ -8,6 +8,7 @@ class AOmegaArcadeVehiclePawn;
 class UCameraComponent;
 class UOmegaCombatComponent;
 class UOmegaHealthComponent;
+class UOmegaWeaponVisualComponent;
 class USpringArmComponent;
 class USkeletalMesh;
 class UAnimInstance;
@@ -99,6 +100,9 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Health")
     TObjectPtr<UOmegaHealthComponent> HealthComponent;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat|Weapon Visual")
+    TObjectPtr<UOmegaWeaponVisualComponent> WeaponVisualComponent;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
     TObjectPtr<USpringArmComponent> ThirdPersonArm;

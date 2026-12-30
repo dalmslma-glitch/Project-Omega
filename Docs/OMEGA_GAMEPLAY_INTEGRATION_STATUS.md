@@ -14,3 +14,8 @@ Run `Tools/Unreal/GenerateOperationZeroTrainingGreybox.py` in Unreal Editor 5.6 
 
 ## Important limits
 The source assets are blockouts. This manifest is not proof of a successful Unreal import, C++ compile, generated .umap, working vehicle/aircraft physics, or Android APK.
+
+## New runtime source wiring
+- Added `UOmegaWeaponVisualComponent` and attached it to `AProjectOmegaCharacter`. It listens to the combat component's weapon-change delegate and loads the matching assault/marksman static mesh onto the configured hand socket.
+- This is source-level wiring only. The two OBJ assets must first be imported to `/Game/Combat/Props`; the player skeletal mesh must expose the configured socket; Unreal compilation and in-editor switching tests remain outstanding.
+- Added `Tools/Unreal/PopulateOperationZeroGameplayActors.py`. Run it after the level generator and combat-prop importer. It places a transport prototype, Shahin-themed UAV visual, four enemy prototypes and three squad prototypes. It does not supply final character meshes, animation blueprints or mission progression.

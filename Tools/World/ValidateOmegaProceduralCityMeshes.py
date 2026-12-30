@@ -12,6 +12,11 @@ FILES = [
     "Public_School_Block.obj",
     "Apartment_FourStorey.obj",
     "Vehicle_Service_Garage.obj",
+    "Streetlight_Modular.obj",
+    "TrafficSignal_Modular.obj",
+    "JerseyBarrier_Modular.obj",
+    "SidewalkCurb_Module.obj",
+    "StreetBollard_Modular.obj",
 ]
 
 def inspect(path):

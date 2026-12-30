@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "region_id": "OMEGA_FICTIONAL_URBAN_GREYBOX",
+  "display_name": "OMEGA Urban Test City",
+  "status": "PROCEDURAL_GREYBOX_LAYOUT_NOT_REAL_CITY_DATA",
+  "engine": "Unreal Engine 5.6",
+  "units": "meters_local_X_east_Y_north_Z_up",
+  "bounds_m": {
+    "min": [
+      -1000,
+      -1000,
+      -20
+    ],
+    "max": [
+      1000,
+      1000,
+      300
+    ]
+  },
+  "grid": {
+    "block_centers_m": [
+      -750,
+      -250,
+      250,
+      750
+    ],
+    "arterial_positions_m": [
+      -1000,
+      -500,
+      0,
+      500,
+      1000
+    ],
+    "arterial_width_m": 24,
+    "local_road_width_m": 12,
+    "sidewalk_width_m": 3,
+    "building_seed": 20261230
+  },
+  "districts": [
+    {
+      "id": "RESIDENTIAL_NORTH",
+      "center_m": [
+        0,
+        500,
+        0
+      ],
+      "radius_m": 650,
+      "building_style": "residential"
+    },
+    {
+      "id": "MARKET_EAST",
+      "center_m": [
+        500,
+        0,
+        0
+      ],
+      "radius_m": 550,
+      "building_style": "commercial"
+    },
+    {
+      "id": "INDUSTRIAL_SOUTH",
+      "center_m": [
+        0,
+        -550,
+        0
+      ],
+      "radius_m": 600,
+      "building_style": "industrial"
+    },
+    {
+      "id": "CIVIC_WEST",
+      "center_m": [
+        -550,
+        0,
+        0
+      ],
+      "radius_m": 550,
+      "building_style": "civic"
+    }
+  ],
+  "points_of_interest": [
+    {
+      "id": "CITY_PLAYER_START",
+      "type": "player_start",
+      "position_m": [
+        -820,
+        -820,
+        2
+      ]
+    },
+    {
+      "id": "CITY_COMMAND_POST",
+      "type": "command_post",
+      "position_m": [
+        -650,
+        -350,
+        0
+      ]
+    },
+    {
+      "id": "CITY_MARKET_SQUARE",
+      "type": "market_square",
+      "position_m": [
+        450,
+        50,
+        0
+      ]
+    },
+    {
+      "id": "CITY_CLINIC",
+      "type": "clinic",
+      "position_m": [
+        -450,
+        250,
+        0
+      ]
+    },
+    {
+      "id": "CITY_INDUSTRIAL_YARD",
+      "type": "industrial_yard",
+      "position_m": [
+        250,
+        -700,
+        0
+      ]
+    },
+    {
+      "id": "CITY_CHECKPOINT_NORTH",
+      "type": "checkpoint",
+      "position_m": [
+        0,
+        850,
+        0
+      ]
+    },
+    {
+      "id": "CITY_EXTRACTION",
+      "type": "extraction",
+      "position_m": [
+        820,
+        820,
+        0
+      ]
+    }
+  ],
+  "road_network": {
+    "north_south_arterials": [
+      -1000,
+      -500,
+      0,
+      500,
+      1000
+    ],
+    "east_west_arterials": [
+      -1000,
+      -500,
+      0,
+      500,
+      1000
+    ],
+    "local_connectors": true,
+    "all_roads_connect_to_grid": true
+  },
+  "generation": {
+    "ground_extent_m": 2200,
+    "buildings_per_block": 4,
+    "block_clearance_m": 40,
+    "building_height_range_m": [
+      12,
+      48
+    ]
+  },
+  "provenance": {
+    "real_world_gis": false,
+    "satellite_imagery": false,
+    "external_building_geometry": false,
+    "license": "not_applicable_to_fictional_layout",
+    "note": "Fictional generic city blockout for testing. It is not Damascus, Istanbul, or any surveyed real city."
+  }
+}

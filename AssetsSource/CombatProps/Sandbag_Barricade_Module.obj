@@ -1,4 +1,5 @@
 # PROJECT OMEGA fictional military base environment blockout
+mtllib Sandbag_Barricade_Module.mtl
 o Sandbag_Barricade_Module
 v -142.50 -24.00 0.00
 v -57.50 -24.00 0.00

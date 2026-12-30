@@ -6,7 +6,7 @@ import unreal
 
 PROJECT_DIR = unreal.Paths.project_dir()
 SOURCE_DIR = os.path.join(PROJECT_DIR, "AssetsSource", "ProceduralCity")
-DESTINATION = "/Game/Worlds/ModularCity/Props"
+DESTINATION = "/Game/Worlds/ModularCity/Architecture"
 EXPECTED = [
     "Residential_ThreeStorey.obj",
     "MarketShopfront.obj",
@@ -21,6 +21,11 @@ EXPECTED = [
     "JerseyBarrier_Modular.obj",
     "SidewalkCurb_Module.obj",
     "StreetBollard_Modular.obj",
+    "Doorway_Assembly_Modular.obj",
+    "Window_Assembly_Modular.obj",
+    "Exterior_Staircase_Modular.obj",
+    "SecurityFence_Module.obj",
+    "BalconyRailing_Module.obj",
 ]
 
 def import_city_meshes():

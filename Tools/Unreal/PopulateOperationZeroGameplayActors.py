@@ -45,16 +45,16 @@ def populate():
     uav_mesh = required_mesh("Syrian_Shahin_UAV_Visual_Blockout")
 
     # Ground transport and the Shahin-themed UAV visual prototype.
-    apc = spawn(ground_class, "OZ_Armored_Transport_Prototype", [960, 440, 25], 90.0)
+    apc = spawn(ground_class, "OZ_Armored_Transport_Prototype", [960, 440, 1.5], 90.0)
     assign_visual(apc, apc_mesh, unreal.StaticMeshComponent)
-    uav = spawn(air_class, "OZ_Shahin_UAV_Prototype", [1080, 470, 115], 90.0)
+    uav = spawn(air_class, "OZ_Shahin_UAV_Prototype", [1080, 470, 15], 90.0)
     assign_visual(uav, uav_mesh, unreal.StaticMeshComponent)
 
     # AI pawns use their C++ default AI controller classes. Navigation must be built in Editor.
-    enemy_points = [[390, 600, 25], [470, 650, 25], [1110, 900, 105], [1160, 960, 105]]
+    enemy_points = [[390, 600, 1.5], [470, 650, 1.5], [1110, 900, 1.5], [1160, 960, 1.5]]
     for index, point in enumerate(enemy_points):
         spawn(enemy_class, "OZ_Enemy_Prototype_%02d" % (index+1), point, 180.0)
-    squad_points = [[665, 360, 25], [690, 350, 25], [715, 360, 25]]
+    squad_points = [[665, 360, 1.5], [690, 350, 1.5], [715, 360, 1.5]]
     for index, point in enumerate(squad_points):
         soldier = spawn(squad_class, "OZ_Squad_Prototype_%02d" % (index+1), point, 0.0)
         soldier.set_editor_property("formation_slot_index", index)

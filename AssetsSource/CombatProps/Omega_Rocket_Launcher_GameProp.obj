@@ -1,4 +1,5 @@
 # Fictional nonfunctional PROJECT OMEGA game-prop blockout
+mtllib Omega_Rocket_Launcher_GameProp.mtl
 o Omega_Rocket_Launcher_GameProp
 v -65.00 -9.00 0.00
 v 65.00 -9.00 0.00

@@ -279,6 +279,35 @@ def make_city():
                 float(cx) + offset, float(cy) - 12.0, 0.0, 0.0
             )
 
+    # Modular security fence creates a controlled checkpoint perimeter with a vehicle gate.
+    fence_path = "/Game/Worlds/ModularCity/Architecture/SecurityFence_Module.SecurityFence_Module"
+    fence_mesh = unreal.EditorAssetLibrary.load_asset(fence_path)
+    if not fence_mesh:
+        raise RuntimeError(
+            "Required checkpoint fence is not imported: " + fence_path
+            + ". Run ImportOmegaProceduralCityMeshes.py first."
+        )
+    fence_count = 0
+    if checkpoint:
+        cx, cy, _ = checkpoint["position_m"]
+        # Rear fence line: leave a 6.6 m central vehicle opening.
+        for offset in [-14.85, -11.55, -8.25, -4.95, 4.95, 8.25, 11.55, 14.85]:
+            spawn_prop_mesh(
+                fence_mesh, "Checkpoint_Fence_Rear_%02d" % fence_count,
+                float(cx) + offset, float(cy) + 20.0, 0.0, 0.0
+            )
+            fence_count += 1
+        # Two short side returns frame the entry lane without closing it.
+        for side in (-1, 1):
+            for index in range(4):
+                spawn_prop_mesh(
+                    fence_mesh, "Checkpoint_Fence_Side_%d_%02d" % (side, index),
+                    float(cx) + side * 18.15,
+                    float(cy) + 1.65 + index * 3.3,
+                    0.0, 90.0
+                )
+                fence_count += 1
+
     # POI markers: editor-visible TargetPoints for later mission/actor binding.
     for poi in data["points_of_interest"]:
         spawn_marker(poi["id"], poi["position_m"], unreal.TargetPoint)
@@ -317,7 +346,7 @@ def make_city():
         raise RuntimeError("Unreal did not confirm saving the generated level.")
     log("SUCCESS: saved " + LEVEL_PATH + ".L_OmegaUrbanGreybox")
     log("Imported building meshes placed: %d" % building_count)
-    log("Streetlights: %d | traffic signals: %d | bollards: %d | checkpoint barriers: %d" % (streetlight_count, signal_count, bollard_count, 6 if checkpoint else 0))
+    log("Streetlights: %d | traffic signals: %d | bollards: %d | checkpoint barriers: %d | fence panels: %d" % (streetlight_count, signal_count, bollard_count, 6 if checkpoint else 0, fence_count))
     log("District distribution: " + json.dumps(style_counts, sort_keys=True))
     log("POI anchors generated: %d" % len(data["points_of_interest"]))
     log("NOTE: source meshes use placeholder materials and still require visual, collision, NavMesh and Android QA.")
@@ -330,6 +359,7 @@ def make_city():
         "traffic_signals": signal_count,
         "bollards": bollard_count,
         "checkpoint_barriers": 6 if checkpoint else 0,
+        "checkpoint_fence_panels": fence_count,
         "saved": bool(saved),
     }
 

@@ -52,7 +52,7 @@ def make_city():
         raise RuntimeError("Missing layout JSON: " + CONFIG)
     with open(CONFIG, "r", encoding="utf-8") as handle:
         data = json.load(handle)
-    if data.get("status") != "PROCEDURAL_GREYBOX_LAYOUT_NOT_REAL_CITY":
+    if data.get("status") != "PROCEDURAL_GREYBOX_LAYOUT_NOT_REAL_CITY_DATA":
         raise RuntimeError("Unexpected layout status; refusing to generate.")
     mesh = unreal.EditorAssetLibrary.load_asset(MESH_PATH)
     if not mesh:

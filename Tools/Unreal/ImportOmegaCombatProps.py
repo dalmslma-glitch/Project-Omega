@@ -5,6 +5,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "Asse
 DESTINATION = "/Game/Combat/Props"
 EXPECTED = [
     "Omega_Assault_Rifle_GameProp.obj",
+    "Omega_Sidearm_GameProp.obj",
     "Omega_Marksman_Rifle_GameProp.obj",
     "Omega_Rocket_Launcher_GameProp.obj",
     "Omega_Fictional_Missile_GameProp.obj",

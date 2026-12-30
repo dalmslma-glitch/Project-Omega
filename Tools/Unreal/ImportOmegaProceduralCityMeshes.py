@@ -26,6 +26,11 @@ EXPECTED = [
     "Exterior_Staircase_Modular.obj",
     "SecurityFence_Module.obj",
     "BalconyRailing_Module.obj",
+    "Roof_Parapet_Module.obj",
+    "Wall_Panel_Modular.obj",
+    "Structural_Column_Modular.obj",
+    "Interior_Door_Assembly.obj",
+    "Ceiling_Light_Fixture.obj",
 ]
 
 def import_city_meshes():

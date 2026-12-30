@@ -62,10 +62,10 @@ def generate():
     terrain = [
         ("OZ_WestRidge_Lower", [170, 760, 45], [340, 900, 90]),
         ("OZ_WestRidge_Upper", [230, 820, 105], [260, 620, 120]),
-        ("OZ_NorthRidge_Lower", [760, 1190, 95], [780, 360, 190]),
-        ("OZ_NorthRidge_Upper", [760, 1260, 190], [620, 220, 190]),
-        ("OZ_EastSlope_Lower", [1190, 760, 35], [360, 760, 70]),
-        ("OZ_EastSlope_Upper", [1240, 780, 95], [260, 520, 120]),
+        ("OZ_NorthRidge_Lower", [760, 1300, 95], [780, 180, 190]),
+        ("OZ_NorthRidge_Upper", [760, 1350, 190], [620, 100, 190]),
+        ("OZ_EastSlope_Lower", [1300, 760, 35], [200, 760, 70]),
+        ("OZ_EastSlope_Upper", [1350, 780, 95], [100, 520, 120]),
     ]
     for label, center, size in terrain:
         spawn_box(mesh, label, center, size)
@@ -82,22 +82,22 @@ def generate():
 
     # Simple training compound masses; final modular meshes replace these.
     structures = [
-        ("OZ_Command_Barracks", [700, 390, 20], [180, 130, 40]),
-        ("OZ_Command_Store", [620, 390, 18], [50, 70, 36]),
+        ("OZ_Command_Barracks", [700, 390, 2], [18, 13, 4]),
+        ("OZ_Command_Store", [620, 390, 1.5], [5, 7, 3]),
         ("OZ_Range_Backstop", [420, 520, 2.8], [220, 12, 5.6]),
-        ("OZ_Rescue_Shelter", [1030, 930, 94], [100, 80, 24]),
-        ("OZ_Extraction_Pad", [720, 1110, 231], [110, 90, 2]),
+        ("OZ_Rescue_Shelter", [1030, 930, 1.2], [10, 8, 2.4]),
+        ("OZ_Extraction_Pad", [720, 1110, 0.2], [11, 9, 0.4]),
     ]
     for label, center, size in structures:
         spawn_box(mesh, label, center, size)
 
     poi_positions = {
-        "POI_PLAYER_START": [690, 180, 10],
-        "POI_COMMAND_CAMP": [700, 390, 42],
-        "POI_INFANTRY_RANGE": [420, 520, 20],
-        "POI_VEHICLE_PAD": [960, 440, 16],
-        "POI_RESCUE_OUTPOST": [1030, 930, 96],
-        "POI_EXTRACTION_ZONE": [720, 1110, 234],
+        "POI_PLAYER_START": [690, 180, 2],
+        "POI_COMMAND_CAMP": [700, 390, 2],
+        "POI_INFANTRY_RANGE": [420, 520, 2],
+        "POI_VEHICLE_PAD": [960, 440, 2],
+        "POI_RESCUE_OUTPOST": [1030, 930, 2],
+        "POI_EXTRACTION_ZONE": [720, 1110, 2],
     }
     for poi_id, position in poi_positions.items():
         spawn_marker(unreal.TargetPoint, poi_id, position)

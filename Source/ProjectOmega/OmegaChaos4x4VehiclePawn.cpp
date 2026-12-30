@@ -63,9 +63,23 @@ void AOmegaChaos4x4VehiclePawn::BeginPlay()
         if (USkeletalMesh* ImportedMesh = VehicleSkeletalMesh.LoadSynchronous())
         {
             GetMesh()->SetSkeletalMesh(ImportedMesh);
-            GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+            const FName RequiredWheelBones[] = { FrontLeftWheelBone, FrontRightWheelBone, RearLeftWheelBone, RearRightWheelBone };
+            for (const FName BoneName : RequiredWheelBones)
+            {
+                if (GetMesh()->GetBoneIndex(BoneName) == INDEX_NONE)
+                {
+                    UE_LOG(LogTemp, Error, TEXT("PROJECT OMEGA: 4x4 rig is missing required wheel bone: %s"), *BoneName.ToString());
+                }
+            }
             if (VehicleAnimationClass)
+            {
+                GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
                 GetMesh()->SetAnimInstanceClass(VehicleAnimationClass);
+            }
+            else
+            {
+                UE_LOG(LogTemp, Warning, TEXT("PROJECT OMEGA: Assign a Chaos Wheel Controller Animation Blueprint to animate wheel visuals."));
+            }
         }
         else
         {

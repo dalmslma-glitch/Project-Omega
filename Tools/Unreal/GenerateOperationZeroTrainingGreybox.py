@@ -84,7 +84,7 @@ def generate():
     structures = [
         ("OZ_Command_Barracks", [700, 390, 20], [180, 130, 40]),
         ("OZ_Command_Store", [620, 390, 18], [50, 70, 36]),
-        ("OZ_Range_Backstop", [420, 520, 28], [220, 12, 56]),
+        ("OZ_Range_Backstop", [420, 520, 2.8], [220, 12, 5.6]),
         ("OZ_Rescue_Shelter", [1030, 930, 94], [100, 80, 24]),
         ("OZ_Extraction_Pad", [720, 1110, 231], [110, 90, 2]),
     ]
@@ -125,9 +125,11 @@ def generate():
         ("OZ_REACH_EXTRACTION", "EXTRACTION", poi_positions["POI_EXTRACTION_ZONE"], True),
     ]
     for objective_id, title, position, complete_on_overlap in objective_specs:
+        # Objective triggers sit at playable ground height, not the POI marker reference height.
+        objective_z_m = 1.8
         objective = unreal.EditorLevelLibrary.spawn_actor_from_class(
             objective_class,
-            unreal.Vector(cm(position[0]), cm(position[1]), cm(position[2])),
+            unreal.Vector(cm(position[0]), cm(position[1]), cm(objective_z_m)),
             unreal.Rotator(0, 0, 0))
         if not objective:
             raise RuntimeError("Could not spawn objective actor: " + objective_id)
@@ -140,7 +142,7 @@ def generate():
     target_mesh = unreal.EditorAssetLibrary.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
     if not target_mesh:
         raise RuntimeError("Engine BasicShapes Cylinder is unavailable for training target visuals.")
-    target_positions = [[350, 465, 42], [420, 465, 42], [490, 465, 42]]
+    target_positions = [[350, 465, 1.2], [420, 465, 1.2], [490, 465, 1.2]]
     for index, position in enumerate(target_positions):
         target = unreal.EditorLevelLibrary.spawn_actor_from_class(
             target_class,
@@ -179,7 +181,7 @@ def generate():
         raise RuntimeError("Unreal did not confirm saving Operation Zero level.")
     log("Saved " + LEVEL_PATH + ".L_OperationZero_Training")
     log("Greybox complete: 6 POI markers, PlayerStart, 6 terrain masses, 4 route strips.")
-    log("Mission setup: 1 director, 5 ordered objective triggers, 3 damageable range targets.")
+    log("Mission setup: 1 director, 5 ground-level objective triggers, 3 damageable range targets.")
     log("REMAINING: compile C++, build NavMesh, validate actor properties/collision, replace greybox masses and run Android QA.")
     return LEVEL_PATH
 

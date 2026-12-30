@@ -1,6 +1,6 @@
 # PROJECT OMEGA — Procedural City Source Meshes
 
-This folder contains four generated, editable Wavefront OBJ source meshes and matching MTL material definitions. These are actual polygon mesh source assets, not screenshots or planning diagrams.
+This folder contains 35 editable Wavefront OBJ source meshes and matching MTL material definitions across building shells, street props, modular architecture, interiors and military furnishings. These are polygon mesh source assets, not screenshots or planning diagrams.
 
 ## Included meshes
 - `Residential_ThreeStorey.obj` — three-storey residential block with facade details, window/glazing elements, balconies and stair/floor geometry.
@@ -14,7 +14,7 @@ This folder contains four generated, editable Wavefront OBJ source meshes and ma
 - Geometry is procedural and fictional. It is not based on real buildings, licensed GIS or satellite imagery.
 
 ## Import
-Run `Tools/Unreal/ImportOmegaProceduralCityMeshes.py` inside Unreal Editor 5.6 after enabling Python Editor Script Plugin and the available Interchange OBJ importer. The script imports the four OBJ files to `/Game/Worlds/ModularCity/Buildings` and checks whether the resulting Static Mesh assets exist.
+Run `Tools/Unreal/ImportOmegaProceduralCityMeshes.py` inside Unreal Editor 5.6 after enabling Python Editor Script Plugin and the available Interchange OBJ importer. The script routes all 35 OBJ files into four Content Browser folders: `/Game/Worlds/ModularCity/Buildings` (8), `/Game/Worlds/ModularCity/Props` (5), `/Game/Worlds/ModularCity/Architecture` (8), and `/Game/Worlds/ModularCity/Interiors` (14). It checks every expected Static Mesh asset path after import.
 
 If OBJ import is unavailable in the selected editor installation, enable the Interchange OBJ importer/plugin or import the OBJ files through the editor's supported mesh import workflow. Inspect material assignments, normals, collision, pivots and scale after import.
 

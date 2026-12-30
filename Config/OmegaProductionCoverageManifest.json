@@ -87,9 +87,10 @@
         "flight model",
         "collision and damage",
         "mobile input and camera",
-        "two generic armored vehicle OBJ/MTL blockouts; vehicle physics and city variants not implemented"
+        "two generic armored vehicle OBJ/MTL blockouts; vehicle physics and city variants not implemented",
+        "Syrian Shahin-themed UAV visual blockout OBJ/MTL; exact real-world variant and flight functionality not verified"
       ],
-      "status": "VEHICLE_CATALOG_AND_TWO_SOURCE_BLOCKOUTS_RUNTIME_UNVERIFIED"
+      "status": "UAV_VISUAL_BLOCKOUT_ADDED_FLIGHT_RUNTIME_UNVERIFIED"
     },
     {
       "id": "WORLD_ENVIRONMENT",

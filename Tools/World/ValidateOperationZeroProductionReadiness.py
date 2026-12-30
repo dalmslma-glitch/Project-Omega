@@ -57,7 +57,7 @@ def read(path):
 
 
 def assigned_literal(tree, name):
-    for node in tree.body:
+    for node in ast.walk(tree):
         if isinstance(node, ast.Assign) and any(
             isinstance(target, ast.Name) and target.id == name for target in node.targets
         ):

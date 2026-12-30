@@ -6,7 +6,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 MESH = ROOT / "AssetsSource/ProceduralCity/MarketShopfront_WindowOpeningsFixed.obj"
 WALL_PLANES = (-400.0, -370.0)
-GLAZING_POINTS = [(-230.0, 180.0), (260.0, 180.0), (260.0, 440.0)]
+GLAZING_POINTS = [(-230.0, 180.0), (260.0, 440.0)]
 DOOR_POINT = (0.0, 110.0)
 
 

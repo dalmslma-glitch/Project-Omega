@@ -1,4 +1,5 @@
 # PROJECT OMEGA fictional military base environment blockout
+mtllib Base_Entry_Gate_Blockout.mtl
 o Base_Entry_Gate_Blockout
 v -167.50 -45.00 0.00
 v -132.50 -45.00 0.00

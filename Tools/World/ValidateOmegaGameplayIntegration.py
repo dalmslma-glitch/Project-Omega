@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "Config" / "OmegaGameplayIntegrationManifest.json"
 
+
 def validate():
     errors = []
     if not MANIFEST.is_file():
@@ -18,14 +19,19 @@ def validate():
         if not (ROOT / binding["source"]).is_file():
             errors.append("missing asset source: " + binding["source"])
     generator = ROOT / "Tools" / "Unreal" / "GenerateOperationZeroTrainingGreybox.py"
+    population = ROOT / "Tools" / "Unreal" / "PopulateOperationZeroGameplayActors.py"
     if not generator.is_file():
         errors.append("missing Operation Zero generator")
-    if data.get("status") != "INTEGRATION_HANDOFF_SOURCE_ONLY_NOT_RUNTIME_VERIFIED":
-        errors.append("unexpected status: do not mark runtime verified from static checks")
+    if not population.is_file():
+        errors.append("missing Operation Zero actor population script")
+    status = data.get("status", "")
+    if not status.endswith("_NOT_RUNTIME_VERIFIED"):
+        errors.append("unsafe status: source integration must remain explicitly not runtime verified")
     if errors:
-        raise SystemExit("\\n".join(errors))
-    print("PASS: gameplay integration manifest, system source references, asset bindings and Operation Zero generator")
-    print("NOTE: this is a repository source audit, not an Unreal compile or runtime test")
+        raise SystemExit("\n".join(errors))
+    print("PASS: gameplay integration manifest, system source references, asset bindings and Operation Zero scripts")
+    print("NOTE: source audit only; Unreal compile, map generation and runtime remain unverified")
+
 
 if __name__ == "__main__":
     validate()

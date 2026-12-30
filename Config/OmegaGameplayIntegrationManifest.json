@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "project": "PROJECT OMEGA",
+  "engine": "Unreal Engine 5.6",
+  "status": "INTEGRATION_HANDOFF_SOURCE_ONLY_NOT_RUNTIME_VERIFIED",
+  "design_rules": {
+    "offline_single_player": true,
+    "default_camera": "third_person",
+    "aim_camera": "optional_first_person",
+    "platform": "Android ARM64",
+    "no_real_world_weapon_engineering": true
+  },
+  "systems": [
+    {
+      "id": "PLAYER_MOVEMENT_CAMERA",
+      "source": [
+        "Source/ProjectOmega/ProjectOmegaCharacter.cpp",
+        "Source/ProjectOmega/ProjectOmegaCharacter.h"
+      ],
+      "status": "SOURCE_SCAFFOLD_PRESENT",
+      "integration_needs": [
+        "import compatible soldier skeletal mesh",
+        "assign validated animation blueprint and clips",
+        "verify touch input on Android"
+      ]
+    },
+    {
+      "id": "COMBAT_WEAPONS_AMMO",
+      "source": [
+        "Source/ProjectOmega/OmegaCombatComponent.cpp",
+        "Source/ProjectOmega/OmegaCombatComponent.h"
+      ],
+      "status": "SOURCE_SCAFFOLD_PRESENT",
+      "integration_needs": [
+        "attach imported weapon visuals to validated hand socket",
+        "bind mobile fire aim reload and weapon-switch controls",
+        "test damage and ammo loop in editor"
+      ]
+    },
+    {
+      "id": "GROUND_VEHICLES",
+      "source": [
+        "Source/ProjectOmega/OmegaArcadeVehiclePawn.cpp",
+        "Source/ProjectOmega/OmegaArcadeVehiclePawn.h"
+      ],
+      "status": "ARCADE_PAWN_SOURCE_PRESENT_NOT_CHAOS_PHYSICS",
+      "integration_needs": [
+        "assign vehicle meshes and per-vehicle presets",
+        "validate seat and exit transforms",
+        "decide and implement Chaos Vehicles before claiming realistic tire simulation"
+      ]
+    },
+    {
+      "id": "AIRCRAFT_AND_UAV",
+      "source": [
+        "Source/ProjectOmega/OmegaAirVehiclePawn.cpp",
+        "Source/ProjectOmega/OmegaAirVehiclePawn.h"
+      ],
+      "status": "FLOATING_PAWN_FLIGHT_PROTOTYPE_PRESENT",
+      "assets": [
+        "Syrian_Shahin_UAV_Visual_Blockout.obj"
+      ],
+      "integration_needs": [
+        "import and assign UAV mesh",
+        "author rotor and control-surface pivots",
+        "replace prototype movement with aircraft-specific flight model",
+        "test landing collision and mobile controls"
+      ]
+    },
+    {
+      "id": "ENEMY_AI",
+      "source": [
+        "Source/ProjectOmega/OmegaEnemyAIController.cpp"
+      ],
+      "status": "SOURCE_SCAFFOLD_PRESENT",
+      "integration_needs": [
+        "place enemy pawns and patrol targets",
+        "build navigation data",
+        "configure teams and weapon components",
+        "test perception cover and damage in level"
+      ]
+    },
+    {
+      "id": "SQUAD_AI",
+      "source": [
+        "Source/ProjectOmega/OmegaSquadAIController.cpp"
+      ],
+      "status": "SOURCE_SCAFFOLD_PRESENT",
+      "integration_needs": [
+        "place squad pawns and cover anchors",
+        "assign formation slots",
+        "test follow hold regroup revive and vehicle boarding"
+      ]
+    },
+    {
+      "id": "OPERATION_ZERO_LEVEL",
+      "source": [
+        "Tools/Unreal/GenerateOperationZeroTrainingGreybox.py",
+        "Config/OperationZeroTrainingRegion.template.json"
+      ],
+      "status": "GENERATOR_ADDED_LEVEL_NOT_GENERATED",
+      "integration_needs": [
+        "run generator in Unreal Editor 5.6",
+        "build NavMesh and inspect slopes",
+        "place mission logic and enemy/squad/vehicle actors",
+        "replace cube greybox with modular assets",
+        "save and test .umap"
+      ]
+    }
+  ],
+  "asset_bindings": [
+    {
+      "source": "AssetsSource/CombatProps/Syrian_Shahin_UAV_Visual_Blockout.obj",
+      "target": "/Game/Combat/Props/Syrian_Shahin_UAV_Visual_Blockout",
+      "role": "UAV visual blockout"
+    },
+    {
+      "source": "AssetsSource/CombatProps/Omega_Assault_Rifle_GameProp.obj",
+      "target": "/Game/Combat/Props/Omega_Assault_Rifle_GameProp",
+      "role": "rifle visual blockout"
+    },
+    {
+      "source": "AssetsSource/CombatProps/Omega_Marksman_Rifle_GameProp.obj",
+      "target": "/Game/Combat/Props/Omega_Marksman_Rifle_GameProp",
+      "role": "marksman visual blockout"
+    },
+    {
+      "source": "AssetsSource/CombatProps/Omega_Rocket_Launcher_GameProp.obj",
+      "target": "/Game/Combat/Props/Omega_Rocket_Launcher_GameProp",
+      "role": "launcher visual blockout"
+    },
+    {
+      "source": "AssetsSource/CombatProps/Omega_Armored_Patrol_Vehicle_Blockout.obj",
+      "target": "/Game/Combat/Props/Omega_Armored_Patrol_Vehicle_Blockout",
+      "role": "armored patrol vehicle blockout"
+    },
+    {
+      "source": "AssetsSource/CombatProps/Omega_Armored_Transport_Vehicle_Blockout.obj",
+      "target": "/Game/Combat/Props/Omega_Armored_Transport_Vehicle_Blockout",
+      "role": "armored transport blockout"
+    }
+  ],
+  "regional_armor_liveries": [
+    {
+      "region": "Syria",
+      "palette": [
+        "dust olive",
+        "sand",
+        "weathered charcoal"
+      ],
+      "status": "ART_DIRECTION_ONLY"
+    },
+    {
+      "region": "London",
+      "palette": [
+        "urban charcoal",
+        "muted green"
+      ],
+      "status": "ART_DIRECTION_ONLY"
+    },
+    {
+      "region": "Tokyo",
+      "palette": [
+        "urban grey",
+        "muted navy"
+      ],
+      "status": "ART_DIRECTION_ONLY"
+    },
+    {
+      "region": "New York",
+      "palette": [
+        "urban charcoal",
+        "olive"
+      ],
+      "status": "ART_DIRECTION_ONLY"
+    },
+    {
+      "region": "Russia",
+      "palette": [
+        "winter white",
+        "dark green"
+      ],
+      "status": "ART_DIRECTION_ONLY"
+    },
+    {
+      "region": "Germany",
+      "palette": [
+        "field green",
+        "urban grey"
+      ],
+      "status": "ART_DIRECTION_ONLY"
+    }
+  ],
+  "release_gates": [
+    "Unreal C++ compile succeeds",
+    "all source meshes imported and references resolve",
+    "Operation Zero .umap saved",
+    "mission and navigation playtest passes",
+    "Android ARM64 package builds",
+    "physical Android device performance and thermal QA passes"
+  ]
+}

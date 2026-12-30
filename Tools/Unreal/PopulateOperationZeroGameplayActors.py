@@ -47,7 +47,6 @@ def populate():
     # Ground transport and the Shahin-themed UAV visual prototype.
     apc = spawn(ground_class, "OZ_Armored_Transport_Prototype", [960, 440, 25], 90.0)
     assign_visual(apc, apc_mesh, unreal.StaticMeshComponent)
-    apc.call_method if False else None
     uav = spawn(air_class, "OZ_Shahin_UAV_Prototype", [1080, 470, 115], 90.0)
     assign_visual(uav, uav_mesh, unreal.StaticMeshComponent)
 
@@ -59,7 +58,6 @@ def populate():
     for index, point in enumerate(squad_points):
         soldier = spawn(squad_class, "OZ_Squad_Prototype_%02d" % (index+1), point, 0.0)
         soldier.set_editor_property("formation_slot_index", index)
-        soldier.set_editor_property("squad_callsign", "Omega " + str(index+1))
 
     if not unreal.EditorLevelLibrary.save_current_level():
         raise RuntimeError("Unreal did not confirm saving populated Operation Zero level.")

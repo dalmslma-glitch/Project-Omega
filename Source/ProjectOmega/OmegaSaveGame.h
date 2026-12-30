@@ -52,6 +52,9 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Progress")
     TArray<FName> CompletedMissionIds;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Operation Zero")
+    TArray<FName> OperationZeroCompletedObjectiveIds;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Omega|Progress")
     TMap<FName, int32> MissionChoiceValues;
 

@@ -12,6 +12,7 @@ class AProjectOmegaCharacter;
 class AOmegaTopDown2DPawn;
 class AOmegaAirVehiclePawn;
 class AOmegaArcadeVehiclePawn;
+class AOmegaChaos4x4VehiclePawn;
 class AOmegaSquadManager;
 class AOmegaOperationZeroMissionDirector;
 UCLASS()

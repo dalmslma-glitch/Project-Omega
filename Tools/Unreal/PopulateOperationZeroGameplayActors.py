@@ -34,6 +34,12 @@ def assign_visual(actor, mesh, component_class):
         raise RuntimeError("Visual component missing on " + actor.get_actor_label())
     component.set_static_mesh(mesh)
 
+def remove_existing_actor(label):
+    for actor in unreal.EditorLevelLibrary.get_all_level_actors():
+        if actor.get_actor_label() == label:
+            if not unreal.EditorLevelLibrary.destroy_actor(actor):
+                raise RuntimeError("Could not replace existing generated actor: " + label)
+
 def populate():
     if not unreal.EditorLoadingAndSavingUtils.load_map(LEVEL_PATH):
         raise RuntimeError("Could not open Operation Zero map. Generate the greybox first.")
@@ -44,7 +50,19 @@ def populate():
     apc_mesh = required_mesh("Omega_Armored_Transport_Vehicle_Blockout")
     uav_mesh = required_mesh("Syrian_Shahin_UAV_Visual_Blockout")
 
+    # Replace only actors owned by this script so repeated runs do not duplicate prototypes.
+    generated_labels = [
+        "OZ_Armored_Transport_Prototype", "OZ_Shahin_UAV_Prototype",
+        "OZ_Enemy_Prototype_01", "OZ_Enemy_Prototype_02",
+        "OZ_Enemy_Prototype_03", "OZ_Enemy_Prototype_04",
+        "OZ_Squad_Prototype_01", "OZ_Squad_Prototype_02",
+        "OZ_Squad_Prototype_03",
+    ]
+    for label in generated_labels:
+        remove_existing_actor(label)
+
     # Ground transport and the Shahin-themed UAV visual prototype.
+    # Keep the vehicle on the vehicle-pad POI; the garage is placed separately.
     apc = spawn(ground_class, "OZ_Armored_Transport_Prototype", [960, 440, 1.5], 90.0)
     assign_visual(apc, apc_mesh, unreal.StaticMeshComponent)
     uav = spawn(air_class, "OZ_Shahin_UAV_Prototype", [1080, 470, 15], 90.0)

@@ -95,6 +95,13 @@ def main():
             root_path = os.path.join(REPOSITORY_ROOT, root_filename)
             if os.path.isfile(root_path):
                 found_files.append(root_path)
+            else:
+                # Existing phone-uploaded GLBs are stored with the Godot intake assets.
+                godot_asset_path = os.path.join(
+                    REPOSITORY_ROOT, "Godot", "ProjectOmegaGodot", "Assets", root_filename
+                )
+                if os.path.isfile(godot_asset_path):
+                    found_files.append(godot_asset_path)
         # Keep support for organized source folders and FBX kits.
         folder = os.path.join(SOURCE_ROOT, vehicle_id)
         if os.path.isdir(folder):

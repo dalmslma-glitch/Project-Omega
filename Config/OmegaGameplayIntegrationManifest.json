@@ -96,15 +96,18 @@
       "id": "OPERATION_ZERO_LEVEL",
       "source": [
         "Tools/Unreal/GenerateOperationZeroTrainingGreybox.py",
-        "Config/OperationZeroTrainingRegion.template.json"
+        "Config/OperationZeroTrainingRegion.template.json",
+        "Tools/Unreal/PopulateOperationZeroGameplayActors.py"
       ],
-      "status": "GENERATOR_ADDED_LEVEL_NOT_GENERATED",
+      "status": "GREYBOX_AND_ACTOR_POPULATION_SCRIPTS_ADDED_NOT_RUN",
       "integration_needs": [
-        "run generator in Unreal Editor 5.6",
-        "build NavMesh and inspect slopes",
-        "place mission logic and enemy/squad/vehicle actors",
-        "replace cube greybox with modular assets",
-        "save and test .umap"
+        "run GenerateOperationZeroTrainingGreybox.py in Unreal Editor 5.6",
+        "import CombatProps with ImportOmegaCombatProps.py",
+        "run PopulateOperationZeroGameplayActors.py",
+        "build and inspect NavMesh and AI possession",
+        "replace greybox with final meshes and assign character rigs/animations",
+        "add objective progression and test save/resume",
+        "save and test .umap then build Android"
       ]
     }
   ],
@@ -138,6 +141,11 @@
       "source": "AssetsSource/CombatProps/Omega_Armored_Transport_Vehicle_Blockout.obj",
       "target": "/Game/Combat/Props/Omega_Armored_Transport_Vehicle_Blockout",
       "role": "armored transport blockout"
+    },
+    {
+      "source": "AssetsSource/CombatProps/Omega_Armored_Transport_Vehicle_Blockout.obj",
+      "target": "/Game/Combat/Props/Omega_Armored_Transport_Vehicle_Blockout",
+      "role": "Operation Zero transport prototype visual"
     }
   ],
   "regional_armor_liveries": [

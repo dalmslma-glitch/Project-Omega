@@ -95,6 +95,40 @@ def validate():
         if "director.set_editor_property(\"training_targets_required\", 3)" not in generator_text:
             errors.append("mission director must require three training targets")
 
+    combat_source = ROOT / "Source" / "ProjectOmega" / "OmegaCombatComponent.cpp"
+    objective_source = ROOT / "Source" / "ProjectOmega" / "OmegaMissionObjectiveActor.cpp"
+    save_source = ROOT / "Source" / "ProjectOmega" / "OmegaSaveGameLibrary.cpp"
+    if not combat_source.is_file():
+        errors.append("missing player combat source for training target damage")
+    else:
+        combat_text = combat_source.read_text(encoding="utf-8")
+        if "UGameplayStatics::ApplyPointDamage(" not in combat_text or "OwnerPawn->GetController()" not in combat_text:
+            errors.append("player weapon trace does not pass controller instigator to point damage")
+    if objective_source.is_file():
+        objective_text = objective_source.read_text(encoding="utf-8")
+        for required in ("AProjectOmegaCharacter::StaticClass()", "CanAcceptObjective(ObjectiveId)", "CompleteObjective(OtherActor)"):
+            if required not in objective_text:
+                errors.append("mission objective overlap gate missing: " + required)
+    else:
+        errors.append("missing mission objective overlap source")
+    if save_source.is_file():
+        save_text = save_source.read_text(encoding="utf-8")
+        for required in ("OmegaCampaign_Backup", "OmegaCampaign", "SaveGameToSlot", "LoadGameFromSlot", "CreateSaveGameObject"):
+            if required not in save_text:
+                errors.append("campaign save/load recovery path missing: " + required)
+    else:
+        errors.append("missing campaign save/load implementation")
+    if director_source.is_file():
+        director_text = director_source.read_text(encoding="utf-8")
+        for required in ("LoadSavedProgress();", "RefreshObjectiveBindings();", "SaveProgress();", "LoadCampaignProgress(LocalUserIndex)", "SaveCampaignProgress(SaveData, LocalUserIndex)"):
+            if required not in director_text:
+                errors.append("Operation Zero progress persistence/binding missing: " + required)
+    if target_source.is_file():
+        target_text = target_source.read_text(encoding="utf-8")
+        for required in ("EventInstigator->GetPawn()", "CanAcceptTrainingTargetDamage()", "NotifyTrainingTargetDestroyed(PlayerCharacter)", "Destroy();"):
+            if required not in target_text:
+                errors.append("training target damage/mission gate missing: " + required)
+
     status = data.get("status", "")
     if not status.endswith("_NOT_RUNTIME_VERIFIED"):
         errors.append("unsafe status: source integration must remain explicitly not runtime verified")

@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "project": "PROJECT OMEGA",
+  "engine": "Unreal Engine 5.6",
+  "platform": "Android ARM64",
+  "game_type": "offline_single_player_third_person_action_campaign",
+  "production_status": "MASTER_BACKLOG_NOT_A_COMPLETED_GAME",
+  "non_negotiables": {
+    "world_gameplay": "fully_3d",
+    "camera": [
+      "third_person_default",
+      "first_person_aim_optional"
+    ],
+    "offline_required": true,
+    "android_touch_controls_required": true,
+    "art_direction": "cinematic_realistic_naturalistic_military_PBR",
+    "prohibited": [
+      "2D_gameplay",
+      "top_down_gameplay",
+      "sprite_characters",
+      "flat_world_geometry",
+      "unlicensed_source_assets"
+    ]
+  },
+  "production_tracks": [
+    {
+      "id": "VERTICAL_SLICE",
+      "priority": 1,
+      "scope": "Operation Zero mountain training region",
+      "deliverables": [
+        "Unreal map",
+        "landscape and terrain materials",
+        "modular training compound",
+        "roads and trails",
+        "player start",
+        "navmesh",
+        "mission actors",
+        "enemy and squad spawners",
+        "vehicle spawn",
+        "lighting and atmosphere",
+        "HLOD and streaming",
+        "Android QA"
+      ],
+      "status": "SPECIFIED_NOT_BUILT"
+    },
+    {
+      "id": "CHARACTERS_AND_ANIMATION",
+      "priority": 2,
+      "scope": "player, squad, enemies, civilians and character presentation",
+      "deliverables": [
+        "licensed skeletal meshes",
+        "skeleton compatibility",
+        "IK rigs and retargeting",
+        "locomotion and combat animation blueprint",
+        "weapon grip validation",
+        "LOD and physics assets",
+        "injury and revive states"
+      ],
+      "status": "SOURCE_ASSETS_PARTIALLY_AUDITED_IMPORT_NOT_VERIFIED"
+    },
+    {
+      "id": "COMBAT_AND_AI",
+      "priority": 3,
+      "scope": "combat, enemy behaviour, squad commands and mission interactions",
+      "deliverables": [
+        "weapon data and meshes",
+        "recoil and hit reactions",
+        "cover and perception",
+        "patrol/investigate/pursue",
+        "squad follow/hold/regroup",
+        "damage and revive",
+        "mission objective state machine"
+      ],
+      "status": "C_PLUS_PLUS_SCAFFOLD_UNCOMPILED"
+    },
+    {
+      "id": "VEHICLES_AND_AIRCRAFT",
+      "priority": 4,
+      "scope": "ground and air vehicle gameplay",
+      "deliverables": [
+        "vehicle skeletal/static meshes",
+        "wheel and rotor pivots",
+        "physics and suspension",
+        "seat and passenger system",
+        "vehicle HUD",
+        "flight model",
+        "collision and damage",
+        "mobile input and camera"
+      ],
+      "status": "SOURCE_CATALOG_ONLY_RUNTIME_UNVERIFIED"
+    },
+    {
+      "id": "WORLD_ENVIRONMENT",
+      "priority": 5,
+      "scope": "mountains, desert, forests, rural and urban environments",
+      "deliverables": [
+        "terrain height data",
+        "landscape materials",
+        "rocks and cliffs",
+        "vegetation",
+        "water",
+        "weather",
+        "day night",
+        "ambient audio",
+        "environmental decals"
+      ],
+      "status": "ART_DIRECTION_AND_PRESENTATION_SCAFFOLD_ONLY"
+    },
+    {
+      "id": "MODULAR_ARCHITECTURE",
+      "priority": 6,
+      "scope": "training compounds, villages, city blocks and landmarks",
+      "deliverables": [
+        "building modular kit",
+        "facade variants",
+        "interiors",
+        "doors and windows",
+        "stairs",
+        "roofs",
+        "shops",
+        "industrial props",
+        "destruction states",
+        "collision and LOD"
+      ],
+      "status": "NO_UNREAL_BUILDING_ASSETS_VERIFIED"
+    },
+    {
+      "id": "GEOGRAPHIC_REGIONS",
+      "priority": 7,
+      "scope": "Syria and selected international city chapters",
+      "deliverables": [
+        "licensed GIS provenance",
+        "CRS and vertical datum",
+        "terrain and hydrology",
+        "roads",
+        "building footprints",
+        "land use",
+        "transport hubs",
+        "navigation",
+        "streaming cells",
+        "HLOD"
+      ],
+      "status": "REGION_REGISTER_ONLY_NO_PLAYABLE_CITY_GEOMETRY"
+    },
+    {
+      "id": "CAMPAIGN_AND_STORY",
+      "priority": 8,
+      "scope": "offline cinematic campaign",
+      "deliverables": [
+        "campaign flow",
+        "mission scripts",
+        "cutscene staging",
+        "dialogue localization",
+        "Arabic voice implementation",
+        "subtitles",
+        "radio system",
+        "save and resume"
+      ],
+      "status": "PIPELINE_PARTIAL_CONTENT_NOT_COMPLETE"
+    },
+    {
+      "id": "UI_AUDIO_ACCESSIBILITY",
+      "priority": 9,
+      "scope": "Android HUD, menus, settings, sound and localization",
+      "deliverables": [
+        "touch HUD",
+        "vehicle controls",
+        "graphics settings",
+        "Arabic RTL UI",
+        "audio mixing",
+        "subtitle options",
+        "accessibility settings"
+      ],
+      "status": "SOURCE_SCAFFOLD_UNCOMPILED"
+    },
+    {
+      "id": "ANDROID_RELEASE",
+      "priority": 10,
+      "scope": "package, performance and device certification",
+      "deliverables": [
+        "UE build",
+        "Android SDK NDK JDK setup",
+        "ARM64 package",
+        "install test",
+        "GPU memory thermal profiling",
+        "crash and soak tests",
+        "release signing"
+      ],
+      "status": "NOT_BUILT"
+    }
+  ],
+  "region_chapters": [
+    {
+      "id": "SY_OPERATION_ZERO_TRAINING",
+      "name": "Operation Zero Mountain Training",
+      "status": "GREYBOX_SPEC_ONLY",
+      "source": "Config/OperationZeroTrainingRegion.template.json"
+    },
+    {
+      "id": "SY_DAMASCUS_METRO",
+      "name": "Damascus",
+      "status": "GIS_TEMPLATE_ONLY_NO_SOURCE_GEOMETRY"
+    },
+    {
+      "id": "SY_REMAINING_GOVERNORATES",
+      "name": "Remaining Syrian governorates",
+      "status": "PLANNED_NO_GEO_DATA"
+    },
+    {
+      "id": "UK_LONDON",
+      "name": "London",
+      "status": "PLANNED_NO_GEO_DATA"
+    },
+    {
+      "id": "JP_TOKYO",
+      "name": "Tokyo",
+      "status": "PLANNED_NO_GEO_DATA"
+    },
+    {
+      "id": "US_NEW_YORK",
+      "name": "New York",
+      "status": "PLANNED_NO_GEO_DATA"
+    },
+    {
+      "id": "RU_MOSCOW",
+      "name": "Moscow",
+      "status": "PLANNED_NO_GEO_DATA"
+    },
+    {
+      "id": "RU_ST_PETERSBURG",
+      "name": "Saint Petersburg",
+      "status": "PLANNED_NO_GEO_DATA"
+    },
+    {
+      "id": "DE_BERLIN",
+      "name": "Berlin",
+      "status": "PLANNED_NO_GEO_DATA"
+    },
+    {
+      "id": "DE_HAMBURG",
+      "name": "Hamburg",
+      "status": "PLANNED_NO_GEO_DATA"
+    },
+    {
+      "id": "DE_MUNICH",
+      "name": "Munich",
+      "status": "PLANNED_NO_GEO_DATA"
+    }
+  ],
+  "release_gates": [
+    "all_shipped_assets_have_verified_license_and_attribution",
+    "all_required_unreal_assets_exist_and_load_without_errors",
+    "all_gameplay_maps_have_player_start_navigation_and_mission_flow",
+    "all_characters_have_valid_skeleton_animation_blueprints_and_lods",
+    "all_vehicles_pass_physics_collision_seat_and_mobile_input_tests",
+    "all_city_geometry_has_source_provenance_and_correct_coordinate_transform",
+    "world_partition_streaming_and_hlod_pass_editor_tests",
+    "arabic_voice_and_subtitles_play_correctly_offline",
+    "android_arm64_package_installs_and_runs_on_physical_device",
+    "memory_gpu_thermal_and_crash_tests_pass"
+  ],
+  "rule": "A specification, catalog, static validator, or source-code hook is not evidence of a built Unreal asset, playable map, packaged APK, or device QA."
+}

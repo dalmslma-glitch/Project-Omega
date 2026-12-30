@@ -128,9 +128,10 @@
         "separate Unreal Editor import destination for modular street props",
         "five modular architectural component OBJ source meshes: doorway, window, exterior staircase, security fence bay and balcony railing",
         "five additional procedural building shell and interior fitting OBJ meshes: roof parapet, wall panel, structural column, interior door and ceiling light",
-        "six procedural interior furnishing OBJ meshes: kitchen counter, sink unit, office desk, dining table set, storage cabinet and bathroom fixture set"
+        "six procedural interior furnishing OBJ meshes: kitchen counter, sink unit, office desk, dining table set, storage cabinet and bathroom fixture set",
+        "six military interior OBJ blockout meshes: bunk bed, locker, field crate, radio console, workshop bench and server rack"
       ],
-      "status": "TWENTY_NINE_PROCEDURAL_OBJ_SOURCE_MESHES_COMMITTED_UNREAL_IMPORT_NOT_VERIFIED"
+      "status": "THIRTY_FIVE_PROCEDURAL_OBJ_SOURCE_MESHES_COMMITTED_UNREAL_IMPORT_NOT_VERIFIED"
     },
     {
       "id": "GEOGRAPHIC_REGIONS",

@@ -26,7 +26,7 @@ def main():
     for path in source_files:
         text = path.read_text(encoding="utf-8")
         for include in re.findall(r'^\s*#include\s+"([^"]+)"', text, re.M):
-            if include.endswith((".h", ".hpp")) and include not in local_names:
+            if include.endswith((".h", ".hpp")) and not include.endswith(".generated.h") and include not in local_names:
                 missing_includes.append(f"{path.name} -> {include}")
         if path.suffix == ".h" and re.search(r'\bUCLASS\s*\(|\bUSTRUCT\s*\(|\bUENUM\s*\(', text):
             generated = path.stem + ".generated.h"
@@ -53,7 +53,7 @@ def main():
             "default game mode is not configured for the 3D third-person player")
     require("PlayerControllerClass = AOmegaMobilePlayerController::StaticClass()" in game_mode,
             "default game mode is not configured for the mobile player controller")
-    require("OmegaTopDown2DPawn" not in game_mode and "OmegaTopDown2DPawn" not in game_mode,
+    require("OmegaTopDown2DPawn" not in game_mode,
             "legacy 2D pawn must not be the default game-mode pawn")
 
     print("PASS: Project Omega C++ include, UHT ordering and module dependency preflight")

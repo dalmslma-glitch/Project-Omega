@@ -42,8 +42,8 @@ def contains(face, x, z, y_range=None):
     material, points = face
     if material != "Glass" or not points:
         return False
-    if y_range and not (min(p[1] for p in points) >= y_range[0] - 0.01
-                        and max(p[1] for p in points) <= y_range[1] + 0.01):
+    if y_range and not (max(p[1] for p in points) >= y_range[0] - 0.01
+                        and min(p[1] for p in points) <= y_range[1] + 0.01):
         return False
     return (min(p[0] for p in points) - 0.01 <= x <= max(p[0] for p in points) + 0.01
             and min(p[2] for p in points) - 0.01 <= z <= max(p[2] for p in points) + 0.01)

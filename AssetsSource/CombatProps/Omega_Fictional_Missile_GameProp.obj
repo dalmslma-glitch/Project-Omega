@@ -1,4 +1,5 @@
 # Fictional nonfunctional PROJECT OMEGA game-prop blockout
+mtllib Omega_Fictional_Missile_GameProp.mtl
 o Omega_Fictional_Missile_GameProp
 v -60.00 -9.00 0.00
 v 60.00 -9.00 0.00

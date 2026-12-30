@@ -9,7 +9,7 @@ EXPECTED = [
     "Omega_Rocket_Launcher_GameProp.obj",
     "Omega_Fictional_Missile_GameProp.obj",
     "Omega_Armored_Patrol_Vehicle_Blockout.obj",
-    "Omega_Armored_Transport_Vehicle_Blockout.obj"
+    "Omega_Armored_Transport_Vehicle_Blockout.obj",
     "Syrian_Shahin_UAV_Visual_Blockout.obj",
     "Base_Watchtower_Blockout.obj",
     "Guard_Booth_Blockout.obj",

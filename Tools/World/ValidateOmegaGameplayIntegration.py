@@ -129,6 +129,23 @@ def validate():
             if required not in target_text:
                 errors.append("training target damage/mission gate missing: " + required)
 
+    hud_source = ROOT / "Source" / "ProjectOmega" / "OmegaMobileHUDWidget.cpp"
+    if not hud_source.is_file():
+        errors.append("missing mobile HUD source")
+    else:
+        hud_text = hud_source.read_text(encoding="utf-8")
+        hud_objective_labels = (
+            "توجه إلى معسكر القيادة",
+            "أكمل تدريب ميدان الرماية",
+            "توجه إلى ساحة المركبات",
+            "أنقذ الفريق في النقطة المتقدمة",
+            "توجه إلى نقطة الإخلاء",
+            "الأهداف %d/%d",
+        )
+        for label in hud_objective_labels:
+            if label not in hud_text:
+                errors.append("Arabic Operation Zero HUD label missing: " + label)
+
     status = data.get("status", "")
     if not status.endswith("_NOT_RUNTIME_VERIFIED"):
         errors.append("unsafe status: source integration must remain explicitly not runtime verified")

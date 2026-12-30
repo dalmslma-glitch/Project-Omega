@@ -12,6 +12,10 @@ void AOmegaMobilePlayerController::BeginPlay()
     bEnableClickEvents = true;
     bShowMouseCursor = false;
 
+    // Keep gameplay input active while the touch HUD receives UI interaction.
+    FInputModeGameAndUI InputMode;
+    SetInputMode(InputMode);
+
     bool bHasSquadManager = false;
     for (TActorIterator<AOmegaSquadManager> It(GetWorld()); It; ++It)
     {

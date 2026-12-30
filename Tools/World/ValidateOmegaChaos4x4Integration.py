@@ -32,7 +32,8 @@ def main():
     require("UFloatingPawnMovement" not in pawn, "4x4 pawn must not use FloatingPawnMovement")
     require("WheelSetups.SetNum(4)" in pawn, "4x4 must configure exactly four wheel setups")
     for token in ("EngineSetup.MaxTorque", "EngineSetup.MaxRPM", "TransmissionSetup.ForwardGearRatios",
-                  "TransmissionSetup.ReverseGearRatios", "DifferentialSetup.FrontRearSplit",
+                  "TransmissionSetup.ReverseGearRatios", "DifferentialSetup.DifferentialType = EVehicleDifferential::AllWheelDrive",
+                  "SteeringSetup.SteeringType = ESteeringType::Ackermann", "DifferentialSetup.FrontRearSplit",
                   "bReverseAsBrake = false", "CenterOfMassOverride"):
         require(token in pawn, "missing explicit 4x4 drivetrain/chassis setup: " + token)
     for bone in ("FrontLeftWheelBone", "FrontRightWheelBone", "RearLeftWheelBone", "RearRightWheelBone"):

@@ -2,6 +2,7 @@
 
 UOmegaChaos4x4FrontWheel::UOmegaChaos4x4FrontWheel()
 {
+    AxleType = EAxleType::Front;
     WheelRadius = 46.0f;
     WheelWidth = 28.0f;
     bAffectedByEngine = true;
@@ -19,10 +20,12 @@ UOmegaChaos4x4FrontWheel::UOmegaChaos4x4FrontWheel()
     FrictionForceMultiplier = 1.15f;
     WheelLoadRatio = 1.0f;
     bABSEnabled = true;
+    bTractionControlEnabled = true;
 }
 
 UOmegaChaos4x4RearWheel::UOmegaChaos4x4RearWheel()
 {
+    AxleType = EAxleType::Rear;
     WheelRadius = 46.0f;
     WheelWidth = 28.0f;
     bAffectedByEngine = true;
@@ -40,4 +43,5 @@ UOmegaChaos4x4RearWheel::UOmegaChaos4x4RearWheel()
     FrictionForceMultiplier = 1.15f;
     WheelLoadRatio = 1.0f;
     bABSEnabled = true;
+    bTractionControlEnabled = true;
 }

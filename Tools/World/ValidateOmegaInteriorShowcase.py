@@ -38,6 +38,8 @@ def main():
         "Refusing to overwrite existing level", "new_level(LEVEL_PATH)",
         "save_current_level()", "NavMeshBoundsVolume",
         "Barracks bay", "Command bay", "Shared service bay",
+        "Interior_Front_Wall_Left", "Interior_Front_Wall_Right",
+        "Interior_Front_Door_Lintel", "Interior_Rear_Wall",
         "set_collision_profile_name(\"BlockAll\")",
     ):
         if token not in generator:

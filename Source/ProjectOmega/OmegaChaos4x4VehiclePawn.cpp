@@ -66,7 +66,9 @@ AOmegaChaos4x4VehiclePawn::AOmegaChaos4x4VehiclePawn()
         Movement->TransmissionSetup.bUseAutomaticGears = true;
         Movement->TransmissionSetup.bUseAutoReverse = false;
 
+        Movement->DifferentialSetup.DifferentialType = EVehicleDifferential::AllWheelDrive;
         Movement->DifferentialSetup.FrontRearSplit = 0.50f;
+        Movement->SteeringSetup.SteeringType = ESteeringType::Ackermann;
         Movement->SetUseAutomaticGears(true);
         Movement->SetTargetGear(1, true);
         Movement->SetDifferentialFrontRearSplit(0.50f);

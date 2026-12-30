@@ -1,0 +1,12 @@
+# PROJECT OMEGA Combat Props
+
+Fictional, nonfunctional visual blockouts for the game. They are not engineering designs, real weapon replicas, or operational equipment.
+
+- Omega_Assault_Rifle_GameProp: generic player rifle visual prop.
+- Omega_Marksman_Rifle_GameProp: generic long-range rifle visual prop.
+- Omega_Rocket_Launcher_GameProp: generic launcher visual prop.
+- Omega_Fictional_Missile_GameProp: fictional missile-shaped visual prop; no propulsion, guidance or warhead design.
+- Omega_Armored_Patrol_Vehicle_Blockout: generic wheeled patrol vehicle blockout.
+- Omega_Armored_Transport_Vehicle_Blockout: generic troop transport blockout.
+
+All are OBJ/MTL source geometry with placeholder materials. No animation, physics, firing, damage, collision, rigging, UVs, or Unreal import is claimed. Import with `Tools/Unreal/ImportOmegaCombatProps.py` inside Unreal Editor 5.6 to `/Game/Combat/Props`.

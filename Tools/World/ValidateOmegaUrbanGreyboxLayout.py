@@ -11,7 +11,8 @@ REQUIRED_BUILDING_MESHES = [
     "IndustrialWarehouse_FrontOpeningsFixed",
     "Vehicle_Service_Garage_OpeningsFixed",
     "Clinic_TwoStorey_WindowOpeningsFixed",
-    "Public_School_Block_FacadeOpeningsFixed",\n    "MilitaryCheckpoint_GuardPassageOpen",
+    "Public_School_Block_FacadeOpeningsFixed",
+    "MilitaryCheckpoint_GuardPassageOpen",
 ]
 REQUIRED_CITY_PROPS = [
     "Streetlight_Modular",
@@ -72,7 +73,9 @@ def validate(path):
             errors.append("building placements must not fall back to cube masses")
         if "Refusing to overwrite existing level" not in generator:
             errors.append("urban generator must protect an existing level from overwrite")
-        if "Checkpoint_GuardRooms_Corrected" not in generator or "MilitaryCheckpoint_GuardPassageOpen.MilitaryCheckpoint_GuardPassageOpen" not in generator:\n            errors.append("urban generator must place the corrected two-room checkpoint mesh")\n        if "spawn_prop_mesh" not in generator:
+        if "Checkpoint_GuardRooms_Corrected" not in generator or "MilitaryCheckpoint_GuardPassageOpen.MilitaryCheckpoint_GuardPassageOpen" not in generator:
+            errors.append("urban generator must place the corrected two-room checkpoint mesh")
+        if "spawn_prop_mesh" not in generator:
             errors.append("urban generator must place imported street infrastructure props")
         for prop_name in REQUIRED_CITY_PROPS:
             if prop_name not in generator:

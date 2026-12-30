@@ -23,6 +23,9 @@ def validate():
         path=ROOT/filename
         if not path.is_file(): errors.append("missing "+filename); continue
         lines=path.read_text(encoding="utf-8").splitlines(); verts=sum(x.startswith("v ") for x in lines); faces=[x for x in lines if x.startswith("f ")]; mp=path.with_suffix(".mtl")
+        material_refs=[x.split(maxsplit=1)[1].strip() for x in lines if x.startswith("mtllib ")]
+        if material_refs != [mp.name]: errors.append(filename+": missing or incorrect mtllib reference")
+        if not mp.is_file(): errors.append(filename+": missing material library")
         defs={x[7:].strip() for x in mp.read_text(encoding="utf-8").splitlines() if x.startswith("newmtl ")} if mp.exists() else set()
         used={x[7:].strip() for x in lines if x.startswith("usemtl ")}
         for face in faces:

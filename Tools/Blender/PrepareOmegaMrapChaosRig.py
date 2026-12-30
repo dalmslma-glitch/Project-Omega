@@ -93,8 +93,10 @@ def main():
     for bone_name, center in wheel_centers.items():
         bone = arm_data.edit_bones.new(bone_name)
         bone.head = center
-        # Local bone Y axis follows the vehicle axle direction.
-        bone.tail = center + Vector((0.0, 20.0, 0.0))
+        # GLB source places left/right wheels on +/-X; Blender glTF import keeps
+        # that lateral axle direction on X while converting the up axis to Z.
+        # Align the wheel bone length with the measured axle, not the vertical Y axis.
+        bone.tail = center + Vector((20.0, 0.0, 0.0))
         bone.parent = root
 
     bpy.ops.object.mode_set(mode="OBJECT")

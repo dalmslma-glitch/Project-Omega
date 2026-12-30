@@ -26,7 +26,15 @@ def main():
     for path in source_files:
         text = path.read_text(encoding="utf-8")
         for include in re.findall(r'^\s*#include\s+"([^"]+)"', text, re.M):
-            if include.endswith((".h", ".hpp")) and not include.endswith(".generated.h") and include not in local_names:
+            # Unreal Engine and plugin headers are commonly included with quotes too.
+            # Only project-owned headers use the Omega/ProjectOmega naming convention;
+            # validate those against this module's actual source/header inventory.
+            include_name = Path(include).name
+            is_project_header = include_name.startswith(("Omega", "ProjectOmega"))
+            if (include.endswith((".h", ".hpp"))
+                    and not include.endswith(".generated.h")
+                    and is_project_header
+                    and include_name not in local_names):
                 missing_includes.append(f"{path.name} -> {include}")
         if path.suffix == ".h" and re.search(r'\bUCLASS\s*\(|\bUSTRUCT\s*\(|\bUENUM\s*\(', text):
             generated = path.stem + ".generated.h"
@@ -56,8 +64,9 @@ def main():
     require("OmegaTopDown2DPawn" not in game_mode,
             "legacy 2D pawn must not be the default game-mode pawn")
 
-    print("PASS: Project Omega C++ include, UHT ordering and module dependency preflight")
+    print("PASS: Project Omega local include, UHT ordering and module dependency preflight")
     print(f"Scanned: {len(source_files)} C++ headers/sources")
+    print("Include policy: validates Omega*/ProjectOmega* project headers; treats other quoted headers as engine/plugin dependencies")
     print("Modules: Core, Engine, InputCore, AIModule, NavigationSystem, UMG, Slate, SlateCore")
     print("Default player: 3D ProjectOmegaCharacter + OmegaMobilePlayerController")
     print("LIMIT: static source checks only; UnrealHeaderTool, C++ compilation, linking and runtime remain unverified.")

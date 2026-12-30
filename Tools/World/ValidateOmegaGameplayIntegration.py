@@ -377,6 +377,70 @@ def validate():
             if required not in source_text:
                 errors.append(label + " implementation missing: " + required)
 
+    # Audit ground/air vehicle possession, mobile driving/flight controls and squad transport.
+    ground_vehicle_path = ROOT / "Source" / "ProjectOmega" / "OmegaArcadeVehiclePawn.cpp"
+    air_vehicle_path = ROOT / "Source" / "ProjectOmega" / "OmegaAirVehiclePawn.cpp"
+    vehicle_hud_path = hud_source
+    vehicle_checks = (
+        (ground_vehicle_path, (
+            "void AOmegaArcadeVehiclePawn::SetupPlayerInputComponent(",
+            'BindAxis(TEXT("VehicleThrottle")',
+            'BindAxis(TEXT("VehicleSteer")',
+            "bool AOmegaArcadeVehiclePawn::EnterVehicle(ACharacter* Character)",
+            "CharacterController->Possess(this)",
+            "bool AOmegaArcadeVehiclePawn::ExitVehicle()",
+            "DriverController->Possess(Character)",
+            "void AOmegaArcadeVehiclePawn::TouchDrive(float Value)",
+            "void AOmegaArcadeVehiclePawn::TouchSteer(float Value)",
+            "bool AOmegaArcadeVehiclePawn::BoardPassenger(ACharacter* Character)",
+            "int32 AOmegaArcadeVehiclePawn::DisembarkAllPassengers()",
+            "Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics)",
+        ), "ground vehicle driving/entry/exit/passenger"),
+        (air_vehicle_path, (
+            "void AOmegaAirVehiclePawn::SetupPlayerInputComponent(",
+            'BindAxis(TEXT("AirThrottle")',
+            'BindAxis(TEXT("AirYaw")',
+            'BindAxis(TEXT("AirPitch")',
+            'BindAxis(TEXT("AirRoll")',
+            "bool AOmegaAirVehiclePawn::EnterVehicle(ACharacter* Character)",
+            "CharacterController->Possess(this)",
+            "bool AOmegaAirVehiclePawn::ExitVehicle()",
+            "DriverController->Possess(Character)",
+            "void AOmegaAirVehiclePawn::TouchThrottle(float V)",
+            "void AOmegaAirVehiclePawn::TouchPitch(float V)",
+            "void AOmegaAirVehiclePawn::TouchRoll(float V)",
+            "bool AOmegaAirVehiclePawn::BoardPassenger(AOmegaSquadCharacter* Soldier)",
+            "int32 AOmegaAirVehiclePawn::DisembarkAllPassengers()",
+            "Movement->SetMovementMode(MOVE_Walking)",
+        ), "air vehicle flight/entry/exit/passenger"),
+    )
+    for source_path, required_tokens, label in vehicle_checks:
+        if not source_path.is_file():
+            errors.append("missing " + label + " source")
+            continue
+        source_text = source_path.read_text(encoding="utf-8")
+        for required in required_tokens:
+            if required not in source_text:
+                errors.append(label + " implementation missing: " + required)
+
+    if vehicle_hud_path.is_file():
+        for required in (
+            "VehicleButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicle)",
+            "DriveForwardButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleAccelerate)",
+            "DriveForwardButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleAccelerate)",
+            "SteerLeftButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleSteerLeft)",
+            "VehicleBrakeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleBrake)",
+            "AirThrottleUpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirThrottleUp)",
+            "AirYawLeftButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirYawLeft)",
+            "AirPitchUpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirPitchUp)",
+            "AirBrakeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirBrake)",
+            "if (AProjectOmegaCharacter* Player = GetOmegaCharacter()) Player->TouchEnterVehicle();",
+            "Aircraft->ExitVehicle();",
+            "Vehicle->ExitVehicle();",
+        ):
+            if required not in hud_text:
+                errors.append("mobile vehicle HUD route missing: " + required)
+
     status = data.get("status", "")
     if not status.endswith("_NOT_RUNTIME_VERIFIED"):
         errors.append("unsafe status: source integration must remain explicitly not runtime verified")

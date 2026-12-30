@@ -121,10 +121,11 @@
         "industrial props",
         "destruction states",
         "collision and LOD",
-        "first procedural OBJ source batch: residential, shopfront, warehouse and checkpoint",
-        "Unreal Editor OBJ import automation script"
+        "Unreal Editor OBJ import automation script",
+        "eight procedural OBJ source building meshes: residential, apartment, shopfront, clinic, school, warehouse, vehicle garage and military checkpoint",
+        "OBJ/MTL source validator and Unreal Editor import automation covers all eight meshes"
       ],
-      "status": "PROCEDURAL_OBJ_SOURCE_MESHES_COMMITTED_UNREAL_IMPORT_NOT_VERIFIED"
+      "status": "EIGHT_PROCEDURAL_OBJ_SOURCE_MESHES_COMMITTED_UNREAL_IMPORT_NOT_VERIFIED"
     },
     {
       "id": "GEOGRAPHIC_REGIONS",

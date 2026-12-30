@@ -108,7 +108,7 @@
         "Source/ProjectOmega/OmegaTrainingTargetActor.h",
         "Source/ProjectOmega/OmegaTrainingTargetActor.cpp"
       ],
-      "status": "ORDERED_MISSION_DIRECTOR_AND_SAVE_SOURCE_ADDED_NOT_RUNTIME_VERIFIED",
+      "status": "MISSION_DIRECTOR_SAVE_TARGET_RANGE_AND_LEVEL_GENERATOR_SOURCE_ADDED_NOT_RUNTIME_VERIFIED",
       "integration_needs": [
         "compile ProjectOmega Editor target in Unreal Engine 5.6 before running the level generator",
         "run GenerateOperationZeroTrainingGreybox.py to create the greybox, mission director, five ordered objective actors and three damageable range targets",

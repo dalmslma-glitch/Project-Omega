@@ -126,9 +126,10 @@
         "OBJ/MTL source validator and Unreal Editor import automation covers all eight meshes",
         "five procedural OBJ source street-prop meshes: streetlight, traffic signal, Jersey barrier, sidewalk curb module and bollard",
         "separate Unreal Editor import destination for modular street props",
-        "five modular architectural component OBJ source meshes: doorway, window, exterior staircase, security fence bay and balcony railing"
+        "five modular architectural component OBJ source meshes: doorway, window, exterior staircase, security fence bay and balcony railing",
+        "five additional procedural building shell and interior fitting OBJ meshes: roof parapet, wall panel, structural column, interior door and ceiling light"
       ],
-      "status": "EIGHTEEN_PROCEDURAL_OBJ_SOURCE_MESHES_COMMITTED_UNREAL_IMPORT_NOT_VERIFIED"
+      "status": "TWENTY_THREE_PROCEDURAL_OBJ_SOURCE_MESHES_COMMITTED_UNREAL_IMPORT_NOT_VERIFIED"
     },
     {
       "id": "GEOGRAPHIC_REGIONS",

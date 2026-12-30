@@ -1,4 +1,5 @@
 # Fictional nonfunctional PROJECT OMEGA game-prop blockout
+mtllib Omega_Marksman_Rifle_GameProp.mtl
 o Omega_Marksman_Rifle_GameProp
 v -75.00 -3.50 0.00
 v 75.00 -3.50 0.00

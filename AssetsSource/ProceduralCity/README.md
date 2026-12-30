@@ -69,3 +69,14 @@ These are OBJ/MTL blockout meshes in centimetres, Z-up. They are source geometry
 - `Bathroom_Fixture_Set.obj` — simplified basin, vanity and bath/shower fixture blockout.
 
 These are source blockout meshes, not finished furniture: no UV unwrap, detailed hardware, plumbing functionality, collision validation or final PBR textures are implied. Import destination: `/Game/Worlds/ModularCity/Interiors`.
+
+
+## Military interior furnishings batch
+- `Barracks_Bunk_Bed.obj`: two-level barracks bunk blockout.
+- `Military_Locker_Unit.obj`: tall metal locker with simple door and handles.
+- `Field_Equipment_Crate.obj`: reusable field storage crate with reinforcement bands.
+- `Command_Radio_Console.obj`: generic communications console with screen and controls (non-functional visual blockout).
+- `Workshop_Bench.obj`: reinforced maintenance workbench.
+- `Server_Rack_Unit.obj`: equipment rack with simplified front rails and display.
+
+These are low-detail source blockouts with placeholder materials, not final textured or functional props. Import destination remains `/Game/Worlds/ModularCity/Interiors`.

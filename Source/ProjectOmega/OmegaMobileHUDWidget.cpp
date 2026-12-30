@@ -8,6 +8,7 @@
 #include "OmegaSurvivalGameMode.h"
 #include "OmegaSquadManager.h"
 #include "OmegaSquadAIController.h"
+#include "OmegaOperationZeroMissionDirector.h"
 #include "EngineUtils.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
@@ -67,6 +68,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
         SquadDetailText->SetAutoWrapText(true);
     }
     SpecialistText = AddStatusText(TEXT("SpecialistText"), FText::FromString(TEXT("SPECIALISTS READY")), FVector2D(24.0f, 324.0f));
+    OperationZeroMissionText = AddStatusText(TEXT("OperationZeroMissionText"), FText::FromString(TEXT("OPERATION ZERO | OBJECTIVES 0/5")), FVector2D(24.0f, 426.0f));
     AirVehicleText = AddStatusText(TEXT("AirVehicleText"), FText::FromString(TEXT("AIRCRAFT HUD")), FVector2D(24.0f, 360.0f));
     if (AirVehicleText) AirVehicleText->SetVisibility(ESlateVisibility::Collapsed);
     HealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("HealthBar"));
@@ -446,6 +448,7 @@ void UOmegaMobileHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
     {
         SquadStatusRefreshTimer = 0.0f;
         if (!bAwaitingMoveDestination) UpdateSquadStatus();
+        UpdateOperationZeroMissionStatus();
         if (ReviveButton)
         {
             const AOmegaSquadManager* Manager = GetSquadManager();
@@ -680,6 +683,26 @@ void UOmegaMobileHUDWidget::UpdateSquadStatus()
         SquadText->SetText(FText::FromString(TEXT("SQUAD | MANAGER NOT PLACED")));
         if (SquadDetailText) SquadDetailText->SetText(FText::FromString(TEXT("SQUAD STATUS UNAVAILABLE")));
     }
+}
+
+void UOmegaMobileHUDWidget::UpdateOperationZeroMissionStatus()
+{
+    if (!OperationZeroMissionText || !GetWorld()) return;
+    for (TActorIterator<AOmegaOperationZeroMissionDirector> It(GetWorld()); It; ++It)
+    {
+        const AOmegaOperationZeroMissionDirector* Director = *It;
+        if (!IsValid(Director)) continue;
+        const int32 Completed = Director->GetCompletedObjectiveCount();
+        const int32 Total = Director->GetTotalObjectiveCount();
+        const FName CurrentId = Director->GetCurrentObjectiveId();
+        const FString Status = CurrentId.IsNone()
+            ? FString::Printf(TEXT("OPERATION ZERO | MISSION COMPLETE (%d/%d)"), Completed, Total)
+            : FString::Printf(TEXT("OPERATION ZERO | OBJECTIVE %d/%d | %s"), Completed + 1, Total, *CurrentId.ToString());
+        OperationZeroMissionText->SetText(FText::FromString(Status));
+        OperationZeroMissionText->SetVisibility(ESlateVisibility::HitTestInvisible);
+        return;
+    }
+    OperationZeroMissionText->SetVisibility(ESlateVisibility::Collapsed);
 }
 
 void UOmegaMobileHUDWidget::PressFormation()

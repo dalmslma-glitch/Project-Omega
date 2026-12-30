@@ -21,6 +21,15 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Omega|Operation Zero")
     void RefreshObjectiveBindings();
 
+    UFUNCTION(BlueprintCallable, Category = "Omega|Operation Zero")
+    void NotifyTrainingTargetDestroyed(AActor* CompletingActor);
+
+    UFUNCTION(BlueprintPure, Category = "Omega|Operation Zero")
+    int32 GetTrainingTargetsDestroyed() const { return TrainingTargetsDestroyed; }
+
+    UFUNCTION(BlueprintPure, Category = "Omega|Operation Zero")
+    int32 GetTrainingTargetsRequired() const { return TrainingTargetsRequired; }
+
     UFUNCTION(BlueprintPure, Category = "Omega|Operation Zero")
     int32 GetCompletedObjectiveCount() const { return CompletedObjectiveIds.Num(); }
 
@@ -50,6 +59,12 @@ protected:
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Omega|Operation Zero")
     TArray<FName> CompletedObjectiveIds;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Omega|Operation Zero|Training", meta=(ClampMin="1"))
+    int32 TrainingTargetsRequired = 3;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Omega|Operation Zero|Training")
+    int32 TrainingTargetsDestroyed = 0;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Omega|Operation Zero")
     int32 LocalUserIndex = 0;

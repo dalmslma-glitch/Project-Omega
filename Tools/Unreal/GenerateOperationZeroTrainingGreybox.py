@@ -47,6 +47,11 @@ def generate():
         data = json.load(handle)
     if data.get("status") != "GREYBOX_DESIGN_SPEC_NOT_AN_UNREAL_MAP":
         raise RuntimeError("Unexpected source status; refusing to generate from changed schema.")
+    if unreal.EditorAssetLibrary.does_asset_exist(LEVEL_PATH + ".L_OperationZero_Training"):
+        raise RuntimeError(
+            "Operation Zero level already exists. Refusing to overwrite it; duplicate/backup the map "
+            "and use a reviewed migration script for subsequent changes."
+        )
     mesh = unreal.EditorAssetLibrary.load_asset(CUBE_PATH)
     if not mesh:
         raise RuntimeError("Engine BasicShapes Cube is unavailable.")

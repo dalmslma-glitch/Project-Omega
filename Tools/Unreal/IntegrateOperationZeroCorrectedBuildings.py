@@ -17,7 +17,7 @@ PLACEMENTS = [
     (None, "MilitaryCheckpoint_GuardPassageOpen",
      "OZ_Production_EntryCheckpoint", (700, 105, 0), 0.58),
     (None, "Vehicle_Service_Garage_OpeningsFixed",
-     "OZ_Production_VehicleWorkshop", (960, 440, 0), 0.62),
+     "OZ_Production_VehicleWorkshop", (1110, 520, 0), 0.62),
     (None, "IndustrialWarehouse_FrontOpeningsFixed",
      "OZ_Production_LogisticsWarehouse", (1190, 400, 0), 0.58),
     ("OZ_Rescue_Shelter", "Clinic_TwoStorey_WindowOpeningsFixed",

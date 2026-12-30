@@ -38,10 +38,13 @@ def validate():
                 errors.append("required editor plugin is not enabled: " + required_plugin)
 
     generator_text = generator.read_text(encoding="utf-8") if generator.is_file() else ""
+    # The Unreal Python API loads reflected C++ classes by their script paths;
+    # validate those actual paths rather than expecting C++ class identifiers
+    # to appear as bare tokens in the generator.
     required_generator_tokens = (
-        "AOmegaOperationZeroMissionDirector",
-        "AOmegaMissionObjectiveActor",
-        "AOmegaTrainingTargetActor",
+        "/Script/ProjectOmega.OmegaOperationZeroMissionDirector",
+        "/Script/ProjectOmega.OmegaMissionObjectiveActor",
+        "/Script/ProjectOmega.OmegaTrainingTargetActor",
         "OZ_COMPLETE_INFANTRY_RANGE",
         "target_positions = [[350, 465, 1.2], [420, 465, 1.2], [490, 465, 1.2]]",
         "save_current_level",

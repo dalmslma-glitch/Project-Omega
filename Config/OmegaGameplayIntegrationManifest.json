@@ -110,16 +110,14 @@
       ],
       "status": "ORDERED_MISSION_DIRECTOR_AND_SAVE_SOURCE_ADDED_NOT_RUNTIME_VERIFIED",
       "integration_needs": [
-        "run GenerateOperationZeroTrainingGreybox.py in Unreal Editor 5.6",
+        "compile ProjectOmega Editor target in Unreal Engine 5.6 before running the level generator",
+        "run GenerateOperationZeroTrainingGreybox.py to create the greybox, mission director, five ordered objective actors and three damageable range targets",
         "import CombatProps with ImportOmegaCombatProps.py",
-        "run PopulateOperationZeroGameplayActors.py",
-        "place one mission director and five objective actors with exact configured IDs",
-        "set the infantry-range objective to bCompleteOnPlayerOverlap=false",
-        "place at least three AOmegaTrainingTargetActor instances with assigned visible static meshes",
-        "bind progress and mission-finished delegates to Blueprint mission completion flow",
+        "run PopulateOperationZeroGameplayActors.py after the map and imported meshes exist",
         "build and inspect NavMesh and AI possession",
-        "replace greybox with final meshes and assign character rigs/animations",
-        "save and test .umap then build Android"
+        "verify player weapon point damage hits target collision and three target destructions unlock the vehicle-pad objective",
+        "replace greybox masses and primitive target visuals with final modular environment and target assets",
+        "save and test .umap, then package and run Android QA"
       ]
     },
     {

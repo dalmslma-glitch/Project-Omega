@@ -54,6 +54,33 @@ bool AOmegaOperationZeroMissionDirector::CanAcceptObjective(FName ObjectiveId) c
     return !ObjectiveId.IsNone() && ObjectiveId == GetCurrentObjectiveId();
 }
 
+void AOmegaOperationZeroMissionDirector::NotifyTrainingTargetDestroyed(AActor* CompletingActor)
+{
+    if (!IsValid(CompletingActor) || GetCurrentObjectiveId() != FName(TEXT("OZ_COMPLETE_INFANTRY_RANGE")))
+    {
+        return;
+    }
+
+    TrainingTargetsDestroyed = FMath::Min(TrainingTargetsRequired, TrainingTargetsDestroyed + 1);
+    OnProgressChanged.Broadcast(CompletedObjectiveIds.Num(), ObjectiveSequence.Num(),
+        FName(TEXT("OZ_TRAINING_TARGET_DESTROYED")));
+
+    if (TrainingTargetsDestroyed < TrainingTargetsRequired || !GetWorld())
+    {
+        return;
+    }
+
+    for (TActorIterator<AOmegaMissionObjectiveActor> It(GetWorld()); It; ++It)
+    {
+        AOmegaMissionObjectiveActor* Objective = *It;
+        if (IsValid(Objective) && Objective->GetObjectiveId() == FName(TEXT("OZ_COMPLETE_INFANTRY_RANGE")))
+        {
+            Objective->CompleteObjective(CompletingActor);
+            break;
+        }
+    }
+}
+
 void AOmegaOperationZeroMissionDirector::HandleObjectiveCompleted(FName ObjectiveId, AActor* CompletingActor)
 {
     if (!IsValid(CompletingActor) || ObjectiveId != GetCurrentObjectiveId()) return;
@@ -85,6 +112,8 @@ void AOmegaOperationZeroMissionDirector::LoadSavedProgress()
             break;
         }
     }
+    TrainingTargetsDestroyed = CompletedObjectiveIds.Contains(FName(TEXT("OZ_COMPLETE_INFANTRY_RANGE")))
+        ? TrainingTargetsRequired : 0;
 }
 
 void AOmegaOperationZeroMissionDirector::SaveProgress() const

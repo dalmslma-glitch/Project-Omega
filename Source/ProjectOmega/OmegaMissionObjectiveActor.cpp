@@ -1,5 +1,7 @@
 #include "OmegaMissionObjectiveActor.h"
 #include "ProjectOmegaCharacter.h"
+#include "OmegaOperationZeroMissionDirector.h"
+#include "EngineUtils.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -42,10 +44,23 @@ void AOmegaMissionObjectiveActor::HandleBeginOverlap(UPrimitiveComponent* Overla
     AActor* OtherActor, UPrimitiveComponent* OtherComponent, int32 OtherBodyIndex,
     bool bFromSweep, const FHitResult& SweepResult)
 {
-    if (bCompleteOnPlayerOverlap && IsValid(OtherActor) && OtherActor->IsA(AProjectOmegaCharacter::StaticClass()))
+    if (!bCompleteOnPlayerOverlap || !IsValid(OtherActor) ||
+        !OtherActor->IsA(AProjectOmegaCharacter::StaticClass()))
     {
-        CompleteObjective(OtherActor);
+        return;
     }
+
+    // If a mission director is present, later objectives stay inactive until
+    // every earlier objective in the configured sequence has been accepted.
+    for (TActorIterator<AOmegaOperationZeroMissionDirector> It(GetWorld()); It; ++It)
+    {
+        const AOmegaOperationZeroMissionDirector* Director = *It;
+        if (IsValid(Director) && !Director->CanAcceptObjective(ObjectiveId))
+        {
+            return;
+        }
+    }
+    CompleteObjective(OtherActor);
 }
 
 bool AOmegaMissionObjectiveActor::CompleteObjective(AActor* CompletingActor)

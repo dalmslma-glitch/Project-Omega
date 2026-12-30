@@ -126,7 +126,10 @@ bool UOmegaCombatComponent::SwitchWeapon(int32 WeaponIndex)
     LastFireTime = -1000.0f;
     if (const FOmegaWeaponSlotDefinition* NewWeapon = GetActiveWeaponDefinition(); NewWeapon && NewWeapon->EquipSound)
     {
-        UGameplayStatics::PlaySoundAtLocation(this, NewWeapon->EquipSound, GetOwner()->GetActorLocation());
+        if (const AActor* OwnerActor = GetOwner())
+        {
+            UGameplayStatics::PlaySoundAtLocation(this, NewWeapon->EquipSound, OwnerActor->GetActorLocation());
+        }
     }
     BroadcastWeaponState();
     return true;
@@ -197,7 +200,12 @@ void UOmegaCombatComponent::Fire()
         if (Weapon && GetAmmoInMagazine() <= 0 && !bIsReloading)
         {
             if (Weapon->EmptyMagazineSound)
-                UGameplayStatics::PlaySoundAtLocation(this, Weapon->EmptyMagazineSound, GetOwner()->GetActorLocation());
+            {
+                if (const AActor* OwnerActor = GetOwner())
+                {
+                    UGameplayStatics::PlaySoundAtLocation(this, Weapon->EmptyMagazineSound, OwnerActor->GetActorLocation());
+                }
+            }
             Reload();
         }
         return;
@@ -256,7 +264,12 @@ void UOmegaCombatComponent::Reload()
 
     bIsReloading = true;
     if (Weapon->ReloadSound)
-        UGameplayStatics::PlaySoundAtLocation(this, Weapon->ReloadSound, GetOwner()->GetActorLocation());
+    {
+        if (const AActor* OwnerActor = GetOwner())
+        {
+            UGameplayStatics::PlaySoundAtLocation(this, Weapon->ReloadSound, OwnerActor->GetActorLocation());
+        }
+    }
     OnAmmoChanged.Broadcast(GetAmmoInMagazine(), GetReserveAmmo(), bIsReloading);
     GetWorld()->GetTimerManager().SetTimer(
         ReloadTimer, this, &UOmegaCombatComponent::FinishReload, FMath::Max(0.1f, Weapon->ReloadDuration), false);

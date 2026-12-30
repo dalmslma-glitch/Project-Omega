@@ -14,19 +14,19 @@ MESH_PATH = "/Engine/BasicShapes/Cube.Cube"
 
 BUILDING_ASSETS = {
     "residential": [
-        "Residential_ThreeStorey",
-        "Apartment_FourStorey",
+        "Residential_ThreeStorey_WindowOpeningsFixed",
+        "Apartment_FourStorey_WindowOpeningsFixed",
     ],
     "commercial": [
-        "MarketShopfront",
+        "MarketShopfront_WindowOpeningsFixed",
     ],
     "industrial": [
-        "IndustrialWarehouse",
-        "Vehicle_Service_Garage",
+        "IndustrialWarehouse_FrontOpeningsFixed",
+        "Vehicle_Service_Garage_OpeningsFixed",
     ],
     "civic": [
-        "Clinic_TwoStorey",
-        "Public_School_Block",
+        "Clinic_TwoStorey_WindowOpeningsFixed",
+        "Public_School_Block_FacadeOpeningsFixed",
     ],
 }
 

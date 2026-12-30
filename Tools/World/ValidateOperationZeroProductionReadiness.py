@@ -172,6 +172,12 @@ def main():
     require("populate()" in populator_text, "gameplay actor population entry point is not invoked")
     require("load_map(LEVEL_PATH)" in populator_text and "save_current_level()" in populator_text,
             "population script must explicitly load and save Operation Zero")
+    require("remove_existing_actor(label)" in populator_text,
+            "prototype population must replace its own exact labels on rerun")
+    require('"OZ_Production_VehicleWorkshop", (1110, 520, 0)' in building_text,
+            "vehicle workshop must remain clear of the armored transport spawn pad")
+    require('"OZ_Armored_Transport_Prototype", [960, 440, 1.5]' in populator_text,
+            "armored transport prototype must remain anchored to the vehicle-pad POI")
     for class_name in (
         "OmegaEnemyCharacter", "OmegaSquadCharacter",
         "OmegaArcadeVehiclePawn", "OmegaAirVehiclePawn",
@@ -197,7 +203,8 @@ def main():
     print("PASS: Operation Zero static production readiness preflight")
     print("Config: 6 unique POIs | 4 route links | 5 ordered objectives")
     print("Gameplay: mission director, overlap triggers, 3-target gate and save/load references")
-    print("Editor pipeline: greybox generator, actor population and 6 corrected building placements")
+    print("Editor pipeline: greybox generator, rerunnable actor population and 6 corrected building placements")
+    print("Placement safety: vehicle workshop separated from armored transport spawn pad")
     print("Prototype imports: armored transport + Shahin UAV source mappings")
     print("LIMIT: no Unreal compile, asset import, .umap generation, NavMesh build, visual QA or Android runtime test was performed.")
 

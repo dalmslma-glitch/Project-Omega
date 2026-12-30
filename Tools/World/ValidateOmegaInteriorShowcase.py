@@ -40,6 +40,8 @@ def main():
         "Barracks bay", "Command bay", "Shared service bay",
         "Interior_Front_Wall_Left", "Interior_Front_Wall_Right",
         "Interior_Front_Door_Lintel", "Interior_Rear_Wall",
+        'Interior_Front_Wall_Left", -6.5, -9.0, 2.0, 11.0',
+        'Interior_Front_Wall_Right", 6.5, -9.0, 2.0, 11.0',
         "set_collision_profile_name(\"BlockAll\")",
     ):
         if token not in generator:

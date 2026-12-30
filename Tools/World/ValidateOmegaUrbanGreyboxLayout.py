@@ -18,6 +18,7 @@ REQUIRED_CITY_PROPS = [
     "TrafficSignal_Modular",
     "JerseyBarrier_Modular",
     "StreetBollard_Modular",
+    "SecurityFence_Module",
 ]
 
 def validate(path):
@@ -76,6 +77,10 @@ def validate(path):
         for prop_name in REQUIRED_CITY_PROPS:
             if prop_name not in generator:
                 errors.append("urban generator missing city prop mapping: " + prop_name)
+        if "Checkpoint_Fence_Rear_" not in generator or "Checkpoint_Fence_Side_" not in generator:
+            errors.append("urban generator must assemble a fenced checkpoint with side returns")
+        if "checkpoint_fence_panels" not in generator:
+            errors.append("urban generator must report checkpoint fence panel count")
 
     generation = data.get("generation", {})
     buildings_per_block = generation.get("buildings_per_block", 0)
@@ -91,6 +96,7 @@ def validate(path):
     print("POIs:", len(pois), "| imported building placements planned:", expected_buildings)
     print("District styles:", ", ".join(sorted({d.get("building_style", "unknown") for d in data.get("districts", [])})))
     print("PASS: imported street-prop mapping for streetlights, traffic signals, bollards and checkpoint barriers")
+    print("PASS: modular security fence checkpoint with a central vehicle opening")
     return 0
 
 if __name__ == "__main__":

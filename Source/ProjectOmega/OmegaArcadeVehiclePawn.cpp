@@ -447,6 +447,13 @@ bool AOmegaArcadeVehiclePawn::BoardPassenger(ACharacter* Character)
         return false;
     }
 
+    // Reject distant characters and characters already attached to another vehicle/seat.
+    if (FVector::DistSquared(Character->GetActorLocation(), GetActorLocation()) > FMath::Square(1800.0f)
+        || Character->GetAttachParentActor() != nullptr)
+    {
+        return false;
+    }
+
     for (const TObjectPtr<ACharacter>& Existing : PassengerOccupants)
     {
         if (Existing == Character) return false;
@@ -471,14 +478,25 @@ bool AOmegaArcadeVehiclePawn::BoardPassenger(ACharacter* Character)
             AIController->StopMovement();
         }
 
+        CharacterMovement->StopMovementImmediately();
+        CharacterMovement->DisableMovement();
+        Character->SetActorEnableCollision(false);
         if (UCapsuleComponent* Capsule = Character->GetCapsuleComponent())
         {
             Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         }
-        CharacterMovement->StopMovementImmediately();
-        CharacterMovement->DisableMovement();
-        Character->SetActorEnableCollision(false);
-        Character->AttachToComponent(Seat, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+
+        if (!Character->AttachToComponent(Seat, FAttachmentTransformRules::SnapToTargetNotIncludingScale))
+        {
+            Character->SetActorEnableCollision(true);
+            if (UCapsuleComponent* Capsule = Character->GetCapsuleComponent())
+            {
+                Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+            }
+            CharacterMovement->SetMovementMode(MOVE_Walking);
+            continue;
+        }
+
         PassengerOccupants[Index] = Character;
         return true;
     }

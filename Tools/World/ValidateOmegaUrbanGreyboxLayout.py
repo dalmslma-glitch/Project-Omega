@@ -13,6 +13,12 @@ REQUIRED_BUILDING_MESHES = [
     "Clinic_TwoStorey",
     "Public_School_Block",
 ]
+REQUIRED_CITY_PROPS = [
+    "Streetlight_Modular",
+    "TrafficSignal_Modular",
+    "JerseyBarrier_Modular",
+    "StreetBollard_Modular",
+]
 
 def validate(path):
     layout_path = Path(path)
@@ -48,8 +54,6 @@ def validate(path):
     if provenance.get("real_world_gis") is not False:
         errors.append("fictional greybox must not claim real-world GIS")
 
-    # Ensure the editor generator consumes imported building meshes rather than
-    # reverting silently to anonymous cube buildings.
     repository_root = Path(__file__).resolve().parents[2]
     generator_path = repository_root / "Tools" / "Unreal" / "GenerateOmegaUrbanGreybox.py"
     if not generator_path.is_file():
@@ -67,6 +71,11 @@ def validate(path):
             errors.append("building placements must not fall back to cube masses")
         if "Refusing to overwrite existing level" not in generator:
             errors.append("urban generator must protect an existing level from overwrite")
+        if "spawn_prop_mesh" not in generator:
+            errors.append("urban generator must place imported street infrastructure props")
+        for prop_name in REQUIRED_CITY_PROPS:
+            if prop_name not in generator:
+                errors.append("urban generator missing city prop mapping: " + prop_name)
 
     generation = data.get("generation", {})
     buildings_per_block = generation.get("buildings_per_block", 0)
@@ -80,7 +89,8 @@ def validate(path):
         return 1
     print("PASS: bounds, grid, roads, POI uniqueness/coordinates, fictional provenance and imported building-mesh mapping")
     print("POIs:", len(pois), "| imported building placements planned:", expected_buildings)
-    print("District styles:", ", ".join(sorted({d.get("building_style", "unknown") for d in data.get("districts", [])})))\n    print("PASS: imported street-prop mapping for streetlights, traffic signals, bollards and checkpoint barriers")
+    print("District styles:", ", ".join(sorted({d.get("building_style", "unknown") for d in data.get("districts", [])})))
+    print("PASS: imported street-prop mapping for streetlights, traffic signals, bollards and checkpoint barriers")
     return 0
 
 if __name__ == "__main__":

@@ -104,7 +104,9 @@
         "Source/ProjectOmega/OmegaOperationZeroMissionDirector.cpp",
         "Source/ProjectOmega/OmegaSaveGame.h",
         "Source/ProjectOmega/OmegaMobileHUDWidget.h",
-        "Source/ProjectOmega/OmegaMobileHUDWidget.cpp"
+        "Source/ProjectOmega/OmegaMobileHUDWidget.cpp",
+        "Source/ProjectOmega/OmegaTrainingTargetActor.h",
+        "Source/ProjectOmega/OmegaTrainingTargetActor.cpp"
       ],
       "status": "ORDERED_MISSION_DIRECTOR_AND_SAVE_SOURCE_ADDED_NOT_RUNTIME_VERIFIED",
       "integration_needs": [
@@ -112,6 +114,8 @@
         "import CombatProps with ImportOmegaCombatProps.py",
         "run PopulateOperationZeroGameplayActors.py",
         "place one mission director and five objective actors with exact configured IDs",
+        "set the infantry-range objective to bCompleteOnPlayerOverlap=false",
+        "place at least three AOmegaTrainingTargetActor instances with assigned visible static meshes",
         "bind progress and mission-finished delegates to Blueprint mission completion flow",
         "build and inspect NavMesh and AI possession",
         "replace greybox with final meshes and assign character rigs/animations",

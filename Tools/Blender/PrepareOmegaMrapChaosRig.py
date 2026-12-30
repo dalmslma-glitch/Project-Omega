@@ -59,6 +59,13 @@ def main():
     bounds_max = Vector((max(v.x for v in all_corners), max(v.y for v in all_corners), max(v.z for v in all_corners)))
     root_center = (bounds_min + bounds_max) * 0.5
 
+    # GLB wheel nodes may instance one shared mesh datablock. Make each object
+    # single-user before applying its distinct node transform; otherwise Blender
+    # refuses transform_apply on multi-user mesh data.
+    for obj in meshes:
+        if obj.data.users > 1:
+            obj.data = obj.data.copy()
+
     # Weight each rigid source part to its corresponding wheel bone or the chassis root.
     for obj in meshes:
         bone_name = next((bone for bone, wheel_obj in wheels.items() if wheel_obj == obj), "root")
@@ -95,7 +102,6 @@ def main():
         bone.head = center
         # GLB source places left/right wheels on +/-X; Blender glTF import keeps
         # that lateral axle direction on X while converting the up axis to Z.
-        # Align the wheel bone length with the measured axle, not the vertical Y axis.
         bone.tail = center + Vector((20.0, 0.0, 0.0))
         bone.parent = root
 

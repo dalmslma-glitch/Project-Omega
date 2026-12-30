@@ -103,6 +103,61 @@ def generate():
         spawn_marker(unreal.TargetPoint, poi_id, position)
     spawn_marker(unreal.PlayerStart, "PlayerStart_OperationZero", poi_positions["POI_PLAYER_START"])
 
+    # Place the ordered mission director and objective trigger actors directly in the level.
+    director_class = unreal.load_class(None, "/Script/ProjectOmega.OmegaOperationZeroMissionDirector")
+    objective_class = unreal.load_class(None, "/Script/ProjectOmega.OmegaMissionObjectiveActor")
+    target_class = unreal.load_class(None, "/Script/ProjectOmega.OmegaTrainingTargetActor")
+    if not director_class or not objective_class or not target_class:
+        raise RuntimeError("Operation Zero C++ mission classes are unavailable. Compile the ProjectOmega Editor target first.")
+
+    director = unreal.EditorLevelLibrary.spawn_actor_from_class(
+        director_class, unreal.Vector(cm(700), cm(700), cm(35)), unreal.Rotator(0, 0, 0))
+    if not director:
+        raise RuntimeError("Could not spawn Operation Zero mission director.")
+    director.set_actor_label("OZ_MissionDirector")
+    director.set_editor_property("training_targets_required", 3)
+
+    objective_specs = [
+        ("OZ_REACH_COMMAND_CAMP", "COMMAND CAMP", poi_positions["POI_COMMAND_CAMP"], True),
+        ("OZ_COMPLETE_INFANTRY_RANGE", "INFANTRY RANGE", poi_positions["POI_INFANTRY_RANGE"], False),
+        ("OZ_REACH_VEHICLE_PAD", "VEHICLE PAD", poi_positions["POI_VEHICLE_PAD"], True),
+        ("OZ_RESCUE_OUTPOST", "RESCUE OUTPOST", poi_positions["POI_RESCUE_OUTPOST"], True),
+        ("OZ_REACH_EXTRACTION", "EXTRACTION", poi_positions["POI_EXTRACTION_ZONE"], True),
+    ]
+    for objective_id, title, position, complete_on_overlap in objective_specs:
+        objective = unreal.EditorLevelLibrary.spawn_actor_from_class(
+            objective_class,
+            unreal.Vector(cm(position[0]), cm(position[1]), cm(position[2])),
+            unreal.Rotator(0, 0, 0))
+        if not objective:
+            raise RuntimeError("Could not spawn objective actor: " + objective_id)
+        objective.set_actor_label("OZ_Objective_" + objective_id)
+        objective.set_editor_property("objective_id", unreal.Name(objective_id))
+        objective.set_editor_property("objective_name", unreal.Text(title))
+        objective.set_editor_property("b_complete_on_player_overlap", complete_on_overlap)
+
+    # Three damageable targets are aligned across the infantry range.
+    target_mesh = unreal.EditorAssetLibrary.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
+    if not target_mesh:
+        raise RuntimeError("Engine BasicShapes Cylinder is unavailable for training target visuals.")
+    target_positions = [[350, 465, 42], [420, 465, 42], [490, 465, 42]]
+    for index, position in enumerate(target_positions):
+        target = unreal.EditorLevelLibrary.spawn_actor_from_class(
+            target_class,
+            unreal.Vector(cm(position[0]), cm(position[1]), cm(position[2])),
+            unreal.Rotator(0, 0, 0))
+        if not target:
+            raise RuntimeError("Could not spawn training target %02d" % (index + 1))
+        target.set_actor_label("OZ_Range_Target_%02d" % (index + 1))
+        target_mesh_component = target.get_component_by_class(unreal.StaticMeshComponent)
+        if not target_mesh_component:
+            raise RuntimeError("Training target has no StaticMeshComponent.")
+        target_mesh_component.set_static_mesh(target_mesh)
+        target_mesh_component.set_collision_enabled(unreal.CollisionEnabled.QUERY_AND_PHYSICS)
+        target_mesh_component.set_collision_profile_name("BlockAll")
+        target.set_actor_scale3d(unreal.Vector(0.45, 0.45, 1.25))
+        target.set_editor_property("maximum_health", 60.0)
+
     nav = unreal.EditorLevelLibrary.spawn_actor_from_class(
         unreal.NavMeshBoundsVolume, unreal.Vector(cm(700), cm(700), cm(160)), unreal.Rotator(0, 0, 0))
     if nav:
@@ -124,7 +179,8 @@ def generate():
         raise RuntimeError("Unreal did not confirm saving Operation Zero level.")
     log("Saved " + LEVEL_PATH + ".L_OperationZero_Training")
     log("Greybox complete: 6 POI markers, PlayerStart, 6 terrain masses, 4 route strips.")
-    log("REMAINING: build NavMesh, add mission Blueprint logic, replace greybox masses, compile and run Android QA.")
+    log("Mission setup: 1 director, 5 ordered objective triggers, 3 damageable range targets.")
+    log("REMAINING: compile C++, build NavMesh, validate actor properties/collision, replace greybox masses and run Android QA.")
     return LEVEL_PATH
 
 generate()

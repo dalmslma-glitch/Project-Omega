@@ -1,4 +1,5 @@
 # Fictional nonfunctional Omega sidearm game prop blockout
+mtllib Omega_Sidearm_GameProp.mtl
 o Omega_Sidearm_GameProp
 v -31.00 -5.00 0.00
 v 31.00 -5.00 0.00

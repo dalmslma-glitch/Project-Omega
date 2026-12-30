@@ -27,6 +27,12 @@ FILES = [
     "Structural_Column_Modular.obj",
     "Interior_Door_Assembly.obj",
     "Ceiling_Light_Fixture.obj",
+    "Kitchen_Counter_Module.obj",
+    "Kitchen_Sink_Unit.obj",
+    "Office_Desk_Modular.obj",
+    "Dining_Table_Set.obj",
+    "Storage_Cabinet_Modular.obj",
+    "Bathroom_Fixture_Set.obj",
 ]
 
 def inspect(path):

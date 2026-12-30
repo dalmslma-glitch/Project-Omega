@@ -10,6 +10,7 @@ EXPECTED = [
     "Omega_Fictional_Missile_GameProp.obj",
     "Omega_Armored_Patrol_Vehicle_Blockout.obj",
     "Omega_Armored_Transport_Vehicle_Blockout.obj"
+    "Syrian_Shahin_UAV_Visual_Blockout.obj"
 ]
 def run():
     tasks=[]

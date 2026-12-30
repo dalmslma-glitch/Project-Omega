@@ -43,8 +43,13 @@ def inspect(path):
         mesh = meshes[mesh_index] if 0 <= mesh_index < len(meshes) else {}
         node_name = node.get("name", "node_{}".format(index))
         mesh_name = mesh.get("name", "mesh_{}".format(mesh_index))
-        print("- node={!r} mesh={!r} primitives={}".format(
-            node_name, mesh_name, len(mesh.get("primitives", []))))
+        translation = node.get("translation", [0.0, 0.0, 0.0])
+        rotation = node.get("rotation", [0.0, 0.0, 0.0, 1.0])
+        scale = node.get("scale", [1.0, 1.0, 1.0])
+        print("- node={!r} mesh={!r} mesh_index={} primitives={}".format(
+            node_name, mesh_name, mesh_index, len(mesh.get("primitives", []))))
+        print("  translation={} rotation={} scale={}".format(
+            translation, rotation, scale))
         found[node_name.casefold().split(".")[0]] = node_name
         found[mesh_name.casefold().split(".")[0]] = mesh_name
 

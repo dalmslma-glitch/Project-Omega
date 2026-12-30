@@ -25,7 +25,8 @@ def run():
         source=os.path.join(ROOT,filename)
         if not os.path.isfile(source): raise RuntimeError("Missing source mesh: "+source)
         task=unreal.AssetImportTask(); task.filename=source; task.destination_path=DESTINATION
-        task.automated=True; task.replace_existing=True; task.save=True; tasks.append(task)
+        task.destination_name=os.path.splitext(filename)[0]
+        task.automated=True; task.replace_existing=False; task.save=True; tasks.append(task)
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
     missing=[name for name in EXPECTED if not unreal.EditorAssetLibrary.does_asset_exist(DESTINATION+"/"+os.path.splitext(name)[0])]
     if missing: raise RuntimeError("Import incomplete: "+", ".join(missing))

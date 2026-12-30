@@ -26,7 +26,7 @@ The script stops with an explicit error if the C++ mission classes or Engine Cyl
 The infantry-range objective is configured with `bCompleteOnPlayerOverlap=false`; walking into the range cannot skip the shooting task.
 
 ## Training target behavior
-Each target has 60 health by default. The existing player weapon trace uses the Visibility channel and applies point damage, while the target's mesh blocks that channel. The default rifle therefore requires multiple hits per target; a higher-damage weapon can destroy it faster. Each target is removed when health reaches zero. The mission director counts destroyed targets only while the infantry-range objective is active.
+Each target has 60 health by default. The existing player weapon trace uses the Visibility channel and applies point damage, while the target's mesh blocks that channel. The default rifle therefore requires multiple hits per target; a higher-damage weapon can destroy it faster. Each target is removed when health reaches zero. The mission director counts destroyed targets only while the infantry-range objective is active. The target actor also rejects player damage before that objective unlocks, preventing the player from clearing the range early.
 
 ## Save behavior
 The director stores accepted objective IDs and restores the longest completed prefix of the configured sequence. A completed training-range objective restores its target counter to the required value. If the save cannot be written, the in-memory run continues but persistence is not guaranteed.

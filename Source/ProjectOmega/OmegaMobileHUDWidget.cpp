@@ -695,9 +695,21 @@ void UOmegaMobileHUDWidget::UpdateOperationZeroMissionStatus()
         const int32 Completed = Director->GetCompletedObjectiveCount();
         const int32 Total = Director->GetTotalObjectiveCount();
         const FName CurrentId = Director->GetCurrentObjectiveId();
-        const FString Status = CurrentId.IsNone()
-            ? FString::Printf(TEXT("OPERATION ZERO | MISSION COMPLETE (%d/%d)"), Completed, Total)
-            : FString::Printf(TEXT("OPERATION ZERO | OBJECTIVE %d/%d | %s"), Completed + 1, Total, *CurrentId.ToString());
+        FString Status;
+        if (CurrentId.IsNone())
+        {
+            Status = FString::Printf(TEXT("OPERATION ZERO | MISSION COMPLETE (%d/%d)"), Completed, Total);
+        }
+        else if (CurrentId == FName(TEXT("OZ_COMPLETE_INFANTRY_RANGE")))
+        {
+            Status = FString::Printf(TEXT("OPERATION ZERO | RANGE TARGETS %d/%d"),
+                Director->GetTrainingTargetsDestroyed(), Director->GetTrainingTargetsRequired());
+        }
+        else
+        {
+            Status = FString::Printf(TEXT("OPERATION ZERO | OBJECTIVE %d/%d | %s"),
+                Completed + 1, Total, *CurrentId.ToString());
+        }
         OperationZeroMissionText->SetText(FText::FromString(Status));
         OperationZeroMissionText->SetVisibility(ESlateVisibility::HitTestInvisible);
         return;

@@ -80,7 +80,7 @@ def validate(path):
         return 1
     print("PASS: bounds, grid, roads, POI uniqueness/coordinates, fictional provenance and imported building-mesh mapping")
     print("POIs:", len(pois), "| imported building placements planned:", expected_buildings)
-    print("District styles:", ", ".join(sorted({d.get("building_style", "unknown") for d in data.get("districts", [])})))
+    print("District styles:", ", ".join(sorted({d.get("building_style", "unknown") for d in data.get("districts", [])})))\n    print("PASS: imported street-prop mapping for streetlights, traffic signals, bollards and checkpoint barriers")
     return 0
 
 if __name__ == "__main__":

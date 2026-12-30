@@ -60,6 +60,41 @@ def validate():
     elif "TakeDamage" not in target_source.read_text(encoding="utf-8"):
         errors.append("training target does not implement TakeDamage")
 
+    director_header = ROOT / "Source" / "ProjectOmega" / "OmegaOperationZeroMissionDirector.h"
+    director_source = ROOT / "Source" / "ProjectOmega" / "OmegaOperationZeroMissionDirector.cpp"
+    if not director_header.is_file() or not director_source.is_file():
+        errors.append("missing Operation Zero mission director C++ source")
+    else:
+        director_text = director_source.read_text(encoding="utf-8")
+        objective_ids = (
+            "OZ_REACH_COMMAND_CAMP",
+            "OZ_COMPLETE_INFANTRY_RANGE",
+            "OZ_REACH_VEHICLE_PAD",
+            "OZ_RESCUE_OUTPOST",
+            "OZ_REACH_EXTRACTION",
+        )
+        sequence_start = director_text.find("ObjectiveSequence = {")
+        sequence_end = director_text.find("};", sequence_start)
+        sequence_block = director_text[sequence_start:sequence_end] if sequence_start >= 0 and sequence_end >= 0 else ""
+        positions = [sequence_block.find('TEXT("' + objective_id + '")') for objective_id in objective_ids]
+        if any(position < 0 for position in positions) or positions != sorted(positions):
+            errors.append("mission director objective sequence is missing IDs or out of campaign order")
+        generator_specs_start = generator_text.find("objective_specs = [")
+        generator_specs_end = generator_text.find("\n    ]", generator_specs_start)
+        specs_block = generator_text[generator_specs_start:generator_specs_end] if generator_specs_start >= 0 and generator_specs_end >= 0 else ""
+        spec_positions = [specs_block.find('"' + objective_id + '"') for objective_id in objective_ids]
+        if any(position < 0 for position in spec_positions) or spec_positions != sorted(spec_positions):
+            errors.append("Unreal level generator objective actors do not match director sequence")
+        if '("OZ_COMPLETE_INFANTRY_RANGE", "INFANTRY RANGE", poi_positions["POI_INFANTRY_RANGE"], False)' not in specs_block:
+            errors.append("infantry range must be completed by training targets, not simple overlap")
+        for required in ("OZ_REACH_COMMAND_CAMP", "OZ_REACH_VEHICLE_PAD", "OZ_RESCUE_OUTPOST", "OZ_REACH_EXTRACTION"):
+            if required in specs_block and required not in generator_text:
+                errors.append("missing generated overlap objective: " + required)
+        if "target_positions = [[350, 465, 1.2], [420, 465, 1.2], [490, 465, 1.2]]" not in generator_text:
+            errors.append("three aligned training targets are not configured")
+        if "director.set_editor_property(\"training_targets_required\", 3)" not in generator_text:
+            errors.append("mission director must require three training targets")
+
     status = data.get("status", "")
     if not status.endswith("_NOT_RUNTIME_VERIFIED"):
         errors.append("unsafe status: source integration must remain explicitly not runtime verified")

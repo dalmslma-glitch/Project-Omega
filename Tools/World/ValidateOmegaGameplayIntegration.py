@@ -174,6 +174,46 @@ def validate():
             if required not in hud_text:
                 errors.append("mobile HUD objective/progress refresh missing: " + required)
 
+    # Audit the actual Android touch-input route from the HUD into the 3D character.
+    character_source = ROOT / "Source" / "ProjectOmega" / "ProjectOmegaCharacter.cpp"
+    if character_source.is_file():
+        character_text = character_source.read_text(encoding="utf-8")
+        for required in (
+            "void AProjectOmegaCharacter::TouchMove(",
+            "void AProjectOmegaCharacter::TouchSprint(",
+            "void AProjectOmegaCharacter::TouchLook(",
+            "void AProjectOmegaCharacter::TouchAim(",
+            "void AProjectOmegaCharacter::ToggleCameraPerspective()",
+            "void AProjectOmegaCharacter::ApplyCameraMode()",
+            "bUseControllerRotationYaw = bAiming",
+            "Movement->bOrientRotationToMovement = !bAiming",
+        ):
+            if required not in character_text:
+                errors.append("3D character touch movement/aim/camera implementation missing: " + required)
+    else:
+        errors.append("missing 3D player character implementation")
+
+    if hud_source.is_file():
+        for required in (
+            "NativeOnTouchStarted(",
+            "NativeOnTouchMoved(",
+            "NativeOnTouchEnded(",
+            "Player->TouchMove(PlayerMoveInput.X, PlayerMoveInput.Y)",
+            "Player->TouchLook(Delta.X * TouchLookSensitivity",
+            "Player->TouchSprint(false)",
+            "Fire->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressFire)",
+            "Fire->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseFire)",
+            "AimButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAim)",
+            "AimButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAim)",
+        ):
+            if required not in hud_text:
+                errors.append("Android HUD touch control route missing: " + required)
+
+    if controller_source.is_file():
+        controller_text = controller_source.read_text(encoding="utf-8")
+        if "FInputModeGameAndUI InputMode;" not in controller_text or "SetInputMode(InputMode);" not in controller_text:
+            errors.append("Android controller must keep gameplay and touch UI input enabled together")
+
     status = data.get("status", "")
     if not status.endswith("_NOT_RUNTIME_VERIFIED"):
         errors.append("unsafe status: source integration must remain explicitly not runtime verified")

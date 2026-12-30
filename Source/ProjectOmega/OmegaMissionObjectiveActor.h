@@ -5,6 +5,7 @@
 #include "OmegaMissionObjectiveActor.generated.h"
 
 class UBoxComponent;
+class UPrimitiveComponent;
 class UTextRenderComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOmegaMissionObjectiveCompleted, FName, ObjectiveId, AActor*, CompletingActor);

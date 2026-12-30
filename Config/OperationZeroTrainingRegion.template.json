@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "region_id": "SY_OPERATION_ZERO_TRAINING",
+  "display_name": "Operation Zero - Mountain Training Region",
+  "region_type": "fictional_authored_training_slice",
+  "engine_target": "Unreal Engine 5.6",
+  "status": "GREYBOX_DESIGN_SPEC_NOT_AN_UNREAL_MAP",
+  "coordinate_space": {
+    "kind": "region_local_design_grid",
+    "origin_definition": "south_west_corner_of_greybox_bounds",
+    "units": "meters",
+    "axis": "X east, Y north, Z up",
+    "geographic_coordinates": null,
+    "note": "These are fictional gameplay layout coordinates, not real-world survey or GIS coordinates."
+  },
+  "bounds_m": {
+    "min": [0, 0, -80],
+    "max": [1400, 1400, 420]
+  },
+  "mobile_targets": {
+    "world_partition_cell_size_m": 256,
+    "runtime_grid": "Omega_Runtime",
+    "data_layers": ["Gameplay", "Environment", "POI"],
+    "streaming_load_range_m": 768,
+    "values_are_provisional_until_android_profiling": true
+  },
+  "terrain_zones": [
+    {
+      "id": "VALLEY_FLOOR",
+      "center_m": [700, 260, 0],
+      "radius_m": 330,
+      "design": "broad traversable valley floor for initial movement and vehicle tutorial"
+    },
+    {
+      "id": "WEST_RIDGE",
+      "center_m": [250, 760, 170],
+      "radius_m": 260,
+      "design": "rocky ridge with controlled infantry sightlines and foot trails"
+    },
+    {
+      "id": "NORTH_RIDGE",
+      "center_m": [760, 1190, 290],
+      "radius_m": 300,
+      "design": "distant mountain silhouette and optional elevated traversal"
+    },
+    {
+      "id": "EAST_SLOPE",
+      "center_m": [1180, 760, 120],
+      "radius_m": 240,
+      "design": "sloped terrain boundary and alternate approach route"
+    }
+  ],
+  "points_of_interest": [
+    {
+      "id": "POI_PLAYER_START",
+      "type": "player_start",
+      "center_m": [690, 180, 8],
+      "required": true,
+      "data_layer": "Gameplay"
+    },
+    {
+      "id": "POI_COMMAND_CAMP",
+      "type": "training_compound",
+      "center_m": [700, 390, 12],
+      "footprint_m": [180, 130],
+      "required": true,
+      "data_layer": "Gameplay"
+    },
+    {
+      "id": "POI_INFANTRY_RANGE",
+      "type": "weapon_training_range",
+      "center_m": [420, 520, 18],
+      "footprint_m": [220, 90],
+      "required": true,
+      "data_layer": "Gameplay"
+    },
+    {
+      "id": "POI_VEHICLE_PAD",
+      "type": "vehicle_training_pad",
+      "center_m": [960, 440, 14],
+      "footprint_m": [180, 150],
+      "required": true,
+      "data_layer": "Gameplay"
+    },
+    {
+      "id": "POI_RESCUE_OUTPOST",
+      "type": "rescue_objective",
+      "center_m": [1030, 930, 82],
+      "footprint_m": [100, 80],
+      "required": true,
+      "data_layer": "Gameplay"
+    },
+    {
+      "id": "POI_EXTRACTION_ZONE",
+      "type": "mission_extraction",
+      "center_m": [720, 1110, 230],
+      "footprint_m": [110, 90],
+      "required": true,
+      "data_layer": "Gameplay"
+    }
+  ],
+  "route_graph": [
+    {
+      "id": "ROUTE_CAMP_TO_RANGE",
+      "from": "POI_COMMAND_CAMP",
+      "to": "POI_INFANTRY_RANGE",
+      "surface": "dirt_training_track",
+      "vehicle_access": false
+    },
+    {
+      "id": "ROUTE_CAMP_TO_VEHICLE_PAD",
+      "from": "POI_COMMAND_CAMP",
+      "to": "POI_VEHICLE_PAD",
+      "surface": "compacted_gravel",
+      "vehicle_access": true
+    },
+    {
+      "id": "ROUTE_VEHICLE_PAD_TO_RESCUE",
+      "from": "POI_VEHICLE_PAD",
+      "to": "POI_RESCUE_OUTPOST",
+      "surface": "mountain_service_road",
+      "vehicle_access": true
+    },
+    {
+      "id": "ROUTE_RESCUE_TO_EXTRACTION",
+      "from": "POI_RESCUE_OUTPOST",
+      "to": "POI_EXTRACTION_ZONE",
+      "surface": "rocky_switchback_trail",
+      "vehicle_access": false
+    }
+  ],
+  "gameplay_requirements": {
+    "third_person_default": true,
+    "first_person_aim_option": true,
+    "mobile_touch_hud": true,
+    "squad_follow_hold_regroup": true,
+    "combat_and_reload_tutorial": true,
+    "vehicle_enter_exit_tutorial": true,
+    "rescue_and_extraction_objectives": true,
+    "offline_save_resume": true
+  },
+  "required_layers": [
+    "terrain_elevation",
+    "road_network",
+    "training_structures",
+    "vegetation_environment",
+    "collision",
+    "navigation",
+    "lighting",
+    "audio"
+  ],
+  "acceptance_gates": [
+    "greybox_bounds_and_all_local_coordinates_validated",
+    "terrain_collision_and_slope_traversal_tested",
+    "player_start_and_navigation_mesh_verified",
+    "all_required_poi_and_route_links_present",
+    "third_person_and_first_person_aim_tested",
+    "squad_orders_and_enemy_navigation_tested",
+    "vehicle_entry_exit_and_mobile_controls_tested",
+    "save_load_and_offline_resume_tested",
+    "world_partition_streaming_and_hlod_reviewed",
+    "android_memory_gpu_thermal_and_loading_qa_passed"
+  ],
+  "provenance": {
+    "real_world_gis_used": false,
+    "external_geometry_used": false,
+    "license": "not_applicable_to_fictional_greybox_layout",
+    "note": "This is a fictional level-design handoff. It does not create terrain meshes, buildings, Unreal assets, a .umap, or a playable build."
+  }
+}

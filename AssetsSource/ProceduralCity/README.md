@@ -20,3 +20,11 @@ If OBJ import is unavailable in the selected editor installation, enable the Int
 
 ## Validation boundary
 `Tools/World/ValidateOmegaProceduralCityMeshes.py` checks the OBJ/MTL source syntax and face indices without Unreal. It does not prove successful Unreal import, collision generation, lighting quality, walkable interiors, runtime performance, or Android packaging. The current meshes are a first modular architecture batch and need visual review and production art refinement.
+
+## Second architectural batch
+- `Clinic_TwoStorey.obj` — two-level clinic with reception glazing, stair core, rooftop HVAC masses and entrance canopy.
+- `Public_School_Block.obj` — three-level school block with repeated classroom glazing, entry steps and stair tower.
+- `Apartment_FourStorey.obj` — four-level residential block with repeated window bays and balconies.
+- `Vehicle_Service_Garage.obj` — three-bay vehicle maintenance building with service openings, inspection-pit placeholders and overhead crane beam.
+
+The Unreal importer and static OBJ validator now include all eight building types. These remain procedural source meshes with placeholder materials; interiors are represented only where explicit geometry is present, and full gameplay interaction still requires Unreal-side collision, lighting and mission setup.

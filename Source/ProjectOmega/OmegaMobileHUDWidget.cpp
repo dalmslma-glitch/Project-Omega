@@ -1,6 +1,7 @@
 #include "OmegaMobileHUDWidget.h"
 #include "OmegaAirVehiclePawn.h"
 #include "OmegaArcadeVehiclePawn.h"
+#include "OmegaChaos4x4VehiclePawn.h"
 #include "ProjectOmegaCharacter.h"
 #include "OmegaTopDown2DPawn.h"
 #include "OmegaHealthComponent.h"
@@ -813,39 +814,48 @@ void UOmegaMobileHUDWidget::ReleaseAirBrake()
 
 void UOmegaMobileHUDWidget::PressVehicleAccelerate()
 {
-    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(1.0f);
+    if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(1.0f);
+    else if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(1.0f);
 }
 void UOmegaMobileHUDWidget::ReleaseVehicleAccelerate()
 {
-    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(0.0f);
+    if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(0.0f);
+    else if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(0.0f);
 }
 void UOmegaMobileHUDWidget::PressVehicleReverse()
 {
-    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(-1.0f);
+    if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(-1.0f);
+    else if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(-1.0f);
 }
 void UOmegaMobileHUDWidget::ReleaseVehicleReverse()
 {
-    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(0.0f);
+    if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(0.0f);
+    else if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchDrive(0.0f);
 }
 void UOmegaMobileHUDWidget::PressVehicleSteerLeft()
 {
-    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchSteer(-1.0f);
+    if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchSteer(-1.0f);
+    else if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchSteer(-1.0f);
 }
 void UOmegaMobileHUDWidget::PressVehicleSteerRight()
 {
-    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchSteer(1.0f);
+    if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchSteer(1.0f);
+    else if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchSteer(1.0f);
 }
 void UOmegaMobileHUDWidget::ReleaseVehicleSteering()
 {
-    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchSteer(0.0f);
+    if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchSteer(0.0f);
+    else if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchSteer(0.0f);
 }
 void UOmegaMobileHUDWidget::PressVehicleBrake()
 {
-    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchBrake(true);
+    if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchBrake(true);
+    else if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchBrake(true);
 }
 void UOmegaMobileHUDWidget::ReleaseVehicleBrake()
 {
-    if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchBrake(false);
+    if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchBrake(false);
+    else if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchBrake(false);
 }
 
 void UOmegaMobileHUDWidget::PressInteract()
@@ -859,6 +869,11 @@ void UOmegaMobileHUDWidget::PressVehicle()
     if (AOmegaAirVehiclePawn* Aircraft = Cast<AOmegaAirVehiclePawn>(CurrentPawn))
     {
         Aircraft->ExitVehicle();
+        return;
+    }
+    if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(CurrentPawn))
+    {
+        Vehicle->ExitVehicle();
         return;
     }
     if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(CurrentPawn))

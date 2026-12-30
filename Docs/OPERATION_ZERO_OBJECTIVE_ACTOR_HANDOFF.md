@@ -7,12 +7,12 @@
 - `UOmegaSaveGame`: stores the completed objective sequence.
 
 ## Generated level setup
-Run `Tools/Unreal/GenerateOperationZeroTrainingGreybox.py` inside Unreal Editor 5.6 after compiling the Editor target. The generator now creates:
+The project descriptor enables `PythonScriptPlugin` and `EditorScriptingUtilities`. Run `Tools/Unreal/GenerateOperationZeroTrainingGreybox.py` inside Unreal Editor 5.6 after compiling the Editor target. The generator now creates:
 - One `AOmegaOperationZeroMissionDirector`, configured for three range targets.
 - Five objective actors with the exact ordered IDs below.
 - Three `AOmegaTrainingTargetActor` instances in the infantry range, each assigned the Engine BasicShapes Cylinder mesh with blocking collision.
 - Ground-level objective triggers and a reduced-height range backstop so the player can approach and hit the targets.
-- The existing greybox floor, ridges, routes, POI markers, PlayerStart, NavMesh bounds, and basic lights.
+- The existing greybox floor, ridges shifted clear of the rescue and extraction pads, routes, ground-level POI markers, PlayerStart, NavMesh bounds, and basic lights.
 
 The script stops with an explicit error if the C++ mission classes or Engine Cylinder mesh are unavailable. It saves the level only when Unreal confirms the save. Re-running it creates a fresh level and replaces the prior generated level content.
 
@@ -32,7 +32,7 @@ Each target has 60 health by default. The existing player weapon trace uses the 
 The director stores accepted objective IDs and restores the longest completed prefix of the configured sequence. A completed training-range objective restores its target counter to the required value. If the save cannot be written, the in-memory run continues but persistence is not guaranteed.
 
 ## Required Unreal verification
-1. Compile the ProjectOmega Editor target in Unreal Engine 5.6.
+1. Regenerate project files if required after enabling the editor plugins, then compile the ProjectOmega Editor target in Unreal Engine 5.6.
 2. Run the generator in the editor and confirm the saved level appears at `/Game/Worlds/OperationZero/L_OperationZero_Training`.
 3. Build navigation and inspect PlayerStart, all objective triggers, target mesh collision, and target heights.
 4. Play in Editor: complete the camp trigger, shoot all three range targets, confirm the HUD changes from `RANGE TARGETS 0/3` to `3/3`, and verify the next objective unlocks.

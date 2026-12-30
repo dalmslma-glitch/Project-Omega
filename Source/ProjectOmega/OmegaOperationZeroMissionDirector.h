@@ -42,6 +42,12 @@ public:
     UFUNCTION(BlueprintPure, Category = "Omega|Operation Zero")
     bool CanAcceptObjective(FName ObjectiveId) const;
 
+    UFUNCTION(BlueprintPure, Category = "Omega|Operation Zero")
+    bool CanAcceptTrainingTargetDamage() const
+    {
+        return GetCurrentObjectiveId() == FName(TEXT("OZ_COMPLETE_INFANTRY_RANGE"));
+    }
+
     UPROPERTY(BlueprintAssignable, Category = "Omega|Operation Zero")
     FOmegaOperationZeroProgressChanged OnProgressChanged;
 

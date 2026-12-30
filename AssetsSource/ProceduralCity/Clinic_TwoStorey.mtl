@@ -1,0 +1,71 @@
+# Neutral source material definitions; create final PBR materials in Unreal.
+newmtl Concrete
+Kd 0.48 0.47 0.44
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Plaster
+Kd 0.76 0.70 0.59
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Glass
+Kd 0.08 0.22 0.29
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Metal
+Kd 0.18 0.20 0.21
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Roof
+Kd 0.28 0.27 0.25
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Wood
+Kd 0.32 0.20 0.11
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Tile
+Kd 0.42 0.25 0.18
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Asphalt
+Kd 0.10 0.11 0.12
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl Sign
+Kd 0.78 0.68 0.42
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl White
+Kd 0.82 0.82 0.78
+Ka 0.08 0.08 0.08
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+

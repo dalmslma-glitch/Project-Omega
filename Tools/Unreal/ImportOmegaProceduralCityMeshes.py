@@ -14,7 +14,7 @@ ASSET_GROUPS = {
         "Residential_ThreeStorey.obj",
         "MarketShopfront.obj",
         "IndustrialWarehouse.obj",
-        "MilitaryCheckpoint.obj",
+        "MilitaryCheckpoint_GuardPassageOpen.obj",
         "Clinic_TwoStorey.obj",
         "Public_School_Block.obj",
         "Apartment_FourStorey.obj",

@@ -74,8 +74,8 @@ def build_interior_showcase():
     spawn_box(cube, "Interior_Ceiling_Blockout", 0, 0, 4.10, 24.0, 18.0, 0.20)
     # Front wall is split around a real 2 m doorway opening; the door mesh is not
     # simply layered over a solid wall. A lintel closes the wall above the frame.
-    spawn_box(cube, "Interior_Front_Wall_Left", -6.0, -9.0, 2.0, 12.0, 0.25, 4.0)
-    spawn_box(cube, "Interior_Front_Wall_Right", 6.0, -9.0, 2.0, 12.0, 0.25, 4.0)
+    spawn_box(cube, "Interior_Front_Wall_Left", -6.5, -9.0, 2.0, 11.0, 0.25, 4.0)
+    spawn_box(cube, "Interior_Front_Wall_Right", 6.5, -9.0, 2.0, 11.0, 0.25, 4.0)
     spawn_box(cube, "Interior_Front_Door_Lintel", 0.0, -9.0, 3.25, 2.0, 0.25, 1.5)
     spawn_box(cube, "Interior_Rear_Wall", 0.0, 9.0, 2.0, 24.0, 0.25, 4.0)
     for x in (-12.0, 12.0):

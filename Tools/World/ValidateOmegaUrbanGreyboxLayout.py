@@ -1,11 +1,22 @@
 #!/usr/bin/env python3
-"""Static validator for the fictional OMEGA urban greybox layout."""
+"""Static validator for the fictional OMEGA urban layout and its Unreal generator."""
 import json
 import sys
 from pathlib import Path
 
+REQUIRED_BUILDING_MESHES = [
+    "Residential_ThreeStorey",
+    "Apartment_FourStorey",
+    "MarketShopfront",
+    "IndustrialWarehouse",
+    "Vehicle_Service_Garage",
+    "Clinic_TwoStorey",
+    "Public_School_Block",
+]
+
 def validate(path):
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    layout_path = Path(path)
+    data = json.loads(layout_path.read_text(encoding="utf-8"))
     errors = []
     if data.get("status") != "PROCEDURAL_GREYBOX_LAYOUT_NOT_REAL_CITY_DATA":
         errors.append("layout must remain explicitly marked fictional greybox")
@@ -36,12 +47,40 @@ def validate(path):
     provenance = data.get("provenance", {})
     if provenance.get("real_world_gis") is not False:
         errors.append("fictional greybox must not claim real-world GIS")
+
+    # Ensure the editor generator consumes imported building meshes rather than
+    # reverting silently to anonymous cube buildings.
+    repository_root = Path(__file__).resolve().parents[2]
+    generator_path = repository_root / "Tools" / "Unreal" / "GenerateOmegaUrbanGreybox.py"
+    if not generator_path.is_file():
+        errors.append("urban Unreal generator source is missing")
+    else:
+        generator = generator_path.read_text(encoding="utf-8")
+        if "spawn_building_mesh" not in generator or "nearest_district_style" not in generator:
+            errors.append("urban generator must place district-specific imported building meshes")
+        if "BUILDING_ASSETS" not in generator:
+            errors.append("urban generator is missing its building asset mapping")
+        for mesh_name in REQUIRED_BUILDING_MESHES:
+            if mesh_name not in generator:
+                errors.append("urban generator missing building mesh mapping: " + mesh_name)
+        if "spawn_cube(cube, \"Building_" in generator:
+            errors.append("building placements must not fall back to cube masses")
+        if "Refusing to overwrite existing level" not in generator:
+            errors.append("urban generator must protect an existing level from overwrite")
+
+    generation = data.get("generation", {})
+    buildings_per_block = generation.get("buildings_per_block", 0)
+    if not isinstance(buildings_per_block, int) or buildings_per_block <= 0:
+        errors.append("buildings_per_block must be a positive integer")
+    expected_buildings = len(centers) * len(centers) * buildings_per_block if centers else 0
+
     if errors:
         for error in errors:
             print("FAIL:", error)
         return 1
-    print("PASS: bounds, grid, roads, POI uniqueness/coordinates and fictional provenance")
-    print("POIs:", len(pois), "| buildings planned by generator: 64")
+    print("PASS: bounds, grid, roads, POI uniqueness/coordinates, fictional provenance and imported building-mesh mapping")
+    print("POIs:", len(pois), "| imported building placements planned:", expected_buildings)
+    print("District styles:", ", ".join(sorted({d.get("building_style", "unknown") for d in data.get("districts", [])})))
     return 0
 
 if __name__ == "__main__":

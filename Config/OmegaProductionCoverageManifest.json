@@ -123,9 +123,11 @@
         "collision and LOD",
         "Unreal Editor OBJ import automation script",
         "eight procedural OBJ source building meshes: residential, apartment, shopfront, clinic, school, warehouse, vehicle garage and military checkpoint",
-        "OBJ/MTL source validator and Unreal Editor import automation covers all eight meshes"
+        "OBJ/MTL source validator and Unreal Editor import automation covers all eight meshes",
+        "five procedural OBJ source street-prop meshes: streetlight, traffic signal, Jersey barrier, sidewalk curb module and bollard",
+        "separate Unreal Editor import destination for modular street props"
       ],
-      "status": "EIGHT_PROCEDURAL_OBJ_SOURCE_MESHES_COMMITTED_UNREAL_IMPORT_NOT_VERIFIED"
+      "status": "THIRTEEN_PROCEDURAL_OBJ_SOURCE_MESHES_COMMITTED_UNREAL_IMPORT_NOT_VERIFIED"
     },
     {
       "id": "GEOGRAPHIC_REGIONS",

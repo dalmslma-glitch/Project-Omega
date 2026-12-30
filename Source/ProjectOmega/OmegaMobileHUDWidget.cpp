@@ -692,23 +692,46 @@ void UOmegaMobileHUDWidget::UpdateOperationZeroMissionStatus()
     {
         const AOmegaOperationZeroMissionDirector* Director = *It;
         if (!IsValid(Director)) continue;
+
         const int32 Completed = Director->GetCompletedObjectiveCount();
         const int32 Total = Director->GetTotalObjectiveCount();
         const FName CurrentId = Director->GetCurrentObjectiveId();
-        FString Status;
-        if (CurrentId.IsNone())
+        FString ObjectiveLabel;
+        if (CurrentId == FName(TEXT("OZ_REACH_COMMAND_CAMP")))
         {
-            Status = FString::Printf(TEXT("OPERATION ZERO | MISSION COMPLETE (%d/%d)"), Completed, Total);
+            ObjectiveLabel = TEXT("توجه إلى معسكر القيادة");
         }
         else if (CurrentId == FName(TEXT("OZ_COMPLETE_INFANTRY_RANGE")))
         {
-            Status = FString::Printf(TEXT("OPERATION ZERO | RANGE TARGETS %d/%d"),
-                Director->GetTrainingTargetsDestroyed(), Director->GetTrainingTargetsRequired());
+            ObjectiveLabel = TEXT("أكمل تدريب ميدان الرماية");
+        }
+        else if (CurrentId == FName(TEXT("OZ_REACH_VEHICLE_PAD")))
+        {
+            ObjectiveLabel = TEXT("توجه إلى ساحة المركبات");
+        }
+        else if (CurrentId == FName(TEXT("OZ_RESCUE_OUTPOST")))
+        {
+            ObjectiveLabel = TEXT("أنقذ الفريق في النقطة المتقدمة");
+        }
+        else if (CurrentId == FName(TEXT("OZ_REACH_EXTRACTION")))
+        {
+            ObjectiveLabel = TEXT("توجه إلى نقطة الإخلاء");
+        }
+
+        FString Status;
+        if (CurrentId.IsNone())
+        {
+            Status = FString::Printf(TEXT("العملية صفر | اكتملت المهمة (%d/%d)"), Completed, Total);
+        }
+        else if (CurrentId == FName(TEXT("OZ_COMPLETE_INFANTRY_RANGE")))
+        {
+            Status = FString::Printf(TEXT("العملية صفر | %s | الأهداف %d/%d"),
+                *ObjectiveLabel, Director->GetTrainingTargetsDestroyed(), Director->GetTrainingTargetsRequired());
         }
         else
         {
-            Status = FString::Printf(TEXT("OPERATION ZERO | OBJECTIVE %d/%d | %s"),
-                Completed + 1, Total, *CurrentId.ToString());
+            Status = FString::Printf(TEXT("العملية صفر | الهدف %d/%d | %s"),
+                Completed + 1, Total, ObjectiveLabel.IsEmpty() ? *CurrentId.ToString() : *ObjectiveLabel);
         }
         OperationZeroMissionText->SetText(FText::FromString(Status));
         OperationZeroMissionText->SetVisibility(ESlateVisibility::HitTestInvisible);

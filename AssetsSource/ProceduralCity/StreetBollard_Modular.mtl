@@ -1,0 +1,20 @@
+newmtl Metal
+Kd 0.10 0.12 0.13
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 70
+d 1.0
+
+newmtl Reflective
+Kd 0.82 0.76 0.48
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 100
+d 1.0
+
+newmtl Concrete
+Kd 0.40 0.40 0.38
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 20
+d 1.0

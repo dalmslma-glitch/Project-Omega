@@ -112,7 +112,8 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     UButton* SteerLeftButton = AddActionButton(TEXT("SteerLeftButton"), FText::FromString(TEXT("LEFT")), FVector2D(-524.0f, 24.0f));
     UButton* SteerRightButton = AddActionButton(TEXT("SteerRightButton"), FText::FromString(TEXT("RIGHT")), FVector2D(-524.0f, 102.0f));
     UButton* VehicleBrakeButton = AddActionButton(TEXT("VehicleBrakeButton"), FText::FromString(TEXT("BRAKE")), FVector2D(-424.0f, 180.0f));
-    GroundVehicleButtons = { DriveForwardButton, DriveReverseButton, SteerLeftButton, SteerRightButton, VehicleBrakeButton };
+    UButton* VehicleHandbrakeButton = AddActionButton(TEXT("VehicleHandbrakeButton"), FText::FromString(TEXT("HANDBRAKE")), FVector2D(-524.0f, 180.0f));
+    GroundVehicleButtons = { DriveForwardButton, DriveReverseButton, SteerLeftButton, SteerRightButton, VehicleBrakeButton, VehicleHandbrakeButton };
     for (UButton* Control : GroundVehicleButtons) if (Control) Control->SetVisibility(ESlateVisibility::Collapsed);
     UButton* AirThrottleUpButton = AddActionButton(TEXT("AirThrottleUpButton"), FText::FromString(TEXT("THROTTLE +")), FVector2D(-424.0f, 24.0f));
     UButton* AirThrottleDownButton = AddActionButton(TEXT("AirThrottleDownButton"), FText::FromString(TEXT("THROTTLE -")), FVector2D(-424.0f, 102.0f));
@@ -178,6 +179,7 @@ void UOmegaMobileHUDWidget::NativeConstruct()
     if (SteerLeftButton) { SteerLeftButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleSteerLeft); SteerLeftButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleSteering); }
     if (SteerRightButton) { SteerRightButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleSteerRight); SteerRightButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleSteering); }
     if (VehicleBrakeButton) { VehicleBrakeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleBrake); VehicleBrakeButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleBrake); }
+    if (VehicleHandbrakeButton) { VehicleHandbrakeButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressVehicleHandbrake); VehicleHandbrakeButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseVehicleHandbrake); }
     if (AirThrottleUpButton) { AirThrottleUpButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirThrottleUp); AirThrottleUpButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAirThrottle); }
     if (AirThrottleDownButton) { AirThrottleDownButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirThrottleDown); AirThrottleDownButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAirThrottle); }
     if (AirYawLeftButton) { AirYawLeftButton->OnPressed.AddDynamic(this, &UOmegaMobileHUDWidget::PressAirYawLeft); AirYawLeftButton->OnReleased.AddDynamic(this, &UOmegaMobileHUDWidget::ReleaseAirYaw); }
@@ -856,6 +858,15 @@ void UOmegaMobileHUDWidget::ReleaseVehicleBrake()
 {
     if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchBrake(false);
     else if (AOmegaArcadeVehiclePawn* Vehicle = Cast<AOmegaArcadeVehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchBrake(false);
+}
+
+void UOmegaMobileHUDWidget::PressVehicleHandbrake()
+{
+    if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchHandbrake(true);
+}
+void UOmegaMobileHUDWidget::ReleaseVehicleHandbrake()
+{
+    if (AOmegaChaos4x4VehiclePawn* Vehicle = Cast<AOmegaChaos4x4VehiclePawn>(GetOwningPlayerPawn())) Vehicle->TouchHandbrake(false);
 }
 
 void UOmegaMobileHUDWidget::PressInteract()
